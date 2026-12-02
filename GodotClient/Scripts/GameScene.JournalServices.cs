@@ -34,6 +34,7 @@ public partial class GameScene
     {
         if (AutoLoginArgs.Handheld && packet != null) _journalStorageNpc = packet.ObjectID;
         OpenNpcStorage();
+        ObserveGmStorageOpen(packet);
     }
 
     private void ClearJournalNpcStorageContext()

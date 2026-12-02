@@ -14,7 +14,6 @@ using C = Library.Network.ClientPackets;
 using S = Library.Network.ServerPackets;
 
 var probe = new C.SelectLanguage { Language = GmInspectProtocol.Probe };
-byte[] bytes = probe.GetPacketBytes();
 
 if (args.Length == 1)
 {
@@ -24,15 +23,29 @@ if (args.Length == 1)
     var updatedTable = (System.Collections.IList)typeof(Packet).GetField("Packets", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
     for (int id = 0; id < table.Count; id++)
         Check(((Type)table[id]).FullName == ((Type)updatedTable[id]).FullName, $"legacy opcode {id} unchanged");
-    Check(updatedTable.Count == table.Count + 2 && (Type)updatedTable[table.Count] == typeof(C.GmInspectRequest) &&
-        (Type)updatedTable[table.Count + 1] == typeof(S.GmInspectResult), "exactly two packet IDs appended in wire order");
+    Type[] extensions = [typeof(C.GmInspectRequest), typeof(S.GmInspectResult), typeof(C.GmInspectTravelRequest),
+        typeof(S.GmInspectTravelResult), typeof(S.GmInspectPortalCrossed)];
+    int legacyCount = updatedTable.Count - extensions.Length;
+    Check(table.Count == legacyCount || table.Count == legacyCount + 2, "baseline is pre-inspection or V1-only");
+    Check(updatedTable.Cast<Type>().Skip(legacyCount).SequenceEqual(extensions), "inspection IDs appended in wire order");
 
-    // A new client's opt-in must decode with the old library, with the original frame fully consumed.
-    var parameters = new object[] { bytes, null };
-    var decoded = packet.GetMethod("ReceivePacket", new[] { typeof(byte[]), typeof(byte[]).MakeByRefType() }).Invoke(null, parameters);
-    Check(decoded.GetType().FullName == typeof(C.SelectLanguage).FullName && ((byte[])parameters[1]).Length == 0 &&
-          (string)decoded.GetType().GetProperty("Language").GetValue(decoded) == GmInspectProtocol.Probe, "legacy probe decoding");
-    Console.WriteLine($"PASS: {table.Count} legacy opcodes unchanged; legacy library decodes the probe");
+    // Both probe frames must decode through the old library (even if they are ignored by its server).
+    foreach (string language in new[] { GmInspectProtocol.Probe, GmInspectProtocol.TravelProbe })
+    {
+        var parameters = new object[] { new C.SelectLanguage { Language = language }.GetPacketBytes(), null };
+        var decoded = packet.GetMethod("ReceivePacket", new[] { typeof(byte[]), typeof(byte[]).MakeByRefType() }).Invoke(null, parameters);
+        Check(decoded.GetType().FullName == typeof(C.SelectLanguage).FullName && ((byte[])parameters[1]).Length == 0 &&
+            (string)decoded.GetType().GetProperty("Language").GetValue(decoded) == language, "legacy probe decoding");
+    }
+    if (table.Count > legacyCount)
+    {
+        var parameters = new object[] { new S.GmInspectResult { MapIndex = GmInspectProtocol.TravelProbeMapIndex, Allowed = true }.GetPacketBytes(), null };
+        var decoded = packet.GetMethod("ReceivePacket", [typeof(byte[]), typeof(byte[]).MakeByRefType()]).Invoke(null, parameters);
+        Check(decoded.GetType().FullName == typeof(S.GmInspectResult).FullName && ((byte[])parameters[1]).Length == 0 &&
+            (int)decoded.GetType().GetProperty("MapIndex").GetValue(decoded) == -2 &&
+            (bool)decoded.GetType().GetProperty("Allowed").GetValue(decoded), "V1 decoder accepts travel capability");
+    }
+    Console.WriteLine($"PASS: {table.Count} baseline opcodes unchanged; baseline library decodes capability handshake");
 }
 
 var request = RoundTrip(new C.GmInspectRequest { MapIndex = 123 });
@@ -46,7 +59,13 @@ try
     session.Initialize(typeof(MapInfo).Assembly, typeof(AccountInfo).Assembly);
     SEnvir.Session = session;
     SEnvir.MapInfoList = session.GetCollection<MapInfo>();
+    SEnvir.MovementInfoList = session.GetCollection<MovementInfo>();
+    SEnvir.NPCInfoList = session.GetCollection<NPCInfo>();
+    SEnvir.MilestoneInfoList = session.GetCollection<MilestoneInfo>();
+    SEnvir.UserMilestoneLogList = session.GetCollection<UserMilestoneLog>();
+    SEnvir.PlayerEventInfoTriggerList = session.GetCollection<PlayerEventTrigger>();
     SEnvir.BuffInfoList = session.GetCollection<BuffInfo>();
+    SEnvir.Random = new Random(42);
     var version = Create<SystemDatabaseInfo>();
     version.Name = Session.SystemDatabaseInfoName;
     version.Version = "2026.11.26.1";
@@ -102,10 +121,13 @@ try
     unknownNpc.Region = sourceRegion;
 
     var maps = (Dictionary<MapInfo, Map>)typeof(SEnvir).GetField("Maps", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
-    Map runtimeSource = LoadedMap(source, origin, npcLive);
+    Point sourceStaging = new(1, 0), destStaging = new(0, 0);
+    Map runtimeSource = LoadedMap(source, origin, npcLive, sourceStaging);
+    Map runtimeTarget = LoadedMap(target, origin, destStaging);
     maps.Add(source, runtimeSource);
-    maps.Add(target, LoadedMap(target, origin));
-    runtimeSource.NPCs.Add(new NPCObject { NPCInfo = npc, CurrentLocation = npcLive });
+    maps.Add(target, runtimeTarget);
+    runtimeSource.GetCell(origin).Movements = [movement];
+    runtimeSource.NPCs.Add(new NPCObject { NPCInfo = npc, CurrentLocation = npcLive, CurrentMap = runtimeSource, Spawned = true });
 
     SEnvir.Now = new DateTime(2026, 11, 26);
     Config.TestServer = true;
@@ -117,8 +139,11 @@ try
     character.Account = account;
     connection.Account = account;
     account.Connection = connection;
-    connection.Player = (PlayerObject)RuntimeHelpers.GetUninitializedObject(typeof(PlayerObject));
-    connection.Player.Character = character;
+    var player = (PlayerObject)RuntimeHelpers.GetUninitializedObject(typeof(PlayerObject));
+    player.Character = character;
+    character.Player = player;
+    player.Connection = connection;
+    connection.Player = player;
     connection.Stage = GameStage.Game;
     var query = new C.GmInspectRequest { MapIndex = source.Index };
 
@@ -174,6 +199,151 @@ try
     Check(missing.Allowed && missing.Reason == "MapNotFound" && missing.Ports.Count == 0 && missing.Npcs.Count == 0, "unknown map is not an authorization failure");
     Check(observer.SendList.IsEmpty, "observers never receive inspection data");
 
+    // A V1-only peer must never receive a travel extension packet.
+    var travel = new C.GmInspectTravelRequest
+    {
+        Kind = GmInspectTravelKind.PortalEntrance, MapIndex = source.Index, MovementIndex = movement.Index,
+        Location = new Point(int.MaxValue, int.MinValue), // Not an authority for positioning.
+    };
+    SEnvir.Now = SEnvir.Now.AddMilliseconds(500);
+    connection.Process(RoundTrip(travel));
+    Check(connection.SendList.IsEmpty, "V1 probe does not opt in to travel packets");
+    var travelProbe = new C.SelectLanguage { Language = GmInspectProtocol.TravelProbe };
+    account.Admin = false;
+    connection.Process(RoundTrip(travelProbe));
+    ExpectDenied(Result(), "AdminRequired");
+    connection.Process(RoundTrip(travel));
+    Check(connection.SendList.IsEmpty, "denied probe does not arm travel packets");
+    account.Admin = true;
+    SEnvir.Now = SEnvir.Now.AddMilliseconds(500);
+    connection.Process(RoundTrip(travelProbe));
+    var travelCapability = Result();
+    Check(travelCapability.MapIndex == GmInspectProtocol.TravelProbeMapIndex && travelCapability.Allowed &&
+        travelCapability.Ports.Count == 0 && travelCapability.Npcs.Count == 0, "travel capability uses a data-free V1 result");
+    connection.Process(travelProbe);
+    connection.Process(new C.GmInspectRequest { MapIndex = GmInspectProtocol.TravelProbeMapIndex });
+    Check(connection.SendList.IsEmpty, "travel probe is rate bounded and cannot be generated by a query");
+
+    ExpectTravelFailure(travel, "InvalidPlayerState", allowed: true);
+    player.Buffs = [];
+    player.Stats = new Stats();
+    player.SpellList = [];
+    player.PoisonList = [];
+    player.ActionList = [];
+    player.SeenByPlayers = [player];
+    player.NearByPlayers = [player];
+    player.DataSeenByPlayers = [];
+    player.VisibleObjects = [player];
+    player.VisibleDataObjects = [];
+    player.NearByObjects = [player];
+    player.CurrentCell = runtimeTarget.GetCell(destStaging);
+    player.Spawned = true;
+
+    account.Admin = false;
+    ExpectTravelFailure(travel, "AdminRequired", allowed: false);
+    account.TempAdmin = true;
+    Config.TestServer = false;
+    ExpectTravelFailure(travel, "TestServerRequired", allowed: false);
+    Config.TestServer = true;
+    connection.Stage = GameStage.Observer;
+    ExpectTravelFailure(travel, "NotInGame", allowed: false);
+    connection.Stage = GameStage.Game;
+    player.Connection = observer;
+    ExpectTravelFailure(travel, "AdminRequired", allowed: false);
+    player.Connection = connection;
+    player.Fishing = true;
+    ExpectTravelFailure(travel, "InvalidPlayerState", allowed: true);
+    player.Fishing = false;
+
+    travel.Kind = (GmInspectTravelKind)99;
+    ExpectTravelFailure(travel, "InvalidTravelKind", allowed: true);
+    travel.Kind = GmInspectTravelKind.PortalEntrance;
+    travel.MovementIndex = -1;
+    ExpectTravelFailure(travel, "MovementNotFound", allowed: true);
+    travel.MovementIndex = movement.Index;
+    travel.MapIndex = target.Index;
+    ExpectTravelFailure(travel, "MapMismatch", allowed: true);
+    travel.MapIndex = source.Index;
+    runtimeSource.GetCell(sourceStaging).QuestTasks = [Create<QuestTask>()];
+    runtimeSource.GetCell(npcLive).Objects = [runtimeSource.NPCs.First(x => x.NPCInfo == npc)];
+    ExpectTravelFailure(travel, "NoSafeStagingCell", allowed: true);
+    runtimeSource.GetCell(sourceStaging).QuestTasks = null;
+    ExpectPositioned(travel, runtimeSource, sourceStaging);
+
+    travel.Kind = GmInspectTravelKind.NpcNearby;
+    travel.NpcIndex = unknownNpc.Index;
+    ExpectTravelFailure(travel, "NpcNotSpawned", allowed: true);
+    travel.NpcIndex = npc.Index;
+    ExpectPositioned(travel, runtimeSource, sourceStaging); // NPC at (0,0), not the region's portal tile.
+    connection.Process(travel);
+    Check(connection.SendList.IsEmpty, "travel requests are rate bounded");
+
+    travel.Kind = GmInspectTravelKind.Destination;
+    ExpectTravelFailure(travel, "MapMismatch", allowed: true);
+    travel.MapIndex = target.Index;
+    ExpectTravelFailure(travel, "InstanceTravelUnavailable", allowed: true);
+    movement.NeedInstance = null;
+    targetRegion.PointList = [blocked, outside];
+    ExpectTravelFailure(travel, "InvalidTargetTerrain", allowed: true);
+    targetRegion.PointList = [origin];
+    ExpectPositioned(travel, runtimeTarget, origin);
+    connection.Process(new C.Move { Direction = MirDirection.UpLeft, Distance = 1 });
+    Check(player.CurrentCell == runtimeTarget.GetCell(destStaging) &&
+        !connection.SendList.ToArray().OfType<S.GmInspectPortalCrossed>().Any(), "ordinary walking produces no notice");
+    connection.SendList.Clear();
+    runtimeTarget.GetCell(origin).Movements = [coldMovement];
+    ExpectPositioned(travel, runtimeTarget, destStaging, "DestinationStagedAdjacent");
+    runtimeTarget.GetCell(origin).Movements = null;
+
+    travel.Kind = GmInspectTravelKind.PortalEntrance;
+    travel.MapIndex = source.Index;
+    ExpectPositioned(travel, runtimeSource, sourceStaging);
+    movement.NeedItem = null;
+    movement.NeedSpawn = null;
+    movement.Effect = default;
+    target.RequiredClass = RequiredClass.None;
+    connection.Process(new C.Move { Direction = MirDirection.Down, Distance = 1 });
+    Check(player.CurrentMap == runtimeSource && player.CurrentCell == runtimeSource.GetCell(origin) &&
+        !connection.SendList.ToArray().OfType<S.GmInspectPortalCrossed>().Any(), "gate denial doesn't acknowledge traversal");
+    connection.SendList.Clear();
+    ExpectPositioned(travel, runtimeSource, sourceStaging);
+    movement.NeedHole = false;
+    connection.Process(new C.Move { Direction = MirDirection.Down, Distance = 0 });
+    Check(!connection.SendList.ToArray().OfType<S.GmInspectPortalCrossed>().Any(), "rejected move doesn't acknowledge traversal");
+    connection.SendList.Clear();
+
+    player.ActionTime = SEnvir.Now.AddMilliseconds(500);
+    connection.Process(RoundTrip(new C.Move { Direction = MirDirection.Down, Distance = 1 }));
+    Check(player.PacketWaiting && connection.SendList.IsEmpty, "queued client move does not acknowledge early");
+    SEnvir.Now = player.ActionTime;
+    player.ProcessAction(player.ActionList.Single());
+    player.ActionList.Clear();
+    var crossing = connection.SendList.ToArray().OfType<S.GmInspectPortalCrossed>().Single();
+    Check(!crossing.ObserverPacket && !observer.SendList.ToArray().OfType<S.GmInspectPortalCrossed>().Any(), "crossing notice is private");
+    crossing = RoundTrip(crossing);
+    Check(crossing.MovementIndex == movement.Index && crossing.SourceMapIndex == source.Index && crossing.SourceLocation == origin &&
+        crossing.SourceInstanceIndex == -1 && crossing.DestinationInstanceIndex == -1 && crossing.DestinationMapIndex == target.Index &&
+        crossing.DestinationLocation == origin && player.CurrentMap == runtimeTarget && player.CurrentLocation == origin,
+        "real deferred C.Move acknowledges the actual edge and committed landing");
+    connection.SendList.Clear();
+
+    ExpectPositioned(travel, runtimeSource, sourceStaging);
+    player.Move(MirDirection.Down, 1);
+    Check(player.CurrentMap == runtimeTarget && !connection.SendList.ToArray().OfType<S.GmInspectPortalCrossed>().Any(),
+        "server-driven movement is not client traversal evidence");
+    connection.SendList.Clear();
+
+    ExpectPositioned(travel, runtimeSource, sourceStaging);
+    account.TempAdmin = false;
+    target.MinimumLevel = 0;
+    connection.Process(new C.Move { Direction = MirDirection.Down, Distance = 1 });
+    Check(player.CurrentMap == runtimeTarget && !connection.SendList.ToArray().OfType<S.GmInspectPortalCrossed>().Any(),
+        "ordinary traversal still works after permission changes but emits no inspection notice");
+    connection.SendList.Clear();
+    Console.WriteLine("PASS: travel negotiation, permission, safe positioning, and private real-move acknowledgement");
+
+    account.Admin = true;
+    targetRegion.PointList = null;
     targetRegion.PointRegion = Enumerable.Repeat(origin, 65).ToArray();
     var capped = Query(query);
     Check(capped.Truncated && capped.Ports.Single(x => x.MovementIndex == movement.Index).Destinations.Count == 64, "oversized coordinate region is capped and reported");
@@ -209,6 +379,35 @@ try
         SEnvir.Now = SEnvir.Now.AddMilliseconds(500);
         connection.Process(RoundTrip(packet));
         return Result();
+    }
+
+    S.GmInspectTravelResult Travel(C.GmInspectTravelRequest packet)
+    {
+        SEnvir.Now = SEnvir.Now.AddMilliseconds(500);
+        if (SEnvir.Now < player.MoveTime) SEnvir.Now = player.MoveTime;
+        connection.Process(RoundTrip(packet));
+        var sent = connection.SendList.ToArray();
+        connection.SendList.Clear();
+        var positioned = sent.OfType<S.GmInspectTravelResult>().Single();
+        Check(!positioned.ObserverPacket && !sent.OfType<S.GmInspectPortalCrossed>().Any() &&
+            !observer.SendList.ToArray().OfType<S.GmInspectTravelResult>().Any(), "private positioning reply is not crossing evidence");
+        return RoundTrip(positioned);
+    }
+
+    void ExpectTravelFailure(C.GmInspectTravelRequest packet, string reason, bool allowed)
+    {
+        Cell before = player.CurrentCell;
+        var reply = Travel(packet);
+        Check(reply.Allowed == allowed && !reply.Success && reply.Reason == reason && player.CurrentCell == before,
+            $"travel rejects without moving: {reason} (received {reply.Reason})");
+    }
+
+    void ExpectPositioned(C.GmInspectTravelRequest packet, Map expectedMap, Point expectedLocation, string reason = "")
+    {
+        var reply = Travel(packet);
+        Check(reply.Allowed && reply.Success && reply.MapIndex == expectedMap.Info.Index && reply.Location == expectedLocation &&
+            reply.Reason == reason && player.CurrentMap == expectedMap && player.CurrentCell == expectedMap.GetCell(expectedLocation) &&
+            player.CurrentLocation == expectedLocation, $"{packet.Kind} commits expected position (received {reply.Reason} at {reply.Location})");
     }
 
     S.GmInspectResult Result()
@@ -247,7 +446,8 @@ static Map LoadedMap(MapInfo info, params Point[] walkable)
 {
     var map = new Map(info);
     var cells = new Cell[2, 2];
-    foreach (Point point in walkable) cells[point.X, point.Y] = new Cell(point);
+    foreach (Point point in walkable) cells[point.X, point.Y] = new Cell(point) { Map = map };
+    map.OrderedObjects = [[], []];
     typeof(Map).GetProperty(nameof(Map.Cells)).SetValue(map, cells);
     typeof(Map).GetProperty(nameof(Map.Width)).SetValue(map, 2);
     typeof(Map).GetProperty(nameof(Map.Height)).SetValue(map, 2);

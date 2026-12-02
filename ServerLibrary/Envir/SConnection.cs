@@ -7,6 +7,7 @@ using Server.Models;
 using Server.Models.AutoPath;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Net.Sockets;
@@ -25,7 +26,10 @@ namespace Server.Envir
 
         private DateTime NextGmInspectProbe;
         private DateTime NextGmInspectQuery;
+        private DateTime NextGmInspectTravelProbe;
+        private DateTime NextGmInspectTravel;
         private bool GmInspectOptedIn;
+        private bool GmInspectTravelOptedIn;
         private static readonly TimeSpan GmInspectInterval = TimeSpan.FromMilliseconds(500);
 
         private DateTime PingTime;
@@ -155,6 +159,7 @@ namespace Server.Envir
         }
         public void CleanUp()
         {
+            ResetGmInspect();
             Stage = GameStage.Disconnected;
 
             if (Account != null && Account.Connection == this)
@@ -265,6 +270,13 @@ namespace Server.Envir
                     NextGmInspectProbe = SEnvir.Now + GmInspectInterval;
                     GmInspectOptedIn = true;
                     Enqueue(CreateGmInspectResult(GmInspectProtocol.ProbeMapIndex));
+                    break;
+                case GmInspectProtocol.TravelProbe:
+                    if (SEnvir.Now < NextGmInspectTravelProbe) return;
+                    NextGmInspectTravelProbe = SEnvir.Now + GmInspectInterval;
+                    S.GmInspectResult travel = CreateGmInspectResult(GmInspectProtocol.TravelProbeMapIndex);
+                    GmInspectTravelOptedIn = travel.Allowed;
+                    Enqueue(travel);
                     break;
                 case "ENGLISH":
                     Language = (StringMessages)ConfigReader.ConfigObjects[typeof(EnglishMessages)];
@@ -381,6 +393,7 @@ namespace Server.Envir
 
                     if (SEnvir.Now < Player.CombatTime.AddSeconds(10)) return;
 
+                    ResetGmInspect();
                     Player.StopGame();
 
                     Stage = GameStage.Select;
@@ -411,8 +424,14 @@ namespace Server.Envir
         {
             if (Stage != GameStage.Select) return;
 
-            GmInspectOptedIn = false;
+            ResetGmInspect();
             SEnvir.StartGame(p, this);
+        }
+
+        private void ResetGmInspect()
+        {
+            GmInspectOptedIn = GmInspectTravelOptedIn = false;
+            NextGmInspectProbe = NextGmInspectQuery = NextGmInspectTravelProbe = NextGmInspectTravel = DateTime.MinValue;
         }
 
         public void Process(C.GmInspectRequest p)
@@ -426,15 +445,46 @@ namespace Server.Envir
             Enqueue(result);
         }
 
+        public void Process(C.GmInspectTravelRequest p)
+        {
+            if (!GmInspectTravelOptedIn || p == null || SEnvir.Now < NextGmInspectTravel) return;
+            NextGmInspectTravel = SEnvir.Now + GmInspectInterval;
+
+            string permission = GmInspectDenial();
+            var result = new S.GmInspectTravelResult
+            {
+                Kind = p.Kind,
+                MapIndex = p.MapIndex,
+                Allowed = permission.Length == 0,
+                Reason = permission,
+            };
+            if (result.Allowed)
+            {
+                result.Reason = GmInspection.Position(p, Player, out Point location, out bool success);
+                result.Location = location;
+                result.Success = success;
+            }
+            Enqueue(result);
+        }
+
+        private string GmInspectDenial()
+        {
+            if (!Connected || Disconnecting || Stage != GameStage.Game || Player == null || Observed != null)
+                return "NotInGame";
+            if (!Config.TestServer)
+                return "TestServerRequired";
+            if (Account == null || Account.Connection != this || Player.Connection != this ||
+                Player.Character?.Account != Account || Player.Character.Player != Player || !Account.IsAdmin(includeTemp: true))
+                return "AdminRequired";
+            return string.Empty;
+        }
+
+        internal bool CanNotifyGmInspectPortalCrossed(PlayerObject player) =>
+            GmInspectTravelOptedIn && player == Player && player.Spawned && GmInspectDenial().Length == 0;
+
         private S.GmInspectResult CreateGmInspectResult(int mapIndex)
         {
-            string reason = string.Empty;
-            if (Stage != GameStage.Game || Player == null || Disconnecting)
-                reason = "NotInGame";
-            else if (!Config.TestServer)
-                reason = "TestServerRequired";
-            else if (Account == null || Account.Connection != this || Player.Character?.Account != Account || !Account.IsAdmin(includeTemp: true))
-                reason = "AdminRequired";
+            string reason = GmInspectDenial();
 
             return new S.GmInspectResult
             {
@@ -479,7 +529,7 @@ namespace Server.Envir
                   return;
               }*/
 
-            Player.Move(p.Direction, p.Distance);
+            Player.Move(p.Direction, p.Distance, clientMove: true);
         }
         public void Process(C.AutoPathStart p)
         {
@@ -931,7 +981,10 @@ namespace Server.Envir
             if (!player.Character.Observable && (Account == null || (!Account.TempAdmin && !Account.Observer))) return;
 
             if (Stage == GameStage.Game)
+            {
+                ResetGmInspect();
                 Player.StopGame();
+            }
 
             if (Stage == GameStage.Observer)
             {

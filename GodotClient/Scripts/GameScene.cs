@@ -1850,6 +1850,8 @@ public partial class GameScene : Control
 
     public override void _ExitTree()
     {
+        CloseGmInspection();
+        if (_gmConnection != null) _gmConnection.GmInspectPortalCrossedEvent -= ObserveGmPortalCrossing;
         if (AutoLoginArgs.Handheld)
         {
             OS.SetEnvironment("ZIRCON_HANDHELD_POINTER", "0");
@@ -7262,6 +7264,7 @@ public partial class GameScene : Control
     public void SendItemMove(GridType fromGrid, GridType toGrid, int fromSlot, int toSlot, bool mergeItem)
     {
         if (IsObserver || fromSlot < 0 || toSlot < 0) return;
+        BeginGmStorageMove(fromGrid, toGrid, fromSlot, toSlot);
         _net.Connection.SendItemMove(fromGrid, toGrid, fromSlot, toSlot, mergeItem);
     }
     public void SendItemSplit(GridType grid, int slot, long count)
@@ -7795,6 +7798,7 @@ public partial class GameScene : Control
     public void SendNPCBuy(int index, long amount, bool guildFunds = false)
     {
         if (!CanSendNPCOperation(IsObserver) || index < 0 || amount <= 0) return;
+        BeginGmPurchase(index, amount, guildFunds);
         _net.Connection.Enqueue(new C.NPCBuy { Index = index, Amount = amount, GuildFunds = guildFunds });
     }
     public void SendNPCSell(List<CellLinkInfo> links)
@@ -7815,6 +7819,7 @@ public partial class GameScene : Control
             GD.Print($"[InteractionAudit] NPC_RESPONSE object={response.ObjectID} page={response.Page?.DialogType}");
         _npcObjectId = response.ObjectID;
         _npcDialog?.ShowPage(response);
+        ObserveGmNpcResponse(response);
     }
 
     /// <summary>
@@ -8292,6 +8297,7 @@ public partial class GameScene : Control
             p.ToGrid is GridType.CompanionInventory or GridType.CompanionEquipment)
             SyncCompanionItemList();
         RefreshItemGrids();
+        ObserveGmStorageMove(p);
     }
 
     private static int ProtocolItemSlot(GridType grid, int slot) => grid switch

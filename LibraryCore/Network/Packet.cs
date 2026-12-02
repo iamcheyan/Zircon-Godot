@@ -25,7 +25,9 @@ namespace Library.Network
             Packets = new List<Type>();
 
             // Extensions opt in here in wire order; never insert into the legacy sort.
-            Type[] extensions = { typeof(ClientPackets.GmInspectRequest), typeof(ServerPackets.GmInspectResult) };
+            Type[] extensions = { typeof(ClientPackets.GmInspectRequest), typeof(ServerPackets.GmInspectResult),
+                typeof(ClientPackets.GmInspectTravelRequest), typeof(ServerPackets.GmInspectTravelResult),
+                typeof(ServerPackets.GmInspectPortalCrossed) };
             Type[] list = Assembly.GetExecutingAssembly().GetTypes();
 
             foreach (Type type in list)
@@ -155,10 +157,13 @@ namespace Library.Network
                 if (id >= 0 && id < Packets.Count)
                 {
                     Type type = Packets[id];
-                    if (!receiveGmInspectResult && type == typeof(ServerPackets.GmInspectResult))
+                    if (!receiveGmInspectResult && (type == typeof(ServerPackets.GmInspectResult) ||
+                        type == typeof(ServerPackets.GmInspectTravelResult) || type == typeof(ServerPackets.GmInspectPortalCrossed)))
                         throw new InvalidDataException("GM inspection results are server-to-client only.");
                     if (type == typeof(ClientPackets.GmInspectRequest) && length != minimumPacketLength + sizeof(int))
                         throw new InvalidDataException("Invalid GM inspection request length.");
+                    if (type == typeof(ClientPackets.GmInspectTravelRequest) && length != minimumPacketLength + sizeof(int) * 6)
+                        throw new InvalidDataException("Invalid GM inspection travel request length.");
 
                     p = (Packet)Activator.CreateInstance(type);
                     p.PacketType = type;

@@ -597,8 +597,11 @@ namespace Server.Models
             return false;
         }
 
-        public Cell GetMovement(MapObject ob)
+        public Cell GetMovement(MapObject ob) => GetMovement(ob, out _);
+
+        internal Cell GetMovement(MapObject ob, out MovementInfo crossed)
         {
+            crossed = null;
             //TODO - This is probably not efficient for large regions. Find a better way to check when object has joined or left a region
             if (QuestTasks != null && QuestTasks.Count > 0)
             {
@@ -779,10 +782,30 @@ namespace Server.Models
                     }
                 }
 
+                // Preserve the first accepted edge, even if its landing resolves another portal.
+                crossed = movement;
                 return cell.GetMovement(ob);
             }
 
             return this;
+        }
+
+        // Called only by the client Move path after it has committed the resolved landing.
+        internal void NotifyGmInspectPortalCrossed(PlayerObject player, MovementInfo movement, Cell landing)
+        {
+            if (movement == null || landing == this || player.CurrentCell != landing ||
+                player.Connection?.CanNotifyGmInspectPortalCrossed(player) != true) return;
+
+            player.Connection.Enqueue(new S.GmInspectPortalCrossed
+            {
+                MovementIndex = movement.Index,
+                SourceMapIndex = Map.Info.Index,
+                SourceInstanceIndex = Map.Instance?.Index ?? -1,
+                SourceLocation = Location,
+                DestinationMapIndex = landing.Map.Info.Index,
+                DestinationInstanceIndex = landing.Map.Instance?.Index ?? -1,
+                DestinationLocation = landing.Location,
+            });
         }
     }
 }

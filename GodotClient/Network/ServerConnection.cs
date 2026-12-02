@@ -21,6 +21,9 @@ public partial class ServerConnection : BaseConnection
     internal bool GmInspectionAllowed { get; private set; }
     internal string GmInspectionDatabaseVersion { get; private set; }
     internal S.GmInspectResult LastGmInspection { get; private set; }
+    internal bool GmInspectionTravelAllowed { get; private set; }
+    internal S.GmInspectTravelResult LastGmInspectTravel { get; private set; }
+    internal event Action<S.GmInspectPortalCrossed> GmInspectPortalCrossedEvent;
     internal ulong LastGmInspectionRequestAt { get; private set; }
 
     internal void ProbeGmInspection()
@@ -28,6 +31,7 @@ public partial class ServerConnection : BaseConnection
         if (_gmInspectionProbed || !Connected) return;
         _gmInspectionProbed = true;
         SendSelectLanguage(GmInspectProtocol.Probe);
+        SendSelectLanguage(GmInspectProtocol.TravelProbe);
     }
 
     internal void QueryGmInspection(int mapIndex, ulong now)
@@ -37,19 +41,48 @@ public partial class ServerConnection : BaseConnection
         Enqueue(new C.GmInspectRequest { MapIndex = mapIndex });
     }
 
+    internal void RequestGmTravel(GmInspectTravelKind kind, int mapIndex, int movementIndex, int npcIndex, System.Drawing.Point location)
+    {
+        if (!Connected || !GmInspectionAllowed || !GmInspectionTravelAllowed) return;
+        LastGmInspectTravel = null;
+        Enqueue(new C.GmInspectTravelRequest
+        {
+            Kind = kind, MapIndex = mapIndex, MovementIndex = movementIndex, NpcIndex = npcIndex, Location = location
+        });
+    }
+
     public void Process(S.GmInspectResult result)
     {
         if (!_gmInspectionProbed || !Connected) return;
+        if (result.MapIndex == GmInspectProtocol.TravelProbeMapIndex)
+        {
+            GmInspectionTravelAllowed = result.Allowed;
+            return;
+        }
         GmInspectionAllowed = result.Allowed;
+        if (!result.Allowed) GmInspectionTravelAllowed = false;
         GmInspectionDatabaseVersion = result.Allowed ? result.SystemDatabaseVersion : null;
-        LastGmInspection = result.Allowed && result.MapIndex != GmInspectProtocol.ProbeMapIndex ? result : null;
+        LastGmInspection = result.Allowed && result.MapIndex >= 0 ? result : null;
+    }
+
+    public void Process(S.GmInspectTravelResult result)
+    {
+        if (!_gmInspectionProbed || !Connected) return;
+        LastGmInspectTravel = result;
+    }
+
+    public void Process(S.GmInspectPortalCrossed result)
+    {
+        if (Connected && GmInspectionAllowed && GmInspectionTravelAllowed)
+            GmInspectPortalCrossedEvent?.Invoke(result);
     }
 
     private void ResetGmInspection()
     {
-        _gmInspectionProbed = GmInspectionAllowed = false;
+        _gmInspectionProbed = GmInspectionAllowed = GmInspectionTravelAllowed = false;
         GmInspectionDatabaseVersion = null;
         LastGmInspection = null;
+        LastGmInspectTravel = null;
     }
     protected override TimeSpan TimeOutDelay => TimeSpan.FromSeconds(30);
     public ServerConnection(TcpClient client) : base(client)

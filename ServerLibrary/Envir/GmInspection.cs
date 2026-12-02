@@ -3,14 +3,16 @@ using Library.Network;
 using Library.Network.ServerPackets;
 using Library.SystemModels;
 using Server.Models;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using C = Library.Network.ClientPackets;
 
 namespace Server.Envir
 {
-    // Definition and already-loaded base-world reads only. Never call GetMap, CreatePoints,
-    // the movement evaluator, or NPC interaction from this inspection path.
+    // Read-only queries use definitions and already-loaded maps. Explicit GM positioning
+    // may load a base map, but never steps onto a portal or interacts with an NPC.
     internal static class GmInspection
     {
         private const int RowLimit = 256;
@@ -20,6 +22,109 @@ namespace Server.Envir
 
         internal static string DatabaseVersion() => Text(SEnvir.Session?.GetCollection<SystemDatabaseInfo>().Binding
             .FirstOrDefault(x => x.Name == MirDB.Session.SystemDatabaseInfoName)?.Version);
+
+        internal static string Position(C.GmInspectTravelRequest request, PlayerObject player,
+            out Point location, out bool success)
+        {
+            location = Point.Empty;
+            success = false;
+            if (!Enum.IsDefined(request.Kind)) return "InvalidTravelKind";
+            if (!player.Spawned || player.CurrentCell == null || player.CurrentMap == null || player.Observer ||
+                player.PacketWaiting || !player.CanMove)
+                return "InvalidPlayerState";
+            if (player.CurrentMap.Instance != null) return "InstanceTravelUnavailable";
+
+            bool direct = request.Kind == GmInspectTravelKind.Destination;
+            MovementInfo movement = null;
+            NPCInfo npc = null;
+            MapRegion region;
+            if (request.Kind == GmInspectTravelKind.NpcNearby)
+            {
+                if (request.NpcIndex < 0) return "NpcNotFound";
+                npc = SEnvir.NPCInfoList?.Binding.FirstOrDefault(x => x.Index == request.NpcIndex);
+                if (npc == null) return "NpcNotFound";
+                region = npc.Region;
+            }
+            else
+            {
+                if (request.MovementIndex < 0) return "MovementNotFound";
+                movement = SEnvir.MovementInfoList?.Binding.FirstOrDefault(x => x.Index == request.MovementIndex);
+                if (movement == null) return "MovementNotFound";
+                region = direct ? movement.DestinationRegion : movement.SourceRegion;
+            }
+
+            MapInfo info = region?.Map;
+            if (request.MapIndex < 0 || info == null || info.Index != request.MapIndex) return "MapMismatch";
+            if (direct && movement.NeedInstance != null) return "InstanceTravelUnavailable";
+
+            Map map = SEnvir.GetMap(info);
+            if (map?.Cells == null) return "MapUnavailable";
+
+            Cell staging = null;
+            bool adjacentDestination = false;
+            if (npc != null)
+            {
+                NPCObject live = map.NPCs.FirstOrDefault(x => x.NPCInfo == npc && x.Spawned && !x.Dead && x.CurrentMap == map);
+                if (live == null) return "NpcNotSpawned";
+                if (map.GetCell(live.CurrentLocation) == null) return "InvalidTargetTerrain";
+                staging = NearbyStaging(map, live.CurrentLocation, player);
+            }
+            else
+            {
+                // Entrances must be registered trigger cells. Direct staging only considers
+                // walkable configured destination points, never a client-supplied tile.
+                IEnumerable<Point> anchors = direct ? Points(region, map) : region.PointRegion ?? Array.Empty<Point>();
+                bool hasValidAnchor = false;
+                foreach (Point anchor in anchors)
+                {
+                    Cell cell = map.GetCell(anchor);
+                    if (cell == null || (!direct && cell.Movements?.Contains(movement) != true)) continue;
+                    hasValidAnchor = true;
+
+                    if (!direct)
+                    {
+                        staging = NearbyStaging(map, anchor, player);
+                        if (staging != null) break;
+                    }
+                    else if (IsStagingCell(cell, player))
+                    {
+                        staging = cell;
+                        adjacentDestination = false;
+                        break;
+                    }
+                    else if (staging == null && IsTrigger(cell))
+                    {
+                        staging = NearbyStaging(map, anchor, player);
+                        adjacentDestination = staging != null;
+                    }
+                }
+                if (!hasValidAnchor) return "InvalidTargetTerrain";
+            }
+
+            if (staging == null) return "NoSafeStagingCell";
+            if (!player.Teleport(map, staging.Location)) return "PositioningRejected";
+            if (player.CurrentCell != staging || player.CurrentMap != map || player.CurrentLocation != staging.Location)
+                return "PositioningChanged";
+
+            location = player.CurrentLocation;
+            success = true;
+            return adjacentDestination ? "DestinationStagedAdjacent" : string.Empty;
+        }
+
+        private static Cell NearbyStaging(Map map, Point anchor, PlayerObject player)
+        {
+            for (MirDirection direction = MirDirection.Up; direction <= MirDirection.UpLeft; direction++)
+            {
+                Cell cell = map.GetCell(Functions.Move(anchor, direction));
+                if (IsStagingCell(cell, player)) return cell;
+            }
+            return null;
+        }
+
+        private static bool IsTrigger(Cell cell) => cell.Movements != null || cell.QuestTasks?.Count > 0;
+
+        private static bool IsStagingCell(Cell cell, PlayerObject player) => cell != null && !IsTrigger(cell) &&
+            cell.Objects?.Any(x => x != player && (x.Blocking || x.Race == ObjectType.Spell)) != true;
 
         internal static void PopulateMap(GmInspectResult result)
         {

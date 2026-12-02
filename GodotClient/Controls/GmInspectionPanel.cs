@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
+using Library.Network;
 
 namespace ZirconClient.Controls;
 
@@ -9,7 +11,16 @@ public sealed record GmInspectionRow(string Title, string Detail, int Id);
 /// <summary>Local inspection UI. The parent owns visibility and handles the requested actions.</summary>
 public sealed partial class GmInspectionPanel : Control
 {
-    private static readonly string[] Tabs = { "地图", "传送点", "NPC" };
+    private static readonly string[] Tabs = { "地图", "传送点", "NPC", "记录" };
+    private static readonly string[] Filters = { "全部", "当前", "附近", "收藏", "最近" };
+    private readonly OptionButton _filters;
+    private readonly Button _favorite;
+    private IReadOnlyList<int> _nearby = [], _favorites = [], _recent = [];
+    private int _currentMap = -1, _filter;
+    public int CurrentTab => _tab;
+    public int SelectedId => HasSelection ? _visibleRows[_index].Id : -1;
+    public bool TravelEnabled { get; set; }
+    public event Action<int> MapFavoritesRequested;
     private readonly bool _handheld;
     private readonly PanelContainer _panel;
     private readonly Label _summary;
@@ -17,21 +28,24 @@ public sealed partial class GmInspectionPanel : Control
     private readonly ItemList _list;
     private readonly RichTextLabel _detail;
     private readonly Button _travel;
+    private readonly Button _direct;
+    private readonly Button _record;
     private readonly Button[] _tabs = new Button[Tabs.Length];
     private readonly int?[] _selectionByTab = new int?[Tabs.Length];
     private readonly List<GmInspectionRow> _visibleRows = new();
-    private IReadOnlyList<GmInspectionRow>[] _rows = { Array.Empty<GmInspectionRow>(), Array.Empty<GmInspectionRow>(), Array.Empty<GmInspectionRow>() };
+    private IReadOnlyList<GmInspectionRow>[] _rows = [[], [], [], []];
     private int _tab;
     private int _index = -1;
     private Control _handheldFocus;
-    private Action<int> _travelRequested;
+    private Action<GmInspectTravelKind, int> _travelRequested;
 
     public event Action<int> MapSelected;
-    public event Action<int> TravelRequested
+    public event Action<GmInspectTravelKind, int> TravelRequested
     {
         add { _travelRequested += value; UpdateTravelButton(); }
         remove { _travelRequested -= value; UpdateTravelButton(); }
     }
+    public event Action<string, int> RecordRequested;
     public event Action CloseRequested;
 
     public GmInspectionPanel(bool handheld)
@@ -65,7 +79,7 @@ public sealed partial class GmInspectionPanel : Control
             header.AddChild(close);
         }
 
-        _summary = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, MaxLinesVisible = 2 };
+        _summary = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, MaxLinesVisible = 3 };
         _summary.AddThemeColorOverride("font_color", new Color("c6ccd3"));
         layout.AddChild(_summary);
 
@@ -84,11 +98,18 @@ public sealed partial class GmInspectionPanel : Control
             _tabs[i] = button;
         }
 
+        var filtersBar = new HBoxContainer();
+        layout.AddChild(filtersBar);
+        _filters = new OptionButton { FocusMode = handheld ? FocusModeEnum.None : FocusModeEnum.All };
+        foreach (string filter in Filters) _filters.AddItem(filter);
+        _filters.ItemSelected += index => SetFilter((int)index);
+        filtersBar.AddChild(_filters);
         if (!handheld)
         {
             _search = new LineEdit { PlaceholderText = "按名称、编号或详情筛选当前页", ClearButtonEnabled = true };
             _search.TextChanged += _ => RefreshRows();
-            layout.AddChild(_search);
+            _search.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            filtersBar.AddChild(_search);
         }
 
         var body = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
@@ -113,21 +134,32 @@ public sealed partial class GmInspectionPanel : Control
         layout.AddChild(footer);
         var hint = new Label
         {
-            Text = handheld ? "L1/R1 切页 · ↑↓ 选择/滚动 · ←→ 焦点 · A 查看 · B 关闭"
+            Text = handheld ? "L1/R1 切页 · L2/R2 筛选 · A 确认 · B 关闭"
                 : "选择地图只查看，不传送 · Esc / Ctrl+Shift+F8 关闭",
             SizeFlagsHorizontal = SizeFlags.ExpandFill, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis
         };
         hint.AddThemeFontSizeOverride("font_size", 13);
         hint.AddThemeColorOverride("font_color", new Color("c6ccd3"));
         footer.AddChild(hint);
-        _travel = new Button { Text = "Teleport to map", CustomMinimumSize = new Vector2(138, 32) };
-        _travel.Pressed += RequestTravel;
-        footer.AddChild(_travel);
+        var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
+        layout.AddChild(actions);
+        _travel = new Button { Text = "到入口旁" };
+        _travel.Pressed += () => RequestTravel(_tab == 2 ? GmInspectTravelKind.NpcNearby : GmInspectTravelKind.PortalEntrance);
+        actions.AddChild(_travel);
+        _direct = new Button { Text = "直达目的地", TooltipText = "只布置场景，不计为踩门通过。" };
+        _direct.Pressed += () => RequestTravel(GmInspectTravelKind.Destination);
+        actions.AddChild(_direct);
+        _record = new Button { Text = "记录检查" };
+        _record.Pressed += () => { if (HasSelection && _tab is 1 or 2) RecordRequested?.Invoke(Tabs[_tab], SelectedId); };
+        actions.AddChild(_record);
+        _favorite = new Button { Text = "切换收藏" };
+        _favorite.Pressed += () => { if (_tab == 0 && HasSelection) MapFavoritesRequested?.Invoke(SelectedId); };
+        actions.AddChild(_favorite);
 
         _handheldFocus = _list;
         if (handheld)
         {
-            foreach (Control target in new Control[] { _list, _detail, _travel })
+            foreach (Control target in new Control[] { _list, _detail, _travel, _direct, _record, _favorite })
                 target.FocusEntered += () => _handheldFocus = target;
         }
         VisibilityChanged += () =>
@@ -151,12 +183,36 @@ public sealed partial class GmInspectionPanel : Control
 
     public override void _ExitTree() => GetViewport().SizeChanged -= FitPanel;
 
-    public void Present(string summary, IReadOnlyList<GmInspectionRow> maps, IReadOnlyList<GmInspectionRow> portals, IReadOnlyList<GmInspectionRow> npcs)
+    public void Present(string summary, IReadOnlyList<GmInspectionRow> maps, IReadOnlyList<GmInspectionRow> portals, IReadOnlyList<GmInspectionRow> npcs, IReadOnlyList<GmInspectionRow> records = null)
     {
         _summary.Text = summary ?? string.Empty;
         _summary.TooltipText = _summary.Text;
         _summary.Visible = _summary.Text.Length > 0;
-        _rows = new[] { maps, portals, npcs };
+        _rows = new[] { maps, portals, npcs, records ?? [] };
+        RefreshRows();
+    }
+
+    public void SetMapFilters(IReadOnlyList<int> nearby, IReadOnlyList<int> favorites, IReadOnlyList<int> recent, int current)
+    {
+        _nearby = nearby;
+        _favorites = favorites;
+        _recent = recent;
+        _currentMap = current;
+    }
+
+    public void RestoreBookmark(int tab, int id)
+    {
+        tab = Math.Clamp(tab, 0, Tabs.Length - 1);
+        _selectionByTab[tab] = id >= 0 ? id : null;
+        _filter = 0;
+        _filters.Select(0);
+        SelectTab(tab);
+    }
+
+    private void SetFilter(int filter)
+    {
+        _filter = filter;
+        _filters.Select(filter);
         RefreshRows();
     }
 
@@ -164,7 +220,7 @@ public sealed partial class GmInspectionPanel : Control
     {
         if (!IsVisibleInTree()) return false;
         var code = key.Keycode != Key.None ? key.Keycode : key.PhysicalKeycode;
-        if (code == Key.Escape || (!_handheld && code == Key.F8 && key.CtrlPressed && key.ShiftPressed && !key.AltPressed && !key.MetaPressed))
+        if (code == Key.Escape || (_handheld && code is Key.F11 or Key.Menu) || (!_handheld && code == Key.F8 && key.CtrlPressed && key.ShiftPressed && !key.AltPressed && !key.MetaPressed))
         {
             if (key.Pressed && !key.Echo) CloseRequested?.Invoke();
             return true;
@@ -173,6 +229,11 @@ public sealed partial class GmInspectionPanel : Control
 
         switch (code)
         {
+            case Key.Key1:
+            case Key.Key2:
+                if (_tab == 0 && key.Pressed && !key.Echo)
+                    SetFilter((_filter + (code == Key.Key1 ? Filters.Length - 1 : 1)) % Filters.Length);
+                return true;
             case Key.Q:
             case Key.E:
                 if (key.Pressed && !key.Echo)
@@ -191,16 +252,16 @@ public sealed partial class GmInspectionPanel : Control
             case Key.Right:
                 if (key.Pressed && !key.Echo)
                 {
-                    if (code == Key.Left) (_handheldFocus == _travel ? (Control)_detail : _list).GrabFocus();
-                    else if (_handheldFocus == _list) _detail.GrabFocus();
-                    else if (_handheldFocus == _detail && CanTravel) _travel.GrabFocus();
+                    var focus = new List<Control> { _list, _detail };
+                    focus.AddRange(new[] { _travel, _direct, _record, _favorite }.Where(b => b.Visible && !b.Disabled));
+                    focus[Math.Clamp(focus.IndexOf(_handheldFocus) + (code == Key.Left ? -1 : 1), 0, focus.Count - 1)].GrabFocus();
                 }
                 return true;
             case Key.Enter:
             case Key.KpEnter:
                 if (key.Pressed && !key.Echo)
                 {
-                    if (_handheldFocus == _travel) RequestTravel();
+                    if (_handheldFocus is Button button && button.Visible && !button.Disabled) button.EmitSignal(Button.SignalName.Pressed);
                     else if (_handheldFocus == _list && _index >= 0)
                     {
                         if (_tab == 0) BrowseMap();
@@ -213,17 +274,17 @@ public sealed partial class GmInspectionPanel : Control
         }
     }
 
-    private bool HasMapSelection => _tab == 0 && _index >= 0;
-    private bool CanTravel => _travelRequested != null && HasMapSelection;
+    private bool HasSelection => _index >= 0;
+    private bool CanTravel => TravelEnabled && _travelRequested != null && HasSelection && _tab is 1 or 2;
 
     private void BrowseMap()
     {
-        if (HasMapSelection) MapSelected?.Invoke(_visibleRows[_index].Id);
+        if (_tab == 0 && HasSelection) MapSelected?.Invoke(_visibleRows[_index].Id);
     }
 
-    private void RequestTravel()
+    private void RequestTravel(GmInspectTravelKind kind)
     {
-        if (CanTravel) _travelRequested?.Invoke(_visibleRows[_index].Id);
+        if (CanTravel) _travelRequested?.Invoke(kind, _visibleRows[_index].Id);
     }
 
     private void FitPanel()
@@ -238,7 +299,9 @@ public sealed partial class GmInspectionPanel : Control
 
     private void SelectTab(int tab)
     {
+        if (_tab != tab && _search != null) _search.Text = "";
         _tab = tab;
+        _filters.Visible = tab == 0;
         for (int i = 0; i < _tabs.Length; i++) _tabs[i].SetPressedNoSignal(i == tab);
         if (_handheld) _handheldFocus = _list;
         RefreshRows();
@@ -252,7 +315,17 @@ public sealed partial class GmInspectionPanel : Control
         _list.Clear();
         _visibleRows.Clear();
         int index = -1;
-        foreach (var row in _rows[_tab])
+        IEnumerable<GmInspectionRow> rows = _rows[_tab];
+        if (_tab == 0)
+            rows = _filter switch
+            {
+                1 => rows.Where(r => r.Id == _currentMap),
+                2 => rows.Where(r => _nearby.Contains(r.Id)),
+                3 => rows.Where(r => _favorites.Contains(r.Id)),
+                4 => _recent.Join(rows, id => id, row => row.Id, (_, row) => row),
+                _ => rows
+            };
+        foreach (var row in rows)
         {
             if (query.Length > 0 && !(row.Title?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)
                 && !(row.Detail?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)
@@ -265,13 +338,12 @@ public sealed partial class GmInspectionPanel : Control
         _index = _visibleRows.Count == 0 ? -1 : Math.Max(0, index);
         if (_index >= 0)
         {
-            if (query.Length == 0) _selectionByTab[_tab] = _visibleRows[_index].Id;
             _list.Select(_index);
             _list.EnsureCurrentIsVisible();
         }
         UpdateDetail();
         // Don't leave the teleport button focused if the selected destination changed on refresh.
-        if (_handheldFocus == _travel && CanTravel && previous?.Id != _visibleRows[_index].Id) _handheldFocus = _list;
+        if (_handheldFocus is Button && previous?.Id != SelectedId) _handheldFocus = _list;
         if (_handheld && IsVisibleInTree()) RestoreHandheldFocus();
     }
 
@@ -309,9 +381,16 @@ public sealed partial class GmInspectionPanel : Control
 
     private void UpdateTravelButton()
     {
-        _travel.Visible = _tab == 0 && _travelRequested != null;
+        _travel.Text = _tab == 2 ? "到 NPC 附近" : "到入口旁";
+        _travel.Visible = _tab is 1 or 2;
         _travel.Disabled = !CanTravel;
-        if (_handheldFocus == _travel && !CanTravel)
+        _direct.Visible = _tab == 1;
+        _direct.Disabled = !CanTravel;
+        _record.Visible = _tab is 1 or 2;
+        _record.Disabled = !HasSelection;
+        _favorite.Visible = _tab == 0;
+        _favorite.Disabled = !HasSelection;
+        if (_handheldFocus is Button b && (!b.Visible || b.Disabled))
         {
             _handheldFocus = _list;
             if (IsVisibleInTree()) RestoreHandheldFocus();

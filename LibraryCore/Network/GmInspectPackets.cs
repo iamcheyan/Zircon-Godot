@@ -8,6 +8,10 @@ namespace Library.Network
         // Sent in the legacy SelectLanguage packet after StartGame. Old servers ignore it.
         public const string Probe = "ZIRCON_GM_INSPECT_V1";
         public const int ProbeMapIndex = -1;
+
+        // Independent opt-in to travel results and portal-crossing notifications. Both probes reply with V1.
+        public const string TravelProbe = "ZIRCON_GM_INSPECT_TRAVEL_V1";
+        public const int TravelProbeMapIndex = -2;
     }
 
     public sealed class GmInspectPort
@@ -55,7 +59,7 @@ namespace Library.Network.ClientPackets
 {
     public sealed class GmInspectRequest : Packet
     {
-        // DB index (not the local list position); -1 is reserved for the capability response.
+        // DB index (not the local list position); negative indices are reserved for capability responses.
         public int MapIndex { get; set; }
     }
 }

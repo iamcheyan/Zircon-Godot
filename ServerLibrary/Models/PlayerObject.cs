@@ -382,7 +382,7 @@ namespace Server.Models
                     return;
                 case ActionType.Move:
                     PacketWaiting = false;
-                    Move((MirDirection)action.Data[0], (int)action.Data[1]);
+                    Move((MirDirection)action.Data[0], (int)action.Data[1], (bool)action.Data[2]);
                     return;
                 case ActionType.Magic:
                     PacketWaiting = false;
@@ -14766,13 +14766,16 @@ namespace Server.Models
         private bool _isTaming;
         private MonsterObject _tamingTarget;
 
-        public void Move(MirDirection direction, int distance)
+        public void Move(MirDirection direction, int distance) => Move(direction, distance, clientMove: false);
+
+        internal void Move(MirDirection direction, int distance, bool clientMove)
         {
             if (SEnvir.Now < ActionTime || SEnvir.Now < MoveTime)
             {
                 if (!PacketWaiting)
                 {
-                    ActionList.Add(new DelayedAction(ActionTime, ActionType.Move, direction, distance));
+                    // Carry the packet origin into the deferred move, not a connection-wide flag.
+                    ActionList.Add(new DelayedAction(ActionTime, ActionType.Move, direction, distance, clientMove));
                     PacketWaiting = true;
                 }
                 else
@@ -14858,9 +14861,11 @@ namespace Server.Models
             MoveTime = SEnvir.Now + Globals.MoveTime;
 
             Map previousMap = CurrentMap;
+            Cell previousCell = CurrentCell;
 
             PreventSpellCheck = true;
-            CurrentCell = cell.GetMovement(this);
+            Cell landing = cell.GetMovement(this, out MovementInfo crossed);
+            CurrentCell = landing;
             PreventSpellCheck = false;
 
             UpdateBindPoint(traversedSafeZone);
@@ -14886,6 +14891,9 @@ namespace Server.Models
                 MapChanged = previousMap != CurrentMap,
             });
             CheckSpellObjects();
+
+            if (clientMove && previousCell != landing)
+                cell.NotifyGmInspectPortalCrossed(this, crossed, landing);
         }
 
         private bool CanBindToSafeZone(SafeZoneInfo safeZone)

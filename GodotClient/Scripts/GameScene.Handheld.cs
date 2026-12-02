@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using Library;
 using ZirconClient.Controls;
+using ZirconClient.HandheldActions;
 using Point = System.Drawing.Point;
 
 namespace ZirconClient.Scripts;
@@ -11,6 +12,7 @@ namespace ZirconClient.Scripts;
 public partial class GameScene
 {
     private const double HandheldLongPressMs = 600;
+    private const double HandheldBLongPressMs = 350;
     private bool _handheldMoveStarted;
     private double _nextMoveSkipTraceMs;
     private bool _handheldStickMoving;
@@ -19,7 +21,10 @@ public partial class GameScene
     private MirDirection _handheldMoveDirection;
     private double _handheldSelectDownMs = -1;
     private bool _handheldSelectLong;
-    private bool _handheldTargetLocked;
+    public bool _handheldTargetLocked;
+    private bool _handheldGroundItemMode;
+    private double _handheldBDownMs = -1;
+    private bool _handheldBLong;
     private double _nextFocusScanMs;
     private double _nextHandheldTraceMs;
     private readonly bool _handheldTrace = System.Environment.GetEnvironmentVariable("ZIRCON_HANDHELD_TRACE") == "1";
@@ -117,6 +122,19 @@ public partial class GameScene
         }
         if (JournalOpen) { ProcessJournal(now); return; }
         ValidateHandheldFocus();
+        if (_handheldBDownMs >= 0 && HandheldActionOwnsWorld)
+        {
+            if (!ClientSettings.ShowGroundItemNames)
+            {
+                ClientSettings.ShowGroundItemNames = true;
+                RefreshGroundItemLabels(forceRedraw: true);
+            }
+            if (!_handheldBLong && now - _handheldBDownMs >= HandheldBLongPressMs)
+            {
+                _handheldBLong = true;
+                EnterHandheldGroundItemMode();
+            }
+        }
         if (_handheldSelectDownMs >= 0 && !_handheldSelectLong
             && now - _handheldSelectDownMs >= HandheldLongPressMs)
         {
@@ -209,7 +227,18 @@ public partial class GameScene
     {
         var focus = _handheldFocusObject;
         if (focus != null && (!IsHandheldFocusCandidate(focus) || !_objects.ContainsKey(focus.ObjectID)))
+        {
             ClearHandheldFocus();
+            if (_handheldGroundItemMode)
+            {
+                var nextItem = GetNearbyGroundItems().FirstOrDefault();
+                if (nextItem != null)
+                {
+                    SetHandheldFocus(nextItem);
+                    _handheldHud?.ShowToast($"下一件物品: {nextItem.DisplayName ?? "物品"} ([A] 拾取)");
+                }
+            }
+        }
     }
 
     private void ClearHandheldFocus()
@@ -241,6 +270,35 @@ public partial class GameScene
         if (now < _nextFocusScanMs) return;
         _nextFocusScanMs = now + 250;
         Vector2 direction = axis.Normalized();
+
+        if (_handheldGroundItemMode)
+        {
+            var groundItems = GetNearbyGroundItems();
+            if (groundItems.Count > 0)
+            {
+                var bestItem = groundItems
+                    .Select(ob => (Object: ob, Delta: new Vector2(ob.CellX - _playerLocation.X, ob.CellY - _playerLocation.Y)))
+                    .Where(x => x.Delta.Length() > 0 && x.Delta.Normalized().Dot(direction) > 0.15f)
+                    .OrderByDescending(x => x.Delta.Normalized().Dot(direction) * 3 - x.Delta.Length() / 24)
+                    .Select(x => x.Object).FirstOrDefault();
+
+                if (bestItem != null && bestItem != _handheldFocusObject)
+                {
+                    SetHandheldFocus(bestItem);
+                    _handheldHud?.ShowToast($"掉落物: {bestItem.DisplayName ?? "物品"} ([A] 拾取)");
+                    return;
+                }
+                else if (groundItems.Count > 1)
+                {
+                    int idx = groundItems.IndexOf(_handheldFocusObject);
+                    int nextIdx = (idx + 1) % groundItems.Count;
+                    SetHandheldFocus(groundItems[nextIdx]);
+                    _handheldHud?.ShowToast($"掉落物: {groundItems[nextIdx].DisplayName ?? "物品"} ([A] 拾取)");
+                    return;
+                }
+            }
+        }
+
         var best = _objects.Values.Where(IsHandheldFocusCandidate)
             .Select(ob => (Object: ob, Delta: new Vector2(ob.CellX - _playerLocation.X, ob.CellY - _playerLocation.Y)))
             .Where(x => x.Delta.Length() > 0 && x.Delta.Normalized().Dot(direction) > 0.35f)
@@ -264,14 +322,29 @@ public partial class GameScene
 
     private void CycleHandheldTarget(int delta)
     {
-        var candidates = _objects.Values.Where(IsHandheldFocusCandidate)
+        var candidates = _objects.Values.Where(IsHandheldFocusCandidate);
+        if (_handheldGroundItemMode)
+        {
+            var itemCandidates = candidates.Where(ob => ob.Type == ObjectRenderer.Kind.Item)
+                .OrderBy(ob => Functions.Distance(_playerLocation, new Point(ob.CellX, ob.CellY)))
+                .ThenBy(ob => ob.ObjectID).ToList();
+            if (itemCandidates.Count > 0)
+            {
+                int cur = itemCandidates.IndexOf(_handheldFocusObject);
+                int nxt = cur < 0 ? 0 : (cur + delta + itemCandidates.Count) % itemCandidates.Count;
+                SetHandheldFocus(itemCandidates[nxt]);
+                _handheldHud?.ShowToast($"掉落物: {itemCandidates[nxt].DisplayName ?? "物品"} ([A] 拾取)");
+                return;
+            }
+        }
+        var list = candidates
             .OrderBy(ob => Functions.Distance(_playerLocation, new Point(ob.CellX, ob.CellY)))
             .ThenBy(ob => ob.ObjectID).ToList();
-        if (candidates.Count == 0) { ClearHandheldFocus(); return; }
-        int current = candidates.IndexOf(_handheldFocusObject);
-        int next = current < 0 ? (delta > 0 ? 0 : candidates.Count - 1)
-            : (current + delta + candidates.Count) % candidates.Count;
-        SetHandheldFocus(candidates[next]);
+        if (list.Count == 0) { ClearHandheldFocus(); return; }
+        int current = list.IndexOf(_handheldFocusObject);
+        int next = current < 0 ? (delta > 0 ? 0 : list.Count - 1)
+            : (current + delta + list.Count) % list.Count;
+        SetHandheldFocus(list[next]);
     }
 
     private void ToggleHandheldTargetLock()
@@ -294,6 +367,81 @@ public partial class GameScene
         _handheldHud?.ShowToast("自动跑步：开（B 停止）");
     }
 
+    private void HandleHandheldBKey(InputEventKey key, double now)
+    {
+        if (key.Pressed)
+        {
+            if (key.Echo) return;
+            _handheldBDownMs = now;
+            _handheldBLong = false;
+        }
+        else
+        {
+            bool wasLong = _handheldBLong;
+            _handheldBDownMs = -1;
+            _handheldBLong = false;
+
+            if (wasLong)
+            {
+                // 长按松手：保持地面物品检视模式开启，方便玩家按 A 拾取或右摇杆选物
+                return;
+            }
+
+            // 短按松手：
+            if (_handheldGroundItemMode)
+            {
+                // 处于地面物品检视模式时，短按 B 键退出检视并隐藏物品
+                ExitHandheldGroundItemMode();
+            }
+            else
+            {
+                // 正常短按 B：取消世界输入/清除当前目标与锁定
+                CancelHandheldWorldInput();
+            }
+        }
+    }
+
+    private void EnterHandheldGroundItemMode()
+    {
+        if (!HandheldActionOwnsWorld) return;
+        _handheldGroundItemMode = true;
+        ClientSettings.ShowGroundItemNames = true;
+        RefreshGroundItemLabels(forceRedraw: true);
+
+        var items = GetNearbyGroundItems();
+        if (items.Count > 0)
+        {
+            SetHandheldFocus(items[0]);
+            _handheldHud?.ShowToast($"地面物品: {items[0].DisplayName ?? "物品"} ([A] 拾取, 右摇杆换物)");
+        }
+        else
+        {
+            _handheldHud?.ShowToast("地面掉落物：已显示（附近暂无物品）");
+        }
+    }
+
+    private void ExitHandheldGroundItemMode()
+    {
+        _handheldGroundItemMode = false;
+        ClientSettings.ShowGroundItemNames = false;
+        RefreshGroundItemLabels(forceRedraw: true);
+        if (_handheldFocusObject?.Type == ObjectRenderer.Kind.Item)
+        {
+            ClearHandheldFocus();
+        }
+        _handheldHud?.ShowToast("掉落物已隐藏");
+    }
+
+    private List<ObjectRenderer> GetNearbyGroundItems()
+    {
+        return _objects.Values
+            .Where(IsHandheldFocusCandidate)
+            .Where(x => x.Type == ObjectRenderer.Kind.Item)
+            .OrderBy(x => Functions.Distance(_playerLocation, new Point(x.CellX, x.CellY)))
+            .ThenBy(x => x.ObjectID)
+            .ToList();
+    }
+
     // Releases and OS repeats are consumed here too, before desktop shortcuts.
     private bool HandleHandheldInputEvent(InputEvent @event)
     {
@@ -308,7 +456,7 @@ public partial class GameScene
         var button = HandheldButtonForKey(key.Keycode);
         // Track physical edges against the owner before routing. A release that
         // closes a menu still belongs to that menu and can only clear its gate.
-        if (button is { } mapped) TrackHandheldActionKey(key, mapped, now);
+        if (button is { } mapped && mapped != HandheldButton.B) TrackHandheldActionKey(key, mapped, now);
         if (!_handheldActionFocused) return IsHandheldSemanticKey(key.Keycode) || IsHandheldSystemKey(key.Keycode);
         try { return RouteHandheldInputKey(key, button.HasValue, now); }
         finally { SyncHandheldActionOwnership(Godot.Time.GetTicksMsec()); }
@@ -354,6 +502,11 @@ public partial class GameScene
             }
             // Native text/confirmation widgets retain their Enter action.
             return IsHandheldSemanticKey(key.Keycode) && key.Keycode is not (Key.Enter or Key.KpEnter);
+        }
+        if (key.Keycode == Key.Escape)
+        {
+            HandleHandheldBKey(key, now);
+            return true;
         }
         if (mapped)
         {
@@ -515,19 +668,61 @@ public partial class HandheldFocusReticle : Node2D
     public override void _Draw()
     {
         var target = _scene._handheldFocusObject;
-        if (target == null || !IsInstanceValid(target)) return;
-        Vector2 center = target.Position + new Vector2(0, -16);
-        Color gold = new(1, 0.84f, 0, 0.95f);
-        const float w = 24, h = 32, corner = 8;
+        if (target == null || !IsInstanceValid(target) || target.Dead || !target.Visible) return;
+
+        float centerX, centerY, w, h;
+        if (target.Type == ObjectRenderer.Kind.Item)
+        {
+            // 地面物品：位于地砖中心 (X+24, 脚底上方 16 像素)
+            centerX = target.Position.X + 24f;
+            centerY = target.Position.Y - 16f;
+            w = 16f;
+            h = 12f;
+        }
+        else
+        {
+            // 角色与怪物：水平中心严格锚定在地砖中轴线 (Cell 宽度 48 的一半 = 24)
+            centerX = target.Position.X + 24f;
+
+            // 垂直中心：稳定锚定在躯干中心 (脚底上方约 26 像素)
+            float bodyY = target.MonsterImage switch
+            {
+                MonsterImage.ChestnutTree => -36f,
+                MonsterImage.NewMob10 => -64f,
+                _ => 0f,
+            };
+            centerY = target.Position.Y - 26f + bodyY;
+
+            w = 22f;
+            h = 28f;
+        }
+
+        Vector2 center = new(centerX, centerY);
+        bool locked = _scene._handheldTargetLocked;
+        Color gold = locked ? new Color(1f, 0.45f, 0.2f, 0.98f) : new Color(1f, 0.84f, 0f, 0.95f);
+        Color shadow = new(0f, 0f, 0f, 0.85f);
+        float corner = Math.Min(8f, Math.Min(w, h) * 0.35f);
+
+        // 绘制 4 个定位角（先画阴影描边，再画金色高亮线，确保在亮沙地或暗草地均极清晰）
         for (int x = -1; x <= 1; x += 2)
             for (int y = -1; y <= 1; y += 2)
             {
                 var p = center + new Vector2(x * w, y * h);
-                DrawLine(p, p - new Vector2(x * corner, 0), gold, 2);
-                DrawLine(p, p - new Vector2(0, y * corner), gold, 2);
+                DrawLine(p, p - new Vector2(x * corner, 0), shadow, 3.5f);
+                DrawLine(p, p - new Vector2(0, y * corner), shadow, 3.5f);
+                DrawLine(p, p - new Vector2(x * corner, 0), gold, 2f);
+                DrawLine(p, p - new Vector2(0, y * corner), gold, 2f);
             }
+
+        if (locked)
+        {
+            DrawCircle(center, 2.5f, gold);
+            DrawLine(center - new Vector2(4, 0), center + new Vector2(4, 0), gold, 1.5f);
+            DrawLine(center - new Vector2(0, 4), center + new Vector2(0, 4), gold, 1.5f);
+        }
+
         string name = target.DisplayName ?? target.Name;
         if (!string.IsNullOrEmpty(name))
-            RenderPrimitives.DrawLabelWithBackground(this, name, center + new Vector2(0, h + 16), Colors.White, 9);
+            RenderPrimitives.DrawLabelWithBackground(this, (locked ? "⌖ " : "") + name, center + new Vector2(0, h + 14), Colors.White, 9);
     }
 }

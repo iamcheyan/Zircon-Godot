@@ -28,8 +28,10 @@ public partial class GameScene
                 rows.Add(JournalItemEntry(id, $"{label} · {item.Info.Local()}", $"×{GetHandheldBeltCount(slot)}"));
             else
             {
+                bool hasUnsupportedItem = Inventory.Concat(CompanionInventory).Any(candidate => MatchesHandheldBeltLink(link, candidate));
                 var info = link.LinkInfoIndex > 0 ? Globals.ItemInfoList?.Binding.FirstOrDefault(x => x.Index == link.LinkInfoIndex) : null;
-                rows.Add(new(id, $"{label} · {info?.Local() ?? "物品已耗尽"}", "没有可用物品；链接仍保留。", "×0"));
+                string detail = hasUnsupportedItem ? "腰带只支持药水和卷轴；可解除旧链接。" : "没有可用物品；链接仍保留。";
+                rows.Add(new(id, $"{label} · {info?.Local() ?? "物品已耗尽"}", detail, "×0"));
             }
         }
         rows.Add(new(JournalAutoPotionId, "自动喝药", "配置生命、魔法阈值和使用的药品。"));

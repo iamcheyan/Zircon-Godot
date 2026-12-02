@@ -375,6 +375,12 @@ public partial class GameScene
         _pendingMagicPacket = null;
         StopHandheldMovement();
         ClearHandheldFocus();
+        if (_handheldGroundItemMode)
+        {
+            _handheldGroundItemMode = false;
+            ClientSettings.ShowGroundItemNames = false;
+            RefreshGroundItemLabels(forceRedraw: true);
+        }
     }
 
     private void OnHandheldActionFocusLost()

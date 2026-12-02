@@ -32,6 +32,32 @@ afail() {
     exit 1
 }
 
+mode=${ZIRCON_DISPLAY_MODE:-auto}
+if [ "$mode" = auto ]; then
+    if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+        mode=wayland
+    elif [ -n "${DISPLAY:-}" ]; then
+        mode=x11
+    elif [ -w /dev/fb0 ]; then
+        mode=fbdev
+    else
+        mode=headless
+    fi
+fi
+
+# Ensure launcher is stopped so all display & CPU resources belong exclusively to game
+case "$mode" in
+    fbdev)
+        if pidof pocket-linux-kms >/dev/null 2>&1; then
+            say "stopping pocket-linux-kms to yield exclusive display to game"
+            killall -9 pocket-linux-kms 2>/dev/null || :
+            sleep 0.5
+        fi
+        ;;
+    headless|x11|wayland) ;;
+    *) afail "unsupported ZIRCON_DISPLAY_MODE=$mode (use auto, fbdev, headless, x11 or wayland)" ;;
+esac
+
 [ -x "$client_exe" ] || afail "client binary missing: $client_exe"
 [ -x "$server_dir/ServerCore" ] || afail "ServerCore apphost missing: $server_dir/ServerCore"
 [ -f "$server_dir/Server.ini" ] || afail "server config missing: $server_dir/Server.ini"
@@ -49,18 +75,28 @@ export ZIRCON_MAP_DATA="$client_root/Map"
 # The fbdev backend uses this to suppress synthetic mouse clicks/cursor motion;
 # the game client consumes the physical controls as semantic handheld actions.
 export ZIRCON_HANDHELD=1
+export ZIRCON_HANDHELD_TRACE=${ZIRCON_HANDHELD_TRACE:-1}
 
 # Tina Linux (glibc 2.33) ships no ICU. The client and the server both run the
 # globalization-invariant runtime, which is all these string tables need.
 export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
 
 # A writable HOME on the card gives Godot a persistent user:// (window/UI
-# settings) and a place MirSkin looks for the CJK font (NotoSansCJK*) that the
-# exported pck cannot carry because ClientData/Fonts is excluded from export.
+# settings) and a place MirSkin looks for fonts that the exported pck cannot carry.
 export HOME=${ZIRCON_HOME:-$app_root/home}
 mkdir -p "$HOME/.local/share/fonts" 2>/dev/null || :
 # The card is FAT32, so symlinks are unavailable: copy once and reuse.
 if [ -d "$app_root/Fonts" ]; then
+    # Prioritize 12px dot matrix font (Fusion Pixel) for crisp retro pixel rendering
+    if [ -d "$app_root/Fonts/third_party/fusion-pixel" ]; then
+        for font in "$app_root"/Fonts/third_party/fusion-pixel/*.otf; do
+            [ -f "$font" ] || continue
+            target="$HOME/.local/share/fonts/${font##*/}"
+            if [ ! -s "$target" ] || [ "$font" -nt "$target" ]; then
+                cp -f "$font" "$target" 2>/dev/null || :
+            fi
+        done
+    fi
     for font in "$app_root"/Fonts/NotoSansCJK*; do
         [ -f "$font" ] || continue
         target="$HOME/.local/share/fonts/${font##*/}"
@@ -69,6 +105,8 @@ if [ -d "$app_root/Fonts" ]; then
         fi
     done
 fi
+export ZIRCON_FONT_PATH="$HOME/.local/share/fonts/fusion-pixel-12px-proportional-zh_hans.otf"
+export ZIRCON_LATIN_FONT_PATH="$HOME/.local/share/fonts/fusion-pixel-12px-proportional-latin.otf"
 
 port_open() {
     if command -v nc >/dev/null 2>&1; then
@@ -80,11 +118,14 @@ port_open() {
 }
 
 server_pid=
+client_pid=
 start_server() {
-    # Clean up any leftover processes before starting fresh
-    killall -9 Mir2eiClient 2>/dev/null || :
-    killall -9 ServerCore 2>/dev/null || :
-    sleep 1
+    # Clean up any stale client or server session before starting
+    if pidof Mir2eiClient >/dev/null 2>&1 || pidof ServerCore >/dev/null 2>&1; then
+        say "cleaning up previous lingering Zircon session"
+        killall -9 Mir2eiClient ServerCore 2>/dev/null || :
+        sleep 1
+    fi
 
     say "starting ServerCore"
     (
@@ -106,35 +147,79 @@ start_server() {
     return 1
 }
 
+# Card-side helpers (screen idle + power key) must stay alive for the whole game
+# session. There is no systemd here and MainUI's loop is blocked inside this
+# script while a game runs, so keep a small watchdog while the client is up.
+touch /tmp/zircon-running 2>/dev/null || :
+
+helper_watchdog() {
+    ctl=/mnt/SDCARD/System/bin/baseosctl
+    [ -x "$ctl" ] || ctl=/usr/sbin/baseosctl
+    idle=/mnt/SDCARD/System/bin/baseos-screen-idle
+    hotkeys=/mnt/SDCARD/System/bin/baseos-hotkeys
+    while :; do
+        if [ -x "$idle" ] && ! pidof baseos-screen-idle >/dev/null 2>&1; then
+            rm -f /run/baseos-screen-idle.pid
+            BASEOS_TG5040_IDLE=1 "$idle" >>"$log_file" 2>&1 &
+        fi
+        if [ -x "$hotkeys" ] && ! pidof baseos-hotkeys >/dev/null 2>&1; then
+            rm -f /run/baseos-hotkeys.pid
+            power_dev=$([ -x "$ctl" ] && "$ctl" input power-key 2>/dev/null)
+            pad_dev=$([ -x "$ctl" ] && "$ctl" input gamepad 2>/dev/null)
+            panel=$([ -x "$ctl" ] && "$ctl" display brightness 2>/dev/null)
+            [ -n "$power_dev" ] && [ -n "$pad_dev" ] && \
+                "$hotkeys" --power-dev "$power_dev" --pad-dev "$pad_dev" \
+                    ${panel:+--panel "$panel"} --poweroff /bin/true >>"$log_file" 2>&1 &
+        fi
+        sleep 10
+    done
+}
+
 cleanup() {
     status=$?
-    trap - EXIT INT TERM
+    trap - EXIT
+    trap '' HUP INT TERM
     say "cleaning up ServerCore and Mir2eiClient"
-    if [ -n "$server_pid" ] && kill -0 "$server_pid" 2>/dev/null; then
-        say "stopping ServerCore pid=$server_pid"
-        kill "$server_pid" 2>/dev/null || :
-        wait "$server_pid" 2>/dev/null || :
+    rm -f /tmp/zircon-running 2>/dev/null || :
+    if [ -n "$client_pid" ]; then
+        if kill -0 "$client_pid" 2>/dev/null; then
+            say "stopping Mir2eiClient pid=$client_pid"
+            kill -TERM "$client_pid" 2>/dev/null || :
+        fi
+        wait "$client_pid" 2>/dev/null || :
     fi
-    killall -9 ServerCore 2>/dev/null || :
-    killall -9 Mir2eiClient 2>/dev/null || :
+    [ -n "${watchdog_pid:-}" ] && kill "$watchdog_pid" 2>/dev/null || :
+    if [ -n "$server_pid" ] && kill -0 "$server_pid" 2>/dev/null; then
+        say "stopping ServerCore pid=$server_pid (sending SIGINT for clean save)"
+        kill -INT "$server_pid" 2>/dev/null || :
+        waited=0
+        while kill -0 "$server_pid" 2>/dev/null && [ "$waited" -lt 3 ]; do
+            sleep 1
+            waited=$((waited + 1))
+        done
+        if kill -0 "$server_pid" 2>/dev/null; then
+            say "ServerCore did not exit within 3s, sending SIGKILL"
+            kill -9 "$server_pid" 2>/dev/null || :
+        fi
+    fi
+    # Blank the framebuffer so the frozen last game frame does not persist on screen while MainUI boots PocketShell
+    dd if=/dev/zero of=/dev/fb0 bs=1024 count=3600 2>/dev/null || :
+    killall -9 Mir2eiClient ServerCore 2>/dev/null || :
     exit "$status"
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# A profile-aware MainUI already owns the system helpers.
+if [ ! -x "${PJOS_BASEOSCTL:-/nonexistent}" ]; then
+    helper_watchdog &
+    watchdog_pid=$!
+fi
 
 start_server || say "continuing without the bundled server (client will try port $port)"
 
-mode=${ZIRCON_DISPLAY_MODE:-auto}
-if [ "$mode" = "auto" ]; then
-    if [ -n "${WAYLAND_DISPLAY:-}" ]; then
-        mode=wayland
-    elif [ -n "${DISPLAY:-}" ]; then
-        mode=x11
-    elif [ -w /dev/fb0 ]; then
-        mode=fbdev
-    else
-        mode=headless
-    fi
-fi
 say "display mode: $mode"
 
 case "$mode" in
@@ -147,11 +232,13 @@ case "$mode" in
     x11|wayland)
         set -- --display-driver "$mode" --rendering-method gl_compatibility --audio-driver ALSA --fullscreen
         ;;
-    *)
-        afail "unsupported ZIRCON_DISPLAY_MODE=$mode (use auto, fbdev, headless, x11 or wayland)"
-        ;;
 esac
 
 say "starting client $client_exe"
-"$client_exe" "$@" --     --server 127.0.0.1     --port "$port"     --auto-login     --user test@test.com     --pass test123     --char TestHero     --lang CHINESE
-say "client exited with $?"
+"$client_exe" "$@" --     --server 127.0.0.1     --port "$port"     --auto-login     --user test@test.com     --pass test123     --char TestHero     --lang CHINESE &
+client_pid=$!
+status=0
+wait "$client_pid" || status=$?
+client_pid=
+say "client exited with $status"
+exit "$status"

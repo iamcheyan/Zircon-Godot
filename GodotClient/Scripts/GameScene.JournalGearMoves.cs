@@ -42,7 +42,16 @@ public partial class GameScene
         if (item?.Info == null) return Array.Empty<JournalAction>();
         if (JournalSourceCell(equipped, slot, item) == null)
             return new[] { new JournalAction("物品已变化、已锁定或当前无法操作") };
-        if (!equipped && secondary) return JournalBeltChoices(slot, item);
+        if (!equipped && secondary)
+        {
+            var sec = new List<JournalAction>();
+            if (item.Info.ItemType is ItemType.Consumable or ItemType.Scroll or ItemType.Book)
+                sec.Add(new JournalAction("⚡ 绑定到掌机快捷位", Children: () => JournalHandheldItemSlotChoices(item)));
+            if (IsHandheldBeltItem(item))
+                sec.Add(new JournalAction("绑定到腰带", Children: () => JournalBeltChoices(slot, item)));
+            return sec;
+        }
+
         var actions = new List<JournalAction>();
         if (equipped)
         {
@@ -50,39 +59,56 @@ public partial class GameScene
                 (uint)c.Slot < (uint)Inventory.Length && Inventory[c.Slot] == null);
             if (empty == null) return new[] { new JournalAction("背包没有可用空格") };
             int dest = empty.Slot;
-            actions.Add(new JournalAction($"卸下至背包格 {dest + 1}", Children: () => new[] {
-                new JournalAction($"确认卸下：{item.Info.Local()}", () => {
-                    var source = JournalSourceCell(true, slot, item);
-                    var target = JournalFreeBagCell(dest);
-                    if (source == null || target == null || IsFishingActive || IsTamingActive ||
-                        source.Item.Flags.HasFlag(UserItemFlags.Marriage)) return "装备或目标格已变化，无法卸下。";
-                    source.MoveItem(target);
-                    return source.Locked ? "已请求卸下" : "无法卸下装备";
-                }) }));
+            actions.Add(new JournalAction("卸下", () =>
+            {
+                var source = JournalSourceCell(true, slot, item);
+                var target = JournalFreeBagCell(dest);
+                if (source == null || target == null || IsFishingActive || IsTamingActive ||
+                    source.Item.Flags.HasFlag(UserItemFlags.Marriage)) return "装备或目标格已变化，无法卸下。";
+                source.MoveItem(target);
+                return source.Locked ? "已请求卸下" : "无法卸下装备";
+            }));
             return actions;
         }
 
-        var choices = new List<JournalAction>();
+        var equipSlots = new List<(int Slot, ClientUserItem Current)>();
         foreach (var cell in EquipmentCells)
         {
             if (cell == null || !Functions.CorrectSlot(item.Info.ItemType, (EquipmentSlot)cell.Slot)) continue;
-            int dest = cell.Slot;
-            var old = cell.Item;
-            choices.Add(new JournalAction($"比较：{JournalSlotNames[dest]} · {old?.Info?.Local() ?? "空"}",
-                Children: () => {
-                    var rows = JournalComparisonRows(item, old);
-                    rows.Add(new JournalAction($"确认装备至{JournalSlotNames[dest]}", () => {
-                        var source = JournalSourceCell(false, slot, item);
-                        var target = EquipmentCells.ElementAtOrDefault(dest);
-                        if (source == null || !JournalReadyCell(target) || target.Slot != dest ||
-                            !JournalSameItem(target.Item, old) || !JournalSameItem(Equipment.ElementAtOrDefault(dest), old))
-                            return "物品或装备槽已变化，操作已取消。";
-                        return target.ToEquipment(source) ? "已请求装备" : "当前条件下无法装备";
-                    }));
-                    return rows;
-                }));
+            equipSlots.Add((cell.Slot, cell.Item));
         }
-        if (choices.Count > 0) actions.Add(new JournalAction("选择装备槽并比较", Children: () => choices));
+
+        JournalAction EquipInto(int dest, ClientUserItem old) => new(
+            $"{JournalSlotNames[dest]} · 当前 {old?.Info?.Local() ?? "空"}", () =>
+            {
+                var source = JournalSourceCell(false, slot, item);
+                var target = EquipmentCells.ElementAtOrDefault(dest);
+                if (source == null || !JournalReadyCell(target) || target.Slot != dest ||
+                    !JournalSameItem(target.Item, old) || !JournalSameItem(Equipment.ElementAtOrDefault(dest), old))
+                    return "物品或装备槽已变化，操作已取消。";
+                return target.ToEquipment(source) ? "已请求穿戴" : "当前条件下无法穿戴";
+            });
+
+        if (equipSlots.Count == 1)
+        {
+            var only = equipSlots[0];
+            var directEquip = EquipInto(only.Slot, only.Current);
+            actions.Add(directEquip with { Label = "穿戴" });
+        }
+        else if (equipSlots.Count > 1)
+            actions.Add(new JournalAction("穿戴", Children: () =>
+                equipSlots.Select(x => EquipInto(x.Slot, x.Current)).ToArray()));
+
+        if (equipSlots.Count == 1)
+        {
+            var only = equipSlots[0];
+            actions.Add(new JournalAction("对比", Children: () => JournalComparisonRows(item, only.Current)));
+        }
+        else if (equipSlots.Count > 1)
+            actions.Add(new JournalAction("对比", Children: () => equipSlots.Select(x =>
+                new JournalAction($"{JournalSlotNames[x.Slot]} · 当前 {x.Current?.Info?.Local() ?? "空"}",
+                    Children: () => JournalComparisonRows(item, x.Current))).ToArray()));
+
         if (item.Info.ItemType is ItemType.Consumable or ItemType.Scroll or ItemType.CompanionFood or ItemType.ItemPart or ItemType.Book or ItemType.System or ItemType.Bundle or ItemType.LootBox)
             actions.Add(new JournalAction("使用", () =>
             {
@@ -91,7 +117,10 @@ public partial class GameScene
                     return "物品状态已变化，无法使用。";
                 return source.UseItem() ? null : "当前条件下无法使用该物品。";
             }));
-        actions.Add(new JournalAction("绑定到腰带", Children: () => JournalBeltChoices(slot, item)));
+        if (item.Info.ItemType is ItemType.Consumable or ItemType.Scroll or ItemType.Book)
+            actions.Add(new JournalAction("⚡ 绑定到掌机快捷位", Children: () => JournalHandheldItemSlotChoices(item)));
+        if (IsHandheldBeltItem(item))
+            actions.Add(new JournalAction("绑定到腰带", Children: () => JournalBeltChoices(slot, item)));
         if (item.Info.CanDrop && !item.Flags.HasFlag(UserItemFlags.Locked))
         {
             long displayedCount = item.Count;
@@ -108,20 +137,24 @@ public partial class GameScene
 
     private static List<JournalAction> JournalComparisonRows(ClientUserItem candidate, ClientUserItem current)
     {
-        var rows = new List<JournalAction> { new($"当前：{current?.Info?.Local() ?? "空"}"), new($"候选：{candidate.Info.Local()}") };
+        var rows = new List<JournalAction> {
+            new($"当前：{current?.Info?.Local() ?? "空"}", Information: true),
+            new($"候选：{candidate.Info.Local()}", Information: true)
+        };
         foreach (Stat stat in Enum.GetValues<Stat>())
         {
             int before = (current?.Info?.Stats?[stat] ?? 0) + (current?.AddedStats?[stat] ?? 0);
             int after = (candidate.Info.Stats?[stat] ?? 0) + (candidate.AddedStats?[stat] ?? 0);
-            if (before != after) rows.Add(new JournalAction($"{stat}: {before} → {after} ({after-before:+#;-#;0})"));
+            if (before != after) rows.Add(new JournalAction($"{stat}: {before} → {after} ({after-before:+#;-#;0})", Information: true));
         }
-        if (rows.Count == 2) rows.Add(new JournalAction("单件属性无差异"));
-        rows.Add(new JournalAction("仅比较单件属性，不含套装效果"));
+        if (rows.Count == 2) rows.Add(new JournalAction("单件属性无差异", Information: true));
+        rows.Add(new JournalAction("仅比较单件属性，不含套装效果", Information: true));
         return rows;
     }
 
     private IReadOnlyList<JournalAction> JournalBeltChoices(int sourceSlot, ClientUserItem item)
     {
+        if (!IsHandheldBeltItem(item)) return Array.Empty<JournalAction>();
         var rows = new List<JournalAction>(BeltLinks.Length);
         foreach (var link in BeltLinks)
         {

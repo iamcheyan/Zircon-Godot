@@ -161,18 +161,32 @@ public sealed partial class NPCTextControl : DXControl
     {
         var font = MirSkin.GetFont();
         if (font == null) return;
-        foreach (var glyph in _glyphs)
+        float canvasScale = GetGlobalTransformWithCanvas().X.Length();
+        if (canvasScale < 0.01f) canvasScale = 1f;
+
+        DrawSetTransform(Vector2.Zero, 0f, Vector2.One / canvasScale);
+        try
         {
-            Color colour = glyph.ButtonId >= 0 && glyph.ButtonId == _hoveredButton
-                ? Colors.Red
-                : glyph.Colour;
-            DrawString(font, glyph.Position, glyph.Text, HorizontalAlignment.Left, -1, glyph.FontSize, colour);
-            if (glyph.ButtonId >= 0)
+            foreach (var glyph in _glyphs)
             {
-                // 原版 FState.pas:6960 下划线对齐
-                float y = glyph.Position.Y + 2;
-                DrawLine(new Vector2(glyph.HitBox.Position.X, y), new Vector2(glyph.HitBox.Position.X + glyph.HitBox.Size.X, y), colour, 1.0f);
+                Color colour = glyph.ButtonId >= 0 && glyph.ButtonId == _hoveredButton
+                    ? Colors.Red
+                    : glyph.Colour;
+                Vector2 linePos = new(Mathf.Round(glyph.Position.X * canvasScale), Mathf.Round(glyph.Position.Y * canvasScale));
+                int drawSize = MirSkin.PhysicalSize(glyph.FontSize);
+                DrawString(font, linePos, glyph.Text, HorizontalAlignment.Left, -1, drawSize, colour);
+                if (glyph.ButtonId >= 0)
+                {
+                    // 原版 FState.pas:6960 下划线对齐
+                    float y = Mathf.Round((glyph.Position.Y + 2) * canvasScale);
+                    DrawLine(new Vector2(Mathf.Round(glyph.HitBox.Position.X * canvasScale), y),
+                             new Vector2(Mathf.Round((glyph.HitBox.Position.X + glyph.HitBox.Size.X) * canvasScale), y), colour, 1.0f);
+                }
             }
+        }
+        finally
+        {
+            DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
         }
     }
 

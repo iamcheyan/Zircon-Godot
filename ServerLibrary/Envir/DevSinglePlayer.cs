@@ -111,10 +111,82 @@ public static class DevSinglePlayer
         if (gold != null && gold.Amount < 100_000_000) gold.Amount = 100_000_000;
 
         player.RefreshWeight();
+        // 旧存档可能在负重校验加上之前就把背包塞过上限。超重只能走路。
+        // 不删物品：把最重、且没有绑在腰带上的背包物品移进仓库，直到可以跑步。
+        MoveOverflowToStorage(player);
         SEnvir.Log($"[SingleDev] 补齐完成: {player.Name}, 等级 {player.Level}, " +
             $"新增物品 {given} 件, 负重暂缓 {deferred} 件, 新增技能 {learned} 个, " +
             $"物品合计 {player.Character.Items.Count}, 技能合计 {player.Character.Magics.Count}");
         EnsureVisibleExperience(player);
+    }
+
+    /// <summary>
+    /// 原版跑步条件是背包和穿戴负重都不超过上限。单机测试号历史上会带上
+    /// 一整套装备，登录后永久跑不起来。这里只搬背包里最重的可移动物品。
+    /// </summary>
+    private static void MoveOverflowToStorage(PlayerObject player)
+    {
+        if (player.BagWeight <= player.Stats[Stat.BagWeight] &&
+            player.WearWeight <= player.Stats[Stat.WearWeight]) return;
+
+        AccountInfo account = player.Character.Account;
+        if (account.StorageSize <= 0) account.StorageSize = Globals.StorageSize;
+        var linked = player.Character.BeltLinks
+            .Select(link => link.LinkItemIndex)
+            .Where(index => index > 0)
+            .ToHashSet();
+
+        int moved = 0;
+        while (player.BagWeight > player.Stats[Stat.BagWeight])
+        {
+            int slot = -1;
+            UserItem heaviest = null;
+            for (int i = 0; i < player.Inventory.Length; i++)
+            {
+                UserItem item = player.Inventory[i];
+                if (item?.Info == null) continue;
+                if (linked.Contains(item.Index)) continue;
+                if (item.Flags.HasFlag(UserItemFlags.Locked) ||
+                    item.Flags.HasFlag(UserItemFlags.Marriage) ||
+                    item.Flags.HasFlag(UserItemFlags.QuestItem)) continue;
+                if (heaviest == null || item.Weight > heaviest.Weight)
+                {
+                    heaviest = item;
+                    slot = i;
+                }
+            }
+            if (heaviest == null) break;
+
+            int storageSlot = -1;
+            int limit = Math.Min(account.StorageSize, player.Storage.Length);
+            for (int i = 0; i < limit; i++)
+            {
+                if (player.Storage[i] != null) continue;
+                storageSlot = i;
+                break;
+            }
+            if (storageSlot < 0)
+            {
+                if (account.StorageSize + 10 <= player.Storage.Length)
+                {
+                    account.StorageSize += 10;
+                    continue;
+                }
+                break;
+            }
+
+            player.Inventory[slot] = null;
+            heaviest.Account = account;
+            heaviest.Slot = storageSlot;
+            player.Storage[storageSlot] = heaviest;
+            moved++;
+            player.RefreshWeight();
+        }
+
+        SEnvir.Log($"[SingleDev] 超重整理: 移入仓库 {moved} 件, " +
+            $"背包 {player.BagWeight}/{player.Stats[Stat.BagWeight]}, " +
+            $"穿戴 {player.WearWeight}/{player.Stats[Stat.WearWeight]}");
+        if (moved > 0) player.ScheduleSingleDevStorageRefresh();
     }
 
     /// <summary>

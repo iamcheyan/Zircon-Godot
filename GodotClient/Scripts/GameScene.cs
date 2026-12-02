@@ -328,6 +328,7 @@ public partial class GameScene : Control
     {
         // “退出客户端”和“返回角色选择”是两个不同的原版操作：前者关闭进程，
         // 后者等待 GameLogout 回包并复用当前登录连接。
+        _handheldHud?.ShowToast("正在退出游戏并保存进度...");
         _net?.Connection?.SendLogout();
         _net?.Disconnect();
         GetTree().Quit();

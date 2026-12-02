@@ -109,9 +109,16 @@ try
     light.ItemType = ItemType.Consumable;
     light.StackSize = 1;
     var overweight = new PlayerObject(character, Connection());
-    Check(overweight.BagWeight > overweight.Stats[Stat.BagWeight] && character.Items.Count == existing.Length &&
-        existing.All(x => overweight.Inventory[x.Slot] == x.Item && x.Item.Character == character && x.Item.Count == x.Count),
-        "overweight login preserves the actual weight and all existing bag items and slots");
+    var heavy = existing[0].Item;
+    Check(overweight.BagWeight <= overweight.Stats[Stat.BagWeight] &&
+        overweight.WearWeight <= overweight.Stats[Stat.WearWeight],
+        "overweight login sheds bag weight so the character can run");
+    Check(heavy.Account == character.Account && heavy.Character == null &&
+        overweight.Storage[heavy.Slot] == heavy &&
+        character.Items.Count + character.Account.Items.Count == existing.Length,
+        "heavy item moves into storage and nothing is deleted");
+    Check(existing.Skip(1).All(x => x.Item.Character == character && x.Item.Count == x.Count),
+        "lighter bag items stay in their slots");
     Check(!overweight.Connection.SendList.OfType<S.ItemsGained>().Any(), "no rejected grant announced");
     Check(!SEnvir.DisplayLogs.Any(x => x.Contains("注入异常")), "no swallowed injection exception");
     Console.WriteLine("PASS: SinglePlayerDevChecks (real MirDB roundtrip; no live data)");
@@ -180,14 +187,29 @@ static void CheckDatabaseCopy(string inputDirectory, string temporaryRoot)
     Check(character.Magics.Count(m => m.Info != null && m.Level == Globals.MagicMaxLevel) >= expectedMagics,
         "copied character receives complete dev skill set");
     Check(character.Items.Count > 0, "copied character receives test items");
-    int magicCount = character.Magics.Count, itemCount = character.Items.Count;
+    Check(player.BagWeight <= player.Stats[Stat.BagWeight] &&
+        player.WearWeight <= player.Stats[Stat.WearWeight],
+        "copied character bag is light enough to run");
+    Check(character.Account.Items.Count > 0, "overflow stays in account storage");
+    // Free capacity lets previously deferred definitions in. They still cannot
+    // cross the run limit. The login after that is the stable one.
     var second = new PlayerObject(character, Connection());
-    Check(character.Magics.Count == magicCount && character.Items.Count == itemCount, "copied save second login is idempotent");
+    Check(second.BagWeight <= second.Stats[Stat.BagWeight] &&
+        second.WearWeight <= second.Stats[Stat.WearWeight],
+        "second login stays runnable after fitting the deferred items");
+    int magicCount = character.Magics.Count, itemCount = character.Items.Count;
+    int stored = character.Account.Items.Count;
+    var third = new PlayerObject(character, Connection());
+    Check(character.Magics.Count == magicCount && character.Items.Count == itemCount &&
+        character.Account.Items.Count == stored, "login after the bag fits is idempotent");
     session.Save(true);
     session = OpenSession(temporaryRoot, usersOnly: true);
     character = session.GetCollection<CharacterInfo>().Binding.Single(c => c.CharacterName == "TestHero");
     var reloaded = new PlayerObject(character, Connection());
-    Check(character.Magics.Count == magicCount && character.Items.Count == itemCount, "copied save roundtrip is stable");
+    Check(character.Magics.Count == magicCount && character.Items.Count == itemCount &&
+        character.Account.Items.Count == stored &&
+        reloaded.BagWeight <= reloaded.Stats[Stat.BagWeight],
+        "copied save roundtrip keeps storage and a runnable bag");
     // A spawned map is not needed for this offline packet projection. Supply a
     // definition-only map without invoking MapChanged/starting world services.
     typeof(MapObject).GetField("_CurrentMap", BindingFlags.NonPublic | BindingFlags.Instance)

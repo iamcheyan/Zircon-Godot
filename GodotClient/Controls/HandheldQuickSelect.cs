@@ -15,10 +15,10 @@ public partial class HandheldQuickSelect : Control
 {
     public enum SelectKind { None, Magic, Belt }
 
-    private const int VisibleSlots = 5;
+    private const int VisibleSlots = 10;
     private const float SlotGap = 4f;
-    private const float PanelHeight = 190f;
-    private const string NavigationHint = "方向键 / 右摇杆 / L1 R1 选择";
+    private const float PanelHeight = 126f;
+    private const string NavigationHint = "A 确认　B 返回";
 
     private readonly GameScene _game;
     private readonly List<ClientUserMagic> _magics = new();
@@ -34,6 +34,7 @@ public partial class HandheldQuickSelect : Control
     private Control _panel;
     private double _nextStickMoveMs;
     private double _messageUntilMs;
+    private double _nextPanelRefreshMs;
 
     public bool IsOpen => _kind != SelectKind.None;
     public int SelectedIndex => _cursor;
@@ -53,15 +54,15 @@ public partial class HandheldQuickSelect : Control
     {
         _panel = new ColorRect
         {
-            Color = new Color(0.02f, 0.03f, 0.07f, 0.94f),
+            Color = new Color(0.06f, 0.10f, 0.07f, 0.90f),
             Position = new Vector2(20, 55),
             Size = new Vector2(600, PanelHeight),
             MouseFilter = MouseFilterEnum.Ignore,
         };
         AddChild(_panel);
-        _title = LabelAt(_panel, new Vector2(16, 10), "", 18, Colors.White);
-        _detail = LabelAt(_panel, new Vector2(16, 151), "", 14, new Color(1f, 0.86f, 0.35f));
-        _hint = LabelAt(_panel, new Vector2(16, 171), "", 13,
+        _title = LabelAt(_panel, new Vector2(16, 10), "", 12, Colors.White);
+        _detail = LabelAt(_panel, new Vector2(16, 151), "", 12, new Color(1f, 0.86f, 0.35f));
+        _hint = LabelAt(_panel, new Vector2(16, 171), "", 12,
             new Color(0.86f, 0.88f, 0.95f));
 
         for (int i = 0; i < VisibleSlots; i++)
@@ -79,7 +80,7 @@ public partial class HandheldQuickSelect : Control
             cell.AddChild(icon);
             _icons[i] = icon;
             _slotNumbers[i] = LabelAt(cell, new Vector2(3, 2), "", 12, new Color(1f, 0.83f, 0.3f));
-            _slotLabels[i] = LabelAt(cell, new Vector2(2, 42), "", 13, Colors.White);
+            _slotLabels[i] = LabelAt(cell, new Vector2(2, 42), "", 12, Colors.White);
             _slotLabels[i].HorizontalAlignment = HorizontalAlignment.Center;
             _slotLabels[i].ClipText = true;
         }
@@ -90,7 +91,7 @@ public partial class HandheldQuickSelect : Control
         var label = new Label { Position = pos, Text = text, MouseFilter = Control.MouseFilterEnum.Ignore };
         var font = MirSkin.GetFont();
         if (font != null) label.AddThemeFontOverride("font", font);
-        label.AddThemeFontSizeOverride("font_size", size);
+        label.AddThemeFontSizeOverride("font_size", MirSkin.ScaledSize(size));
         label.AddThemeColorOverride("font_color", colour);
         parent.AddChild(label);
         return label;
@@ -102,14 +103,15 @@ public partial class HandheldQuickSelect : Control
         if (!Visible) return;
         // This handheld layout is measured in viewport pixels, not desktop HUD units.
         Scale = Vector2.One / GameScene.UiScale;
-        var viewport = _game.GetViewport().GetVisibleRect().Size;
+        var view = GetViewport();
+        if (view == null) return;
+        var viewport = view.GetVisibleRect().Size;
         if (viewport.X <= 0 || viewport.Y <= 0) return;
 
-        float panelWidth = Mathf.Max(1f, Mathf.Min(600f, viewport.X - 16f));
-        float panelHeight = Mathf.Max(1f, Mathf.Min(PanelHeight, viewport.Y - 16f));
-        _panel.Size = new Vector2(panelWidth, panelHeight);
-        _panel.Position = new Vector2(Mathf.Max(8f, (viewport.X - panelWidth) / 2f),
-            Mathf.Max(8f, (viewport.Y - panelHeight) / 2f));
+        var bounds = HandheldHud.LayoutForViewport(viewport)[5];
+        float panelWidth = bounds.Size.X, panelHeight = bounds.Size.Y;
+        _panel.Size = bounds.Size;
+        _panel.Position = bounds.Position;
         LayoutSlots(panelWidth, panelHeight);
 
         if (_messageUntilMs > 0 && Godot.Time.GetTicksMsec() >= _messageUntilMs)
@@ -117,30 +119,38 @@ public partial class HandheldQuickSelect : Control
             _messageUntilMs = 0;
             Visible = IsOpen;
         }
-        if (IsOpen && _kind == SelectKind.Magic && _cursor >= 0 && _cursor < _magics.Count)
-            UpdateDetail();
+        if (IsOpen && Godot.Time.GetTicksMsec() >= _nextPanelRefreshMs)
+        {
+            _nextPanelRefreshMs = Godot.Time.GetTicksMsec() + 200;
+            RefreshPanel();
+        }
     }
 
     private void LayoutSlots(float panelWidth, float panelHeight)
     {
-        float innerWidth = Mathf.Max(10f, panelWidth - 32f);
-        float cellWidth = Mathf.Max(1f, (innerWidth - SlotGap * (VisibleSlots - 1)) / VisibleSlots);
-        float cellHeight = Mathf.Max(1f, Mathf.Min(82f, panelHeight - 82f));
-        float top = Mathf.Max(32f, (panelHeight - cellHeight) / 2f - 2f);
+        const int columns = 5;
+        float innerWidth = Mathf.Max(10f, panelWidth - 16f);
+        float cellWidth = Mathf.Max(1f, (innerWidth - SlotGap * (columns - 1)) / columns);
+        float cellHeight = 27f;
+        float top = 26f;
+        _title.Position = new Vector2(8, 5);
+        _hint.Position = new Vector2(8, panelHeight - 17);
+        _hint.Size = new Vector2(panelWidth - 16, 16);
         for (int i = 0; i < VisibleSlots; i++)
         {
-            _slots[i].Position = new Vector2(16f + i * (cellWidth + SlotGap), top);
+            _slots[i].Position = new Vector2(8f + i % columns * (cellWidth + SlotGap), top + i / columns * (cellHeight + SlotGap));
             _slots[i].Size = new Vector2(cellWidth, cellHeight);
-            _icons[i].Position = new Vector2(2f, 13f);
-            _icons[i].Size = new Vector2(Mathf.Max(1f, cellWidth - 4f), Mathf.Max(1f, cellHeight - 32f));
+            _icons[i].Position = new Vector2(2f, 2f);
+            _icons[i].Size = new Vector2(Mathf.Max(1f, cellWidth - 4f), cellHeight - 4f);
             _slotLabels[i].Position = new Vector2(2f, cellHeight - 18f);
             _slotLabels[i].Size = new Vector2(Mathf.Max(1f, cellWidth - 4f), 16f);
+            _slotLabels[i].Visible = false;
         }
-        _detail.Position = new Vector2(16f, panelHeight - 39f);
-        _detail.Size = new Vector2(Mathf.Max(1f, panelWidth - 32f), 18f);
+        _detail.Position = new Vector2(8f, panelHeight - 37f);
+        _detail.Size = new Vector2(Mathf.Max(1f, panelWidth - 16f), 18f);
         _detail.ClipText = true;
-        _hint.Position = new Vector2(16f, panelHeight - 20f);
-        _hint.Size = new Vector2(Mathf.Max(1f, panelWidth - 32f), 16f);
+        _hint.Position = new Vector2(8f, panelHeight - 18f);
+        _hint.Size = new Vector2(Mathf.Max(1f, panelWidth - 16f), 16f);
         _hint.ClipText = true;
     }
 
@@ -162,7 +172,7 @@ public partial class HandheldQuickSelect : Control
         _cursor = 0;
         _messageUntilMs = 0;
         _title.Text = "技能选择";
-        _hint.Text = NavigationHint + "   A 确认   B 返回";
+        _hint.Text = NavigationHint;
         RefreshPanel();
     }
 
@@ -173,7 +183,7 @@ public partial class HandheldQuickSelect : Control
         _cursor = 0;
         _messageUntilMs = 0;
         _title.Text = "腰带选择";
-        _hint.Text = NavigationHint + "   A 使用   B 返回";
+        _hint.Text = "A 使用　B 返回";
         RefreshPanel();
     }
 
@@ -263,8 +273,8 @@ public partial class HandheldQuickSelect : Control
             bool selected = inRange && index == _cursor;
             _slots[i].Visible = inRange;
             ((ColorRect)_slots[i]).Color = selected
-                ? new Color(0.78f, 0.58f, 0.17f, 0.9f)
-                : new Color(0.04f, 0.06f, 0.12f, 0.9f);
+                ? new Color(0.48f, 0.52f, 0.35f, 0.9f)
+                : new Color(0.08f, 0.13f, 0.09f, 0.85f);
             _icons[i].Texture = null;
             _slotNumbers[i].Text = "";
             _slotLabels[i].Text = "";
@@ -275,7 +285,8 @@ public partial class HandheldQuickSelect : Control
                 var magic = _magics[index];
                 _icons[i].Texture = MirSkin.GetTexture(LibraryFile.MagicIcon, magic.Info.Icon);
                 _slotLabels[i].Text = magic.Info.Local() ?? magic.Info.Name;
-                _slotNumbers[i].Text = _game.JournalFavorite(magic.Info.Index) ? $"★ Lv.{magic.Level}" : $"Lv.{magic.Level}";
+                double remaining = Math.Max(0, (magic.NextCast - Library.Time.Now).TotalSeconds);
+                _slotNumbers[i].Text = remaining > 0 ? Math.Ceiling(remaining).ToString() : "";
             }
             else
             {
@@ -305,7 +316,8 @@ public partial class HandheldQuickSelect : Control
             ? $"冷却 {Math.Max(0, (int)Math.Ceiling((magic.NextCast - now).TotalSeconds))}秒"
             : "就绪";
         string property = magic.Info.Property == MagicProperty.Toggle ? "开关" : "主动";
-        _detail.Text = $"{name}  Lv.{magic.Level}  耗蓝 {magic.Cost}  {cooldown}  {property}  {(_cursor + 1)}/{_magics.Count}";
+        _title.Text = name;
+        _detail.Text = $"{(_cursor + 1)}/{_magics.Count}　{cooldown}";
     }
 
     private void ShowMessage(string text)

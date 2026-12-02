@@ -357,13 +357,18 @@ public static class MirSkin
         }
     }
 
-    /// <summary>中文字体 (Noto Sans CJK)。优先用客户端自带 Fonts/, 其次系统路径与
+    /// <summary>中文字体 (Fusion Pixel 12px / Noto Sans CJK)。优先用客户端自带 Fonts/, 其次系统路径与
     /// ~/.local/share/fonts。Godot 默认字体不含 CJK, UI 文字必须用它。</summary>
     public static FontFile GetFont()
     {
         if (_font != null) return _font;
         if (_fontFailed) return null;
         var candidates = new List<string>();
+
+        // 1. 显式环境变量优先 (如掌机 launch.sh 指定)
+        string envFont = System.Environment.GetEnvironmentVariable("ZIRCON_FONT_PATH");
+        if (!string.IsNullOrEmpty(envFont)) candidates.Add(envFont);
+
         string projectDir = string.Empty;
         try { projectDir = ProjectSettings.GlobalizePath("res://"); }
         catch { }
@@ -372,98 +377,142 @@ public static class MirSkin
             // Fusion Pixel 的中文和拉丁字符分包；中文主字体保持 12px 点阵，
             // 拉丁字体作为 fallback，避免数字/英文又回退到平滑的系统字体。
             candidates.Add(Path.Combine(projectDir, "Fonts/third_party/fusion-pixel/fusion-pixel-12px-proportional-zh_hans.otf"));
+            // 掌机打包布局：可执行程序位于 GodotClient/，而 Fonts/ 在其父级
+            candidates.Add(Path.Combine(projectDir, "..", "Fonts/third_party/fusion-pixel/fusion-pixel-12px-proportional-zh_hans.otf"));
         }
-        // 客户端自带字体优先 (GodotClient/Fonts/NotoSansCJK*, 随仓库分发): 不依赖
-        // 系统环境, nixos-rebuild / 换机 / 无中文字体的系统都不受影响。
-        // Fonts/ 带 .gdignore — 不让 Godot 编辑器扫描生成 .import 噪音。
+
+        string home = System.Environment.GetEnvironmentVariable("HOME") ?? "";
+        if (home.Length > 0)
+        {
+            string userFonts = Path.Combine(home, ".local/share/fonts");
+            // 用户字体目录优先查找点阵字体
+            candidates.Add(Path.Combine(userFonts, "fusion-pixel-12px-proportional-zh_hans.otf"));
+            candidates.Add(Path.Combine(userFonts, "FusionPixel-12px-monospaced-zh_hans.ttf"));
+            try
+            {
+                if (Directory.Exists(userFonts))
+                {
+                    candidates.AddRange(Directory.EnumerateFiles(userFonts, "*fusion*"));
+                    candidates.AddRange(Directory.EnumerateFiles(userFonts, "*pixel*"));
+                    candidates.AddRange(Directory.EnumerateFiles(userFonts, "NotoSansCJK*"));
+                }
+            }
+            catch (Exception) { /* 目录不可读 */ }
+        }
+
+        // 客户端自带字体 (GodotClient/Fonts/NotoSansCJK*, 随仓库分发)
         try
         {
-            candidates.AddRange(Directory.EnumerateFiles(
-                Path.Combine(projectDir, "Fonts"), "NotoSansCJK*"));
+            if (!string.IsNullOrEmpty(projectDir) && Directory.Exists(Path.Combine(projectDir, "Fonts")))
+            {
+                candidates.AddRange(Directory.EnumerateFiles(
+                    Path.Combine(projectDir, "Fonts"), "NotoSansCJK*"));
+            }
+            string parentFonts = Path.Combine(projectDir, "..", "Fonts");
+            if (Directory.Exists(parentFonts))
+            {
+                candidates.AddRange(Directory.EnumerateFiles(parentFonts, "NotoSansCJK*"));
+            }
         }
         catch (Exception) { /* 目录不存在或不可读 */ }
+
         candidates.AddRange(new[]
         {
             "/usr/share/fonts/google-noto-sans-cjk-vf-fonts/NotoSansCJK-VF.ttc",
             "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
             "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
         });
-        // NixOS: 系统字体在 /nix/store（路径每次 rebuild 变化, 不能硬编码）;
-        // 用户字体目录 ~/.local/share/fonts 跨世代稳定, 是 fontconfig 同源的事实位置。
-        string home = System.Environment.GetEnvironmentVariable("HOME") ?? "";
-        if (home.Length > 0)
-        {
-            try
-            {
-                candidates.AddRange(Directory.EnumerateFiles(
-                    Path.Combine(home, ".local/share/fonts"), "NotoSansCJK*"));
-            }
-            catch (Exception) { /* 目录不存在或不可读 */ }
-        }
 
         foreach (string path in candidates)
         {
-            if (!File.Exists(path)) continue;
+            if (string.IsNullOrEmpty(path) || !File.Exists(path)) continue;
             var font = new FontFile();
             if (font.LoadDynamicFont(path) == Error.Ok)
             {
-                ConfigurePixelFont(font);
+                bool isPixel = path.Contains("pixel", StringComparison.OrdinalIgnoreCase)
+                    || path.Contains("12px", StringComparison.OrdinalIgnoreCase);
+                ConfigurePixelFont(font, isPixel);
                 _font = font;
-                LoadFusionLatinFallback(projectDir);
+                LoadFusionLatinFallback(projectDir, home);
                 if (_fontFallbacks.Count > 0)
                     _font.Fallbacks = new Godot.Collections.Array<Font>(_fontFallbacks);
-                GD.Print($"[MirSkin] 中文字体加载: {path}");
+                GD.Print($"[MirSkin] 中文字体加载: {path} (点阵模式: {isPixel})");
                 return font;
             }
             font.Dispose();
         }
 
         _fontFailed = true;
-        GD.PrintErr("[MirSkin] 找不到中文字体 (Noto Sans CJK), UI 中文将无法显示");
+        GD.PrintErr("[MirSkin] 找不到中文字体 (Fusion Pixel / Noto Sans CJK), UI 中文将无法显示");
         return null;
     }
 
-    private static void LoadFusionLatinFallback(string projectDir)
+    private static void LoadFusionLatinFallback(string projectDir, string home)
     {
-        if (string.IsNullOrEmpty(projectDir)) return;
-        string path = Path.Combine(projectDir, "Fonts/third_party/fusion-pixel/fusion-pixel-12px-proportional-latin.otf");
-        if (!File.Exists(path)) return;
-        var latin = new FontFile();
-        if (latin.LoadDynamicFont(path) == Error.Ok)
+        var candidates = new List<string>();
+        string envLatin = System.Environment.GetEnvironmentVariable("ZIRCON_LATIN_FONT_PATH");
+        if (!string.IsNullOrEmpty(envLatin)) candidates.Add(envLatin);
+        if (!string.IsNullOrEmpty(projectDir))
         {
-            ConfigurePixelFont(latin);
-            _fontFallbacks.Add(latin);
+            candidates.Add(Path.Combine(projectDir, "Fonts/third_party/fusion-pixel/fusion-pixel-12px-proportional-latin.otf"));
+            candidates.Add(Path.Combine(projectDir, "..", "Fonts/third_party/fusion-pixel/fusion-pixel-12px-proportional-latin.otf"));
         }
-        else
+        if (!string.IsNullOrEmpty(home))
+        {
+            candidates.Add(Path.Combine(home, ".local/share/fonts/fusion-pixel-12px-proportional-latin.otf"));
+            candidates.Add(Path.Combine(home, ".local/share/fonts/fusion-pixel-12px-monospaced-ja.ttf"));
+        }
+
+        foreach (string path in candidates)
+        {
+            if (!File.Exists(path)) continue;
+            var latin = new FontFile();
+            if (latin.LoadDynamicFont(path) == Error.Ok)
+            {
+                ConfigurePixelFont(latin, true);
+                _fontFallbacks.Add(latin);
+                return;
+            }
             latin.Dispose();
+        }
     }
 
-    private static void ConfigurePixelFont(FontFile font)
+    private static void ConfigurePixelFont(FontFile font, bool isPixelFont = true)
     {
-        // Fusion Pixel 是按固定像素网格设计的；Godot 默认的灰度抗锯齿和
-        // 亚像素定位会给笔画加入半透明边缘，放在老游戏 UI 上会显得发糊。
-        font.Antialiasing = TextServer.FontAntialiasing.None;
-        font.SubpixelPositioning = TextServer.SubpixelPositioning.Disabled;
+        if (isPixelFont)
+        {
+            // Fusion Pixel 是按固定像素网格设计的；禁用灰度抗锯齿和亚像素定位，
+            // 确保每个字形点位精准落在网格像素上。
+            font.Antialiasing = TextServer.FontAntialiasing.None;
+            font.SubpixelPositioning = TextServer.SubpixelPositioning.Disabled;
+        }
+        else
+        {
+            // 矢量字体（如 Noto Sans）必须保持抗锯齿，否则小字号下笔画严重缺失破碎
+            font.Antialiasing = TextServer.FontAntialiasing.Gray;
+            font.SubpixelPositioning = TextServer.SubpixelPositioning.Auto;
+        }
     }
 
     /// <summary>
-    /// 像素字体只使用稳定的字号档位。原版字号很多是 8/9/10/11/13，
-    /// 当前把常规 UI 统一落到 12px，大标题使用 16px；再由 HUD 的缩放倍率
-    /// 放大到屏幕尺寸。文字测量和实际绘制共用此映射。
+    /// 像素字体（Fusion Pixel 12px）的规范字号档位：
+    /// 基础正文字号统一为 12px（1x 像素点阵），大标题/突出文本统一为 24px（2x 整数倍点阵）。
+    /// 严禁使用 8/9/10/11/13/14/15/16/18 等非整数倍字号，否则无抗锯齿光栅化会造成断笔、重合及笔画粗细不均。
+    /// 文字测量和实际绘制共用此映射。
     /// </summary>
     public static int ScaledSize(int size)
     {
-        int physicalSize = size <= 13 ? 12 : size <= 18 ? 16 : 24;
-        return Mathf.Max(1, physicalSize);
+        return size >= 20 ? 24 : 12;
     }
 
     public static int ScaledSize(float size) => ScaledSize(Mathf.RoundToInt(size));
 
-    /// <summary>像素字体的屏幕字号，跟随 HUD CanvasLayer 一起放大。</summary>
+    /// <summary>像素字体的屏幕字号，跟随 HUD CanvasLayer 整数倍放大。</summary>
     public static int PhysicalSize(int size)
     {
-        int baseSize = size <= 13 ? 12 : size <= 18 ? 16 : 24;
-        return Mathf.Max(1, Mathf.RoundToInt(baseSize * _uiScale));
+        int baseSize = size >= 20 ? 24 : 12;
+        int intScale = Mathf.Max(1, Mathf.RoundToInt(_uiScale));
+        return baseSize * intScale;
     }
 
     public static Vector2 MeasureTextPhysical(string text, int fontSize)

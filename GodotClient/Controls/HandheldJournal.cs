@@ -11,15 +11,6 @@ namespace ZirconClient.Controls;
 public partial class HandheldJournal : Control
 {
     private static readonly string[] Tabs = { "背包", "人物", "技能", "任务", "社交", "系统" };
-    private static readonly string[] TabPaths = {
-        "M10 9V6h12v3M6 10h20v18H6ZM10 10v18m12-18v18M11 16h10v6H11Z",
-        "M20 8a4 4 0 1 1-8 0a4 4 0 1 1 8 0ZM7 29v-9q0-6 9-6t9 6v9M12 18v11m8-11v11",
-        "m16 3 3 9 10 4-10 3-3 10-4-10-9-3 9-4Zm9 0 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z",
-        "M7 4h19v24H7ZM3 8h8M3 15h8M3 23h8m4-14h7m-7 6h7m-7 6h5",
-        "M3 7h26v20H3Zm0 0 13 12L29 7",
-        "m13 3 6 0 1 4 4 2 4-1 3 5-3 3v3l2 3-3 5-4-1-3 2-1 3h-6l-1-4-4-2-4 1-3-5 3-3v-4l-2-3 3-5 4 1 3-2ZM20 16a4 4 0 1 1-8 0a4 4 0 1 1 8 0Z"
-    };
-    private readonly Texture2D[] tabIcons = new Texture2D[TabPaths.Length];
     private static readonly string[][] Categories = {
         new[] { "全部", "装备", "消耗", "材料", "任务", "腰带" },
         new[] { "装备", "属性", "抗性", "称号", "坐骑" },
@@ -27,8 +18,8 @@ public partial class HandheldJournal : Control
         new[] { "全部", "进行中", "已完成" }, new[] { "好友", "组队", "行会", "邮件", "排行" },
         new[] { "显示", "音频", "操作", "游戏", "帮助", "离开" }
     };
-    private static readonly Color Ink = new("17251f"), Deep = new("101c16"), Tile = new("21352a"),
-        Selected = new("344335"), Paper = new("f3eedb"), Muted = new("a4b29e"), Gold = new("d9bc73"), Line = new("495342");
+    private static readonly Color Ink = new("101215"), Deep = new("16191e"), Tile = new("1c2027"),
+        Selected = new("2d271a"), Paper = new("f5f0e1"), Muted = new("9ca3af"), Gold = new("e2bf68"), GoldBright = new("ffea9f"), Line = new("2c3138");
     private readonly GameScene game;
     private readonly List<JournalEntry> rows = new();
     private readonly List<Rect2I> cells = new(); // y includes page number; one rectangle per stable entry
@@ -50,7 +41,7 @@ public partial class HandheldJournal : Control
     private Texture2D questPreview;
     private string primaryHint, secondaryHint;
     public void InvalidateProjection() => projectionDirty = true;
-    private int CardTop => Preview ? 208 : tab == 2 || questPreview != null ? 180 : 135;
+    private int CardTop => Preview ? 142 : tab == 2 || questPreview != null ? 140 : 54;
     private int Cat => categories[tab];
     private bool BagGrid => tab == 0 && Cat != 5;
     private int Cols => tab switch { 0 => Cat == 5 ? 5 : Math.Max(6, rows.Count == 0 ? 1 : rows.Max(row => row.Width)), 1 when Cat == 0 => 2, 2 => 6, _ => 1 };
@@ -63,12 +54,6 @@ public partial class HandheldJournal : Control
     public HandheldJournal(GameScene game)
     {
         this.game = game;
-        for (int i = 0; i < TabPaths.Length; i++)
-        {
-            using var image = new Image();
-            image.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='{TabPaths[i]}' stroke='white' fill='none' stroke-width='1.6'/></svg>");
-            tabIcons[i] = ImageTexture.CreateFromImage(image);
-        }
         Name = "HandheldJournal";
         MouseFilter = MouseFilterEnum.Stop;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -77,8 +62,8 @@ public partial class HandheldJournal : Control
         sheet.MouseFilter = MouseFilterEnum.Ignore;
         sheet.Draw += DrawSheet;
         sheet.AddChild(doll);
-        doll.Scale = Vector2.One * .38f;
-        doll.Position = new(556, 208);
+        doll.Scale = Vector2.One * .40f;
+        doll.Position = new(550, 95);
         sheet.AddChild(scroll);
         scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
         scroll.VerticalScrollMode = ScrollContainer.ScrollMode.Auto;
@@ -195,11 +180,12 @@ public partial class HandheldJournal : Control
         {
             var id = rows[index].Id;
             primaryHint = (tab == 1 && Cat == 0) || (tab == 0 && id.StartsWith("equipped:", StringComparison.Ordinal)) ? "更换装备" : ActionHint(game.JournalActions(tab, Cat, id, false), "操作");
-            secondaryHint = ActionHint(game.JournalActions(tab, Cat, id, true), "更多操作");
+            secondaryHint = ActionHint(game.JournalActions(tab, Cat, id, true), tab == 0 && Cat != 5 ? "绑定腰带" : "更多操作");
         }
-        int y = CardTop + 40;
-        scroll.Position = new(337,y); scroll.Size = new(280,312-y);
-        doll.Scale = Vector2.One * (tab == 1 ? .48f : .43f);
+        int y = CardTop + 24;
+        scroll.Position = new(334,y); scroll.Size = new(290,314-y);
+        doll.Scale = Vector2.One * (tab == 1 ? .48f : .40f);
+        doll.Position = new(550, 95);
         string text = rows.Count == 0 ? "此分类暂无记录。" : Presentation(index, true).Detail ?? "";
         if (detail.Text != text) detail.Text = text;
         scrollCap = mark.Scroll;
@@ -240,6 +226,7 @@ public partial class HandheldJournal : Control
                 if (action.DisabledReason != null) { feedback = action.DisabledReason; sheet.QueueRedraw(); return; }
                 if (action.Children != null) Push(action.Label, action.Children());
                 else if (action.Execute != null) { menus.Clear(); feedback = action.Execute() ?? ""; if (IsOpen) Reload(); }
+                else feedback = action.Label;
             }
             sheet.QueueRedraw(); return;
         }
@@ -260,9 +247,26 @@ public partial class HandheldJournal : Control
         }
         Move(key);
     }
+    private static bool HasAction(JournalAction action) => action?.DisabledReason == null && (action?.Children != null || action?.Execute != null);
+    private static JournalAction FirstAction(IReadOnlyList<JournalAction> actions)
+    {
+        if (actions == null) return null;
+        for (int i = 0; i < actions.Count; i++) if (HasAction(actions[i])) return actions[i];
+        return null;
+    }
+    private static bool AllInformation(IReadOnlyList<JournalAction> actions)
+    {
+        if (actions == null || actions.Count == 0) return false;
+        for (int i = 0; i < actions.Count; i++) if (!actions[i].Information) return false;
+        return true;
+    }
+    private bool SelectedMenuActionIsExecutable() => menus.TryPeek(out var menu)
+        && menu.Index >= 0 && menu.Index < menu.Actions.Count && HasAction(menu.Actions[menu.Index]);
     private void Push(string title, IReadOnlyList<JournalAction> actions)
     {
         if (actions == null || actions.Count == 0) feedback = "当前没有可用操作";
+        else if (FirstAction(actions) == null && AllInformation(actions)) menus.Push(new Menu { Title = title, Actions = actions });
+        else if (FirstAction(actions) == null && !actions.Any(action => action.DisabledReason != null)) feedback = actions[0].Label;
         else menus.Push(new Menu { Title = title, Actions = actions });
         Present();
     }
@@ -291,46 +295,58 @@ public partial class HandheldJournal : Control
 
     private void Box(float x,float y,float w,float h,Color c) => sheet.DrawRect(new Rect2(x,y,w,h),c);
     private void Edge(float x,float y,float w,float h,Color c) => sheet.DrawRect(new Rect2(x,y,w,h),c,false,1);
-    private void Text(float x,float y,string s,int size,Color c,float width) => sheet.DrawString(font,new(x,y),s ?? "",HorizontalAlignment.Left,width,size,c);
-    private void Badge(int x,int y,string s,int w) { Box(x,y,w,14,Paper); Text(x+3,y+11,s,10,Deep,w-4); }
+    private void Text(float x,float y,string s,int size,Color c,float width)
+        => sheet.DrawString(font,new Vector2(Mathf.Round(x),Mathf.Round(y)),s ?? "",HorizontalAlignment.Left,width,MirSkin.ScaledSize(size),c);
+    private void Badge(int x,int y,string s,int w) { Box(x,y,w,14,new Color("222730")); Edge(x,y,w,14,Line); Text(x+3,y+11,s,11,Gold,w-4); }
     private void DrawSheet()
     {
-        Box(0,0,640,360,Ink); Box(0,0,640,70,Deep); Box(0,33,640,1,Line);
-        Text(16,22,$"{game.StartInfo?.Name}   Lv.{game.PlayerLevel}",14,Paper,138);
-        int hp = game.CurrentHealth, max = game.PlayerStats?[Stat.Health] ?? 0;
-        Text(161,20,$"生命  {hp}/{max}",11,Paper,122); Box(161,24,83,2,Line);
-        Box(161,24,83*Math.Clamp((float)hp/Math.Max(1,max),0,1),2,new Color("bb7361"));
-        long gold = 0;
-        foreach (var coin in game.Currencies) if (coin?.Info?.Type == CurrencyType.Gold) { gold = coin.Amount; break; }
-        Text(299,21,"● 世界继续运行",11,Muted,98); Text(405,21,$"负重 {game.BagWeight}/{game.PlayerStats?[Stat.BagWeight]}",11,Muted,105);
-        Text(519,21,$"金币 {gold:N0}",11,Gold,106);
-        Badge(13,45,"L1",22); Badge(604,45,"R1",22);
+        Box(0,0,640,360,Ink);
+
+        // Top Row: L1/R1 Tabs + Status
+        Box(0,0,640,26,Deep); Box(0,26,640,1,Line);
+        Badge(8,5,"L1",20);
         for (int i = 0; i < Tabs.Length; i++)
         {
-            int x = 43+i*93; if (i == tab) { Box(x,35,88,33,Tile); Box(x,67,88,2,Gold); }
-            sheet.DrawTextureRect(tabIcons[i],new Rect2(x+8,43,17,17),false,i == tab ? Gold : Muted);
-            Text(x+32,57,Tabs[i],14,i == tab ? Paper : Muted,48);
+            int x = 32 + i * 44; bool active = i == tab;
+            if (active) { Box(x-2,3,40,20,new Color(0.24f,0.21f,0.15f)); Box(x-2,23,40,2,GoldBright); }
+            Text(x+4,17,Tabs[i],12,active ? GoldBright : Muted,34);
         }
-        Badge(16,78,"L2",22); int pos = 46;
+        Badge(32 + Tabs.Length * 44, 5, "R1", 20);
+
+        int hp = game.CurrentHealth, max = game.PlayerStats?[Stat.Health] ?? 0;
+        long gold = 0;
+        foreach (var coin in game.Currencies) if (coin?.Info?.Type == CurrencyType.Gold) { gold = coin.Amount; break; }
+        Text(326,17,$"{game.StartInfo?.Name} Lv.{game.PlayerLevel}",11,Paper,90);
+        Text(420,17,$"HP {hp}/{max}",10,Paper,70);
+        Box(420,22,60,2,new Color("281212"));
+        Box(420,22,60*Math.Clamp((float)hp/Math.Max(1,max),0,1),2,new Color("d43b35"));
+        Text(495,17,$"负重 {game.BagWeight}/{game.PlayerStats?[Stat.BagWeight]}",10,Muted,65);
+        Text(565,17,$"金币 {gold:N0}",10,Gold,70);
+
+        // Category Row: L2/R2 Subcategories + Page indicator + Sort
+        Box(0,27,640,22,Ink); Box(0,49,640,1,Line);
+        Badge(8,29,"L2",20); int pos = 32;
         foreach (string category in Categories[tab])
         {
-            int w = category.Length*12+15; bool active = category == Categories[tab][Cat];
-            if (active) Box(pos,75,w,20,Selected);
-            Text(pos+6,90,category,12,active ? Gold : Muted,w-8); pos += w+4;
+            int w = category.Length*12+14; bool active = category == Categories[tab][Cat];
+            if (active) { Box(pos,28,w,18,new Color(0.25f,0.22f,0.16f)); Edge(pos,28,w,18,Gold); }
+            Text(pos+4,42,category,11,active ? GoldBright : Muted,w-6); pos += w+3;
         }
-        Badge(pos+2,78,"R2",22); Text(515,90,mark?.Sorted == true ? "浏览顺序 · 名称" : "浏览顺序 · 默认",11,Muted,110);
+        Badge(pos+1,29,"R2",20);
+        Text(470,42,mark?.Sorted == true ? "排序 · 名称" : "排序 · 默认",10,Muted,80);
         if (mark == null) return;
-        Text(16,118,Categories[tab][Cat],15,Paper,195); Text(239,117,$"{Page+1} / {pages}",11,Gold,70);
+        Text(555,42,$"{Page+1} / {pages} 页",11,Gold,75);
+
         DrawRows(); DrawDetail();
         Box(0,324,640,36,Deep); Box(0,324,640,1,Line);
         bool modal = menus.Count != 0;
-        if (modal || primaryHint != null) Hint(17,"A",modal ? "确认" : primaryHint);
+        if (modal || primaryHint != null) Hint(17,"A",modal ? menus.Peek().Actions[menus.Peek().Index].DisabledReason != null ? "不可穿戴" : SelectedMenuActionIsExecutable() ? "确认" : "说明" : primaryHint);
         Hint(119,"B",modal ? "返回" : "关闭");
         if (!modal)
         {
-            if (secondaryHint != null) Hint(179,"X",secondaryHint);
-            if (rows.Count > 1) Hint(282,"Y","浏览排序");
-            if (scroll.GetVScrollBar().Visible) Text(390,346,"右摇杆 · 滚动详情",11,Muted,129);
+            if (secondaryHint != null) Hint(185,"X",secondaryHint);
+            if (rows.Count > 1) Hint(298,"Y","浏览排序");
+            if (scroll.GetVScrollBar().Visible) Text(405,346,"右摇杆 · 滚动详情",11,Muted,129);
         }
         Badge(537,335,"Menu",32); Text(577,347,"关闭",12,Paper,45);
         if (menus.TryPeek(out var m)) DrawModal(m);
@@ -339,9 +355,11 @@ public partial class HandheldJournal : Control
         actions == null || actions.Count == 0 ? null : actions.Count == 1 ? actions[0].Label : multiple;
     private void Hint(int x,string key,string label)
     {
-        sheet.DrawCircle(new(x+7,342),7,Paper); Text(x+3,346,key,10,Deep,10);
+        sheet.DrawRect(new Rect2(x,334,16,16),new Color("252b36"));
+        sheet.DrawRect(new Rect2(x,334,16,16),Gold,false,1);
+        Text(x+3,346,key,11,GoldBright,12);
         const int width = 76;
-        Text(x+19,347,FitFooterHint(label, width),12,Paper,width);
+        Text(x+20,347,FitFooterHint(label, width),12,Paper,width);
     }
 
     private string FitFooterHint(string label, int width)
@@ -357,14 +375,15 @@ public partial class HandheldJournal : Control
     private void DrawRows()
     {
         int cols = Cols, lines = Lines, page = Page;
-        float cw = 298f/cols, ch = 172f/lines;
-        if (cols > 1) for (int j=0;j<lines;j++) for(int i=0;i<cols;i++) Edge(16+i*cw,125+j*ch,cw-4,ch-4,Line);
+        float cw = 312f/cols, ch = 260f/lines;
+        if (cols > 1) for (int j=0;j<lines;j++) for(int i=0;i<cols;i++) Edge(8+i*cw,52+j*ch,cw-4,ch-4,Line);
         for (int i = 0; i < rows.Count; i++)
         {
             var r = cells[i]; if (r.Position.Y/lines != page) continue;
-            float x = 16+r.Position.X*cw,y=125+(r.Position.Y%lines)*ch,w=r.Size.X*cw-4,h=Math.Min(r.Size.Y,lines-r.Position.Y%lines)*ch-4;
+            float x = 8+r.Position.X*cw,y=52+(r.Position.Y%lines)*ch,w=r.Size.X*cw-4,h=Math.Min(r.Size.Y,lines-r.Position.Y%lines)*ch-4;
             var row=Presentation(i,false); bool focus=i==index;
-            Box(x,y,w,h,focus ? Selected : Tile); Edge(x,y,w,h,focus ? Gold : Line);
+            Box(x,y,w,h,focus ? Selected : Tile); Edge(x,y,w,h,focus ? GoldBright : Line);
+            if (focus) Box(x,y,w,h,new Color(0.95f,0.80f,0.40f,0.06f));
             bool list = cols <= 2;
             if (row.Icon != null)
             {
@@ -375,7 +394,7 @@ public partial class HandheldJournal : Control
                 sheet.DrawTextureRect(row.Icon,new Rect2(new Vector2(list ? x+4 : x+(w-size.X)/2,y+(h-size.Y)/2),size),false);
             }
             bool hasBadge = !string.IsNullOrEmpty(row.Badge);
-            float badgeW = list && hasBadge ? Math.Min(w*.42f, font.GetStringSize(row.Badge,fontSize:10).X+6) : 0;
+            float badgeW = list && hasBadge ? Math.Min(w*.42f, font.GetStringSize(row.Badge,fontSize:MirSkin.ScaledSize(12)).X+6) : 0;
             if (list || row.Icon == null)
             {
                 float inset=list && row.Icon != null ? h+1 : 5;
@@ -386,57 +405,63 @@ public partial class HandheldJournal : Control
                 Box(x+2,y+2,28,15,Gold);
                 Text(x+4,y+14,"已穿",12,Ink,26);
             }
-            else if (hasBadge) Text(list ? x+w-badgeW : x+4,list ? y+h*.5f+4 : y+h-2,row.Badge,10,Gold,list ? badgeW-2 : w-7);
+            else if (hasBadge) Text(list ? x+w-badgeW : x+4,list ? y+h*.5f+4 : y+h-2,row.Badge,12,Gold,list ? badgeW-2 : w-7);
             if (focus) Box(x,y,3,8,Gold);
         }
         if (rows.Count == 0) Text(24,171,"此分类暂无记录",13,Muted,255);
         int wornCount = rows.Count(row => row.Id.StartsWith("equipped:", StringComparison.Ordinal));
         string countText = wornCount == 0 ? $"{rows.Count} 项 · {Categories[tab][Cat]}" : $"背包 {rows.Count-wornCount} 件 · 已穿 {wornCount} 件";
-        Text(16,313,string.IsNullOrEmpty(feedback) ? countText : feedback,11,string.IsNullOrEmpty(feedback) ? Muted : Gold,295);
+        Text(12,318,string.IsNullOrEmpty(feedback) ? countText : feedback,10,string.IsNullOrEmpty(feedback) ? Muted : Gold,300);
     }
     private void DrawDetail()
     {
         int top=CardTop;
+        Box(326,52,306,264,Deep); Edge(326,52,306,264,Line);
         if (Preview)
         {
-            Text(333,128,"角色预览",12,Gold,120); Text(333,149,game.StartInfo?.Name,15,Paper,155);
-            Text(333,169,$"等级 {game.PlayerLevel}　·　{game.StartInfo?.Class}",11,Muted,170);
-            Text(333,191,"当前穿戴 · 角色纸娃娃",11,Muted,160);
+            int hp = game.CurrentHealth, max = game.PlayerStats?[Stat.Health] ?? 0;
+            Text(336,72,game.StartInfo?.Name ?? "",14,GoldBright,130);
+            Text(336,92,$"Lv.{game.PlayerLevel} · {game.StartInfo?.Class}",11,Paper,130);
+            Text(336,110,$"生命 {hp}/{max}",10,new Color("ff8080"),130);
+            Text(336,128,$"攻击 {game.PlayerStats?[Stat.MinDC]}-{game.PlayerStats?[Stat.MaxDC]}",10,Muted,130);
         }
         else if (rows.Count > 0)
         {
             var row = rows[index];
-            Text(333,117,$"{Tabs[tab]}  /  {Categories[tab][Cat]}",12,Gold,215);
+            Text(336,72,$"{Tabs[tab]}  /  {Categories[tab][Cat]}",12,Gold,170);
             if (tab == 2 || questPreview != null)
             {
                 var art = questPreview ?? row.Icon;
                 if (art != null)
                 {
-                    Vector2 size = art.GetSize(); float scale = Math.Min(115f/Math.Max(1,size.X),69f/Math.Max(1,size.Y));
-                    sheet.DrawTextureRect(art,new Rect2(new Vector2(554,141)-size*scale/2,size*scale),false);
+                    Vector2 size = art.GetSize(); float scale = Math.Min(115f/Math.Max(1,size.X),65f/Math.Max(1,size.Y));
+                    sheet.DrawTextureRect(art,new Rect2(new Vector2(550,96)-size*scale/2,size*scale),false);
                 }
-                Text(333,151,row.Badge,13,Paper,156);
+                Text(336,96,row.Badge,13,Paper,160);
             }
-            else Text(496,117,row.Badge,11,Muted,120);
+            else Text(496,72,row.Badge,11,Muted,120);
         }
-        Box(326,top,298,316-top,Deep); Box(326,top,298,1,Line);
-        Text(337,top+26,rows.Count == 0 ? Categories[tab][Cat] : rows[index].Name,16,Paper,275);
+        Box(326,top,306,316-top,Ink); Box(326,top,306,1,Line);
+        Text(336,top+18,rows.Count == 0 ? Categories[tab][Cat] : rows[index].Name,13,GoldBright,285);
     }
     private void DrawModal(Menu m)
     {
-        Box(0,0,640,324,new Color(0,0,0,.70f));
+        Box(0,0,640,360,new Color(0,0,0,.78f));
         const int visible = 4, step = 56;
         int count=Math.Min(visible,m.Actions.Count),h=50+count*step,y=(324-h)/2,start=m.Index/visible*visible;
-        Box(146,y,348,h,Ink); Edge(146,y,348,h,Gold);
-        Text(159,y+23,m.Title,15,Paper,285); Text(455,y+22,$"{menus.Count}",11,Gold,29);
+        Box(140,y,360,h,Ink); Edge(140,y,360,h,Gold);
+        Box(140,y,360,30,Deep); Box(140,y+29,360,1,Line);
+        Text(154,y+21,m.Title,14,GoldBright,330);
         for(int k=0;k<count && start+k<m.Actions.Count;k++)
         {
-            int n=start+k,ay=y+34+k*step; Box(157,ay,326,step-4,n==m.Index ? Selected : Deep);
-            if(n==m.Index) Edge(157,ay,326,step-4,Gold);
+            int n=start+k,ay=y+36+k*step;
+            bool sel = n == m.Index;
+            Box(150,ay,340,step-4,sel ? Selected : Deep);
+            Edge(150,ay,340,step-4,sel ? GoldBright : Line);
             var action = m.Actions[n];
             bool disabled = action.DisabledReason != null;
-            sheet.DrawMultilineString(font,new(165,ay+16),action.Label,HorizontalAlignment.Left,308,12,disabled ? 1 : 3,disabled ? Muted : n==m.Index ? Gold : Paper);
-            if (disabled) sheet.DrawMultilineString(font,new(165,ay+33),action.DisabledReason,HorizontalAlignment.Left,308,12,1,Muted);
+            sheet.DrawMultilineString(font,new Vector2(158,Mathf.Round(ay+16)),action.Label,HorizontalAlignment.Left,322,MirSkin.ScaledSize(12),disabled ? 1 : 3,disabled ? Muted : sel ? GoldBright : Paper);
+            if (disabled) sheet.DrawMultilineString(font,new Vector2(158,Mathf.Round(ay+33)),action.DisabledReason,HorizontalAlignment.Left,322,MirSkin.ScaledSize(12),1,Muted);
         }
     }
 }

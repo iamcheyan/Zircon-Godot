@@ -81,18 +81,29 @@ public partial class GameScene
 
         if (secondary)
         {
-            return new[] { new JournalAction(JournalFavorite(skillIndex) ? "取消收藏" : "收藏技能", () =>
-                JournalSkills(cat).Any(entry => entry.Info.Index == skillIndex && entry.Magic != null &&
-                                                !IsJournalPassive(entry.Info))
-                    ? JournalToggleFavorite(skillIndex) : "技能已不可用") };
+            return new[]
+            {
+                new JournalAction("⚡ 绑定到掌机动作栏", Children: () => JournalHandheldSkillSlotChoices(info, magic)),
+                new JournalAction(JournalFavorite(skillIndex) ? "取消收藏" : "收藏技能", () =>
+                    JournalSkills(cat).Any(entry => entry.Info.Index == skillIndex && entry.Magic != null &&
+                                                    !IsJournalPassive(entry.Info))
+                        ? JournalToggleFavorite(skillIndex) : "技能已不可用")
+            };
         }
 
-        int set = MagicBarSpellSet;
-        if (_observer || !JournalSkillHasEquipment(info, magic) || set is < 1 or > 4)
-            return Array.Empty<JournalAction>();
+        var actions = new List<JournalAction>
+        {
+            new("⚡ 绑定到掌机动作栏", Children: () => JournalHandheldSkillSlotChoices(info, magic))
+        };
 
-        return new[] { new JournalAction($"更改该角色共用快捷栏 · 第 {set} 组", Children: () =>
-            JournalSkillBindingChoices(cat, skillIndex, set)) };
+        int set = MagicBarSpellSet;
+        if (!_observer && JournalSkillHasEquipment(info, magic) && set is >= 1 and <= 4)
+        {
+            actions.Add(new JournalAction($"更改该角色共用快捷栏 · 第 {set} 组", Children: () =>
+                JournalSkillBindingChoices(cat, skillIndex, set)));
+        }
+
+        return actions;
     }
 
     private IReadOnlyList<JournalAction> JournalSkillBindingChoices(int cat, int skillIndex, int set)

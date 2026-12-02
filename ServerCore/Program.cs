@@ -42,6 +42,10 @@ namespace Server
             SEnvir.StartServer();
 
             Console.CancelKeyPress += Console_CancelKeyPress;
+            AppDomain.CurrentDomain.ProcessExit += (s, e) =>
+            {
+                SEnvir.Started = false;
+            };
 
             // We check EnvirThread why when SEnvir is full stoped, set this to null...
             while (SEnvir.EnvirThread != null)

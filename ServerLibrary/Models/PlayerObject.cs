@@ -309,9 +309,35 @@ namespace Server.Models
 
         #region Process
 
+        private bool _singleDevStorageRefresh;
+        private DateTime _singleDevStorageRefreshAt;
+
+        /// <summary>
+        /// 单机模式把超重物品搬进仓库时，登录包已经发出。等客户端进入地图后再补一次仓库内容。
+        /// </summary>
+        public void ScheduleSingleDevStorageRefresh()
+        {
+            _singleDevStorageRefresh = true;
+            _singleDevStorageRefreshAt = SEnvir.Now.AddSeconds(2);
+        }
+
+        private void SendSingleDevStorageRefresh()
+        {
+            if (!_singleDevStorageRefresh || SEnvir.Now < _singleDevStorageRefreshAt) return;
+            _singleDevStorageRefresh = false;
+            Enqueue(new S.ItemSort
+            {
+                Grid = GridType.Storage,
+                Success = true,
+                Items = Storage.Where(item => item != null).Select(item => item.ToClientInfo()).ToList(),
+            });
+            Connection?.ReceiveChat("背包超重，较重的物品已放入仓库，现在可以跑。", MessageType.System);
+        }
+
         public override void Process()
         {
             base.Process();
+            SendSingleDevStorageRefresh();
 
             // if (LastHitter != null && LastHitter.Node == null) LastHitter = null;
             if (GroupInvitation != null && GroupInvitation.Node == null) GroupInvitation = null;

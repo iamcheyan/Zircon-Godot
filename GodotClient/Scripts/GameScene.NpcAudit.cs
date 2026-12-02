@@ -83,6 +83,7 @@ public partial class GameScene
         public readonly List<string> Errors = new();
         /// <summary>--npc-func-audit 用：本 NPC 上跑过的功能验证用例（为空时 JSONL 不输出 func 字段）。</summary>
         public readonly List<NpcFuncCaseResult> Cases = new();
+        public readonly List<object> Edges = new();
         /// <summary>本记录已产出的截图序号（page 记录与断言点截图共用，保证文件名不撞）。</summary>
         public int ShotSeq;
     }
@@ -117,6 +118,7 @@ public partial class GameScene
         var unreachable = new HashSet<int>();
         foreach (var e in entries.OrderBy(x => x.Index))
         {
+            if (AutoLoginArgs.Handheld) break; // Match runtime objects by DB identity, not by coordinates.
             var pos = (Map: e.MapFile ?? "", e.X, e.Y);
             if (positionOwner.TryGetValue(pos, out int first))
             {
@@ -243,6 +245,12 @@ public partial class GameScene
             X = entry.X, Y = entry.Y, EntryPage = entry.EntryPage,
         };
 
+        if (AutoLoginArgs.Handheld && string.IsNullOrEmpty(entry.MapFile))
+        {
+            rec.Errors.Add("no_map");
+            return rec;
+        }
+
         // 每个 NPC 从「对话已关闭」的干净状态开始，避免上一轮的窗口/页号被误判成本轮响应。
         await EnsureNpcDialogClosedAsync();
 
@@ -267,7 +275,7 @@ public partial class GameScene
         await WaitSecondsAsync(0.3);
         var beforeCell = _playerLocation;
         rec.InSafeZone = null;
-        foreach (MirDirection dir in new[] { MirDirection.Up, MirDirection.Down, MirDirection.Left, MirDirection.Right })
+        foreach (MirDirection dir in AutoLoginArgs.Handheld ? Array.Empty<MirDirection>() : new[] { MirDirection.Up, MirDirection.Down, MirDirection.Left, MirDirection.Right })
         {
             try { _net?.Connection?.Enqueue(new C.Move { Direction = dir, Distance = 1 }); }
             catch { /* 连接异常由外层处理 */ }
@@ -297,6 +305,11 @@ public partial class GameScene
             return rec;
         }
 
+        if (AutoLoginArgs.Handheld && entry.EntryPage <= 0)
+        {
+            rec.Errors.Add("no_entry");
+            return rec;
+        }
         await WaitNpcCallReadyAsync();
         int showsBeforeClick = _npcDialog?.PageShowCount ?? 0;
         int mapBeforeEntry = _playerMapIndex;
@@ -387,11 +400,11 @@ public partial class GameScene
             // 同图内传送不会触发 S.MapChanged，客户端的本地玩家坐标更新路径与跨图不同：
             // 这里同时接受「玩家坐标已落到目标格」作为成功条件，否则同图 NPC 会一直判失败。
             if (!await WaitUntilAsync(() => IsPlayerNearNpc(entry) || IsPlayerAt(entry, tx, ty),
-                                      Math.Min(8000.0, remaining)))
+                                      Math.Min(AutoLoginArgs.Handheld ? 950.0 : 8000.0, remaining)))
                 continue;
 
             // 坐标已到位：再宽限等地图对象同步（NPC 本身找不到时由调用方记 npc_not_found）。
-            double grace = Math.Min(4000.0, deadline - Godot.Time.GetTicksMsec());
+            double grace = Math.Min(AutoLoginArgs.Handheld ? 850.0 : 4000.0, deadline - Godot.Time.GetTicksMsec());
             if (grace > 0) await WaitUntilAsync(() => FindTargetNpc(entry) != null, grace);
             return true;
         }
@@ -430,6 +443,7 @@ public partial class GameScene
         foreach (var ob in _objects.Values)
         {
             if (ob?.Type != ObjectRenderer.Kind.NPC) continue;
+            if (AutoLoginArgs.Handheld && GetNpcInfo(ob.ObjectID)?.Index != entry.Index) continue;
             int distance = Math.Max(Math.Abs(ob.CellX - entry.X), Math.Abs(ob.CellY - entry.Y));
             // 搜索半径：@move 的落点会被服务端修正（目标格不可站时挪到邻近可站格），
             // 半径 6 曾把"其实存在但在别处"的 NPC 误判成 npc_not_found（萨巴克 #279/#374
@@ -454,6 +468,13 @@ public partial class GameScene
     private async Task<bool> ClickNpcAsync(ObjectRenderer npc)
     {
         if (npc == null) return false;
+        if (AutoLoginArgs.Handheld)
+        {
+            _handheldFocusObject = npc; // Deterministic candidate selection; confirm uses the player path.
+            HandheldConfirm();
+            await NextFrameAsync();
+            return _npcObjectId == npc.ObjectID;
+        }
         var cell = new System.Drawing.Point(npc.CellX, npc.CellY);
         var hit = _combatController?.PickObjectAtCellForAudit(cell);
         _combatController.MouseObject = hit;
@@ -470,6 +491,44 @@ public partial class GameScene
     /// </summary>
     private bool ClickNpcLink(int id)
     {
+        if (AutoLoginArgs.Handheld)
+        {
+            SyncServiceBook();
+            SyncHandheldNpcDialogue();
+            void Press(Key key) => HandleJournalServiceKey(new InputEventKey { Keycode = key, Pressed = true });
+            if (HandheldNpcDialogueOpen)
+            {
+                int target = _npcDialog.HandheldOptions.FindIndex(option => option.id == id);
+                if (target < 0) return false;
+                int current = _handheldNpcDialogue.SelectedIndex;
+                while (current != target)
+                {
+                    Press(current < target ? Key.Down : Key.Up);
+                    int next = _handheldNpcDialogue.SelectedIndex;
+                    if (next == current) return false;
+                    current = next;
+                }
+                Press(Key.Enter);
+                return id == 0 ? !_npcDialog.Visible : HandheldNpcReplyPending(_npcDialog, _npcDialog.PageShowCount);
+            }
+            if (_serviceBook?.Visible != true) return false;
+            string wanted = $"reply:{id}";
+            var rows = _serviceBook.Columns[0];
+            int desired = rows.FindIndex(row => row.Key == wanted);
+            if (desired < 0) return false;
+            Press(Key.Left);
+            int selected = rows.FindIndex(row => row.Key == _serviceBook.Selected?.Key);
+            while (selected != desired)
+            {
+                Press(selected < desired ? Key.Down : Key.Up);
+                int next = rows.FindIndex(row => row.Key == _serviceBook.Selected?.Key);
+                if (next == selected) return false;
+                selected = next;
+            }
+            Press(Key.Enter);
+            Press(Key.Enter);
+            return id == 0 ? !_npcDialog.Visible : HandheldNpcReplyPending(_npcDialog, _npcDialog.PageShowCount);
+        }
         var text = _npcDialog?.LegacyText;
         if (text == null) return false;
         bool found = false;
@@ -495,6 +554,7 @@ public partial class GameScene
 
     private List<int> CurrentNpcLinkIds()
     {
+        if (AutoLoginArgs.Handheld) return _npcDialog?.HandheldOptions.Select(option => option.id).Distinct().ToList() ?? new();
         var ids = new List<int>();
         var text = _npcDialog?.LegacyText;
         if (text == null) return ids;
@@ -547,7 +607,9 @@ public partial class GameScene
 
     private async Task EnsureNpcDialogClosedAsync()
     {
-        CloseNPCDialog();
+        if (AutoLoginArgs.Handheld && JournalServiceActive)
+            HandleJournalServiceKey(new InputEventKey { Keycode = Key.Escape, Pressed = true });
+        if (_npcDialog?.Visible == true || !AutoLoginArgs.Handheld) CloseNPCDialog();
         await WaitUntilAsync(() => _npcDialog == null || !_npcDialog.Visible, 2000.0);
         await NextFrameAsync();
     }
@@ -587,16 +649,23 @@ public partial class GameScene
         rec.Pages.Add(new NpcAuditPageRecord { Page = pageIndex, Links = links, Shot = shot, Type = type });
         GD.Print($"[NpcAudit] [{entry.Index}] page={pageIndex} depth={depth} type={type} links=[{string.Join(",", links)}] shot={shot}");
 
-        if (depth >= NpcAuditMaxDepth) return;
+        if (!AutoLoginArgs.Handheld && depth >= NpcAuditMaxDepth) return;
 
         foreach (int id in links)
         {
-            if (id == 0) continue;   // id=0 是「退出」链接，属于关闭对话，不作为分支探索
+            if (id == 0 && !AutoLoginArgs.Handheld) continue;   // Desktop audit skips close links.
 
             // 每次探索兄弟分支前把自己放回本页：不在本页就重开对话并重放路径。
-            if (_npcDialog?.Visible != true || _npcDialog.CurrentPageIndex != pageIndex)
+            if (_npcDialog?.Visible != true || _npcDialog.CurrentPageIndex != pageIndex
+                || AutoLoginArgs.Handheld && (HandheldNpcReplyPending(_npcDialog, _npcDialog.PageShowCount) || !IsPlayerNearNpc(entry)))
             {
-                int back = await OpenNpcToPageAsync(npc, path);
+                if (AutoLoginArgs.Handheld && !IsPlayerNearNpc(entry) && !await TeleportToNpcAsync(entry))
+                {
+                    rec.Errors.Add($"p{pageIndex}:{id}:reposition_failed");
+                    continue;
+                }
+                var liveNpc = AutoLoginArgs.Handheld ? FindTargetNpc(entry) : npc;
+                int back = await OpenNpcToPageAsync(liveNpc, path);
                 if (back != pageIndex)
                 {
                     rec.Errors.Add("link_failed");
@@ -616,7 +685,13 @@ public partial class GameScene
                 continue;
             }
 
-            int next = await WaitForPageAsync(npc.ObjectID, NpcAuditResponseTimeoutMs, showsBefore);
+            if (AutoLoginArgs.Handheld && id == 0)
+            {
+                rec.Edges.Add(new { page = pageIndex, id, outcome = "client-close" });
+                continue;
+            }
+            uint objectId = AutoLoginArgs.Handheld ? _npcObjectId : npc.ObjectID;
+            int next = await WaitForPageAsync(objectId, AutoLoginArgs.Handheld ? 1250 : NpcAuditResponseTimeoutMs, showsBefore);
             if (next < 0)
             {
                 // 该链接可能不是「翻页」而是**副作用动作**（收费传送/给钱给物后关闭对话）：
@@ -635,17 +710,18 @@ public partial class GameScene
                     });
                     GD.Print($"[NpcAudit] [{entry.Index}] page={pageIndex} link={id} 副作用生效"
                              + $"(map {mapBefore}->{_playerMapIndex}, gold {goldBefore}->{CurrentGold()})");
-                    // 副作用（典型是收费传送）已经把我们挪走，兄弟分支无法再回到本页；
-                    // 直接结束该 NPC 的遍历，避免把"回不去"记成一堆 link_failed。
-                    return;
+                    if (!AutoLoginArgs.Handheld) return;
+                    rec.Edges.Add(new { page = pageIndex, id, outcome = "action", goldDelta = CurrentGold() - goldBefore, fromMap = mapBefore, toMap = _playerMapIndex });
                 }
                 else
                 {
-                    rec.Errors.Add("link_failed");
-                    GD.PrintErr($"[NpcAudit] [{entry.Index}] page={pageIndex} link={id} link_failed（5s 无新页且无副作用）");
+                    rec.Errors.Add(AutoLoginArgs.Handheld ? $"p{pageIndex}:{id}:no_page_or_measured_change" : "link_failed");
+                    if (AutoLoginArgs.Handheld) rec.Edges.Add(new { page = pageIndex, id, outcome = "no_page_or_measured_change" });
+                    GD.PrintErr($"[NpcAudit] [{entry.Index}] page={pageIndex} link={id} link_failed（无新页且无已测副作用）");
                 }
                 continue;
             }
+            if (AutoLoginArgs.Handheld) rec.Edges.Add(new { page = pageIndex, id, outcome = next == pageIndex ? "self-loop" : visited.Contains(next) ? "return-or-cycle" : "page", target = next, goldDelta = CurrentGold() - goldBefore });
             if (!visited.Add(next))
                 continue;   // 按页 Index 去重
 
@@ -811,6 +887,7 @@ public partial class GameScene
             sb.Append(JsonString(rec.Errors[i]));
         }
         sb.Append(']');
+        if (rec.Edges.Count > 0) sb.Append(",\"edges\":").Append(JsonSerializer.Serialize(rec.Edges));
         if (rec.Cases.Count > 0)
         {
             sb.Append(",\"func\":{\"cases\":[");

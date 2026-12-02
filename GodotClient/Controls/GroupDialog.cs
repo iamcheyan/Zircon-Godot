@@ -119,6 +119,8 @@ public partial class GroupDialog : DXWindow
         Size = new Vector2I(256, 244);
         _background.LibraryFile = LibraryFile.GameInter;
         _background.Index = 900;
+        _background.LegacyTextWindow = nameof(GroupDialog);
+        _background.IsLegacyTextEnabled = label => label.Id != "GroupDialog.F900.Remove.Label" || _removeButton.IsEnabled;
         _background.Location = new Vector2I(0, -6);
         _background.Size = MirSkin.GetSize(LibraryFile.GameInter, 900);
         _background.StretchImage = false;
@@ -314,6 +316,7 @@ public partial class GroupDialog : DXWindow
             i++;
         }
         _removeButton.Enabled = _selectedMember != 0 && _members.ContainsKey(_selectedMember);
+        if (_legacyEiLayout) _background.QueueRedraw();
     }
 
     private void RebuildLfg()

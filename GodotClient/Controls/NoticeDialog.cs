@@ -33,6 +33,7 @@ public partial class NoticeDialog : DXWindow
         {
             LibraryFile = LibraryFile.GameInter,
             Index = 602,
+            LegacyTextWindow = nameof(NoticeDialog),
             FixedSize = true,
             Size = MirSkin.GetSize(LibraryFile.GameInter, 602),
             // 与 InventoryDialog/CharacterDialog/GroupDialog/QuestDialog/MagicDialog/ConfigDialog

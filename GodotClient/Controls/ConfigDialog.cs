@@ -10,7 +10,7 @@ namespace ZirconClient.Controls;
 /// <summary>原版 DXConfigWindow 的 Godot 外框与分类页。</summary>
 public partial class ConfigDialog : DXWindow
 {
-    private DXImageControl _background;
+    private LegacyUiFrame _background;
     private DXButton _closeButton;
     private DXLabel _titleLabel;
     private readonly DXControl _page;
@@ -32,7 +32,7 @@ public partial class ConfigDialog : DXWindow
         HasTitle = false;
         HasFooter = false;
         Size = new Vector2I(364, 416); // 原版 Interface 282
-        _background = new DXImageControl { LibraryFile = LibraryFile.GameInter, Index = 750, FixedSize = true, StretchImage = true, Size = Size, MouseFilter = MouseFilterEnum.Ignore };
+        _background = new LegacyUiFrame { LibraryFile = LibraryFile.GameInter, Index = 750, Size = Size, MouseFilter = MouseFilterEnum.Ignore };
         AddControl(_background);
 
         _closeButton = new DXButton { LibraryFile = LibraryFile.Interface, Index = 15 };
@@ -156,12 +156,26 @@ public partial class ConfigDialog : DXWindow
         Size = new Vector2I(248, 264);
         _background.LibraryFile = LibraryFile.GameInter;
         _background.Index = 750;
-        _background.FixedSize = true;
-        _background.StretchImage = false;
         _background.Size = MirSkin.GetSize(LibraryFile.GameInter, 750);
         // F750 的 WIL 画布上方带约 119px 透明边距；旧版窗口构造器
         // 通过这个有效像素原点把设置框对齐到窗口矩形内。
         _background.Location = new Vector2I(-4, -119);
+        _background.ConfigureF750Masks("ConfigDialog", new Vector2I(-4, -119));
+        foreach (var label in LegacyUiFrame.ReplacementLabels)
+        {
+            if (label.Window != "ConfigDialog" || !AutoLoginArgs.LegacyUi || AutoLoginArgs.Handheld) continue;
+            AddControl(new DXLabel
+            {
+                Text = label.Text,
+                FontSize = 10,
+                TextColour = new Color(1f, 0.85f, 0.3f),
+                Location = label.SourceRect.Position + new Vector2I(-4, -119),
+                Size = label.SourceRect.Size,
+                AutoSize = false,
+                IsControl = false,
+                MouseFilter = MouseFilterEnum.Ignore,
+            });
+        }
         _page.Visible = false;
         _titleLabel.Visible = false;
         foreach (var tab in _tabs) tab.Visible = false;

@@ -99,6 +99,7 @@ public partial class GuildDialog : DXWindow
         Size = new Vector2I(596, 446);
         _background.LibraryFile = LibraryFile.GameInter;
         _background.Index = 600;
+        _background.LegacyTextWindow = nameof(GuildDialog);
         _background.FixedSize = true;
         _background.StretchImage = false;
         _background.Size = MirSkin.GetSize(LibraryFile.GameInter, 600);
@@ -190,6 +191,7 @@ public partial class GuildDialog : DXWindow
                 Index = -1,
                 HoverIndex = -1,
                 PressedIndex = spec.pressed,
+                LegacyTextWindow = nameof(GuildDialog),
                 FixedSize = true,
                 Size = MirSkin.GetSize(LibraryFile.GameInter, spec.normal),
                 Location = new Vector2I(spec.x, spec.y),

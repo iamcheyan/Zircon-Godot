@@ -2966,6 +2966,8 @@ public partial class GameScene : Control
         // 的类型/对象前缀，避免 legacy HUD/F350 重复显示发送者。
         string displayText = AutoLoginArgs.LegacyUi ? p.Text : $"[{p.Type}] {sender}: {p.Text}";
         AddChatMessage(displayText, p.Type, ChatColour(p.Type), p.LinkedItems);
+        if (p.Type == MessageType.Announcement && AutoLoginArgs.LegacyUi && !AutoLoginArgs.Handheld)
+            ShowLegacyNotice(displayText);
         if (p.ObjectID == _playerObjectID) _player?.SetChat(p.Text);
         else if (_otherPlayers.TryGetValue(p.ObjectID, out var player)) player.SetChat(p.Text);
         else if (_objects.TryGetValue(p.ObjectID, out var ob)) ob.SetChat(p.Text);

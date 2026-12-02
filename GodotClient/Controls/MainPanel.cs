@@ -431,7 +431,7 @@ public partial class MainPanel : DXImageControl
         SetLegacyCaption(MailButton, "聊天记录(Ctrl+R, R)");
         SetLegacyCaption(QuestButton, "信息窗口(Ctrl+D, D)");
         SetLegacyCaption(MenuButton, "设置栏(Ctrl+N, N)");
-        SetLegacyCaption(GroupButton, "도움말창(지원예정)");
+        SetLegacyCaption(GroupButton, "帮助窗口（暂未开放）");
         SetLegacyCaption(CharacterButton, "坐骑(Ctrl+S, S)");
         SetLegacyCaption(InventoryButton, "包袱栏(Ctrl+Q, Q)");
         SetLegacyCaption(CashShopButton, "状态栏(Ctrl+W, W)");

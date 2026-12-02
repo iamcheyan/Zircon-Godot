@@ -52,6 +52,7 @@ public partial class ExitGameDialog : DXWindow
         {
             LibraryFile = LibraryFile.GameInter,
             Index = 800,
+            LegacyTextWindow = nameof(ExitGameDialog),
             FixedSize = true,
             Size = new Vector2I(512, 256),
             Location = ArtCanvasOffset,

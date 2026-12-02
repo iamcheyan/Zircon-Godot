@@ -90,6 +90,10 @@ public partial class DXImageControl : DXControl
         base._Ready();
     }
 
+    internal string LegacyTextWindow { get; set; }
+    internal System.Func<LegacyUiFrame.ReplacementLabel, bool> IsLegacyTextEnabled { get; set; }
+    private LegacyUiFrame.MaskCache _legacyTextCache;
+
     protected override void DrawControl()
     {
         if (!DrawImage) return;
@@ -136,7 +140,13 @@ public partial class DXImageControl : DXControl
         // （禁用变灰、非 Blend 衰减 ImageOpacity），必须每帧写入。
         if (GrayScale && Material is ShaderMaterial sm)
             sm.SetShaderParameter("vcolor", tint);
+        var overlay = LegacyTextWindow == null || UseOverlayTexture || UseEffectTexture
+            ? null : LegacyUiFrame.FindOverlay(LegacyTextWindow, LibraryFile, idx);
+        if (overlay != null)
+            tex = (_legacyTextCache ??= new()).GetTexture(tex, overlay);
         DrawTextureRect(tex, dest, false, tint);
+        if (overlay != null)
+            LegacyUiFrame.DrawReplacementText(this, dest, tex.GetSize(), overlay.Labels, tint, IsLegacyTextEnabled);
     }
 
     internal static ShaderMaterial CreateGrayMaterial(bool blend)

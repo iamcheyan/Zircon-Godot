@@ -200,6 +200,7 @@ public partial class TradeDialog : DXWindow
         DropShadow = false;
         _background.LibraryFile = LibraryFile.GameInter;
         _background.Index = 1050;
+        _background.LegacyTextWindow = nameof(TradeDialog);
         _background.StretchImage = false;
         // Mir3-Research: artifacts/trade-frame1050.png, 512x512, alpha bbox (14,91)-(497,421).
         _background.Location = new Vector2I(-14, -91);

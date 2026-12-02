@@ -30,6 +30,7 @@ public partial class HorseDialog : DXWindow
         {
             LibraryFile = LibraryFile.GameInter,
             Index = 850,
+            LegacyTextWindow = nameof(HorseDialog),
             FixedSize = true,
             // F850's 512×512 canvas has transparent margins. Its alpha bbox is
             // (118,94,275,323); offset the canvas so the visible frame begins
@@ -75,6 +76,7 @@ public partial class HorseDialog : DXWindow
             Index = -1,
             HoverIndex = -1,
             PressedIndex = hover,
+            LegacyTextWindow = nameof(HorseDialog),
             Location = location,
             Size = size,
             TooltipText = command,

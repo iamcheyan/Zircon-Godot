@@ -34,7 +34,7 @@ namespace ZirconClient.Scripts;
 /// </summary>
 public partial class GameScene
 {
-    private const int NpcAuditMaxDepth = 4;
+    private const int NpcAuditMaxDepth = 8;
     private const double NpcAuditTeleportBudgetMs = 45000.0;   // 整环 24 个落点，每个最多等 8s
     private const double NpcAuditResponseTimeoutMs = 5000.0;
 
@@ -589,6 +589,8 @@ public partial class GameScene
 
         if (depth >= NpcAuditMaxDepth) return;
 
+        int pageMap = _playerMapIndex;
+        var pageLocation = _playerLocation;
         foreach (int id in links)
         {
             if (id == 0) continue;   // id=0 是「退出」链接，属于关闭对话，不作为分支探索
@@ -651,6 +653,10 @@ public partial class GameScene
 
             var childPath = new List<int>(path) { id };
             await AuditPageAsync(rec, entry, npc, childPath, next, depth + 1, visited, shotsDir);
+            // A child option can teleport the player (duel arena, quest instance).
+            // Remaining siblings of this page are no longer reachable, but that is
+            // not a failed link and must not poison the NPC result.
+            if (_playerMapIndex != pageMap || _playerLocation != pageLocation) return;
         }
     }
 

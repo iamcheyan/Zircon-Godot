@@ -1,0 +1,6 @@
+# 本地实机验收截图与临时日志不入库，避免大图撑爆 Git 历史
+reports/shots/
+*.png
+*.jpg
+*.raw
+*.log

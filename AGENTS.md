@@ -60,14 +60,20 @@
 
 ## 测试账号
 
-```bash
-godot-mono --path /home/tetsuya/development/Zircon/GodotClient -- --server 127.0.0.1 --port 7000 --user test@test.com --pass test123 --char TestHero --window
+Goal-list M00–M16 的隔离要求高于下方通用本机冒烟示例：所有写入只能发生在每轮独立临时目录内的 loopback 服务和可丢弃数据库副本；不得使用现有 `Debug/ServerCore`/`Users.db`、远端测试服或 `login_game.sh all`。启动后须核对进程工作目录、监听地址和实际打开的数据库文件；无法证明隔离时停止并标记 `BLOCKED`。
 
-# 连接 82 远程服务端时改为：
-# godot-mono --path /home/tetsuya/development/Zircon/GodotClient -- --server 192.168.3.82 --port 7000 --user test@test.com --pass test123 --char TestHero --window
+通用 GM 冒烟命令只可在已经明确授权的测试环境使用；登录名、密码、主密码只能从本机受保护配置/环境变量加载，禁止将值写入文档或日志：
+
+```bash
+: "${ZIRCON_QA_CLIENT_PATH:?指向本轮选定源码 worktree 的 GodotClient}"
+: "${ZIRCON_QA_GM_USER:?从本机受保护配置加载}"
+: "${ZIRCON_QA_GM_PASSWORD:?从本机受保护配置加载}"
+: "${ZIRCON_QA_HOST:?确认测试主机}"
+: "${ZIRCON_QA_PORT:?确认测试端口}"
+godot-mono --path "$ZIRCON_QA_CLIENT_PATH" -- --server "$ZIRCON_QA_HOST" --port "$ZIRCON_QA_PORT" --user "$ZIRCON_QA_GM_USER" --pass "$ZIRCON_QA_GM_PASSWORD" --char TestHero --window
 ```
 
-- 账号：`test@test.com`，密码：`test123`，角色：`TestHero`
+- GM 登录名与密码仅从本机受保护配置/环境变量读取；不得将具体值写入仓库、报告或日志。角色别名：`TestHero`。
 - 用途：登录本地/远程测试服务器进行游戏内验证
 - 构建客户端：`cd /home/tetsuya/development/Zircon && dotnet build GodotClient/ZirconClient.csproj`
   （注意必须在仓库根目录执行，`~` 下找不到项目文件）

@@ -16,7 +16,10 @@ public partial class NPCGoodsPanel : DXControl
     private readonly List<DXButton> _rows = new();
     private readonly List<NPCGood> _goods = new();
     private readonly DXButton _buy;
+    private readonly DXButton _close;
     private readonly DXButton _sell;
+    private readonly DXLabel _title;
+    private ItemAmountDialog _purchasePrompt;
     private readonly DXCheckButton _guildFunds;
     private readonly LegacyWindowFrame _frame;
     private readonly List<CellLinkInfo> _sellLinks = new();
@@ -28,16 +31,10 @@ public partial class NPCGoodsPanel : DXControl
 
     // ── 旧版 EI 商店窗（窗口 id2）几何 ───────────────────────────────────────
     // 证据：store-window-render-evidence.json / store-window-content-verification-evidence.json
-    //   · 根 = GameInter F1000、(0,0)、300x304（state0 BUY / state3 CRAFT 共用 F1000）
-    //   · 素材 F1000 画布 512x512、alpha 可见区 (106,102)-(405,408) -> 背景锚点 -(106,102)
-    //   · 购买列表 5 行，rowsY 40/86/132/178/224 -> 行距 46、首行 y=40
-    //   · 控件（window-control-position-analysis.json，geometric_status=inside-window）：
-    //       close   帧 1010/1011 @ (window.x+266, window.y+270) 28x26
-    //       confirm 帧 1012/1013 @ (window.x+127, window.y+267) 48x20
-    //   · 我方现代布局是 245x402 / 行距 43 / 首行 y=38 / 用 LegacyWindowFrame(Interface 素材)
-    // 未在证据中的项（不臆测，仅取能塞进 300 宽且不与 close 重叠的值）：
-    //   · 列表的 x 与宽度（证据只给 rowsY）；此处用 x=4、宽 250
-    //   · 26 个槽位 +0x660 stride 0x24=36 的列分布（证据只给 stride，未给列 x）
+    //   · BUY uses GameInter F1000: 512x512 canvas with alpha bbox (106,102)-(406,409).
+    //   · The decoded artwork's five slots start at (22,22) and repeat every 48px;
+    //     the 46px offsets in content-verification evidence describe the simulator candidate.
+    //   · Close and confirm hit rectangles: window-control-position-analysis.json.
     private bool _legacyEiLayout;
     private int _rowHeight = 43;
     private int _rowInsetY = 1;    // 首行在列表内的 y 偏移
@@ -63,16 +60,34 @@ public partial class NPCGoodsPanel : DXControl
             MouseFilter = MouseFilterEnum.Ignore,
         };
         AddControl(_legacyBackground);
-        AddControl(new DXLabel { Text = "商品", FontSize = 10, TextColour = new Color(1f, .85f, .3f), DrawOutline = true, OutlineColour = Colors.Black, Align = HorizontalAlignment.Center, VAlign = VerticalAlignment.Center, AutoSize = false, Location = new Vector2I(0, 8), Size = new Vector2I(245, 18), IsControl = false });
+        _title = new DXLabel { Text = "商品", FontSize = 10, TextColour = new Color(1f, .85f, .3f), DrawOutline = true, OutlineColour = Colors.Black, Align = HorizontalAlignment.Center, VAlign = VerticalAlignment.Center, AutoSize = false, Location = new Vector2I(0, 4), Size = new Vector2I(245, DXWindow.TitleHeight - 4), IsControl = false };
+        AddControl(_title);
         _list = new DXControl { Location = new Vector2I(9, 37), Size = new Vector2I(227, 302), Clip = true }; AddControl(_list);
         _scroll = new DXVScrollBar { Location = new Vector2I(217, 38), Size = new Vector2I(19, 301), VisibleSize = 302, Change = 43, HideWhenNoScroll = true };
         _scroll.UpButton.LibraryFile = LibraryFile.Interface; _scroll.UpButton.Index = 61;
         _scroll.DownButton.LibraryFile = LibraryFile.Interface; _scroll.DownButton.Index = 62;
         _scroll.PositionBar.LibraryFile = LibraryFile.Interface; _scroll.PositionBar.Index = 60;
         _scroll.ValueChanged += (o, e) => RefreshRows(); AddControl(_scroll);
+        _list.MouseWheel += _scroll.DoMouseWheel;
         _buy = new DXButton { Text = "购买", Type = DXButton.ButtonType.Default, FontSize = 10, LibraryFile = LibraryFile.Interface, Index = -1, Location = new Vector2I(40, 359), Size = new Vector2I(80, 25), Enabled = false };
         _buy.MouseClick += (o, e) => BuySelected(); AddControl(_buy);
-        _guildFunds = new DXCheckButton("使用行会资金:") { Location = new Vector2I(120, 363), Size = new Vector2I(110, 19), FontSize = 9, Enabled = false }; AddControl(_guildFunds);
+        _close = new DXButton
+        {
+            FixedSize = true, LibraryFile = LibraryFile.GameInter, PressedIndex = 1011,
+            // F1000 already paints the idle X; only overlay its pressed frame.
+            Location = new Vector2I(266, 270), Size = new Vector2I(28, 26), Visible = false,
+            SuppressFallbackDraw = true, TooltipText = Lang.CommonControlClose,
+        };
+        _close.MouseClick += (_, _) =>
+        {
+            // EI window id 2 closes independently of the parent dialogue (id 9).
+            CancelUnsubmittedLinks();
+            GameScene.Game?.EndInventoryNpcSale();
+            Visible = false;
+        };
+        AddControl(_close);
+        VisibilityChanged += () => { if (!IsVisibleInTree()) CancelPurchasePrompt(); };
+        _guildFunds = new DXCheckButton("使用行会资金:") { Location = new Vector2I(120, 362), Size = new Vector2I(110, 19), FontSize = 9, Enabled = false }; AddControl(_guildFunds);
         // 原版 BuySell 页的出售状态由独立 InventoryDialog.SellMode 负责；
         // 这里保留内部链接逻辑作为旧调用兼容，但不在商品面板绘制出售按钮。
         _sell = new DXButton
@@ -84,12 +99,19 @@ public partial class NPCGoodsPanel : DXControl
         AddControl(_sell);
     }
 
+    public override void _ExitTree()
+    {
+        CancelPurchasePrompt();
+        base._ExitTree();
+    }
+
     public void SetGoods(IEnumerable<NPCGood> goods, CurrencyInfo currency, IEnumerable<ItemType> sellableTypes = null)
     {
+        CancelPurchasePrompt();
         ClearSaleVisuals(_sellLinks);
         _goods.Clear();
         if (goods != null) foreach (var good in goods) if (good?.Item != null) _goods.Add(good);
-        _currency = currency;
+        _currency = currency ?? Globals.CurrencyInfoList?.Binding.FirstOrDefault(x => x.Type == CurrencyType.Gold);
         _sellableTypes.Clear();
         if (sellableTypes != null) _sellableTypes.UnionWith(sellableTypes);
         _hasSellableTypes = sellableTypes != null;
@@ -102,7 +124,7 @@ public partial class NPCGoodsPanel : DXControl
         // 原版出售状态由独立 InventoryDialog.SellMode 绘制；商品面板只有购买区。
         _sell.Visible = false;
         _guildFunds.Checked = false;
-        _guildFunds.Visible = _currency?.Type == CurrencyType.Gold;
+        _guildFunds.Visible = !_legacyEiLayout && _currency?.Type == CurrencyType.Gold;
         _guildFunds.Enabled = _guildFunds.Visible && GameScene.Game?.HasGuild == true;
         _scroll.Value = 0;
         // legacy（旧版 EI 商店窗）的根尺寸/列表/按钮几何由 ApplyLegacyEiLayout 固定，
@@ -122,12 +144,11 @@ public partial class NPCGoodsPanel : DXControl
         _scroll.Size = new Vector2I(19, clientHeight - 2);
         _scroll.VisibleSize = clientHeight;
         _buy.Position = new Vector2(30, Size.Y - 43);
-        _guildFunds.Position = new Vector2(30, Size.Y - 20);
+        _guildFunds.Position = new Vector2(120, Size.Y - 40);
         _sell.Position = new Vector2(150, Size.Y - 43);
-        _scroll.MaxValue = Math.Max(0, _goods.Count * 43 - 2);
+        // This list pages in whole rows, unlike the pixel-scrolled DX version.
+        _scroll.MaxValue = Math.Max(0, _goods.Count - _visibleRows) * _rowHeight + clientHeight;
         RefreshRows();
-        // 原版 BuySell 页即使没有可购买商品，只要 Page.Types 非空，
-        // 仍会打开背包出售模式；商品面板保留可见的出售提交入口。
         Visible = _goods.Count > 0 || _hasSellableTypes;
     }
 
@@ -137,7 +158,10 @@ public partial class NPCGoodsPanel : DXControl
     /// </summary>
     public void ApplyLegacyEiLayout()
     {
+        CancelPurchasePrompt();
         _legacyEiLayout = true;
+        _title.Visible = false;
+        _close.Visible = true;
         _rowHeight = 48;
         _rowInsetY = 0;
         _visibleRows = 5;
@@ -147,8 +171,7 @@ public partial class NPCGoodsPanel : DXControl
         Size = new Vector2I(300, 307);
         _frame.Visible = false;
         _legacyBackground.Visible = true;
-        // F1000 alpha 区域内的五个烘焙行框位于 x=22、y=22/70/118/166/214；
-        // 旧实现把七行现代列表从 y=40 开始绘制，商品图标落在行框下方。
+        // Keep the rows aligned to the five slots baked into F1000.
         _list.Location = new Vector2I(21, 22);
         _list.Size = new Vector2I(240, 240);
         _scroll.Location = new Vector2I(264, 22);
@@ -159,20 +182,24 @@ public partial class NPCGoodsPanel : DXControl
         _buy.Location = new Vector2I(127, 267);
         _buy.Size = new Vector2I(48, 20);
         _buy.LibraryFile = LibraryFile.GameInter;
-        // 原版 arg8=-1、arg9=0 -> 普通/悬停都不画帧；F1012 已烘焙进 F1000
-        // （模板搜索：F1012 在 F1000 内 diff 6.4 @ (233,371)），只有按下画 arg3=1013。
-        _buy.Index = -1;
-        _buy.HoverIndex = -1;
+        // The idle checkmark is baked into F1000; don't cover it with text or a fallback quad.
+        _buy.Text = string.Empty;
+        _buy.TooltipText = Lang.NPCGoodsPanelBuyLabel;
         _buy.PressedIndex = 1013;
-        _buy.Modulate = new Color(1, 1, 1, 0);  // 不绘制（含 fallback 底色框）
+        _buy.SuppressFallbackDraw = true;
         _guildFunds.Visible = false;
+        _guildFunds.Checked = false;
+        _scroll.MaxValue = _goods.Count * _rowHeight;
+        RefreshRows();
     }
 
     public bool AuditLegacyEiLayout(out string details)
     {
         bool ok = _legacyEiLayout
             && Size == new Vector2I(300, 307)
-            && _legacyBackground.Visible && !_frame.Visible
+            && _legacyBackground.Visible && !_frame.Visible && !_title.Visible
+            && _close.Visible && _close.Location == new Vector2I(266, 270)
+            && _close.Size == new Vector2I(28, 26) && _close.PressedIndex == 1011
             && _legacyBackground.LibraryFile == LibraryFile.GameInter
             && _legacyBackground.Index == 1000
             && _legacyBackground.Location == new Vector2I(-106, -102)
@@ -307,6 +334,7 @@ public partial class NPCGoodsPanel : DXControl
 
     public List<CellLinkInfo> CancelUnsubmittedLinks()
     {
+        CancelPurchasePrompt();
         var links = _sellLinks.ToList();
         ClearSaleVisuals(links);
         _sellLinks.Clear();
@@ -343,35 +371,26 @@ public partial class NPCGoodsPanel : DXControl
         {
             var good = _goods[i];
             long cost = good.CostFor(_currency, 1);
-            bool selectedRow = i == _selected;
             var row = new DXButton
             {
-                Text = string.Empty, FontSize = 9, TextColour = selectedRow ? new Color(1f, .85f, .3f) : Colors.White,
-                BackColour = selectedRow ? new Color(.22f, .16f, .07f, .75f) : Colors.Transparent,
-                Border = selectedRow && !_legacyEiLayout, BorderColour = new Color(1f, .85f, .3f),
-                LibraryFile = LibraryFile.Interface, Index = -1,
+                BorderColour = new Color(1f, .85f, .3f),
+                // A row is a hit area, not an Interface skinned push button.
+                LibraryFile = LibraryFile.GameInter, SuppressFallbackDraw = true, Clip = true,
                 Location = new Vector2I(_legacyEiLayout ? 0 : 1, (i - first) * _rowHeight + _rowInsetY),
-                Size = new Vector2I(_legacyEiLayout ? _rowWidth : 204, _legacyEiLayout ? 46 : 40),
+                Size = new Vector2I(_rowWidth, _legacyEiLayout ? 46 : 40),
+                TooltipText = good.Item.Local(),
             };
-            row.AddControl(new DXImageControl
-            {
-                LibraryFile = LibraryFile.StoreItem, Index = good.Item.Image,
-                Location = _legacyEiLayout ? new Vector2I(4, 4) : new Vector2I(2, 2),
-                Size = new Vector2I(36, 36), FixedSize = true, IsControl = false,
-            });
+            row.AddControl(CreateIcon(LibraryFile.StoreItem, good.Item.Image,
+                _legacyEiLayout ? new Vector2I(6, 6) : new Vector2I(2, 2), 36));
             row.AddControl(new DXLabel
             {
-                Text = good.Item.Local(), FontSize = 9, TextColour = row.TextColour,
+                Text = good.Item.Local(), FontSize = 9, DrawOutline = true, Clip = true,
                 Location = _legacyEiLayout ? new Vector2I(50, 4) : new Vector2I(41, 3),
-                Size = new Vector2I(_legacyEiLayout ? 180 : 145, 17), IsControl = false,
+                Size = new Vector2I(_legacyEiLayout ? 180 : 160, 17), IsControl = false,
             });
-            if (_currency?.DropItem != null)
-                row.AddControl(new DXImageControl
-                {
-                    LibraryFile = LibraryFile.Ground, Index = _currency.DropItem.Image,
-                    Location = _legacyEiLayout ? new Vector2I(50, 25) : new Vector2I(41, 22),
-                    Size = new Vector2I(16, 16), FixedSize = true, IsControl = false,
-                });
+            var dropItem = _currency?.DropItem;
+            row.AddControl(CreateIcon(dropItem == null ? LibraryFile.Inventory : LibraryFile.Ground,
+                dropItem?.Image ?? 121, _legacyEiLayout ? new Vector2I(50, 25) : new Vector2I(187, 23), 16));
             // 旧版 NPCGoodsPanel.UpdateCosts：余额不足时价格变红，否则黄色。
             long balance = GameScene.Game?.Currencies.FirstOrDefault(x =>
                 x?.Info == _currency || x?.Info?.Type == _currency?.Type)?.Amount ?? 0;
@@ -380,8 +399,10 @@ public partial class NPCGoodsPanel : DXControl
             {
                 Text = $"{cost:#,##0}", FontSize = 9,
                 TextColour = afford ? new Color(1f, .85f, .3f) : Colors.Red,
-                Location = _legacyEiLayout ? new Vector2I(70, 25) : new Vector2I(60, 21),
-                Size = new Vector2I(150, 17), IsControl = false,
+                Location = _legacyEiLayout ? new Vector2I(70, 25) : new Vector2I(41, 26),
+                Size = new Vector2I(_legacyEiLayout ? 150 : 143, _legacyEiLayout ? 17 : 13),
+                Align = _legacyEiLayout ? HorizontalAlignment.Left : HorizontalAlignment.Right,
+                Clip = true, IsControl = false,
             });
             // 旧版 UpdateColours 的 RequirementLabel：可装备/使用物品显示 Can use Item（青绿），
             // 否则 Cannot use Item（红）。
@@ -396,26 +417,69 @@ public partial class NPCGoodsPanel : DXControl
                     Text = canUse ? Lang.GoodsCanUseItemLabel : Lang.GoodsCannotUseItemLabel,
                     FontSize = 8,
                     TextColour = canUse ? Colors.Aquamarine : Colors.Red,
-                    Location = new Vector2I(41, 33), Size = new Vector2I(160, 15), IsControl = false,
+                    Location = new Vector2I(41, 15), Size = new Vector2I(160, 11), Clip = true, IsControl = false,
                 });
             }
-            int selected = i; row.MouseClick += (o, e) => { _selected = selected; _buy.Enabled = true; RefreshRows(); };
-            // 旧版 NPCDialog 双击商品 -> C.NPCBuy (Godot DXControl.MouseDoubleClick 已修复触发)
-            int doubleSelected = i; row.MouseDoubleClick += (o, e) => { _selected = doubleSelected; RefreshRows(); BuySelected(); };
+            int index = i;
+            row.MouseClick += (_, _) => SelectRow(index);
+            row.MouseDoubleClick += (_, _) => { SelectRow(index); BuySelected(); };
+            StyleRow(row, i == _selected);
             _list.AddControl(row); _rows.Add(row);
         }
     }
 
+    private static DXImageControl CreateIcon(LibraryFile library, int index, Vector2I origin, int maxSize)
+    {
+        var size = MirSkin.GetSize(library, index);
+        int largest = Math.Max(size.X, size.Y);
+        if (largest > maxSize)
+            size = new Vector2I(Math.Max(1, size.X * maxSize / largest), Math.Max(1, size.Y * maxSize / largest));
+        return new DXImageControl
+        {
+            LibraryFile = library, Index = index, FixedSize = true, StretchImage = true,
+            Location = origin + (new Vector2I(maxSize, maxSize) - size) / 2,
+            Size = size, IsControl = false,
+        };
+    }
+
+    private void SelectRow(int index)
+    {
+        if (_selected == index) return;
+        CancelPurchasePrompt();
+        _selected = index;
+        _buy.Enabled = true;
+        for (int i = 0; i < _rows.Count; i++)
+            StyleRow(_rows[i], FirstVisibleRowIndex + i == index);
+    }
+
+    private static void StyleRow(DXButton row, bool selected)
+    {
+        row.Border = selected;
+        row.BackColour = selected ? new Color(.22f, .16f, .07f, .55f) : Colors.Transparent;
+    }
+
+    private void CancelPurchasePrompt()
+    {
+        var prompt = _purchasePrompt;
+        _purchasePrompt = null;
+        if (!IsInstanceValid(prompt) || prompt.IsQueuedForDeletion()) return;
+        if (WindowManager.OpenWindows.Contains(prompt)) WindowManager.Close(prompt);
+        prompt.QueueFree();
+    }
+
     private void BuySelected(Func<bool> stillCurrent = null)
     {
-        if (!CanAttemptPurchase(GameScene.Game?.IsObserver == true, _selected, _goods.Count)) return;
+        if (!IsVisibleInTree() || stillCurrent?.Invoke() == false ||
+            !CanAttemptPurchase(GameScene.Game?.IsObserver == true, _selected, _goods.Count)) return;
         var game = GameScene.Game;
         var good = _goods[_selected];
         if (game == null || game.IsObserver || good?.Item == null) return;
 
-        var currency = _currency ?? Globals.CurrencyInfoList?.Binding.FirstOrDefault(x => x.Type == CurrencyType.Gold);
-        long balance = game.Currencies.FirstOrDefault(x => x?.Info == currency || x?.Info?.Type == currency?.Type)?.Amount ?? 0;
-        if (_guildFunds.Checked)
+        CancelPurchasePrompt();
+        var currency = _currency;
+        bool useGuildFunds = _guildFunds.Visible && _guildFunds.Checked;
+        long balance = game.Currencies.FirstOrDefault(x => x?.Info?.Type == (currency?.Type ?? CurrencyType.Gold))?.Amount ?? 0;
+        if (useGuildFunds)
         {
             if (game.HasGuild == false) return;
             balance = game.GuildFunds;
@@ -455,12 +519,21 @@ public partial class NPCGoodsPanel : DXControl
         if (good.Item.StackSize > 1 || good.IsCurrencyGood)
         {
             long initial = good.IsCurrencyGood ? good.NormaliseCurrencyPurchaseAmount(currency, 1) : 1;
+            if (game.UILayer == null) return;
             var amount = new ItemAmountDialog(Lang.NPCGoodsPanelBuyLabel, maxAmount, Math.Min(maxAmount, Math.Max(1, initial)), count =>
             {
-                if (stillCurrent != null && !stillCurrent()) return;
-                game.SendNPCBuy(good.Index, count, _guildFunds.Checked);
+                game.SendNPCBuy(good.Index, count, useGuildFunds);
                 _guildFunds.Checked = false;
             });
+            amount.ContextValid = () => IsInstanceValid(this) && IsVisibleInTree() && _purchasePrompt == amount
+                && GameScene.Game == game && !game.IsObserver && (!useGuildFunds || game.HasGuild)
+                && stillCurrent?.Invoke() != false;
+            _purchasePrompt = amount;
+            amount.TreeExited += () =>
+            {
+                if (_purchasePrompt == amount) _purchasePrompt = null;
+                amount.QueueFree();
+            };
             WindowManager.Open(amount, game.UILayer);
             return;
         }
@@ -475,7 +548,7 @@ public partial class NPCGoodsPanel : DXControl
             GameScene.Game?.ReceiveChat($"你没有足够的{currency?.Name ?? "金币"}来购买'{good.Item.Local()}'。", MessageType.System);
             return;
         }
-        game.SendNPCBuy(good.Index, 1, _guildFunds.Checked);
+        game.SendNPCBuy(good.Index, 1, useGuildFunds);
         _guildFunds.Checked = false;
     }
 }

@@ -121,6 +121,12 @@ public partial class NPCDialog : DXWindow
             Clip = true
         };
         AddControl(_textArea);
+        _textArea.MouseWheel += (_, e) =>
+        {
+            int direction = -Math.Sign(e.Delta);
+            if (_legacyLayout) ScrollLegacy(direction);
+            else _scroll.Value += direction * _legacyPitch;
+        };
 
         _text = new NPCTextControl
         {
@@ -319,8 +325,14 @@ public partial class NPCDialog : DXWindow
         if (_page == null)
         {
             ClearHandheldPage();
+            _text.SetContent(string.Empty, (int)_textArea.Size.X);
+            foreach (var button in _buttons) { RemoveControl(button); button.QueueFree(); }
+            _buttons.Clear();
+            if (!AutoLoginArgs.Handheld) Visible = false;
             CancelUnsubmittedLinks();
-            _goods.Hide(); _repair.Hide(); _advanced.HidePanel();
+            _goods.Visible = false;
+            _repair.Visible = false;
+            _advanced.HidePanel();
             GameScene.Game?.EndInventoryNpcSale();
             GameScene.Game?.CloseNPCSocketDialogs();
             GameScene.Game?.CloseNPCCompanionStorage();
@@ -328,8 +340,13 @@ public partial class NPCDialog : DXWindow
             return;
         }
 
-        bool selling = _page.DialogType == NPCDialogType.BuySell && _page.Types is { Count: > 0 };
+        var service = _page.DialogType;
+        bool selling = service == NPCDialogType.BuySell && _page.Types is { Count: > 0 };
+        bool buying = service == NPCDialogType.BuySell && _page.Goods?.Any(good => good?.Item != null) == true;
         if (!selling) GameScene.Game?.EndInventoryNpcSale();
+        CancelUnsubmittedLinks();
+        _advanced.HidePanel();
+        if (ShowsAdvancedPanel(service)) _advanced.Configure(service);
 
         string raw = _page.Say ?? string.Empty;
         raw = Regex.Replace(raw, @"\<(?<Text>.*?):(?<Default>.+?)\>", match =>
@@ -340,30 +357,24 @@ public partial class NPCDialog : DXWindow
         });
         // ID 必须是整数：`[文字:ID]` 的文字里可能含冒号（如"移动至比奇城所需金钱 : 500 钱"），
         // 用 (?<ID>.+?) 会截错，导致选项解析不出、点了没反应。
-        var buttonMatches = Regex.Matches(raw, @"\[(?<Text>.*?):(?<ID>-?\d+)\]");
-
         // 头像判定：原版由脚本 {NPCIMG/N} 指定（N = NPCface 裸帧号，绘制在 (40,30)）。
         // 本移植额外允许用 NPC 自身的 NPCInfo.FaceImage 兜底 —— 原版服务端的
         // Merchant.txt 其实也有 Face 列（本机可达的三份配置全为 0），Zircon 库该字段
         // 同样是 0，故 2026-10-05 按「NPC 外观 body → 头像帧」补齐了 294 个 NPC
         // （见 Tools/npc_faces.py）。这样没有 NPCIMG 脚本的 NPC 也有头像。
-        _legacyNpcFaceFrame = -1;
-        if (_legacyLayout)
+        raw = NormalizeNpcScript(raw, out _legacyNpcFaceFrame);
+        if ((_legacyLayout || AutoLoginArgs.Handheld) && _legacyNpcFaceFrame < 0)
         {
-            raw = ApplyLegacyFColor(raw);
-            raw = ExtractLegacyNpcImg(raw, out _legacyNpcFaceFrame);
-            if (_legacyNpcFaceFrame < 0)
-            {
-                NPCInfo npc = GameScene.Game?.GetNpcInfo(response.ObjectID);
-                if (npc != null) _legacyNpcFaceFrame = npc.FaceImage;
-            }
+            NPCInfo npc = GameScene.Game?.GetNpcInfo(response.ObjectID);
+            if (npc != null) _legacyNpcFaceFrame = npc.FaceImage;
         }
 
-        bool hasFace = _legacyLayout && _legacyNpcFaceFrame >= 0;
+        bool hasFace = _legacyLayout && _legacyNpcFaceFrame >= 0 &&
+            MirSkin.GetTexture(LibraryFile.NPCImage, _legacyNpcFaceFrame) != null;
         ApplyLegacyNpcFace(hasFace);
 
         // 排版参数：左对齐
-        _legacyPitch = _legacyLayout ? ComputeLegacyLinePitch(raw) : 18;
+        _legacyPitch = _legacyLayout ? ComputeLegacyLinePitch(_page.Say) : 18;
         int textTop = _legacyLayout ? 20 : 45;
         int textWidth;   // 换行右界（控件局部坐标）
         int areaW;       // 文本区宽度（= 面板内宽，菜单条靠它才不被裁）
@@ -393,36 +404,16 @@ public partial class NPCDialog : DXWindow
         _text.Position = Vector2.Zero;
         _scroll.Value = 0;
         if (Scripts.AutoLoginArgs.Handheld) PrepareHandheldPage(response, raw);
-        _text.SetContent(raw, textWidth, _legacyLayout ? LegacyFontSize : 10, _legacyPitch);
-
-        int pageTextHeight = _text.ContentHeight;
-
-        // 按钮处理（兼容）
-        foreach (var button in _buttons) { RemoveControl(button); button.QueueFree(); }
-        _buttons.Clear();
-        int btnY = textTop + pageTextHeight + 10;
-        if (buttonMatches.Count == 0 && _page.Buttons != null)
+        int fontSize = _legacyLayout ? LegacyFontSize : 10;
+        _text.SetContent(raw, textWidth, fontSize, _legacyPitch);
+        if (_text.ButtonAreas.Count == 0 && _page.Buttons is { Count: > 0 })
         {
-            foreach (var option in _page.Buttons)
-            {
-                var button = new DXButton
-                {
-                    Text = string.Format(Lang.NPCUi357Label, option.ButtonID),
-                    FontSize = 10,
-                    TextColour = new Color(1f, .85f, .3f),
-                    LibraryFile = LibraryFile.GameInter,
-                    Index = -1,
-                    Location = new Vector2I(textLeft, btnY),
-                    Size = new Vector2I(textWidth, 20)
-                };
-                int id = option.ButtonID;
-                button.MouseClick += (o, e) => GameScene.Game?.SendNPCButton(id);
-                AddControl(button);
-                _buttons.Add(button);
-                btnY += 22;
-            }
-            pageTextHeight = btnY - textTop;
+            // Fallback links share the clipped, scrollable body with regular links.
+            string fallback = string.Join('\n', _page.Buttons.Where(option => option.ButtonID >= 0)
+                .Select(option => $"[{string.Format(Lang.NPCUi357Label, option.ButtonID)}:{option.ButtonID}]"));
+            if (fallback.Length > 0) _text.SetContent(raw + "\n\n" + fallback, textWidth, fontSize, _legacyPitch);
         }
+        int pageTextHeight = _text.ContentHeight;
 
         // 清理旧的中段行
         foreach (var row in _rowBackgrounds) { RemoveControl(row); row.QueueFree(); }
@@ -438,9 +429,17 @@ public partial class NPCDialog : DXWindow
             // 裁在 F1102 底下——实机只看见第一个选项，其余要滚才出来，这正是
             // 「里边的位置都不对」的来源。14 行 = 上限 362px 正文（约 17 行 @21），
             // 仍留滚动兜底（矮屏放不下时才滚）。
-            int rowCount = overflow > 0
-                ? Math.Clamp((overflow + LegacyRowHeight - 1) / LegacyRowHeight, 0, LegacyMaxExtraRows)
-                : 0;
+            int extraRows = LegacyMaxExtraRows;
+            if (IsInsideTree() && !AutoLoginArgs.Handheld)
+            {
+                Vector2 available = AvailableScreenArea();
+                DXControl panel = buying ? _goods : service == NPCDialogType.Repair ? _repair :
+                    _advanced.Visible ? _advanced : null;
+                bool roomBeside = panel != null && available.X >= LegacyWidth + 8 + panel.Size.X;
+                int below = panel != null && !roomBeside ? (int)panel.Size.Y : 0;
+                extraRows = Math.Clamp(((int)available.Y - below - LegacyHeaderHeight - LegacyFooterHeight) / LegacyRowHeight, 0, LegacyMaxExtraRows);
+            }
+            int rowCount = Math.Clamp((Math.Max(0, overflow) + LegacyRowHeight - 1) / LegacyRowHeight, 0, extraRows);
 
             int totalH = LegacyHeaderHeight + rowCount * LegacyRowHeight + LegacyFooterHeight;
             Size = new Vector2I(LegacyWidth, totalH);
@@ -516,36 +515,23 @@ public partial class NPCDialog : DXWindow
             _scroll.Visible = _scroll.MaxValue > 0;
         }
 
-        // 子面板垂直吸附定位
-        int panelY = (int)Size.Y;
-        _goods.Location = new Vector2I(0, panelY);
-        _repair.Location = new Vector2I(0, panelY);
-        _advanced.Location = new Vector2I(0, panelY);
-
+        UpdateClientAreaForLegacySkin();
         _goods.SetGoods(_page.Goods, _page.Currency, _page.Types?.Select(x => x.ItemType));
-        _goods.Visible = _page.DialogType == NPCDialogType.BuySell && _page.Goods != null && _page.Goods.Count > 0;
-        if (selling)
-        {
-            GameScene.Game?.ShowInventoryForNpcSale(_page.Currency, _page.Types.Select(x => x.ItemType));
-            _goods.Visible = true;
-        }
+        // The desktop sale interface is the bag; an empty purchase panel is not a service.
+        _goods.Visible = buying || (selling && AutoLoginArgs.Handheld);
+        if (selling) GameScene.Game?.ShowInventoryForNpcSale(_page.Currency, _page.Types.Select(x => x.ItemType));
 
         _repair.AllowedTypes = _page.Types?.Select(x => x.ItemType);
         _repair.Visible = _page.DialogType == NPCDialogType.Repair;
         if (_repair.Visible)
             GameScene.Game?.SetInventoryLegacyMode(InventoryMode.Repair);
 
-        _advanced.HidePanel();
+        PlaceServicePanel(_goods);
+        PlaceServicePanel(_repair);
+        PlaceServicePanel(_advanced);
         GameScene.Game?.CloseNPCCompanionStorage();
-        if (_page.DialogType != NPCDialogType.None && _page.DialogType != NPCDialogType.BuySell && _page.DialogType != NPCDialogType.Repair &&
-            _page.DialogType != NPCDialogType.Socketing && _page.DialogType != NPCDialogType.SocketCombine &&
-            (_page.DialogType != NPCDialogType.CompanionManage || GameScene.IsCompanionEnabled) &&
-            _page.DialogType != NPCDialogType.Consignment)
-        {
-            _advanced.Configure(_page.DialogType);
-            if (_page.DialogType == NPCDialogType.CompanionManage)
-                GameScene.Game?.OpenNPCCompanionStorage();
-        }
+        if (service == NPCDialogType.CompanionManage && _advanced.Visible)
+            GameScene.Game?.OpenNPCCompanionStorage();
         if (_page.DialogType == NPCDialogType.Consignment && GameScene.IsConsignmentEnabled)
             GameScene.Game?.OpenConsignmentDialog();
 
@@ -555,14 +541,11 @@ public partial class NPCDialog : DXWindow
         // 原版 NPC 对话通过脚本中的 NPCIMG/<frame> 指定头像，不能用 NPCInfo
         // 的 FaceImage 默认值代替，否则所有未显式配置的 NPC 都显示帧 0。
         GameScene.Game?.CloseNPCQuestDialogs();
-        if (_page.DialogType != NPCDialogType.None)
-        {
-            GameScene.Game?.CloseNPCSocketDialogs();
-            if (_page.DialogType == NPCDialogType.Socketing)
-                GameScene.Game?.OpenNPCSocketDialog();
-            else if (_page.DialogType == NPCDialogType.SocketCombine)
-                GameScene.Game?.OpenNPCSocketCombineDialog();
-        }
+        GameScene.Game?.CloseNPCSocketDialogs();
+        if (service == NPCDialogType.Socketing)
+            GameScene.Game?.OpenNPCSocketDialog();
+        else if (service == NPCDialogType.SocketCombine)
+            GameScene.Game?.OpenNPCSocketCombineDialog();
     }
 
     public void RepairResult(Library.Network.ServerPackets.NPCRepair packet) => _repair.RepairResult(packet);
@@ -618,61 +601,45 @@ public partial class NPCDialog : DXWindow
             WindowManager.Close(this);
     }
 
-    private string ApplyLegacyFColor(string text)
+    private static bool ShowsAdvancedPanel(NPCDialogType service) =>
+        service is not (NPCDialogType.None or NPCDialogType.BuySell or NPCDialogType.Repair or
+            NPCDialogType.Socketing or NPCDialogType.SocketCombine or NPCDialogType.Consignment) &&
+        (service != NPCDialogType.CompanionManage || GameScene.IsCompanionEnabled);
+
+    private Vector2 AvailableScreenArea() =>
+        GetViewportRect().Size / Mathf.Max(0.1f, GetGlobalTransformWithCanvas().Y.Length()) - Position;
+
+    private void PlaceServicePanel(DXControl panel)
     {
-        if (string.IsNullOrEmpty(text) || !text.Contains("FCOLOR", StringComparison.Ordinal)) return text;
-        var output = new List<string>();
-        Color? current = null;
-        foreach (string line in text.Replace("\r", string.Empty).Split('\n'))
+        bool beside = false;
+        if (panel.Visible && IsInsideTree() && !AutoLoginArgs.Handheld)
         {
-            string trimmed = line.Trim();
-            if (trimmed.StartsWith("FCOLOR ", StringComparison.OrdinalIgnoreCase))
-            {
-                if (int.TryParse(trimmed[7..].Trim(), out int index) && index >= 0 && index < LegacyFColorPalette.Length)
-                {
-                    current = LegacyFColorPalette[index];
-                }
-                continue;
-            }
-            output.Add(current == null || trimmed.Length == 0
-                ? line
-                : $"{{{line}:{current.Value.ToHtml(false)}}}");
+            Vector2 available = AvailableScreenArea();
+            beside = Size.Y + panel.Size.Y > available.Y && Size.X + 8 + panel.Size.X <= available.X;
         }
-        return string.Join("\n", output);
+        panel.Position = beside ? new Vector2(Size.X + 8, 0) : new Vector2(0, Size.Y);
     }
 
-    private string ExtractLegacyNpcImg(string raw, out int frame)
+    private static string NormalizeNpcScript(string raw, out int frame)
     {
-        frame = -1;
-        if (string.IsNullOrEmpty(raw)) return raw;
-        var lines = raw.Replace("\r", string.Empty).Split('\n');
-        var output = new List<string>(lines.Length);
-        foreach (var line in lines)
+        int portrait = -1;
+        raw = raw.Replace("\r\n", "\n").Replace('\r', '\n');
+        raw = Regex.Replace(raw, @"^[ \t]*FCOLOR[ \t]+(\d+)[ \t]*(?:\n|$)", "{FCOLOR/$1}", RegexOptions.Multiline | RegexOptions.IgnoreCase);
+        raw = Regex.Replace(raw, @"^[ \t]*\{NPCIMG[/:= \t]+(\d+)\}[ \t]*(?:\n|$)|^[ \t]*NPCIMG[/:= \t]+(\d+)[ \t]*(?:\n|$)|\{NPCIMG[/:= \t]+(\d+)\}", match =>
         {
-            if (TryParseLegacyNpcImg(line.Trim(), out int f))
-            {
-                frame = f;
-            }
-            else
-            {
-                output.Add(line);
-            }
-        }
-        return string.Join("\n", output);
+            for (int i = 1; i < match.Groups.Count; i++)
+                if (int.TryParse(match.Groups[i].Value, out int value)) portrait = value;
+            return string.Empty;
+        }, RegexOptions.Multiline | RegexOptions.IgnoreCase);
+        frame = portrait;
+        return raw;
     }
 
-    private bool TryParseLegacyNpcImg(string line, out int frame)
+    internal static bool TryGetNpcPaletteColour(int index, out Color colour)
     {
-        frame = -1;
-        int at = line.IndexOf("NPCIMG", StringComparison.OrdinalIgnoreCase);
-        if (at < 0) return false;
-        int i = at + "NPCIMG".Length;
-        while (i < line.Length && (line[i] == '/' || line[i] == ' ' || line[i] == ':' || line[i] == '=')) i++;
-        int start = i;
-        while (i < line.Length && char.IsDigit(line[i])) i++;
-        if (i == start) return false;
-        if (!int.TryParse(line[start..i], out frame)) { frame = -1; return false; }
-        return true;
+        bool valid = (uint)index < LegacyFColorPalette.Length;
+        colour = valid ? LegacyFColorPalette[index] : Colors.White;
+        return valid;
     }
 
     private void ApplyLegacyNpcFace(bool hasFace)

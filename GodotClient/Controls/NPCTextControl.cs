@@ -65,31 +65,38 @@ public sealed partial class NPCTextControl : DXControl
 
         // ID 必须限定为整数：NPC 正文里的链接文字可能自带冒号（例如"移动至比奇城所需金钱 : 500 钱"），
         // 用 (?<ID>.+?) 会把第一个冒号后面的内容当成 ID，导致 int.TryParse 失败、选项不可点。
-        var matches = Regex.Matches(text ?? string.Empty, @"\[(?<Text>.*?):(?<ID>-?\d+)\]|\{(?<Text>.*?):(?<Colour>.+?)\}");
+        text ??= string.Empty;
+        var matches = Regex.Matches(text, @"\[(?<Text>[^\[\]\r\n]*?):(?<ID>-?\d+)\]|\{FCOLOR/(?<Palette>\d+)\}|\{(?<Text>[^{}\r\n]*?):(?<Colour>#[0-9a-f]+|[a-z]+|[0-9a-f]{6,8})\}", RegexOptions.IgnoreCase);
         int cursor = 0;
         float x = LeftIndent, y = 0;
         float lineHeight = linePitch;
+        Color? active = null;
         foreach (Match match in matches)
         {
-            AddPlain(text?.Substring(cursor, match.Index - cursor) ?? string.Empty, ref x, ref y, width, fontSize, lineHeight);
-            string value = match.Groups["Text"].Value;
-            int id = -1;
-            int.TryParse(match.Groups["ID"].Value, out id);
-            Color colour = match.Groups["Colour"].Success ? ParseColour(match.Groups["Colour"].Value) : new Color(1f, .85f, .25f);
-            AddStyled(value, colour, id, ref x, ref y, width, fontSize, lineHeight);
+            AddStyled(text.Substring(cursor, match.Index - cursor), active ?? Colors.White, -1, ref x, ref y, width, fontSize, lineHeight);
+            if (match.Groups["Palette"].Success)
+            {
+                if (int.TryParse(match.Groups["Palette"].Value, out int palette) && NPCDialog.TryGetNpcPaletteColour(palette, out var colour))
+                    active = palette == 12 ? null : colour;
+            }
+            else
+            {
+                int id = int.TryParse(match.Groups["ID"].Value, out var parsed) ? parsed : -1;
+                string value = match.Groups["Text"].Value;
+                // Links keep their own affordance instead of inheriting prose color.
+                Color colour = match.Groups["Colour"].Success ? ParseColour(match.Groups["Colour"].Value) : new Color(1f, .85f, .25f);
+                AddStyled(value, colour, id, ref x, ref y, width, fontSize, lineHeight);
+            }
             cursor = match.Index + match.Length;
         }
-        AddPlain(text?.Substring(cursor) ?? string.Empty, ref x, ref y, width, fontSize, lineHeight);
-        ContentHeight = Math.Max((int)lineHeight, (int)y + (x > 0 ? (int)lineHeight : 0));
+        AddStyled(text[cursor..], active ?? Colors.White, -1, ref x, ref y, width, fontSize, lineHeight);
+        ContentHeight = Math.Max((int)lineHeight, (int)y + (x > LeftIndent ? (int)lineHeight : 0));
         LineCount = Math.Max(1, ContentHeight / linePitch);
         // 宽度用 DrawWidth（>0 时）—— 否则会把第 57 行设的宽度覆盖回换行宽度，
         // 菜单条就被裁到 149（实测诊断 ctrl=(149,504) 即由此而来）。
         Size = new Vector2I(DrawWidth > 0 ? DrawWidth : width, ContentHeight);
         QueueRedraw();
     }
-
-    private void AddPlain(string text, ref float x, ref float y, int width, int fontSize, float lineHeight)
-        => AddStyled(text, Colors.White, -1, ref x, ref y, width, fontSize, lineHeight);
 
     private void AddStyled(string text, Color colour, int buttonId, ref float x, ref float y,
         int width, int fontSize, float lineHeight)

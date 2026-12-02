@@ -17,8 +17,8 @@ public partial class NPCRepairPanel : DXControl
     private readonly DXLabel _title;
     private readonly DXLabel _costLabel;
     private readonly DXButton _repair;
-    private readonly DXCheckButton _special;
-    private readonly DXCheckButton _guildFunds;
+    private readonly DXCheckBox _special;
+    private readonly DXCheckBox _guildFunds;
     private readonly LegacyWindowFrame _frame;
     private readonly DXImageControl _legacyTop;
     private readonly List<DXImageControl> _legacyMidTiles = new();
@@ -110,9 +110,11 @@ public partial class NPCRepairPanel : DXControl
         _costLabel = new DXLabel { Text = "修理费用：", FontSize = 9, TextColour = Colors.White, Location = new Vector2I(9, bottom), Size = new Vector2I(79, 20), IsControl = false, Border = true, BorderColour = new Color(1f, .75f, .25f) };
         AddControl(_costLabel);
         _cost = new DXLabel { Text = "0", FontSize = 10, TextColour = Colors.White, Location = new Vector2I(88, bottom), Size = new Vector2I(248, 20), IsControl = false, Border = true, BorderColour = new Color(1f, .75f, .25f) }; AddControl(_cost);
-        _special = new DXCheckButton("特殊修理") { Location = new Vector2I(210, bottom + 25), Size = new Vector2I(100, 19), FontSize = 9 };
-        _special.Changed += (o, e) => { if (_special.Checked) ClearUnavailableSpecialItems(); RebuildLinks(); }; AddControl(_special);
-        _guildFunds = new DXCheckButton("使用行会资金") { Location = new Vector2I(200, bottom + 47), Size = new Vector2I(110, 19), FontSize = 9, Enabled = false }; AddControl(_guildFunds);
+        _special = AddRepairOption("特殊修理", 210, bottom + 25);
+        _guildFunds = AddRepairOption("使用行会资金", 200, bottom + 47);
+        _guildFunds.Enabled = false;
+        _special.CheckedChanged += (_, _) => { if (_special.Checked) ClearUnavailableSpecialItems(); RebuildLinks(); };
+        _guildFunds.CheckedChanged += (_, _) => RebuildLinks();
 
         int buttonY = bottom + 25;
         AddSourceButton("背包", 9, buttonY, () => ImportCells(GameScene.Game?.InventoryCells));
@@ -121,6 +123,17 @@ public partial class NPCRepairPanel : DXControl
         _repair.MouseClick += (o, e) => Submit(); AddControl(_repair);
         AddSourceButton("仓库", 9, buttonY + 30, () => ImportCells(GameScene.Game?.StorageCells));
         AddSourceButton("行会仓库", 93, buttonY + 30, () => ImportCells(GameScene.Game?.GuildStorageCells));
+    }
+
+    private DXCheckBox AddRepairOption(string label, int x, int y)
+    {
+        var box = new DXCheckBox { Location = new Vector2I(x, y), LabelBoxPadding = 4 };
+        box.Label.FontSize = 9;
+        box.Label.AutoSize = false;
+        box.Label.Size = new Vector2I(78, 18);
+        box.Label.Text = label;
+        AddControl(box);
+        return box;
     }
 
     public void Clear()
@@ -281,10 +294,8 @@ public partial class NPCRepairPanel : DXControl
         _cost.Size = new Vector2I(300, 20);
 
         // 两个复选框（同宽同列，避免上宽下窄的错位观感）
-        _special.Location = new Vector2I(175, 232);
-        _special.Size = new Vector2I(110, 19);
-        _guildFunds.Location = new Vector2I(175, 254);
-        _guildFunds.Size = new Vector2I(110, 19);
+        _special.Location = new Vector2I(187, 232);
+        _guildFunds.Location = new Vector2I(187, 254);
 
         // 修理钮：用户要求「文字都用中文」——素材里唯一的修理钮 F263-265 是韩文「수리」烤在图内，
         // 不再使用；改为中文文字钮，与左侧四个来源钮同款。
@@ -302,8 +313,8 @@ public partial class NPCRepairPanel : DXControl
         for (int i = 0; i < _sourceButtons.Count; i++)
         {
             DXButton b = _sourceButtons[i];
-            b.Size = new Vector2I(34, 34);
-            b.Location = new Vector2I(10 + i * 40, 232);
+            b.Size = new Vector2I(i == 3 ? 62 : 34, 34);
+            b.Location = new Vector2I(10 + i * 37, 232);
         }
     }
 

@@ -1,321 +1,378 @@
 using System;
 using System.Collections.Generic;
-using Godot;
 using System.Linq;
+using Godot;
 using Library;
 using ZirconClient.Scripts;
+using S = Library.Network.ServerPackets;
 
 namespace ZirconClient.Controls;
 
-/// <summary>原版 TradeDialog(Interface 125)：双方 5×2 物品区、金币、确认状态。</summary>
 public partial class TradeDialog : DXWindow
 {
+    // PlayerObject.TradeAddItem caps offers at 15 per side. F1050 has more painted cells.
+    private const int OfferLimit = 15;
     private readonly DXImageControl _background;
-    private readonly DXButton _closeButton;
-    /// <summary>legacy（EI F1050）布局已应用；用于关闭热区等「原版不做事」的行为分支。</summary>
-    private bool _legacyEiLayout;
-    private readonly DXItemGrid _playerGrid;
-    private readonly DXItemGrid _userGrid;
-    private readonly ClientUserItem[] _playerItems = new ClientUserItem[10];
+    private readonly DXButton _closeButton, _confirm;
+    private readonly DXItemGrid _playerGrid, _userGrid;
+    private readonly ClientUserItem[] _playerItems = new ClientUserItem[OfferLimit];
     private readonly Dictionary<(GridType Grid, int Slot), ClientUserItem> _pendingSources = new();
-    private readonly DXLabel _userGold;
-    private readonly DXLabel _playerGold;
-    private DXButton _confirm;
+    private readonly DXLabel _title, _userName, _playerName, _userGoldTitle, _playerGoldTitle, _userGold, _playerGold;
+    private DXControl _requestPanel;
+    private bool _confirmed;
+    private long _offeredGold;
+    private DXControl _unusedLegacyRows;
 
     public TradeDialog()
     {
-        HasTitle = false; HasFooter = false; Movable = true; Size = new Vector2I(428, 244);
-        _background = new DXImageControl { LibraryFile = LibraryFile.Interface, Index = 125, FixedSize = true, Size = Size, MouseFilter = MouseFilterEnum.Ignore };
+        HasTitle = false;
+        HasFooter = false;
+        ShowCloseButton = false;
+        Movable = true;
+        Size = new Vector2I(428, 282);
+        _background = new DXImageControl { LibraryFile = LibraryFile.Interface, Index = 125, FixedSize = true, StretchImage = true, Size = Size, MouseFilter = MouseFilterEnum.Ignore };
         AddControl(_background);
-        _closeButton = new DXButton { LibraryFile = LibraryFile.Interface, Index = 15 };
+        _closeButton = new DXButton { LibraryFile = LibraryFile.Interface, Index = 15, TooltipText = Lang.CommonControlClose };
         _closeButton.Location = new Vector2I((int)Size.X - (int)_closeButton.Size.X - 3, 3);
-        // 原版该热区命中后「只播音 + 消费点击」，窗口不关
-        // （trade-window-render-evidence.json::buttons.close.behavior）。
-        // 且其窗口相对坐标 (532,350) 在 484 宽的窗口矩形之外，原版窗口命中测试
-        //  0x42AAB0 按窗口 rect 分派 → 该热区实际不可达。
-        // legacy 下按原版：不关窗（Esc / WindowManager.CloseTop 仍是关闭入口）。
-        _closeButton.MouseClick += (o, e) => { if (_legacyEiLayout) return; CloseTrade(); };
+        _closeButton.MouseClick += (_, _) => WindowManager.Close(this);
         AddControl(_closeButton);
-        AddControl(new DXLabel { Text = Lang.TradeUi349Label, FontSize = 10, TextColour = new Color(1f, .85f, .3f), DrawOutline = true, OutlineColour = Colors.Black, Align = HorizontalAlignment.Center, VAlign = VerticalAlignment.Center, AutoSize = false, Location = new Vector2I(0, 8), Size = new Vector2I(428, 18), IsControl = false });
-        AddControl(new DXLabel { Text = Lang.TradeDialogUserLabel, FontSize = 11, TextColour = new Color(1f, .85f, .3f), Align = HorizontalAlignment.Center, AutoSize = false, Size = new Vector2I(186, 20), Location = new Vector2I(15, 38), IsControl = false });
-        AddControl(new DXLabel { Text = Lang.TradeDialogPlayerLabel, FontSize = 11, TextColour = new Color(1f, .85f, .3f), Align = HorizontalAlignment.Center, AutoSize = false, Size = new Vector2I(186, 20), Location = new Vector2I(226, 38), IsControl = false });
-        _userGrid = new DXItemGrid { GridSize = new Vector2I(5, 2), Location = new Vector2I(15, 73), GridType = GridType.TradeUser, Linked = true, GridPadding = 1, Border = false }; AddControl(_userGrid);
+
+        _title = AddLabel(Lang.TradeUi349Label, 0, 8, 428, 18);
+        _userName = AddLabel(Lang.TradeDialogUserLabel, 15, 38, 186, 20);
+        _playerName = AddLabel(Lang.TradeDialogPlayerLabel, 226, 38, 186, 20);
+        _userGrid = new DXItemGrid { GridSize = new Vector2I(5, 3), Location = new Vector2I(15, 73), GridType = GridType.TradeUser, Linked = true, GridPadding = 1, Border = false };
+        AddControl(_userGrid);
         BindTradeSources();
-        _playerGrid = new DXItemGrid { GridSize = new Vector2I(5, 2), Location = new Vector2I(226, 73), GridType = GridType.TradePlayer, ItemGrid = _playerItems, ReadOnly = true, GridPadding = 1, Border = false }; AddControl(_playerGrid);
-        AddControl(new DXLabel { Text = Lang.TradeDialogGoldLabel, FontSize = 8, TextColour = new Color(1f, .85f, .3f), Location = new Vector2I(11, 168), Size = new Vector2I(58, 16), IsControl = false });
-        AddControl(new DXLabel { Text = Lang.TradeDialogGoldLabel, FontSize = 8, TextColour = new Color(1f, .85f, .3f), Location = new Vector2I(222, 168), Size = new Vector2I(58, 16), IsControl = false });
-        _userGold = AddValue("0", 75, 168); _playerGold = AddValue("0", 286, 168);
+        _playerGrid = new DXItemGrid { GridSize = new Vector2I(5, 3), Location = new Vector2I(226, 73), GridType = GridType.TradePlayer, ItemGrid = _playerItems, ReadOnly = true, GridPadding = 1, Border = false };
+        AddControl(_playerGrid);
+        _userGoldTitle = AddLabel(Lang.TradeDialogGoldLabel, 11, 206, 58, 16);
+        _playerGoldTitle = AddLabel(Lang.TradeDialogGoldLabel, 222, 206, 58, 16);
+        _userGold = AddLabel("0", 75, 206, 130, 16, HorizontalAlignment.Right);
+        _playerGold = AddLabel("0", 286, 206, 130, 16, HorizontalAlignment.Right);
         _userGold.IsControl = true;
-        _userGold.MouseClick += (o, e) =>
+        _userGold.TooltipText = Lang.TradeGoldLabel;
+        _userGold.MouseClick += (_, _) => PromptForGold();
+        _confirm = new DXButton { Type = DXButton.ButtonType.SmallButton, Text = Lang.TradeConfirmLabel, FontSize = 10, Location = new Vector2I(126, 241), Size = new Vector2I(110, 25) };
+        _confirm.MouseClick += (_, _) =>
         {
-            if (GameScene.Game?.IsObserver == true) return;
-            long available = GameScene.Game?.Currencies?.FirstOrDefault(x => x?.Info?.Type == CurrencyType.Gold)?.Amount ?? 0;
-            if (!CanOfferGold(available)) return;
-            long revision = JournalRevision;
-            var dialog = new ItemAmountDialog(Lang.TradeGoldLabel, available, 1, amount =>
-            {
-                long current = GameScene.Game?.Currencies?.FirstOrDefault(x => x?.Info?.Type == CurrencyType.Gold)?.Amount ?? 0;
-                if (GameScene.Game?.TradePromptCurrent(this, revision) == true && CanOfferGold(current) && amount <= current)
-                {
-                    _awaitingGoldAck = true;
-                    JournalRevision++;
-                    GameScene.Game.SendTradeGold(amount);
-                }
-            });
-            WindowManager.Open(dialog, GameScene.Game?.UILayer ?? GetParent());
+            var game = GameScene.Game;
+            if (game?.TradePromptCurrent(this, JournalRevision) != true) return;
+            _confirmed = true;
+            JournalRevision++;
+            UpdateTradeControls();
+            game.SendTradeConfirm();
         };
-        _confirm = new DXButton { Text = Lang.TradeConfirmLabel, FontSize = 10, LibraryFile = LibraryFile.Interface, Index = -1, Location = new Vector2I(126, 203), Size = new Vector2I(80, 25) };
-        _confirm.MouseClick += (o, e) =>
-        {
-            if (GameScene.Game?.IsObserver == true) return;
-            _confirm.Enabled = false;
-            GameScene.Game?.SendTradeConfirm();
-        }; AddControl(_confirm);
+        AddControl(_confirm);
+        UpdateTradeControls();
     }
 
-    private DXLabel AddValue(string text, int x, int y)
+    private DXLabel AddLabel(string text, int x, int y, int width, int height, HorizontalAlignment align = HorizontalAlignment.Center)
     {
-        var label = new DXLabel { Text = text, FontSize = 10, TextColour = Colors.White, DrawOutline = true, OutlineColour = Colors.Black, Align = HorizontalAlignment.Right, AutoSize = false, Size = new Vector2I(130, 16), Location = new Vector2I(x, y), IsControl = false }; AddControl(label); return label;
+        var label = new DXLabel
+        {
+            Text = text, FontSize = 10, TextColour = Colors.White, DrawOutline = true,
+            Align = align, VAlign = VerticalAlignment.Center, AutoSize = false, Clip = true,
+            Size = new Vector2I(width, height), Location = new Vector2I(x, y), IsControl = false,
+        };
+        AddControl(label);
+        return label;
     }
-    public void OpenTrade(string name) { JournalRevision++; JournalTrading = true; Text = name; _confirm.Enabled = true; WindowManager.Open(this, GameScene.Game?.UILayer ?? GetParent()); }
-    /// <summary>
-    /// 对方请求交易时的确认面板。同组队/行会邀请一样必须去重：服务端可重复发
-    /// S.TradeRequest（对方反复点交易），每次 new 一块面板会让**多个确认框叠在
-    /// 同一位置**（用户报告的「重复弹出/重复出现」）。旧面板先摘除再建新的。
-    /// </summary>
-    private DXControl _requestPanel;
+
+    private static long GoldBalance(GameScene game) => game?.Currencies?.FirstOrDefault(x => x?.Info?.Type == CurrencyType.Gold)?.Amount ?? 0;
+
+    private void PromptForGold()
+    {
+        var game = GameScene.Game;
+        long revision = JournalRevision;
+        long available = GoldBalance(game);
+        if (game?.TradePromptCurrent(this, revision) != true || available <= _offeredGold) return;
+
+        // The server accepts only an increase to the total offer, never a delta or withdrawal.
+        var dialog = new ItemAmountDialog(Lang.TradeGoldLabel, available, _offeredGold + 1, amount =>
+        {
+            if (!ReferenceEquals(game, GameScene.Game) || !game.TradePromptCurrent(this, revision)
+                || amount <= _offeredGold || amount > GoldBalance(game)) return;
+            _awaitingGoldAck = true;
+            JournalRevision++;
+            UpdateTradeControls();
+            game.SendTradeGold(amount);
+        });
+        WindowManager.Open(dialog, game.UILayer ?? GetParent());
+    }
+
+    public void OpenTrade(string name)
+    {
+        RemoveRequest();
+        JournalRevision++;
+        JournalTrading = true;
+        _confirmed = false;
+        Text = name;
+        _playerName.Text = name ?? Lang.TradeDialogPlayerLabel;
+        UpdateTradeControls();
+        WindowManager.Open(this, GameScene.Game?.UILayer ?? GetParent());
+    }
+
     public void ShowRequest(string name)
     {
-        if (_requestPanel != null)
-        {
-            RemoveControl(_requestPanel);
-            _requestPanel.QueueFree();
-        }
-        var panel = new DXControl { Location = new Vector2I(12, 36), Size = new Vector2I(300, 72), BackColour = new Color(.05f, .03f, .02f, .98f), Border = true, BorderColour = new Color(1f, .75f, .25f) };
+        if (JournalTrading) return;
+        RemoveRequest(); // A repeated invitation replaces, rather than stacks over, the previous one.
+        var panel = new DXControl { Size = Size, BackColour = new Color(.05f, .03f, .02f, .98f), Border = true, BorderColour = LegacyUiSkin.LegacyGold };
         _requestPanel = panel;
-        panel.AddControl(new DXLabel { Text = $"{name ?? Lang.GroupUnknownLabel} 请求交易", Location = new Vector2I(8, 7), Size = new Vector2I(280, 20), IsControl = false });
-        var yes = new DXButton { Text = Lang.GroupAcceptLabel, Location = new Vector2I(60, 38), Size = new Vector2I(70, 24), Index = -1 };
-        yes.MouseClick += (o, e) => { GameScene.Game?.SendTradeRequestResponse(true); RemoveControl(panel); panel.QueueFree(); _requestPanel = null; };
-        var no = new DXButton { Text = Lang.GroupDeclineLabel, Location = new Vector2I(170, 38), Size = new Vector2I(70, 24), Index = -1 };
-        no.MouseClick += (o, e) => { GameScene.Game?.SendTradeRequestResponse(false); RemoveControl(panel); panel.QueueFree(); _requestPanel = null; };
-        panel.AddControl(yes); panel.AddControl(no); AddControl(panel);
+        int center = (int)Size.X / 2;
+        int top = (int)Size.Y / 2 - 35;
+        panel.AddControl(new DXLabel { Text = $"{name ?? Lang.GroupUnknownLabel} 请求交易", Location = new Vector2I(12, top), Size = new Vector2I((int)Size.X - 24, 24), Align = HorizontalAlignment.Center, VAlign = VerticalAlignment.Center, AutoSize = false, IsControl = false });
+        var yes = new DXButton { Text = Lang.GroupAcceptLabel, Location = new Vector2I(center - 90, top + 35), Size = new Vector2I(80, 24) };
+        yes.MouseClick += (_, _) => RespondToRequest(panel, true);
+        var no = new DXButton { Text = Lang.GroupDeclineLabel, Location = new Vector2I(center + 10, top + 35), Size = new Vector2I(80, 24) };
+        no.MouseClick += (_, _) => RespondToRequest(panel, false);
+        panel.AddControl(yes);
+        panel.AddControl(no);
+        AddControl(panel);
+        WindowManager.Open(this, GameScene.Game?.UILayer ?? GetParent());
     }
+
+    private void RespondToRequest(DXControl panel, bool accept)
+    {
+        if (_requestPanel != panel) return;
+        RemoveRequest();
+        GameScene.Game?.SendTradeRequestResponse(accept);
+        WindowManager.Close(this);
+    }
+
+    private void RemoveRequest()
+    {
+        if (_requestPanel == null) return;
+        RemoveControl(_requestPanel);
+        _requestPanel.QueueFree();
+        _requestPanel = null;
+    }
+
     public void SetOtherItem(ClientUserItem item)
     {
-        if (item == null) return;
+        if (!JournalTrading || item == null) return;
         int slot = Array.FindIndex(_playerItems, x => x == null);
         if (slot < 0) return;
         JournalRevision++;
         _playerItems[slot] = item;
-        _playerGrid.RefreshGrid();
+        _playerGrid.Cells[slot].RefreshItem();
     }
-    /// <summary>原版 S.TradeAddGold：刷新本地玩家提交的金币。</summary>
-    public void SetPlayerGold(long gold) { JournalRevision++; _awaitingGoldAck = false; _userGold.Text = gold.ToString("#,##0"); }
 
-    /// <summary>原版 S.TradeGoldAdded：刷新交易对方的金币。</summary>
+    // S.TradeAddGold acknowledges our total; S.TradeGoldAdded supplies the peer's total.
+    public void SetPlayerGold(long gold)
+    {
+        JournalRevision++;
+        _awaitingGoldAck = false;
+        _offeredGold = gold;
+        _userGold.Text = gold.ToString("#,##0");
+        UpdateTradeControls();
+    }
+
     public void SetOtherGold(long gold) { JournalRevision++; _playerGold.Text = gold.ToString("#,##0"); }
 
     public bool AuditGoldRouting(out string details)
     {
+        long previous = _offeredGold;
+        string own = _userGold.Text, other = _playerGold.Text;
+        bool awaiting = _awaitingGoldAck;
         SetPlayerGold(1234);
         SetOtherGold(5678);
         details = $"player={_userGold.Text} other={_playerGold.Text}";
-        bool valid = _userGold.Text == "1,234" && _playerGold.Text == "5,678";
-        _userGold.Text = Lang.TradeGoldLabel2;
-        _playerGold.Text = Lang.TradeGoldLabel2;
+        bool valid = _userGold.Text == 1234L.ToString("#,##0") && _playerGold.Text == 5678L.ToString("#,##0");
+        _offeredGold = previous;
+        _userGold.Text = own;
+        _playerGold.Text = other;
+        _awaitingGoldAck = awaiting;
+        UpdateTradeControls();
         return valid;
     }
+
     public static bool CanOfferGold(long amount) => amount > 0;
 
-    /// <summary>旧版 EI F1050：484×330，双方各 5×6 格。</summary>
     public void ApplyLegacyEiLayout()
     {
-        _legacyEiLayout = true;
         Size = new Vector2I(484, 330);
+        DrawChrome = false;
+        DropShadow = false;
         _background.LibraryFile = LibraryFile.GameInter;
         _background.Index = 1050;
-        _background.FixedSize = true;
         _background.StretchImage = false;
-        _background.Size = MirSkin.GetSize(LibraryFile.GameInter, 1050);
-        // 与 InventoryDialog/CharacterDialog/GroupDialog/QuestDialog/MagicDialog/ConfigDialog
-        // 相同的约定：把该帧 alpha 可见区原点对齐到窗口 (0,0)。
-        // 素材实测 F1050 画布 512x512、alpha bbox (14,91)-(497,421)，故取 -(14,91)。
+        // Mir3-Research: artifacts/trade-frame1050.png, 512x512, alpha bbox (14,91)-(497,421).
         _background.Location = new Vector2I(-14, -91);
-        _closeButton.LibraryFile = LibraryFile.GameInter;
-                // 原版关闭钮实参 (arg2,arg3,arg8) = (161,162,-1)、arg9=0：
-        // 普通态与悬停态都不画帧（✕ 美术已烘焙进该窗口背景帧，见报告 §10/§10.1 的模板搜索证据），
-        // 只有按下态画 arg3=162。
-        _closeButton.Index = -1;
-        _closeButton.HoverIndex = -1;
-        _closeButton.PressedIndex = 162;
-        _closeButton.Modulate = new Color(1, 1, 1, 0);  // 不绘制（含 fallback 底色框）
-        // 原版关闭键是**不可见热区**，位置 (x+0x214, y+0x15E) = (532,350)
-        // （trade-window-render-evidence.json::buttons.close.args：
-        //   0x417550(0, 161, 162, 532, 350, 0, 1, -1, 0) @ 0x415A4D-0x415A6D）。
-        // 该坐标**超出 484x330 的 UI 矩形**，也超出 F1050 的可见美术区 (483x330) ——
-        // 这是原版设计：证据 conclusions 明写
-        //   \"the UI hit rect is only 484x330, so the art overflows the rect\"、
-        //   \"close/accept/cancel button art ... is baked into frame 1050\"、
-        //   \"buttons are never drawn\"（button render 0x417640 零直接 xref）。
-        // 即：按钮图形在贴图里，代码只放热区。故此处按证据值放热区，不画按钮。
-        //
-        // 原版 close 命中后「只播音 + 消费点击」、窗口不关（buttons.close.behavior），
-        // 且该热区在窗口矩形之外不可达。2026-09-30 起 legacy 下按原版**不关窗**
-        // （见构造函数里的守卫）；关闭入口保留 Esc / WindowManager.CloseTop。
-        _closeButton.Location = new Vector2I(532, 350);
-        _closeButton.Size = new Vector2I(28, 26);
-        // 证据给的是**首格**左上角（trade-window-render-evidence.json：
-        // 左 (x+0x15,y+0x30)..(x+0xC9,y+0x108) = (21,48)-(201,264)，右 (253,48)-(397,264)，
-        // cell 36x36、stride 36、5 列 x 6 行）。
-        // 我方 DXItemGrid 的格子按 GridPadding 内缩，故首格 = 网格原点 + padding(1,1)，
-        // 网格原点应为 (20,47) / (252,47)。原值 (14,91)/(246,91) 使首格落在 (15,92)/(247,92)，
-        // 相对证据偏 (-6,+44)。
-        _userGrid.GridSize = new Vector2I(5, 6);
-        BindTradeSources();
+        _background.Size = new Vector2I(512, 512);
+
+        // Pixel bounds in the alpha-normalized art, NOT the unreachable constructor hit zones
+        // (532,350)/(185,332)/(225,332) in trade-window-render-evidence.json.
+        PlaceBakedButton(_closeButton, new Vector2I(441, 290), new Vector2I(34, 34));
+        PlaceBakedButton(_confirm, new Vector2I(359, 22), new Vector2I(97, 22));
+        _confirm.Text = string.Empty;
+        if (_confirm.Label != null) _confirm.Label.Text = string.Empty;
+        _confirm.TooltipText = Lang.TradeConfirmLabel;
+
+        _title.Visible = false;
+        _userName.Location = new Vector2I(20, 23);
+        _playerName.Location = new Vector2I(252, 23);
+        _userName.Size = _playerName.Size = new Vector2I(102, 21);
+        _userGoldTitle.Visible = _playerGoldTitle.Visible = false;
+        // The visible black amount insets are at the foot of the panel, under the coin art.
+        _userGold.Location = new Vector2I(23, 266);
+        _playerGold.Location = new Vector2I(255, 266);
+        _userGold.Size = _playerGold.Size = new Vector2I(143, 46);
+        _userGold.TextPadding = _playerGold.TextPadding = new Vector2I(16, 0);
+        _userGold.TextOffsetY = _playerGold.TextOffsetY = 8;
+
+        // 5x6 at 36px is the painted grid, but only the first three rows are server slots.
+        // Keep those live cells intact if the layout is applied again during a trade.
         _userGrid.Location = new Vector2I(20, 47);
-        // 证据 stride = 36（不是 37）：见 DXItemGrid.LegacyCellStep 的说明。
-        _userGrid.LegacyCellStep = 36;
-        _playerGrid.GridSize = new Vector2I(5, 6);
         _playerGrid.Location = new Vector2I(252, 47);
-        _playerGrid.LegacyCellStep = 36;
-        _userGrid.RefreshGrid();
-        _playerGrid.RefreshGrid();
-        // 原版 accept/cancel 是**不可见热区**，图形烘焙在 F1050 贴图里
-        // （trade-window-render-evidence.json::buttons，click_handler_0x416EF0_flow）：
-        //   accept 帧 1061/1062 @ (x+0xB9, y+0x14C) = (185,332) 48x20
-        //          命中 -> 发 msg 0x406（= TradeConfirm）+ 置 [+0x13644]=1 finalize
-        //   cancel 帧 1064/1065 @ (x+0xE1, y+0x14C) = (225,332)
-        //          1064/1065 在 GameInter.wil 里 **MISSING** -> 原版就是不可见热区 + 仅音效
-        //   state_gate: [+0x13644]!=0 之后不再接受点击
-        // 我方原先只有一个可见文字按钮 _confirm @(126,203)，位置无证据支撑且与贴图里的
-        // 烘焙按钮不重合，故改为与原版一致：隐藏 _confirm，放两个不可见热区。
-        _confirm.Visible = false;
-        EnsureLegacyTradeButtons();
+        _userGrid.LegacyCellStep = _playerGrid.LegacyCellStep = 36;
+        foreach (var grid in new[] { _userGrid, _playerGrid })
+        {
+            grid.UpdateGridDisplay();
+            grid.Size = new Vector2I(181, 109);
+        }
+        if (_unusedLegacyRows == null)
+        {
+            _unusedLegacyRows = new DXControl { IsControl = false };
+            foreach (int x in new[] { 21, 253 })
+                _unusedLegacyRows.AddControl(new DXControl { IsControl = false, BackColour = new Color(0, 0, 0, .55f), Location = new Vector2I(x, 156), Size = new Vector2I(180, 108) });
+            AddControl(_unusedLegacyRows);
+        }
+        _requestPanel?.BringToFront();
         UpdateClientAreaForLegacySkin();
+        UpdateTradeControls();
     }
 
-    private DXButton _legacyAccept, _legacyCancel;
-
-    /// <summary>原版 accept/cancel 热区（图形在 F1050 里，此处不绘制）。</summary>
-    private void EnsureLegacyTradeButtons()
+    private static void PlaceBakedButton(DXButton button, Vector2I location, Vector2I size)
     {
-        if (_legacyAccept == null)
-        {
-            _legacyAccept = new DXButton { LibraryFile = LibraryFile.GameInter, Index = 1061, HoverIndex = 1062, PressedIndex = 1062, Size = new Vector2I(48, 20) };
-            // 命中即确认（对应原版 msg 0x406）；_confirm.Enabled 由服务端 Unlock 控制。
-            _legacyAccept.MouseClick += (_, _) => { if (_confirm.Enabled) { _confirm.Enabled = false; GameScene.Game?.SendTradeConfirm(); } };
-            AddControl(_legacyAccept);
-        }
-        if (_legacyCancel == null)
-        {
-            // 原版 cancel 帧 1064/1065 在 WIL 里不存在、行为是「仅音效并消费点击」，
-            // 即**有意无功能**；此处忠实保留为不做事的热区，不臆造取消逻辑。
-            _legacyCancel = new DXButton { LibraryFile = LibraryFile.GameInter, Index = -1, Size = new Vector2I(48, 20) };
-            AddControl(_legacyCancel);
-        }
-        _legacyAccept.Location = new Vector2I(185, 332);
-        _legacyCancel.Location = new Vector2I(225, 332);
-        _legacyAccept.Modulate = new Color(1, 1, 1, 0);
-        _legacyCancel.Modulate = new Color(1, 1, 1, 0);
-        _legacyAccept.Visible = true;
-        _legacyCancel.Visible = true;
+        button.FixedSize = true;
+        button.LibraryFile = LibraryFile.GameInter;
+        button.Index = -1;
+        button.Location = location;
+        button.Size = size;
     }
 
     public bool AuditLegacyEiLayout(out string details)
     {
+        var bounds = new Rect2(Vector2.Zero, Size);
         bool ok = Size == new Vector2I(484, 330)
             && _background.LibraryFile == LibraryFile.GameInter && _background.Index == 1050
-            && _userGrid.GridSize == new Vector2I(5, 6)
-            && _playerGrid.GridSize == new Vector2I(5, 6)
-            && _userGrid.Location == new Vector2(20, 47)
-            && _playerGrid.Location == new Vector2(252, 47)
-            // 证据 stride = 36；首格 = 原点 + padding(1,1) = (21,48)/(253,48)。
+            && _background.Location == new Vector2I(-14, -91)
+            && _userGrid.Position + _userGrid.Cells[0].Position == new Vector2(21, 48)
+            && _playerGrid.Position + _playerGrid.Cells[0].Position == new Vector2(253, 48)
             && _userGrid.LegacyCellStep == 36 && _playerGrid.LegacyCellStep == 36
-            // 关闭键为原版不可见热区，位置 (532,350)（超出 484x330 UI 矩形属原版设计，
-            // 按钮图形烘焙在 F1050 里）。
-            && _closeButton.Location == new Vector2(532, 350)
-            // 原版 accept/cancel 不可见热区（图形烘焙在 F1050 里）：
-            // accept F1061/1062 @(185,332) 48x20、cancel F1064/1065 @(225,332)。
-            && !_confirm.Visible
-            && _legacyAccept != null && _legacyAccept.Location == new Vector2I(185, 332)
-            && _legacyAccept.Index == 1061 && _legacyAccept.Size == new Vector2I(48, 20)
-            && _legacyCancel != null && _legacyCancel.Location == new Vector2I(225, 332)
-            && _legacyCancel.Size == new Vector2I(48, 20);
-        // details 里同时给出首格（= 原点 + padding），便于与证据的 (21,48)/(253,48) 直接比对。
-        details = $"size={Size} frame={_background.Index} bg={_background.Location} userGrid={_userGrid.GridSize}@{_userGrid.Location} playerGrid={_playerGrid.GridSize}@{_playerGrid.Location} close={_closeButton.Location} accept={_legacyAccept?.Location}#{_legacyAccept?.Index} cancel={_legacyCancel?.Location}";
+            && _closeButton.Visible && bounds.Encloses(_closeButton.GetRect())
+            && _confirm.Visible && bounds.Encloses(_confirm.GetRect())
+            && !_confirm.GetRect().Intersects(_playerGrid.GetRect())
+            && !_userGold.GetRect().Intersects(_userGrid.GetRect());
+        details = $"size={Size} frame={_background.Index} bg={_background.Location} userGrid={_userGrid.GridSize}@{_userGrid.Location} playerGrid={_playerGrid.GridSize}@{_playerGrid.Location} close={_closeButton.GetRect()} confirm={_confirm.GetRect()} gold={_userGold.GetRect()}";
         return ok;
     }
-    public void Unlock() { JournalRevision++; _confirm.Enabled = true; }
+
+    public void Unlock() { JournalRevision++; _confirmed = false; UpdateTradeControls(); }
+
     public void ClearTrade()
     {
-        JournalRevision++; JournalTrading = false;
+        ResetTrade(); // Server close/disconnect must not echo C.TradeClose or decline a request.
+        WindowManager.Close(this);
+    }
+
+    private void ResetTrade()
+    {
+        RemoveRequest();
+        JournalRevision++;
+        JournalTrading = false;
         _awaitingTradeAck.Clear();
         _awaitingGoldAck = false;
-        for (int i = 0; i < _playerItems.Length; i++) _playerItems[i] = null;
-        foreach (var cell in _userGrid.Cells ?? System.Array.Empty<DXItemCell>())
+        _confirmed = false;
+        _offeredGold = 0;
+        Array.Clear(_playerItems);
+        foreach (var cell in _userGrid.Cells)
         {
             if (cell.LinkedSourceSlot >= 0)
             {
                 var link = (cell.LinkedSourceGrid, cell.LinkedSourceSlot);
                 var source = GetSourceCell(new CellLinkInfo { GridType = link.Item1, Slot = link.Item2 });
-                if (!_pendingSources.TryGetValue(link, out var expected) || ShouldUnlockTradeSource(source?.Item, expected))
+                if (_pendingSources.TryGetValue(link, out var expected) && ShouldUnlockTradeSource(source?.Item, expected))
                     source?.UnlockForTrade();
-                _pendingSources.Remove(link);
             }
-            cell.Item = null;
-            cell.LinkedSourceGrid = GridType.None;
-            cell.LinkedSourceSlot = -1;
+            ClearOfferCell(cell);
         }
         _playerGrid.RefreshGrid();
-        _userGold.Text = "0";
-        _playerGold.Text = "0";
-        _confirm.Enabled = true;
+        _userGold.Text = _playerGold.Text = "0";
         _pendingSources.Clear();
-        WindowManager.Close(this);
+        UpdateTradeControls();
     }
 
-    public void ApplyTradeAddItem(Library.Network.ServerPackets.TradeAddItem packet)
+    public override void Close()
+    {
+        // Both the baked X and WindowManager.CloseTop (Esc) end an active negotiation.
+        if (GameScene.Game is { IsObserver: false } game)
+        {
+            if (JournalTrading) game.SendTradeClose();
+            else if (_requestPanel != null) game.SendTradeRequestResponse(false);
+        }
+        if (JournalTrading || _requestPanel != null) ResetTrade();
+        base.Close();
+    }
+
+    public void ApplyTradeAddItem(S.TradeAddItem packet)
     {
         var link = packet?.Cell;
-        if (link == null) return;
+        if (!JournalTrading || link == null) return;
         JournalRevision++;
-        _awaitingTradeAck.Remove((link.GridType, link.Slot));
-        var source = GetSourceCell(link);
         var key = (link.GridType, link.Slot);
+        _awaitingTradeAck.Remove(key);
+        var source = GetSourceCell(link);
         _pendingSources.TryGetValue(key, out var expectedSource);
-        var target = _userGrid.Cells?.FirstOrDefault(c => c.LinkedSourceGrid == link.GridType && c.LinkedSourceSlot == link.Slot);
-        if (!packet.Success)
+        var target = _userGrid.Cells.FirstOrDefault(c => c.LinkedSourceGrid == link.GridType && c.LinkedSourceSlot == link.Slot);
+        if (!packet.Success || source?.Item == null || (expectedSource != null && !ShouldUnlockTradeSource(source.Item, expectedSource)))
         {
+            if (target != null) ClearOfferCell(target);
+            if (expectedSource != null && ShouldUnlockTradeSource(source?.Item, expectedSource)) source?.UnlockForTrade();
+            _pendingSources.Remove(key);
+        }
+        else
+        {
+            // S.TradeOpen may be followed by already accepted offers (observer state replay).
+            target ??= FindEmptyOfferCell();
             if (target != null)
             {
-                target.Item = null;
-                target.LinkedSourceGrid = GridType.None;
-                target.LinkedSourceSlot = -1;
-                target.LinkChanged?.Invoke(target);
+                target.LinkedSourceGrid = link.GridType;
+                target.LinkedSourceSlot = link.Slot;
+                DXItemCell.SetCellItem(target, new ClientUserItem(source.Item, Math.Clamp(link.Count, 1, source.Item.Count)));
+                target.RefreshItem();
+                _pendingSources[key] = source.Item;
+                source.Locked = true;
+                source.UpdateBorder();
             }
-            if (expectedSource == null || ShouldUnlockTradeSource(source?.Item, expectedSource))
-                source?.UnlockForTrade();
-            _pendingSources.Remove(key);
-            return;
         }
+        UpdateTradeControls();
+    }
 
-        if (expectedSource != null && !ShouldUnlockTradeSource(source?.Item, expectedSource))
+    private static void ClearOfferCell(DXItemCell cell)
+    {
+        cell.LinkedSourceGrid = GridType.None;
+        cell.LinkedSourceSlot = -1;
+        cell.Item = null;
+        cell.RefreshItem();
+    }
+
+    private DXItemCell FindEmptyOfferCell() => _userGrid.Cells.FirstOrDefault(c => c.Item == null && c.LinkedSourceSlot < 0);
+
+    private void UpdateTradeControls()
+    {
+        bool editable = JournalTrading && !_confirmed && GameScene.Game?.IsObserver != true;
+        _confirm.Enabled = editable;
+        _confirm.CanBePressed = editable && !JournalAwaitingAck;
+        _userGold.IsControl = editable && !JournalAwaitingAck;
+        if (_background.Index == 1050)
+            _confirm.BackColour = _confirm.CanBePressed ? Colors.Transparent : new Color(0, 0, 0, .6f);
+        foreach (var cell in _userGrid.Cells)
         {
-            _pendingSources.Remove(key);
-            return;
+            // Zircon has no remove-offer packet. Do not allow DXItemCell to clear occupied
+            // links locally; that would hide an item the server is still going to transfer.
+            cell.ReadOnly = !editable || JournalAwaitingAck || cell.LinkedSourceSlot >= 0;
         }
-        if (source == null || target == null)
-        {
-            // 成功回包可能晚于窗口清理/重复回包；来源不能因找不到展示格而永久保持交易锁。
-            if (expectedSource == null || ShouldUnlockTradeSource(source?.Item, expectedSource))
-                source?.UnlockForTrade();
-            _pendingSources.Remove(key);
-            return;
-        }
-        DXItemCell.SetCellItem(target, new ClientUserItem(source.Item, Math.Clamp(link.Count, 1, source.Item.Count)));
-        target.RefreshItem();
-        source.Locked = true;
-        source.UpdateBorder();
     }
 
     private static DXItemCell GetSourceCell(CellLinkInfo link)
@@ -329,8 +386,7 @@ public partial class TradeDialog : DXWindow
             GridType.Storage => game.StorageCells,
             GridType.PartsStorage => game.PartsStorageCells,
             GridType.CompanionInventory => game.CompanionInventoryCells,
-            GridType.CompanionEquipment => game.CompanionEquipmentCells,
-            _ => System.Array.Empty<DXItemCell>(),
+            _ => Array.Empty<DXItemCell>(),
         };
         if (link.GridType == GridType.Inventory) return cells.FirstOrDefault(c => c?.Slot == link.Slot && !c.IsLegacyFootprintPlaceholder);
         return link.Slot >= 0 && link.Slot < cells.Length ? cells[link.Slot] : null;
@@ -338,19 +394,13 @@ public partial class TradeDialog : DXWindow
 
     public bool TryRouteItem(DXItemCell source)
     {
-        if (GameScene.Game?.IsObserver == true) return false;
-        var target = _userGrid.Cells?.FirstOrDefault(c => c.Item == null && c.LinkedSourceSlot < 0);
-        if (target == null || source?.Item == null || source.GridType is not (GridType.Inventory or GridType.Storage or GridType.PartsStorage or GridType.Equipment) ||
-            source.Item.Flags.HasFlag(UserItemFlags.Marriage)) return false;
+        var target = FindEmptyOfferCell();
+        if (target == null || target.ReadOnly || source is not { Locked: false, ReadOnly: false }
+            || !source.CanLinkToSpecialGrid(GridType.TradeUser)) return false;
         source.MoveItem(target);
         return true;
     }
+
     public static bool ShouldUnlockTradeSource(ClientUserItem current, ClientUserItem expected)
         => ReferenceEquals(current, expected);
-    // 原版 OnIsVisibleChanged：关闭窗口时清除链接，且仅非观察者且交易中才发 TradeClose。
-    private void CloseTrade()
-    {
-        if (GameScene.Game?.IsObserver != true) GameScene.Game?.SendTradeClose();
-        WindowManager.Close(this);
-    }
 }

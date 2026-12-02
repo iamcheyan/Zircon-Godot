@@ -1,0 +1,789 @@
+{
+  "generated": "2026-12-03",
+  "fromFile": "0",
+  "graphSource": "portal-goal-20261202/scan/server-scan.json",
+  "method": "directed MovementInfo graph; ignores all movement gates, instances, and workflow access",
+  "counts": {
+    "unreachable-with-edges": 74,
+    "no-in-edge": 12,
+    "no-out-edge": 11
+  },
+  "rows": [
+    {
+      "mapIndex": 52,
+      "file": "D12031",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 53,
+      "file": "D12032",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 57,
+      "file": "D1205",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 165,
+      "file": "D901",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 618,
+      "file": "02_002",
+      "websiteListed": true,
+      "inEdges": 0,
+      "outEdges": 1,
+      "classification": "no-in-edge"
+    },
+    {
+      "mapIndex": 619,
+      "file": "02_003",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 0,
+      "classification": "no-out-edge"
+    },
+    {
+      "mapIndex": 630,
+      "file": "0_003",
+      "websiteListed": true,
+      "inEdges": 0,
+      "outEdges": 1,
+      "classification": "no-in-edge"
+    },
+    {
+      "mapIndex": 648,
+      "file": "1_010",
+      "websiteListed": true,
+      "inEdges": 0,
+      "outEdges": 1,
+      "classification": "no-in-edge"
+    },
+    {
+      "mapIndex": 649,
+      "file": "1_011",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 0,
+      "classification": "no-out-edge"
+    },
+    {
+      "mapIndex": 691,
+      "file": "81",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 760,
+      "file": "D022_001",
+      "websiteListed": true,
+      "inEdges": 0,
+      "outEdges": 1,
+      "classification": "no-in-edge"
+    },
+    {
+      "mapIndex": 763,
+      "file": "D023_002",
+      "websiteListed": true,
+      "inEdges": 0,
+      "outEdges": 1,
+      "classification": "no-in-edge"
+    },
+    {
+      "mapIndex": 769,
+      "file": "D052",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 770,
+      "file": "D053",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 799,
+      "file": "D1110",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 800,
+      "file": "D1111",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 801,
+      "file": "D1112",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 802,
+      "file": "D1113",
+      "websiteListed": true,
+      "inEdges": 4,
+      "outEdges": 4,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 803,
+      "file": "D11141",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 804,
+      "file": "D11142",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 805,
+      "file": "D1115",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 4,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 806,
+      "file": "D1116",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 0,
+      "classification": "no-out-edge"
+    },
+    {
+      "mapIndex": 807,
+      "file": "D1201",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 808,
+      "file": "D1202",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 809,
+      "file": "D1204",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 858,
+      "file": "D422",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 859,
+      "file": "D422_001",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 0,
+      "classification": "no-out-edge"
+    },
+    {
+      "mapIndex": 860,
+      "file": "D422_002",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 883,
+      "file": "D452",
+      "websiteListed": true,
+      "inEdges": 0,
+      "outEdges": 1,
+      "classification": "no-in-edge"
+    },
+    {
+      "mapIndex": 884,
+      "file": "D452_001",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 0,
+      "classification": "no-out-edge"
+    },
+    {
+      "mapIndex": 945,
+      "file": "D715",
+      "websiteListed": true,
+      "inEdges": 0,
+      "outEdges": 1,
+      "classification": "no-in-edge"
+    },
+    {
+      "mapIndex": 946,
+      "file": "D716",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 947,
+      "file": "D71601",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 948,
+      "file": "D71602",
+      "websiteListed": true,
+      "inEdges": 4,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 949,
+      "file": "D71603",
+      "websiteListed": true,
+      "inEdges": 5,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 950,
+      "file": "D71604",
+      "websiteListed": true,
+      "inEdges": 4,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 951,
+      "file": "D71605",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 952,
+      "file": "D71606",
+      "websiteListed": true,
+      "inEdges": 4,
+      "outEdges": 4,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 953,
+      "file": "D71607",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 954,
+      "file": "D71608",
+      "websiteListed": true,
+      "inEdges": 4,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 955,
+      "file": "D71609",
+      "websiteListed": true,
+      "inEdges": 4,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 956,
+      "file": "D71610",
+      "websiteListed": true,
+      "inEdges": 4,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 957,
+      "file": "D71611",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 958,
+      "file": "D71612",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 959,
+      "file": "D71613",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 960,
+      "file": "D71614",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 4,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 961,
+      "file": "D71615",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 962,
+      "file": "D71616",
+      "websiteListed": true,
+      "inEdges": 4,
+      "outEdges": 5,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 963,
+      "file": "D71617",
+      "websiteListed": true,
+      "inEdges": 4,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 964,
+      "file": "D71618",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 4,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 965,
+      "file": "D71619",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 4,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 966,
+      "file": "D71620",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 4,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 967,
+      "file": "D71621",
+      "websiteListed": true,
+      "inEdges": 4,
+      "outEdges": 3,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 968,
+      "file": "D71622",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 4,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 969,
+      "file": "D71623",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 4,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 970,
+      "file": "D71624",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 4,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 971,
+      "file": "D71625",
+      "websiteListed": true,
+      "inEdges": 3,
+      "outEdges": 4,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 972,
+      "file": "D71650",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 973,
+      "file": "D71651",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 974,
+      "file": "D71652",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 975,
+      "file": "D71653",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1041,
+      "file": "D900",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1042,
+      "file": "D9021",
+      "websiteListed": true,
+      "inEdges": 4,
+      "outEdges": 5,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1043,
+      "file": "D90211",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1044,
+      "file": "D90212",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1048,
+      "file": "D9022",
+      "websiteListed": true,
+      "inEdges": 4,
+      "outEdges": 4,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1049,
+      "file": "D90221",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1050,
+      "file": "D90222",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 0,
+      "classification": "no-out-edge"
+    },
+    {
+      "mapIndex": 1051,
+      "file": "D90223",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1053,
+      "file": "D9031",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1054,
+      "file": "D9032",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1107,
+      "file": "d903",
+      "websiteListed": true,
+      "inEdges": 4,
+      "outEdges": 5,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1108,
+      "file": "d904",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1115,
+      "file": "82",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1117,
+      "file": "d2101",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1118,
+      "file": "d2104",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1119,
+      "file": "d21051",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 2,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1120,
+      "file": "d2106",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 0,
+      "classification": "no-out-edge"
+    },
+    {
+      "mapIndex": 1122,
+      "file": "8_002",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1123,
+      "file": "D2201",
+      "websiteListed": true,
+      "inEdges": 0,
+      "outEdges": 2,
+      "classification": "no-in-edge"
+    },
+    {
+      "mapIndex": 1124,
+      "file": "D2204",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 0,
+      "classification": "no-out-edge"
+    },
+    {
+      "mapIndex": 1127,
+      "file": "D0002_002",
+      "websiteListed": true,
+      "inEdges": 0,
+      "outEdges": 1,
+      "classification": "no-in-edge"
+    },
+    {
+      "mapIndex": 1128,
+      "file": "D0002_003",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1129,
+      "file": "D0002_004",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 0,
+      "classification": "no-out-edge"
+    },
+    {
+      "mapIndex": 1136,
+      "file": "d9093",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 0,
+      "classification": "no-out-edge"
+    },
+    {
+      "mapIndex": 1137,
+      "file": "d9094",
+      "websiteListed": true,
+      "inEdges": 0,
+      "outEdges": 1,
+      "classification": "no-in-edge"
+    },
+    {
+      "mapIndex": 1141,
+      "file": "D2902",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1142,
+      "file": "D29051",
+      "websiteListed": true,
+      "inEdges": 0,
+      "outEdges": 1,
+      "classification": "no-in-edge"
+    },
+    {
+      "mapIndex": 1144,
+      "file": "D29032",
+      "websiteListed": true,
+      "inEdges": 2,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1146,
+      "file": "D30011",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1147,
+      "file": "D30013",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1149,
+      "file": "14",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1150,
+      "file": "D009",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1174,
+      "file": "D3701",
+      "websiteListed": true,
+      "inEdges": 0,
+      "outEdges": 1,
+      "classification": "no-in-edge"
+    },
+    {
+      "mapIndex": 1175,
+      "file": "D3702",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1176,
+      "file": "D3703",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 1,
+      "classification": "unreachable-with-edges"
+    },
+    {
+      "mapIndex": 1177,
+      "file": "D3704",
+      "websiteListed": true,
+      "inEdges": 1,
+      "outEdges": 0,
+      "classification": "no-out-edge"
+    }
+  ]
+}

@@ -431,17 +431,62 @@ public partial class DXItemGrid : DXControl
     ///  - 仓库 state2：stride **0x26 = 38**（store-state-graph.json states[2].grid_rects，
     ///    cols 22/60/98/136、rows 43/81/119，间距 38）
     /// </summary>
-    public int LegacyCellStep { get; set; }
+    private int _legacyCellStep;
+    public int LegacyCellStep
+    {
+        get => _legacyCellStep;
+        set
+        {
+            if (_legacyCellStep == value) return;
+            _legacyCellStep = value;
+            MeasureGrid();
+            UpdateGridDisplay();
+            QueueRedraw();
+        }
+    }
+
+    private Vector2I _legacyCellSize;
+    public Vector2I LegacyCellSize
+    {
+        get => _legacyCellSize;
+        set
+        {
+            if (_legacyCellSize == value) return;
+            var old = _legacyCellSize;
+            _legacyCellSize = value;
+            foreach (var cell in Cells ?? Array.Empty<DXItemCell>())
+                if (value.X > 0 && value.Y > 0) cell.Size = value;
+                else if (cell.Size == (Vector2)old) cell.Size = new Vector2(DXItemCell.CellWidth, DXItemCell.CellHeight);
+        }
+    }
+
+    // Fitting is only for fixed slots. The classic bag retains its multi-cell art.
+    private bool _fitItemIcons;
+    public bool FitItemIcons
+    {
+        get => _fitItemIcons;
+        set
+        {
+            if (_fitItemIcons == value) return;
+            _fitItemIcons = value;
+            foreach (var cell in Cells ?? Array.Empty<DXItemCell>())
+            {
+                cell.Clip = value;
+                cell.QueueRedraw();
+            }
+        }
+    }
 
     private float Step => LegacyCellStep > 0
         ? LegacyCellStep
         : UseLegacyFootprints ? DXItemCell.CellWidth : DXItemCell.CellWidth - 1 + (GridPadding * 2);
 
+    private void MeasureGrid() => Size = new Vector2(
+        GridSize.X * Step + 1, Math.Min(GridSize.Y, VisibleHeight) * Step + 1);
+
     private void UpdateSize()
     {
-        Size = new Vector2(
-            GridSize.X * Step + 1,
-            Math.Min(GridSize.Y, VisibleHeight) * Step + 1);
+        MeasureGrid();
         CreateGrid();
         QueueRedraw();
     }
@@ -470,6 +515,8 @@ public partial class DXItemGrid : DXControl
                     Location = new Vector2I(
                         (int)(x * Step + GridPadding),
                         (int)(y * Step + GridPadding)),
+                    Size = LegacyCellSize.X > 0 && LegacyCellSize.Y > 0 ? (Vector2)LegacyCellSize : new Vector2(DXItemCell.CellWidth, DXItemCell.CellHeight),
+                    Clip = FitItemIcons,
                     GridIndex = slot,
                     Slot = slot,
                     // 对齐 WinForms Client/Controls/DXItemGrid.CreateGrid()：

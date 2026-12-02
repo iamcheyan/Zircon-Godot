@@ -41,7 +41,7 @@ public partial class TradeLayoutChecks : SceneTree
             Root.AddChild(layer);
             layer.AddChild(trade);
             var grids = trade.Controls.OfType<DXItemGrid>().ToArray();
-            Check(grids.All(g => g.Cells.Length == 15), "both skins expose all fifteen server slots per side");
+            Check(grids.Length == 2 && grids.All(g => g.Cells.Length == 15), "both skins expose all fifteen server slots per side");
             trade.ApplyLegacyEiLayout();
             trade.OpenTrade("Trade partner");
             var confirm = trade.JournalConfirm;
@@ -55,17 +55,43 @@ public partial class TradeLayoutChecks : SceneTree
                 Check(pixels.GetSize() == new Vector2I(512, 512) && pixels.GetUsedRect() == new Rect2I(14, 91, 483, 330),
                     "runtime F1050 texture matches the research artifact's canvas and alpha bounds");
             }
-            Check(trade.Size == new Vector2(484, 330) && grids.Length == 2
-                && grids[0].Position + grids[0].Cells[0].Position == new Vector2(21, 48)
-                && grids[1].Position + grids[1].Cells[0].Position == new Vector2(253, 48)
-                && grids.All(g => g.Cells[5].Position - g.Cells[0].Position == new Vector2(0, 36)),
-                "F1050 frame and slot stride retain their verified geometry");
+            var potion = new ItemInfo();
+            SetField(potion, "_Image", 20);
+            for (int i = 1; i <= 16; i++) trade.SetOtherItem(new ClientUserItem(potion, i));
+            var shot = OS.GetEnvironment("ZIRCON_TRADE_LAYOUT_SHOT");
+            if (!string.IsNullOrEmpty(shot))
+            {
+                var sample = grids[0].Cells[14];
+                sample.SetHovered(true);
+                await ToSignal(this, SignalName.ProcessFrame);
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                using var screen = Root.GetTexture().GetImage();
+                using var panel = screen.GetRegion(new Rect2I((Vector2I)trade.GlobalPosition, (Vector2I)trade.Size));
+                Check(panel.SavePng(shot) == Error.Ok, "captured the classic trade dialog with slot 14 highlighted");
+                sample.SetHovered(false);
+            }
+
+            // Measured from GameInter.wil F1050: source interiors start at x=36/268, y=139.
+            // Each is 34x34 and the dark baked seams occupy the other 2px of the 36px pitch.
+            Check(trade.Size == new Vector2(484, 330), "F1050 keeps its alpha-normalized window size");
+            for (int pane = 0; pane < grids.Length; pane++)
+            {
+                var grid = grids[pane];
+                for (int slot = 0; slot < 15; slot++)
+                {
+                    var cell = grid.Cells[slot];
+                    var expected = new Rect2((pane == 0 ? 22 : 254) + 36 * (slot % 5), 48 + 36 * (slot / 5), 34, 34);
+                    var actual = new Rect2(grid.Position + cell.Position, cell.Size);
+                    if (actual != expected || cell.Slot != slot || !cell.Visible)
+                        throw new InvalidOperationException($"F1050 {grid.GridType} slot {slot}: expected visible slot at {expected}, got slot {cell.Slot} at {actual}");
+                }
+            }
+            Check(true, "all 30 live slot rects and indices match the baked F1050 cell interiors");
             Check(trade.JournalGoldControl.GetRect().HasPoint(new Vector2(104, 296))
                 && !trade.JournalGoldControl.GetRect().Intersects(grids[0].GetRect()),
                 "own gold input covers the visible gold field, not a grid row");
-            for (int i = 1; i <= 15; i++) trade.SetOtherItem(new ClientUserItem(new ItemInfo(), i));
             Check(grids[1].Cells[14].Item?.Count == 15 && trade.JournalOtherItems.Count == 15,
-                "all fifteen allowed peer offers are visible");
+                "all fifteen allowed peer offers are visible and a sixteenth is ignored");
             Check(trade.TryRouteItem(source) && connection.SendList.OfType<C.TradeAddItem>().Single().Cell.Slot == 0
                 && !confirm.CanBePressed, "adding an item sends its source link and blocks confirm until acknowledged");
             var offered = grids[0].Cells[0];
@@ -74,10 +100,19 @@ public partial class TradeLayoutChecks : SceneTree
             var link = new CellLinkInfo { GridType = GridType.Inventory, Slot = 0, Count = 1 };
             trade.ApplyTradeAddItem(new S.TradeAddItem { Cell = link, Success = false });
             Check(offered.Item == null && !source.Locked && confirm.CanBePressed, "rejected item clears its slot and releases the source");
-            trade.TryRouteItem(source);
+            DXItemCell.SelectedCell = source;
+            ClickAt(new Vector2(183, 173)); // Fourth row, last column: painted but inactive.
+            Check(connection.SendList.OfType<C.TradeAddItem>().Count() == 1 && DXItemCell.SelectedCell == source,
+                "a click on a painted inactive cell does not route the selected inventory item");
+            ClickAt(new Vector2(183, 137)); // Third row, last column: live slot 14.
+            offered = grids[0].Cells[14];
+            Check(offered.Item != null && connection.SendList.OfType<C.TradeAddItem>().Last().Cell.Slot == 0,
+                "a click on the last baked active cell routes the same inventory source slot");
             trade.ApplyTradeAddItem(new S.TradeAddItem { Cell = link, Success = true });
+            trade.ApplyLegacyEiLayout();
             Click(offered);
-            Check(offered.Item != null && offered.ReadOnly, "accepted item stays visible and cannot be withdrawn locally");
+            Check(grids[0].Cells[14] == offered && offered.Item != null && offered.ReadOnly,
+                "reapplying the layout preserves the accepted slot and it cannot be withdrawn locally");
 
             trade.SetPlayerGold(100);
             trade.SetOtherGold(200);
@@ -126,6 +161,7 @@ public partial class TradeLayoutChecks : SceneTree
         catch (Exception ex) { GD.PrintErr(ex); Quit(1); }
         finally
         {
+            DXItemCell.SelectedCell = null;
             GameScene.Game = null;
             foreach (var window in WindowManager.OpenWindows.OfType<ItemAmountDialog>().ToArray())
             {

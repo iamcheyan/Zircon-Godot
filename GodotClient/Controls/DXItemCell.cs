@@ -229,14 +229,17 @@ public partial class DXItemCell : DXControl
             VAlign = VerticalAlignment.Bottom,
             IsControl = false,
         };
-        _countLabel.Size = new Vector2(CellWidth - 2, CellHeight - 2);
+        ResizeCountLabel();
         _countLabel.Location = new Vector2I(1, 1);
         AddControl(_countLabel);
+        Resized += ResizeCountLabel;
         MouseEnter += OnHoverEnter;
         MouseLeave += OnHoverLeave;
         UpdateBorder();
         RefreshItem();
     }
+
+    private void ResizeCountLabel() => _countLabel.Size = (Size - new Vector2(2, 2)).Max(Vector2.Zero);
 
     private void OnHoverEnter(object sender, EventArgs e)
     {
@@ -376,17 +379,23 @@ public partial class DXItemCell : DXControl
         if (tex == null) return;
 
         var imgSize = tex.GetSize();
-        float x = CenterImage ? (Size.X - imgSize.X) / 2f : 0;
-        float y = CenterImage ? (Size.Y - imgSize.Y) / 2f : 0;
+        bool fit = HostGrid?.FitItemIcons == true;
+        if (fit)
+        {
+            var available = (Size - new Vector2(4, 4)).Max(Vector2.One);
+            imgSize = (imgSize * Mathf.Min(1, Mathf.Min(available.X / imgSize.X, available.Y / imgSize.Y))).Round().Max(Vector2.One);
+        }
+        var position = fit || CenterImage ? (Size - imgSize) / 2f : Vector2.Zero;
+        if (fit) position = position.Floor();
         var colour = ItemColour(item, info);
-        DrawTextureRect(tex, new Rect2(x, y, imgSize.X, imgSize.Y), false, colour);
+        DrawTextureRect(tex, new Rect2(position, imgSize), false, colour);
 
         // Modern Interface badges are not part of the EI status-window item
         // loop. Callers using that window opt out instead of borrowing ZL
         // frames whose meaning and resource identity are unverified for EI.
         if (DrawItemBadgesEnabled) DrawItemBadges(item, colour);
 
-        DrawSpecialItemEffect(item);
+        if (!fit) DrawSpecialItemEffect(item);
     }
 
     private void DrawSpecialItemEffect(ClientUserItem item)

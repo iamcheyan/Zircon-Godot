@@ -15,6 +15,8 @@ public partial class StorageDialog : DXWindow
 {
     private DXImageControl _background;
     private DXButton _closeButton;
+    private readonly DXLabel _title;
+    private static readonly Vector2I ClassicGridOrigin = new(23, 43);
     public DXItemGrid Grid;
     public DXItemGrid PartGrid;
     public DXItemCell[] StorageCells => Grid?.Cells ?? Array.Empty<DXItemCell>();
@@ -46,7 +48,7 @@ public partial class StorageDialog : DXWindow
         AddControl(_background);
 
         // 原版标题是背景图上的独立 DXLabel，不是 DXWindow 标题栏。
-        AddControl(new DXLabel
+        _title = new DXLabel
         {
             Text = Lang.StorageDialogTitle,
             FontSize = 10,
@@ -59,7 +61,8 @@ public partial class StorageDialog : DXWindow
             Location = new Vector2I(120, 8),
             Size = new Vector2I(170, 18),
             IsControl = false,
-        });
+        };
+        AddControl(_title);
 
         _closeButton = new DXButton
         {
@@ -256,7 +259,7 @@ public partial class StorageDialog : DXWindow
 
     /// <summary>
     /// 旧版 EI 仓库分支：GameInter F1001 的 205×205 紧凑网格。
-    /// 证据中的 12 个槽为 4×3，原点相对根窗口为 (22,43)，步长 38。
+    /// 12 个槽为 4×3；以 F1001 可见区为基准，首格内缘 (23,43)，步长 38。
     /// 商店 F1000 与仓库状态分支不同，不能共用此方法。
     /// </summary>
     public void ApplyLegacyEiLayout()
@@ -269,30 +272,28 @@ public partial class StorageDialog : DXWindow
         _background.StretchImage = false;
         _background.Size = MirSkin.GetSize(LibraryFile.GameInter, 1001);
         // 同 6 窗约定：alpha 可见区原点对齐窗口 (0,0)。
-        // 素材实测 F1001 画布 256x256、alpha bbox (28,26)-(225,229)，故取 -(28,26)。
+        // F1001: 256×256 canvas, alpha bbox (28,26)–(226,230), exclusive.
         _background.Location = new Vector2I(-28, -26);
-        _closeButton.LibraryFile = LibraryFile.GameInter;
-                // 原版关闭钮实参 (arg2,arg3,arg8) = (161,162,-1)、arg9=0：
-        // 普通态与悬停态都不画帧（✕ 美术已烘焙进该窗口背景帧，见报告 §10/§10.1 的模板搜索证据），
-        // 只有按下态画 arg3=162。
-        // 2026-10-01 回退：该窗关闭钮美术**并未烘焙**（精确位置比对 diff 46-61）→ 仍由按钮绘制 F161/162。
-        _closeButton.Index = 161;
-        _closeButton.HoverIndex = 162;
-        _closeButton.PressedIndex = 162;
-        _closeButton.Location = new Vector2I(177, 176);
-        _closeButton.Size = new Vector2I(28, 26);
+        // F1001 already paints the lower-right X. F161/162 are not a match;
+        // overlaying them leaves a second button hanging over the wood frame.
+        _closeButton.FixedSize = true;
+        _closeButton.Index = _closeButton.HoverIndex = _closeButton.PressedIndex = -1;
+        _closeButton.SuppressFallbackDraw = true;
+        _closeButton.Location = new Vector2I(165, 164);
+        _closeButton.Size = new Vector2I(32, 35);
+        _closeButton.TooltipText = Lang.CommonControlClose;
         // 网格行数由 RefreshStorage 按容量定（legacy: ceil(size/4) 行、显示 3 行），
         // 此处不再写死 (4,3)，否则会覆盖掉扩容结果、超过 12 件的内容无处显示。
+        // Baked vertical separators x=21–22,59–60,97–98…;
+        // horizontal separators y=41–42,79–80,117–118… in the cropped frame.
+        Grid.GridPadding = 0;
         Grid.VisibleHeight = 3;
-        // 证据 store-state-graph.json states[2].grid_rects：
-        //   cols x = 22/60/98/136（start 0x16、stride 0x26=38）、rows y = 43/81/119
-        // 我方格子按 GridPadding(1) 内缩，故原点取 (21,42)，
-        // 首格 = (22,43)，其后按 stride 38 展开 -> 22/60/98/136、43/81/119，与证据逐值吻合。
-        // 原值 (22,43) + 默认步距 37 会得到首格 (23,44)、列 23/60/97/134（第 4 列偏 -2）。
-        Grid.Location = new Vector2I(21, 42);
+        Grid.Location = ClassicGridOrigin;
         Grid.LegacyCellStep = 38;
-        Grid.VisibleHeight = 3;
+        Grid.FitItemIcons = true;
         Grid.RefreshGrid();
+        _title.Location = new Vector2I(23, 21);
+        _title.Size = new Vector2I(150, 18);
         // 原版 state2 的翻页箭头：图形烘焙在 F1001 贴图里（截图可见），
         // 证据 store-window-render-evidence.json::controls.state_2_only 给的是**热区**：
         //   previous-page 帧 1014/1015 @ (x+0x1C, y+0xA2) = (28,162)
@@ -358,7 +359,7 @@ public partial class StorageDialog : DXWindow
             && _background.LibraryFile == LibraryFile.GameInter && _background.Index == 1001
             // 列固定 4；行数按容量 ceil(size/4)、至少 3（每页 3 行 x 4 列 = 12 格）。
             && Grid.GridSize.X == 4 && Grid.GridSize.Y >= 3
-            && Grid.Location == new Vector2(21, 42)
+            && Grid.Location == ClassicGridOrigin && Grid.GridPadding == 0
             && Grid.LegacyCellStep == 38
             && Grid.VisibleHeight == 3
             // 原版翻页热区：上一页 F1014/1015 @(28,162)、下一页 F1016/1017 @(137,162)。
@@ -367,8 +368,7 @@ public partial class StorageDialog : DXWindow
             && _legacyPageNext != null && _legacyPageNext.Location == new Vector2I(137, 162)
             && _legacyPageNext.Index == 1016
             && !PartGrid.Visible && !ScrollBar.Visible;
-        // firstCell 直接给出证据里那组值（22,43），便于逐值比对。
-        details = $"size={Size} frame={_background.Index} grid={Grid.GridSize}@{Grid.Location} step={Grid.LegacyCellStep} firstCell=(22, 43) compact={!PartGrid.Visible && !ScrollBar.Visible}";
+        details = $"size={Size} frame={_background.Index} grid={Grid.GridSize}@{Grid.Location} step={Grid.LegacyCellStep} firstCell={Grid.Cells.FirstOrDefault()?.Position + Grid.Position} compact={!PartGrid.Visible && !ScrollBar.Visible}";
         return ok;
     }
 

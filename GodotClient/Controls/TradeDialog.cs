@@ -12,6 +12,11 @@ public partial class TradeDialog : DXWindow
 {
     // PlayerObject.TradeAddItem caps offers at 15 per side. F1050 has more painted cells.
     private const int OfferLimit = 15;
+    private const int LegacyColumns = 5, LegacyPaintedRows = 6, LegacyStep = 36;
+    private static readonly Vector2I LegacyCellSize = new(34, 34);
+    // Original GameInter.wil F1050: first interiors at (36,139) and (268,139),
+    // minus the alpha origin (14,91). Adjacent interiors leave 2px baked seams.
+    private static readonly Vector2I LegacyUserOrigin = new(22, 48), LegacyPlayerOrigin = new(254, 48);
     private readonly DXImageControl _background;
     private readonly DXButton _closeButton, _confirm;
     private readonly DXItemGrid _playerGrid, _userGrid;
@@ -220,27 +225,42 @@ public partial class TradeDialog : DXWindow
         _userGold.TextPadding = _playerGold.TextPadding = new Vector2I(16, 0);
         _userGold.TextOffsetY = _playerGold.TextOffsetY = 8;
 
-        // 5x6 at 36px is the painted grid, but only the first three rows are server slots.
-        // Keep those live cells intact if the layout is applied again during a trade.
-        _userGrid.Location = new Vector2I(20, 47);
-        _playerGrid.Location = new Vector2I(252, 47);
-        _userGrid.LegacyCellStep = _playerGrid.LegacyCellStep = 36;
-        foreach (var grid in new[] { _userGrid, _playerGrid })
-        {
-            grid.UpdateGridDisplay();
-            grid.Size = new Vector2I(181, 109);
-        }
+        PlaceLegacyGrid(_userGrid, LegacyUserOrigin);
+        PlaceLegacyGrid(_playerGrid, LegacyPlayerOrigin);
         if (_unusedLegacyRows == null)
         {
-            _unusedLegacyRows = new DXControl { IsControl = false };
-            foreach (int x in new[] { 21, 253 })
-                _unusedLegacyRows.AddControl(new DXControl { IsControl = false, BackColour = new Color(0, 0, 0, .55f), Location = new Vector2I(x, 156), Size = new Vector2I(180, 108) });
+            // Shade only the painted interiors of rows 4–6, leaving seams and trim intact.
+            // These are art only: there are no extra offer cells or mouse targets.
+            _unusedLegacyRows = new DXControl { IsControl = false, Size = Size };
+            _unusedLegacyRows.BeforeDraw += (_, _) =>
+            {
+                var shade = new Color(0, 0, 0, .55f);
+                foreach (var origin in new[] { LegacyUserOrigin, LegacyPlayerOrigin })
+                    for (int row = OfferLimit / LegacyColumns; row < LegacyPaintedRows; row++)
+                        for (int col = 0; col < LegacyColumns; col++)
+                            _unusedLegacyRows.DrawRect(new Rect2(origin + new Vector2I(col * LegacyStep, row * LegacyStep), LegacyCellSize), shade);
+            };
             AddControl(_unusedLegacyRows);
         }
         _requestPanel?.BringToFront();
         UpdateClientAreaForLegacySkin();
         UpdateTradeControls();
     }
+
+    private static void PlaceLegacyGrid(DXItemGrid grid, Vector2I origin)
+    {
+        // The first cell is inset by GridPadding. Resize in place so offer links survive.
+        var padding = Vector2I.One * (int)grid.GridPadding;
+        grid.Location = origin - padding;
+        grid.LegacyCellStep = LegacyStep;
+        grid.LegacyCellSize = LegacyCellSize;
+        grid.FitItemIcons = true;
+    }
+
+    private static bool MatchesLegacyGrid(DXItemGrid grid, Vector2I origin) =>
+        grid.Cells.Length == OfferLimit && grid.LegacyCellStep == LegacyStep
+        && grid.Cells.Select((cell, slot) => cell.Slot == slot && cell.Size == (Vector2)LegacyCellSize
+            && grid.Position + cell.Position == (Vector2)(origin + new Vector2I(slot % LegacyColumns, slot / LegacyColumns) * LegacyStep)).All(ok => ok);
 
     private static void PlaceBakedButton(DXButton button, Vector2I location, Vector2I size)
     {
@@ -257,9 +277,8 @@ public partial class TradeDialog : DXWindow
         bool ok = Size == new Vector2I(484, 330)
             && _background.LibraryFile == LibraryFile.GameInter && _background.Index == 1050
             && _background.Location == new Vector2I(-14, -91)
-            && _userGrid.Position + _userGrid.Cells[0].Position == new Vector2(21, 48)
-            && _playerGrid.Position + _playerGrid.Cells[0].Position == new Vector2(253, 48)
-            && _userGrid.LegacyCellStep == 36 && _playerGrid.LegacyCellStep == 36
+            && MatchesLegacyGrid(_userGrid, LegacyUserOrigin)
+            && MatchesLegacyGrid(_playerGrid, LegacyPlayerOrigin)
             && _closeButton.Visible && bounds.Encloses(_closeButton.GetRect())
             && _confirm.Visible && bounds.Encloses(_confirm.GetRect())
             && !_confirm.GetRect().Intersects(_playerGrid.GetRect())

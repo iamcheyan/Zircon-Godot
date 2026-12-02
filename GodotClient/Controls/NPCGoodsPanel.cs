@@ -29,18 +29,21 @@ public partial class NPCGoodsPanel : DXControl
     private CurrencyInfo _currency;
     private int _selected = -1;
 
-    // ── 旧版 EI 商店窗（窗口 id2）几何 ───────────────────────────────────────
-    // 证据：store-window-render-evidence.json / store-window-content-verification-evidence.json
-    //   · BUY uses GameInter F1000: 512x512 canvas with alpha bbox (106,102)-(406,409).
-    //   · The decoded artwork's five slots start at (22,22) and repeat every 48px;
-    //     the 46px offsets in content-verification evidence describe the simulator candidate.
-    //   · Close and confirm hit rectangles: window-control-position-analysis.json.
+    // GameInter.wil F1000, measured with wilsdk: 512x512 frame, alpha origin (106,102).
+    // Relative to the visible frame, the baked rows span x=[22,255), start at
+    // y=23/72/121/170/219, and are 45px high. The 36x36 icon well starts at (27,y+5).
+    private static readonly Rect2I LegacyFirstRow = new(22, 23, 233, 45);
+    private static readonly Rect2I LegacyItemWell = new(5, 5, 36, 36); // row-relative
+    private const int LegacyRowPitch = 49;
+    private const int LegacyRowCount = 5;
+    private const int ModernRowPitch = 43;
+    private const int ModernRowCount = 7;
+    private readonly Dictionary<(LibraryFile, int), Vector2> _legacyIconCenters = new();
     private bool _legacyEiLayout;
-    private int _rowHeight = 43;
-    private int _rowInsetY = 1;    // 首行在列表内的 y 偏移
-    private int _visibleRows = 7;
-    private int _rowWidth = 204;
-    private DXImageControl _legacyBackground;
+    // Scroll units per good, also used by JournalSelectGood in the journal partial.
+    private int _rowHeight => _legacyEiLayout ? 1 : ModernRowPitch;
+    private int VisibleRowCount => _legacyEiLayout ? LegacyRowCount : ModernRowCount;
+    private readonly DXImageControl _legacyBackground;
 
     public NPCGoodsPanel()
     {
@@ -131,7 +134,7 @@ public partial class NPCGoodsPanel : DXControl
         // 这里不能按现代公式重算，否则会覆盖掉 F1000 五行布局。
         if (_legacyEiLayout)
         {
-            _scroll.MaxValue = _goods.Count * _rowHeight;
+            _scroll.MaxValue = _goods.Count;
             RefreshRows();
             Visible = _goods.Count > 0 || _hasSellableTypes;
             return;
@@ -147,7 +150,7 @@ public partial class NPCGoodsPanel : DXControl
         _guildFunds.Position = new Vector2(120, Size.Y - 40);
         _sell.Position = new Vector2(150, Size.Y - 43);
         // This list pages in whole rows, unlike the pixel-scrolled DX version.
-        _scroll.MaxValue = Math.Max(0, _goods.Count - _visibleRows) * _rowHeight + clientHeight;
+        _scroll.MaxValue = Math.Max(0, _goods.Count - ModernRowCount) * ModernRowPitch + clientHeight;
         RefreshRows();
         Visible = _goods.Count > 0 || _hasSellableTypes;
     }
@@ -159,25 +162,21 @@ public partial class NPCGoodsPanel : DXControl
     public void ApplyLegacyEiLayout()
     {
         CancelPurchasePrompt();
+        int first = FirstVisibleRowIndex;
         _legacyEiLayout = true;
         _title.Visible = false;
         _close.Visible = true;
-        _rowHeight = 48;
-        _rowInsetY = 0;
-        _visibleRows = 5;
-        _rowWidth = 238;
-        // 2026-10-04: 素材实测 F1000 alpha 可见区 300x307（wilsdk 解码 bbox
-        // (106,102,406,409)），窗口原写 304 会切掉底部 3px 底框。
         Size = new Vector2I(300, 307);
         _frame.Visible = false;
         _legacyBackground.Visible = true;
-        // Keep the rows aligned to the five slots baked into F1000.
-        _list.Location = new Vector2I(21, 22);
-        _list.Size = new Vector2I(240, 240);
+        _list.Location = LegacyFirstRow.Position;
+        _list.Size = new Vector2I(LegacyFirstRow.Size.X, (LegacyRowCount - 1) * LegacyRowPitch + LegacyFirstRow.Size.Y);
         _scroll.Location = new Vector2I(264, 22);
-        _scroll.Size = new Vector2I(19, 238);
-        _scroll.VisibleSize = 240;
-        _scroll.Change = _rowHeight;
+        _scroll.Size = new Vector2I(19, 241);
+        // Scroll in whole goods, not in pixels: wheel, arrows and thumb all remap
+        // items onto the same five baked slots, without moving the hit rectangles.
+        _scroll.Change = 1;
+        _scroll.VisibleSize = LegacyRowCount;
         // close 帧 1010/1011 @ (266,270) 28x26；confirm 帧 1012/1013 @ (127,267) 48x20。
         _buy.Location = new Vector2I(127, 267);
         _buy.Size = new Vector2I(48, 20);
@@ -189,7 +188,8 @@ public partial class NPCGoodsPanel : DXControl
         _buy.SuppressFallbackDraw = true;
         _guildFunds.Visible = false;
         _guildFunds.Checked = false;
-        _scroll.MaxValue = _goods.Count * _rowHeight;
+        _scroll.MaxValue = _goods.Count;
+        _scroll.Value = first;
         RefreshRows();
     }
 
@@ -203,20 +203,17 @@ public partial class NPCGoodsPanel : DXControl
             && _legacyBackground.LibraryFile == LibraryFile.GameInter
             && _legacyBackground.Index == 1000
             && _legacyBackground.Location == new Vector2I(-106, -102)
-            && _rowHeight == 48
-            && _visibleRows == 5
-            && _rowWidth == 238
-            && _list.Location == new Vector2I(21, 22)
-            && _list.Size == new Vector2I(240, 240)
+            && _list.Location == new Vector2I(22, 23)
+            && _list.Size == new Vector2I(233, 241)
             && _scroll.Location == new Vector2I(264, 22)
-            && _scroll.Size == new Vector2I(19, 238)
-            && _scroll.VisibleSize == 240 && _scroll.Change == 48
+            && _scroll.Size == new Vector2I(19, 241)
+            && _scroll.VisibleSize == 5 && _scroll.Change == 1
             && _buy.Location == new Vector2I(127, 267)
             && _buy.Size == new Vector2I(48, 20)
             // 2026-10-01：原版 arg8=-1（换 F1012 美术已烘焙进 F1000）-> 端口不叠画，
             // 只保留按下态 1013。判据随之更正（原断言 _buy.Index==1012 编码的是叠画行为）。
             && _buy.Index == -1 && _buy.HoverIndex == -1 && _buy.PressedIndex == 1013;
-        details = $"size={Size} frame={_legacyBackground.Index}@{_legacyBackground.Location} rows={_visibleRows} rowHeight={_rowHeight} list={_list.Location}/{_list.Size} buy={_buy.Location}/{_buy.Size}#{_buy.Index}";
+        details = $"size={Size} frame={_legacyBackground.Index}@{_legacyBackground.Location} rows={VisibleRowCount} pitch={LegacyRowPitch} list={_list.Location}/{_list.Size} buy={_buy.Location}/{_buy.Size}#{_buy.Index}";
         return ok;
     }
 
@@ -227,8 +224,8 @@ public partial class NPCGoodsPanel : DXControl
     /// </summary>
     public IReadOnlyList<DXButton> VisibleRows => _rows;
 
-    /// <summary>审计用：第一个可见行的 good 下标（滚动位置 / 行高）。</summary>
-    public int FirstVisibleRowIndex => _rowHeight > 0 ? _scroll.Value / _rowHeight : 0;
+    /// <summary>审计用：第一个可见行的 good 下标。</summary>
+    public int FirstVisibleRowIndex => _scroll.Value / _rowHeight;
 
     /// <summary>审计用：当前选中的 good 下标（-1 = 未选中）。</summary>
     public int SelectedIndex => _selected;
@@ -366,8 +363,8 @@ public partial class NPCGoodsPanel : DXControl
     private void RefreshRows()
     {
         foreach (var row in _rows) { _list.RemoveControl(row); row.QueueFree(); } _rows.Clear();
-        int first = _scroll.Value / _rowHeight;
-        for (int i = first; i < _goods.Count && i < first + _visibleRows; i++)
+        int first = FirstVisibleRowIndex;
+        for (int i = first; i < _goods.Count && i < first + VisibleRowCount; i++)
         {
             var good = _goods[i];
             long cost = good.CostFor(_currency, 1);
@@ -376,32 +373,37 @@ public partial class NPCGoodsPanel : DXControl
                 BorderColour = new Color(1f, .85f, .3f),
                 // A row is a hit area, not an Interface skinned push button.
                 LibraryFile = LibraryFile.GameInter, SuppressFallbackDraw = true, Clip = true,
-                Location = new Vector2I(_legacyEiLayout ? 0 : 1, (i - first) * _rowHeight + _rowInsetY),
-                Size = new Vector2I(_rowWidth, _legacyEiLayout ? 46 : 40),
+                Location = _legacyEiLayout ? new Vector2I(0, (i - first) * LegacyRowPitch)
+                    : new Vector2I(1, (i - first) * ModernRowPitch + 1),
+                Size = _legacyEiLayout ? LegacyFirstRow.Size : new Vector2I(204, 40),
                 TooltipText = good.Item.Local(),
             };
-            row.AddControl(CreateIcon(LibraryFile.StoreItem, good.Item.Image,
-                _legacyEiLayout ? new Vector2I(6, 6) : new Vector2I(2, 2), 36));
+            row.AddControl(_legacyEiLayout ? CreateLegacyIcon(LibraryFile.StoreItem, good.Item.Image, LegacyItemWell)
+                : CreateIcon(LibraryFile.StoreItem, good.Item.Image, new Vector2I(2, 2), 36));
             row.AddControl(new DXLabel
             {
                 Text = good.Item.Local(), FontSize = 9, DrawOutline = true, Clip = true,
-                Location = _legacyEiLayout ? new Vector2I(50, 4) : new Vector2I(41, 3),
-                Size = new Vector2I(_legacyEiLayout ? 180 : 160, 17), IsControl = false,
+                Location = _legacyEiLayout ? new Vector2I(50, 5) : new Vector2I(41, 3),
+                Size = _legacyEiLayout ? new Vector2I(179, 16) : new Vector2I(160, 17), IsControl = false,
+                VAlign = _legacyEiLayout ? VerticalAlignment.Center : VerticalAlignment.Top,
             });
             var dropItem = _currency?.DropItem;
-            row.AddControl(CreateIcon(dropItem == null ? LibraryFile.Inventory : LibraryFile.Ground,
-                dropItem?.Image ?? 121, _legacyEiLayout ? new Vector2I(50, 25) : new Vector2I(187, 23), 16));
+            var currencyLibrary = dropItem == null ? LibraryFile.Inventory : LibraryFile.Ground;
+            int currencyIndex = dropItem?.Image ?? 121;
+            row.AddControl(_legacyEiLayout ? CreateLegacyIcon(currencyLibrary, currencyIndex, new Rect2I(50, 23, 16, 16))
+                : CreateIcon(currencyLibrary, currencyIndex, new Vector2I(187, 23), 16));
             // 旧版 NPCGoodsPanel.UpdateCosts：余额不足时价格变红，否则黄色。
             long balance = GameScene.Game?.Currencies.FirstOrDefault(x =>
                 x?.Info == _currency || x?.Info?.Type == _currency?.Type)?.Amount ?? 0;
             bool afford = cost <= balance;
             row.AddControl(new DXLabel
             {
-                Text = $"{cost:#,##0}", FontSize = 9,
+                Text = $"{cost:#,##0}", FontSize = 9, DrawOutline = _legacyEiLayout,
                 TextColour = afford ? new Color(1f, .85f, .3f) : Colors.Red,
-                Location = _legacyEiLayout ? new Vector2I(70, 25) : new Vector2I(41, 26),
-                Size = new Vector2I(_legacyEiLayout ? 150 : 143, _legacyEiLayout ? 17 : 13),
+                Location = _legacyEiLayout ? new Vector2I(70, 23) : new Vector2I(41, 26),
+                Size = _legacyEiLayout ? new Vector2I(159, 16) : new Vector2I(143, 13),
                 Align = _legacyEiLayout ? HorizontalAlignment.Left : HorizontalAlignment.Right,
+                VAlign = _legacyEiLayout ? VerticalAlignment.Center : VerticalAlignment.Top,
                 Clip = true, IsControl = false,
             });
             // 旧版 UpdateColours 的 RequirementLabel：可装备/使用物品显示 Can use Item（青绿），
@@ -420,6 +422,13 @@ public partial class NPCGoodsPanel : DXControl
                     Location = new Vector2I(41, 15), Size = new Vector2I(160, 11), Clip = true, IsControl = false,
                 });
             }
+            if (_legacyEiLayout)
+                row.AfterDraw += (_, _) =>
+                {
+                    // Keep the 1px stroke inside the clipped row on all four sides.
+                    if (row.BackColour.A > 0)
+                        row.DrawRect(new Rect2(Vector2.One * .5f, row.Size - Vector2.One), row.BorderColour, false, 1f);
+                };
             int index = i;
             row.MouseClick += (_, _) => SelectRow(index);
             row.MouseDoubleClick += (_, _) => { SelectRow(index); BuySelected(); };
@@ -442,6 +451,22 @@ public partial class NPCGoodsPanel : DXControl
         };
     }
 
+    private DXImageControl CreateLegacyIcon(LibraryFile library, int index, Rect2I well)
+    {
+        var icon = CreateIcon(library, index, well.Position, well.Size.X);
+        if (!_legacyIconCenters.TryGetValue((library, index), out var center))
+        {
+            using var image = MirSkin.GetTexture(library, index)?.GetImage();
+            Rect2 ink = image?.GetUsedRect() ?? default;
+            center = ink.HasArea() ? ink.GetCenter() / (Vector2)image.GetSize() : new Vector2(.5f, .5f);
+            _legacyIconCenters[(library, index)] = center;
+        }
+
+        // Ignore asymmetric transparent padding without changing the icon scale.
+        icon.Position = ((Vector2)well.Position + (Vector2)well.Size / 2 - center * icon.Size).Round();
+        return icon;
+    }
+
     private void SelectRow(int index)
     {
         if (_selected == index) return;
@@ -452,9 +477,9 @@ public partial class NPCGoodsPanel : DXControl
             StyleRow(_rows[i], FirstVisibleRowIndex + i == index);
     }
 
-    private static void StyleRow(DXButton row, bool selected)
+    private void StyleRow(DXButton row, bool selected)
     {
-        row.Border = selected;
+        row.Border = !_legacyEiLayout && selected;
         row.BackColour = selected ? new Color(.22f, .16f, .07f, .55f) : Colors.Transparent;
     }
 

@@ -23,6 +23,9 @@ public partial class NPCRepairPanel : DXControl
     private readonly DXImageControl _legacyTop;
     private readonly List<DXImageControl> _legacyMidTiles = new();
     private readonly RepairSlotBackdrop _legacySlots;
+    // 11 columns inside the EI wood frame, clear of both rails.
+    private const int ClassicSlotPitch = 33, ClassicSlotSize = 32;
+    private static readonly Vector2I ClassicGridOrigin = new(11, 28);
 
     /// <summary>
     /// 维修格的"暗槽 + 金线"自绘底。为什么需要它：`DXItemCell` 只在激活/悬停时才画边框
@@ -31,14 +34,12 @@ public partial class NPCRepairPanel : DXControl
     /// </summary>
     private sealed partial class RepairSlotBackdrop : DXControl
     {
-        public int Columns = 11, Rows = 5, Pitch = 35, SlotWidth = 33, SlotHeight = 33;
-
         protected override void DrawControl()
         {
-            for (int row = 0; row < Rows; row++)
-                for (int col = 0; col < Columns; col++)
+            for (int row = 0; row < 5; row++)
+                for (int col = 0; col < 11; col++)
                 {
-                    var rect = new Rect2(col * Pitch, row * Pitch, SlotWidth, SlotHeight);
+                    var rect = new Rect2(col * ClassicSlotPitch, row * ClassicSlotPitch, ClassicSlotSize, ClassicSlotSize);
                     DrawRect(rect, new Color(0f, 0f, 0f, 0.45f), true);
                     DrawRect(rect, new Color(0.62f, 0.51f, 0.29f, 0.85f), false, 1f);
                 }
@@ -95,7 +96,7 @@ public partial class NPCRepairPanel : DXControl
         _legacySlots = new RepairSlotBackdrop
         {
             Location = new Vector2I(0, 146),
-            Size = new Vector2I(11 * 35, 5 * 35),
+            Size = new Vector2I(11 * ClassicSlotPitch, 5 * ClassicSlotPitch),
             Visible = false,
             MouseFilter = MouseFilterEnum.Ignore,
         };
@@ -283,10 +284,13 @@ public partial class NPCRepairPanel : DXControl
         _title.Location = new Vector2I(0, 4);
         _title.Size = new Vector2I(width, 18);
 
-        // 11x5 维修格 = 385x175（格距 35），紧贴标题下方；先铺自绘槽底，真实格子叠在上面
+        // Backdrop, hover and input use the same 32px slot and 33px stride.
         _legacySlots.Visible = true;
-        _legacySlots.Location = new Vector2I(0, 26);
-        _grid.Location = new Vector2I(0, 26);
+        _legacySlots.Location = ClassicGridOrigin;
+        _grid.Location = ClassicGridOrigin;
+        _grid.LegacyCellStep = ClassicSlotPitch;
+        _grid.LegacyCellSize = new Vector2I(ClassicSlotSize, ClassicSlotSize);
+        _grid.FitItemIcons = true;
 
         // 费用行：格子正下方（数值已由 Lang 模板带标签，不再重复前置"修理费用："）
         _costLabel.Visible = false;
@@ -324,8 +328,8 @@ public partial class NPCRepairPanel : DXControl
         bool ok = _legacyEiLayout
             && Size == new Vector2I(384, 286)
             && !_legacyTop.Visible && !_frame.Visible
-            && _legacySlots.Visible && _legacySlots.Location == new Vector2I(0, 26)
-            && _grid.Location == new Vector2I(0, 26)
+            && _legacySlots.Visible && _legacySlots.Location == ClassicGridOrigin
+            && _grid.Location == ClassicGridOrigin && _grid.LegacyCellStep == ClassicSlotPitch
             && _repair.Text == "修理" && _repair.Index == -1 && _repair.HoverIndex == -1 && _repair.PressedIndex == -1
             && _cost.Location == new Vector2I(10, 208)
             && !_costLabel.Visible

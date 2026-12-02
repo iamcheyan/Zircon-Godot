@@ -349,12 +349,16 @@ public partial class InventoryDialog : DXWindow
             Index = 264,
             HoverIndex = 265,
             PressedIndex = 265,
+            FixedSize = true,
             Location = new Vector2I(176, 262),
             Size = new Vector2I(64, 20),
         };
         if (_legacyActionButton.GetParent() == null) AddControl(_legacyActionButton);
+        _legacyActionButton.FixedSize = true;
         _legacyActionButton.Location = new Vector2I(176, 262);
         _legacyActionButton.Size = new Vector2I(64, 20);
+        _legacyActionButton.MouseClick -= LegacyActionClicked;
+        _legacyActionButton.MouseClick += LegacyActionClicked;
         // 原版该钮属共享按钮类 → 点击音效 105（端口 ButtonC），非 DXButton 默认的 ButtonA。
         _legacyActionButton.Sound = SoundIndex.ButtonC;
 
@@ -643,6 +647,7 @@ public partial class InventoryDialog : DXWindow
             && Grid.Location == new Vector2I(25, 41)
             && CloseButton.Location == new Vector2I(249, 288)
             && _legacyActionButton?.Location == new Vector2I(176, 262)
+            && _legacyActionButton?.Size == new Vector2I(64, 20)
             // 原版三控件点击音效=105（共享按钮类 release 0x4177F0），端口映射为 ButtonC
             && _legacyActionButton?.Sound == SoundIndex.ButtonC
             && CloseButton.Sound == SoundIndex.ButtonC
@@ -710,6 +715,23 @@ public partial class InventoryDialog : DXWindow
         // 所以直接隐藏热点（NPC 模式下才需要它承接点击）。
         if (_legacyModeTabHotspot != null)
             _legacyModeTabHotspot.Visible = InvMode != InventoryMode.Normal;
+    }
+
+    private void LegacyActionClicked(object sender, EventArgs e) => TriggerLegacyAction();
+
+    /// <summary>
+    /// The classic F250 action control is mode-dependent. Previously it changed
+    /// text and visibility but had no click handler, so the visible 出售 button
+    /// did nothing (and Index=-1 also zeroed its hit rectangle).
+    /// </summary>
+    public void TriggerLegacyAction()
+    {
+        switch (InvMode)
+        {
+            case InventoryMode.Sell: SellSelected(); break;
+            case InventoryMode.Repair: GameScene.Game?.SubmitNpcRepair(); break;
+            case InventoryMode.Storage: GameScene.Game?.ToggleStorageWindow(); break;
+        }
     }
 
     /// <summary>仅供布局测试台预览负重/总量文字（不走 PlayerStats 查询）。</summary>

@@ -720,6 +720,9 @@ public partial class GameScene : Control
     public void SetInventoryLegacyMode(InventoryMode mode)
         => _inventoryDialog?.SetLegacyMode(mode);
 
+    /// <summary>Classic F250 修理 action reuses the open NPC repair panel's normal submission path.</summary>
+    public void SubmitNpcRepair() => _npcDialog?.SubmitRepair();
+
     public bool CanRouteAdvancedItem(DXItemCell source, DXItemCell target)
         => _npcDialog?.CanAcceptAdvancedLink(source, target) ?? true;
 

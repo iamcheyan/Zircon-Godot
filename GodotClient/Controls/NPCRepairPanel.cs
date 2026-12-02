@@ -361,6 +361,8 @@ public partial class NPCRepairPanel : DXControl
         RebuildLinks();
     }
 
+    internal void SubmitLegacyAction() => Submit();
+
     private void Submit()
     {
         if (_pendingLinks.Count > 0) return;

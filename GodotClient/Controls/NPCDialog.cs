@@ -548,6 +548,7 @@ public partial class NPCDialog : DXWindow
             GameScene.Game?.OpenNPCSocketCombineDialog();
     }
 
+    public void SubmitRepair() => _repair.SubmitLegacyAction();
     public void RepairResult(Library.Network.ServerPackets.NPCRepair packet) => _repair.RepairResult(packet);
     public void ClearAdvancedLinks(IEnumerable<CellLinkInfo> links) => _advanced.CompleteLinks(links);
     public void CancelPendingLinks()

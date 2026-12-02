@@ -967,7 +967,19 @@ public partial class GuildDialog : DXWindow
         _guild.DefaultPermission = packet.DefaultPermission;
         _guild.Colour = packet.Colour;
         _guild.Flag = packet.Flag;
-        _guild.Members = packet.Members;
+        // GuildUpdate carries only changed members. GuildInfo supplies the full roster.
+        _guild.Members ??= new List<ClientGuildMemberInfo>();
+        foreach (var member in packet.Members ?? Enumerable.Empty<ClientGuildMemberInfo>())
+        {
+            int index = _guild.Members.FindIndex(current => current.Index == member.Index);
+            if (index >= 0) _guild.Members[index] = member;
+            else _guild.Members.Add(member);
+        }
+        RefreshRows();
+    }
+    public void RemoveGuildMember(int index)
+    {
+        _guild?.Members?.RemoveAll(member => member.Index == index);
         RefreshRows();
     }
     public void SetMemberOnline(int index, bool online, string name)

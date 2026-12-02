@@ -1777,6 +1777,7 @@ public partial class GameScene : Control
         // StartGame 突发包在 _Ready 前已被 Process 处理(订阅未生效), 一次性排空积压队列
         DrainPendingObjects();
         _net?.Connection?.StopPendingPacketBuffering();
+        _net?.Connection?.ReplayPendingSocialPackets();
 
         if (StartInfo != null)
         {
@@ -2656,6 +2657,7 @@ public partial class GameScene : Control
     {
         InSafeZone = packet?.InSafeZone == true;
         if (StartInfo != null) StartInfo.InSafeZone = InSafeZone;
+        if (InSafeZone) _communicationDialog?.AllowMailAttachmentRetry();
         ReceiveChat(InSafeZone ? Lang.GameSafeZoneLabel : Lang.GameAwayLabel, MessageType.System);
     }
 
@@ -3194,7 +3196,12 @@ public partial class GameScene : Control
     }
 
     private void OnGuildCreate(S.GuildCreate packet) => ReceiveChat(Lang.GameGuildLabel5, MessageType.System);
-    private void OnGuildKick(S.GuildKick packet) => ReceiveChat(Lang.GameGuildLabel6, MessageType.System);
+    private void OnGuildKick(S.GuildKick packet)
+    {
+        if (packet == null) return;
+        _guildDialog?.RemoveGuildMember(packet.Index);
+        ReceiveChat(Lang.GameGuildLabel6, MessageType.System);
+    }
     private void OnGuildTax(S.GuildTax packet) => ReceiveChat(Lang.GameSettingsLabel, MessageType.System);
     private void OnGuildIncreaseMember(S.GuildIncreaseMember packet) => ReceiveChat(Lang.GameGuildLabel7, MessageType.System);
     private void OnGuildIncreaseStorage(S.GuildIncreaseStorage packet) => ReceiveChat(Lang.GameGuildLabel8, MessageType.System);

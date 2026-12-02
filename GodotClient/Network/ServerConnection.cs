@@ -396,6 +396,20 @@ public partial class ServerConnection : BaseConnection
     public readonly Queue<(int, long)> PendingCurrencyChangeds = new();
     public readonly Queue<(int, int, int)> PendingWeightUpdates = new();
     public readonly Queue<int> PendingStorageSizes = new();
+    private readonly Queue<Packet> PendingSocialPackets = new();
+
+    internal void ReplayPendingSocialPackets()
+    {
+        while (PendingSocialPackets.TryDequeue(out var packet))
+        {
+            switch (packet)
+            {
+                case S.GuildInfo guild: GuildInfoEvent?.Invoke(guild); break;
+                case S.MailList list: MailListEvent?.Invoke(list.Mail ?? new List<ClientMailInfo>()); break;
+                case S.MailNew mail: MailNewEvent?.Invoke(mail.Mail); break;
+            }
+        }
+    }
 
     public void Process(G.Connected p)
     {
@@ -594,7 +608,11 @@ public partial class ServerConnection : BaseConnection
     public void Process(S.GameStoreGift p) => GameStoreGiftEvent?.Invoke(p);
     public void Process(S.GuildNewItem p) => GuildNewItemEvent?.Invoke(p);
     public void Process(S.GuildGetItem p) => GuildGetItemEvent?.Invoke(p);
-    public void Process(S.GuildInfo p) => GuildInfoEvent?.Invoke(p);
+    public void Process(S.GuildInfo p)
+    {
+        if (BufferPendingPackets) PendingSocialPackets.Enqueue(p);
+        else GuildInfoEvent?.Invoke(p);
+    }
     public void Process(S.GuildNoticeChanged p) => GuildNoticeChangedEvent?.Invoke(p);
     public void Process(S.GuildUpdate p) => GuildUpdateEvent?.Invoke(p);
     public void Process(S.GuildMemberOffline p) => GuildMemberOfflineEvent?.Invoke(p);
@@ -623,8 +641,16 @@ public partial class ServerConnection : BaseConnection
     public void Process(S.GroupRequest p) => GroupRequestEvent?.Invoke(p);
     public void Process(S.GroupUpdate p) => GroupUpdateEvent?.Invoke(p);
     public void Process(S.GroupSwitch p) => GroupSwitchEvent?.Invoke(p);
-    public void Process(S.MailList p) => MailListEvent?.Invoke(p.Mail ?? new List<ClientMailInfo>());
-    public void Process(S.MailNew p) => MailNewEvent?.Invoke(p.Mail);
+    public void Process(S.MailList p)
+    {
+        if (BufferPendingPackets) PendingSocialPackets.Enqueue(p);
+        else MailListEvent?.Invoke(p.Mail ?? new List<ClientMailInfo>());
+    }
+    public void Process(S.MailNew p)
+    {
+        if (BufferPendingPackets) PendingSocialPackets.Enqueue(p);
+        else MailNewEvent?.Invoke(p.Mail);
+    }
     public void Process(S.MailDelete p) => MailDeleteEvent?.Invoke(p.Index);
     public void Process(S.MailItemDelete p) => MailItemDeleteEvent?.Invoke(p.Index, p.Slot);
     public void Process(S.FriendUpdate p) => FriendUpdateEvent?.Invoke(p);

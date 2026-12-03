@@ -4,6 +4,7 @@ namespace ZirconClient.Translations
 {
     public abstract class StringMessages
     {
+        public virtual string FormatLoginResult(LoginResult result) => result.ToString();
         [ConfigSection("Message")]
         public abstract string CannotChangeGenderWhileWearingArmour { get; set; }
         public abstract string WearingArmourBeforeDye { get; set; }

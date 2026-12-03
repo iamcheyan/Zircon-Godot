@@ -1085,6 +1085,21 @@ namespace ZirconClient.Translations
         public override string LoginEmailLabel { get; set; } = "邮箱";
         public override string LoginLoginLabel { get; set; } = "已连接服务端 (版本: {0})\n请登录或注册";
         public override string LoginLoginLabel2 { get; set; } = "登录失败: {0}\n{1}";
+        public override string FormatLoginResult(LoginResult result) => result switch
+        {
+            LoginResult.Disabled => "服务器暂不允许登录",
+            LoginResult.BadEMail => "邮箱格式错误",
+            LoginResult.BadPassword => "密码格式错误",
+            LoginResult.AccountNotExists => "账号不存在",
+            LoginResult.AccountNotActivated => "账号尚未激活",
+            LoginResult.WrongPassword => "密码错误",
+            LoginResult.Banned => "账号已封禁",
+            LoginResult.AlreadyLoggedIn => "账号已在线",
+            LoginResult.AlreadyLoggedInPassword => "账号疑似异地登录，密码已重置",
+            LoginResult.AlreadyLoggedInAdmin => "账号正处于管理员登录状态",
+            LoginResult.Success => "登录成功",
+            _ => result.ToString(),
+        };
         public override string LoginLoginLabel3 { get; set; } = "注册成功 ({0}), 请登录";
         public override string LoginLoginLabel4 { get; set; } = "登录中...";
         public override string LoginNoneLabel { get; set; } = "无法连接服务端";

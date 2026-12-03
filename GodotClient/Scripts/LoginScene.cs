@@ -429,7 +429,8 @@ public partial class LoginScene : Control
         }
         else
         {
-            SetStatus(string.Format(Lang.LoginLoginLabel2, _pendingLoginResult, _pendingLoginMessage));
+            string result = Lang.Current.FormatLoginResult(_pendingLoginResult);
+            SetStatus(string.Format(Lang.LoginLoginLabel2, result, _pendingLoginMessage));
             if (_loginBtn != null && IsInstanceValid(_loginBtn)) _loginBtn.Disabled = false;
             // 登录失败必须把 Legacy 的 _skinLogin 一起恢复，否则一次输错密码
             // 登录屏就再也点不动"连接游戏"。

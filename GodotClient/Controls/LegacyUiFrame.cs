@@ -15,6 +15,7 @@ public partial class LegacyUiFrame : DXControl
     {
         public GlyphColor Glyph { get; init; }
         public int ExpansionY { get; init; }
+        internal int SampleRadius { get; init; }
     }
     public readonly record struct ReplacementLabel(string Id, string Text, Rect2I SourceRect, string Window);
     private readonly record struct WindowResource(LibraryFile Library, int Frame, Vector2I SourceOffset, Vector2I Origin, Vector2I Size, bool Stretch);
@@ -77,6 +78,16 @@ public partial class LegacyUiFrame : DXControl
             result.Add((window, LibraryFile.GameInter, frame), new(size, origin, masks, labels));
         }
 
+        void AddMaskOnly(string window, int frame, TextMask mask)
+        {
+            var key = (window, LibraryFile.GameInter, frame);
+            FrameOverlay overlay = result[key];
+            var masks = new TextMask[overlay.Masks.Length + 1];
+            Array.Copy(overlay.Masks, masks, overlay.Masks.Length);
+            masks[^1] = mask;
+            result[key] = overlay with { Masks = masks };
+        }
+
         // Source rectangles are on the untrimmed canvases. Pressed frames use sprite-local coordinates.
         const string guild = nameof(GuildDialog);
         (string Id, string Text, int X, int Y, int Frame)[] guildButtons =
@@ -127,6 +138,15 @@ public partial class LegacyUiFrame : DXControl
             ("Invite", "邀请", new(26, 204, 37, 14), new(17, 203, 60, 20), GlyphColor.White),
             ("Remove", "移除", new(97, 204, 42, 14), new(80, 203, 76, 20), GlyphColor.DimWhite),
             ("Leave", "离开队伍", new(175, 204, 41, 14), new(159, 203, 76, 20), GlyphColor.White));
+        // F900 的“그룹 허용”底字由现有 GroupDialog._legacyAllowLabel 绘制动态
+        // “[允许]/[拒绝]”覆盖；只清除韩文，保留状态文字与权限按钮回调。
+        AddMaskOnly(nameof(GroupDialog), 900,
+            new TextMask("GroupDialog.F900.AllowState", new Rect2I(40, 55, 78, 28), nameof(GroupDialog), 2)
+            {
+                Glyph = GlyphColor.Gold,
+                ExpansionY = 2,
+                SampleRadius = 8,
+            });
 
         Add(nameof(TradeDialog), 1050, new(512, 512), new(-14, -91),
             ("Confirm", "确认交易", new(382, 115, 34, 18), new(374, 114, 48, 21), GlyphColor.White));
@@ -204,8 +224,8 @@ public partial class LegacyUiFrame : DXControl
         foreach (var (key, overlay) in Overlays)
         {
             if (key.Frame == 750) continue;
-            if (overlay.Masks.Length != overlay.Labels.Length)
-                errors.Add($"missing mask/replacement pair for {key}");
+            if (overlay.Masks.Length < overlay.Labels.Length)
+                errors.Add($"replacement labels exceed masks for {key}");
             foreach (var mask in overlay.Masks)
             {
                 Check(mask.Id, mask.Window, mask.SourceRect);
@@ -214,6 +234,13 @@ public partial class LegacyUiFrame : DXControl
             }
             foreach (var label in overlay.Labels)
             {
+                string maskId = label.Id.EndsWith(".Label", StringComparison.Ordinal)
+                    ? label.Id.Substring(0, label.Id.Length - ".Label".Length)
+                    : string.Empty;
+                bool hasMask = false;
+                foreach (var mask in overlay.Masks)
+                    if (mask.Id == maskId) { hasMask = true; break; }
+                if (!hasMask) errors.Add($"replacement label has no source mask {label.Id}");
                 Check(label.Id, label.Window, label.SourceRect);
                 if (string.IsNullOrWhiteSpace(label.Text)) errors.Add($"empty replacement label {label.Id}");
             }
@@ -359,7 +386,8 @@ public partial class LegacyUiFrame : DXControl
                 if (originalAlpha <= .2f) continue;
                 bool found = false;
                 Color fill = default;
-                int maxSampleRadius = Math.Max(mask.Glyph == GlyphColor.Gold ? 4 : 8, Math.Max(mask.Expansion, expansionY));
+                int defaultRadius = mask.Glyph == GlyphColor.Gold ? 4 : 8;
+                int maxSampleRadius = Math.Max(Math.Max(defaultRadius, mask.SampleRadius), Math.Max(mask.Expansion, expansionY));
                 for (int radius = 1; radius <= maxSampleRadius && !found; radius++)
                 {
                     int bestDistance = int.MaxValue;

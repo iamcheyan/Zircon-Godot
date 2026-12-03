@@ -54,10 +54,18 @@ public partial class LegacyTextMaskChecks : SceneTree
     private static void CheckFrames(string window, int backgroundFrame, int count, int[] pressedFrames)
     {
         var background = LegacyUiFrame.GetOverlay(window, LibraryFile.GameInter, backgroundFrame);
-        if (background == null || background.Masks.Length != count || background.Labels.Length != count
+        int expectedMasks = window == nameof(GroupDialog) ? count + 1 : count;
+        if (background == null || background.Masks.Length != expectedMasks || background.Labels.Length != count
             || LegacyUiFrame.GetOverlay(window, LibraryFile.Interface, backgroundFrame) != null
             || LegacyUiFrame.GetOverlay("UnknownDialog", LibraryFile.GameInter, backgroundFrame) != null)
             throw new InvalidOperationException($"Invalid background overlay mapping for {window} F{backgroundFrame}.");
+
+        if (window == nameof(GroupDialog)
+            && !background.Masks.Any(mask => mask.Id == "GroupDialog.F900.AllowState"
+                && mask.SourceRect.Position == new Vector2I(40, 55)
+                && mask.SourceRect.Size == new Vector2I(78, 28)
+                && mask.Glyph == LegacyUiFrame.GlyphColor.Gold && mask.ExpansionY == 2 && mask.SampleRadius == 8))
+            throw new InvalidOperationException("F900 baked group-permission text must be masked beneath its dynamic Chinese status label.");
 
         if (window == nameof(ExitGameDialog)
             && background.Masks.Single(mask => mask.Id.EndsWith(".Question", StringComparison.Ordinal)) is not { Expansion: 16, ExpansionY: 2 })

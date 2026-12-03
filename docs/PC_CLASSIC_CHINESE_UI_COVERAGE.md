@@ -6,14 +6,14 @@
 
 | 项目 | 数量 | 口径 |
 |---|---:|---|
-| 基线登记的固定韩文标签实例 | 47 | 35 个常态实例与 Guild 8、Horse 4 个按下态实例；同文不同控件/状态分别计数。下限，含 7 个曾由 ChatOptions 误用 F750 背景带出的基线实例。 |
+| 基线登记的固定韩文标签实例 | 49 | 37 个常态实例、8 个行会按下态实例、4 个坐骑按下态实例。含 ChatOptions 错误背景带出的 7 个实例。 |
 | 覆盖前实屏确认可见 | 34 | F600/F750/F800/F850/F900/F602 常态页面已开窗；部分 ChatOptions F750 字样被动态控件遮住。 |
 | 按下态覆盖后实屏确认 | 12 | Guild F611/613/615/617/619/621/623/625 与 Horse F861/863/865/867 均以鼠标按住截图；中文可读、无可辨 Hangul，按下帧与常态有像素差异。 |
-| 已覆盖并经覆盖后实屏验证 | 40 | HUD cap12 1 项、Config F750 7 项、Guild 17 项、F602 1 项、F800 1 项、Horse 10 项、Group 3 项；800×600 标签可读、无可辨 Hangul，交互路径已核对。 |
+| 已覆盖并经覆盖后实屏验证 | 42 | HUD 1、设置 7、行会 17、公告 1、退出 1、坐骑 10、组队 4、交易 1。 |
 | 已从经典 UI 移除 | 7 | ChatOptions 不再拉伸错误复用的 F750 设置图；经典桌面改用无文字面板，7 个无关韩文底图标签不再可达。控件位置/回调未变，Save All→F602 已复测。 |
 | 已改中文、待实机验证 | 0 | 所有已注册的活动标签均有 800×600 实屏检查。 |
 | 当前已知活动项未覆盖 | 0 | 已登记活动界面标签均已覆盖或不再由该背景显示；静态/运行清单仍有未知候选。 |
-| 资源候选、未计入上述 47 | 4+ | 背包/修理历史使用的 F263–275 韩文帧当前由代码隐藏；其它 UI 帧尚未全量扫描。 |
+| 资源候选、未计入上述 49 | 4+ | 背包/修理历史使用的 F263–275 韩文帧当前由代码隐藏；其它 UI 帧尚未全量扫描。 |
 | 全量清单中的未核实标签 | 未知 | 尚未逐屏运行所有候选窗，也未扫描全部 UI 资源帧；不能声称发现总数已封闭。 |
 
 所有屏幕矩形、按钮 hitbox、常态/悬停/按下/禁用态都需要在目标窗口实际出现时逐项测量。表内标注为“帧坐标”的数字属于 EI WIL 帧坐标，不冒充屏幕矩形。
@@ -59,7 +59,7 @@
 | GUILD-600-P-006 | F600 按钮 6 pressed | GameInter F621；`(586,398,80,20)` | 동맹 해제 | 退出行会 | 局部遮盖 pressed sprite 并绘制中文 | 与 GUILD-600-005 hitbox 相同；离会确认 NO 已点选 | `GUILD-F600-pressed-006-800x600.png`：中文可读、无 Hangul |
 | GUILD-600-P-007 | F600 按钮 7 pressed | GameInter F623；`(411,424,80,20)` | 직위 수정 | 解散行会（当前不可用） | 局部遮盖 pressed sprite 并绘制“解散行会” | 与 GUILD-600-008 hitbox 相同；不支持提示 NO 已点选，未执行数据操作 | `GUILD-F600-pressed-007-800x600.png`：短标签可读、无 Hangul |
 | GUILD-600-P-008 | F600 按钮 8 pressed | GameInter F625；`(499,424,80,20)` | 동맹 해제 | 关闭行会窗 | 局部遮盖 pressed sprite 并绘制中文 | 与 GUILD-600-009 hitbox 相同；覆盖后实点关闭 | `GUILD-F600-pressed-008-800x600.png`：中文可读、无 Hangul；pressed sprite 与常态有明显像素差异 |
-| CONFIG-750-001 | 设置窗标题 | F750；screen `(299,133,75,22)` 估值 | 환경설정 | 设置 | 局部亮金字形遮盖后绘制中文 | 设置窗标题区；根窗约 `(276,114,248,264)` | 800×600 当前构建截图 `CONFIG-F750-after-overlay-800x600.png`：7 个中文标签可读、无可辨 Hangul；仅修改字形及 1px 邻域，标签边缘仍需最终视觉复查 |
+| CONFIG-750-001 | 设置窗标题 | F750；screen `(299,133,75,22)` 估值 | 환경설정 | 设置 | 局部亮金字形遮盖后绘制中文 | 设置窗标题区；根窗约 `(276,114,248,264)` | 800×600 当前构建截图 `CONFIG-F750-after-overlay-800x600.png`：7 个中文标签可读、无可辨 Hangul；1024×768 截图 `CONFIG-F750-after-overlay-1024x768.png`：7 个标签完整可读、无裁切/可辨 Hangul；仅修改字形及 1px 邻域，标签边缘仍需最终视觉复查 |
 | CONFIG-750-002 | 设置窗，背景音乐开关标题 | F750；screen `(299,159,46,22)` | 배경음 | 背景音乐 | 局部遮盖后绘制中文 | ON `(424,157,32,22)` / OFF `(461,157,40,22)`；两态均实点 | 默认 ON；本地临时设置测试过 OFF/ON，最后恢复 ON |
 | CONFIG-750-003 | 设置窗，第一条滑杆标签 | F750；screen `(299,189,94,21)` | 배경음 크기조절 | 背景音乐音量 | 局部遮盖后绘制中文 | slider `(310,210,180,16)`；拖至 -100 再恢复 0 | 临时 `Zircon.ini` 读回 `-100 → 0`；设置值已恢复 |
 | CONFIG-750-004 | 设置窗，音效开关标题 | F750；screen `(299,231,47,23)` | 효과음 | 音效 | 局部遮盖后绘制中文 | ON `(424,230,32,22)` / OFF `(461,230,40,22)`；两态均实点 | 默认 ON；本地临时设置测试过 OFF/ON，最后恢复 ON |
@@ -87,6 +87,8 @@
 | GROUP-900-001 | 组队窗 F900，左侧按钮 | `GroupDialog` 背景 F900；screen hitbox `(289,320,60,20)` | 생성 | 字面：创建；实际动作：邀请 | 局部字形遮盖后绘制“邀请” | 覆盖后实点 `(319,330)` 打开组队邀请输入区，未提交请求 | `GROUP-F900-after-overlay-actions-crop.png` 无 Hangul；输入态点击结果另已实测；动态成员行含 Hangul 玩家名，不属固定标签 |
 | GROUP-900-002 | 组队窗 F900，中间按钮 | F900；hitbox `(352,320,76,20)` | 추가 | 字面：添加；实际动作：移除成员 | 局部字形遮盖后绘制“移除” | 空队伍时 disabled；覆盖后实点 `(390,330)` 状态无变化 | 同一 crop 中标签明显变暗且无 Hangul；动态成员行不计入固定实例 |
 | GROUP-900-003 | 组队窗 F900，右侧按钮 | F900；hitbox `(431,320,76,20)` | 삭제 | 字面：删除；实际动作：离开队伍 | 局部字形遮盖后绘制“离开队伍” | 预覆盖实点发送 `SendGroupSwitch(false)`；空队伍时无状态变化。覆盖后未重复发送离队操作 | `GROUP-F900-after-overlay-actions-crop.png` 标签中文、无 Hangul；保留原回调，不改变数据 |
+| GROUP-900-004 | 组队窗 F900 权限状态行 | GameInter F900 源字形 `(44,63,60,13)`；`GroupDialog._legacyAllowLabel` 根窗局部 `(41,58,64,16)` | 그룹 허용 | 允许组队（状态显示 `[允许]` / `[拒绝]`） | 仅遮盖 F900 烘焙字；现有动态中文状态控件继续绘制，F920 权限按钮与回调不变 | 权限按钮 root-local `(9,52,28,26)`；1024×768 下切换 `[拒绝]→[允许]→[拒绝]`，未发组队邀请；截图 `GROUP-F900-after-overlay-permission-deny-1024x768.png`、`GROUP-F900-after-overlay-permission-allow-1024x768.png` 无 Hangul/明显修补块 |
+| TRADE-1050-001 | 交易窗 F1050 确认按钮 | `TradeDialog.ApplyLegacyEiLayout()`；F1050 原文帧坐标 `(382,115,34,18)`，替换区 `(374,114,48,21)` | 교환 | 确认交易 | 局部字形遮盖后绘制中文 | 根窗 hitbox `(359,22,97,22)`；本地双客户端 loopback 请求/接受后打开窗口，未点击确认 | `TRADE-F1050-after-overlay-800x600.png`：实屏“确认交易”可读、无可辨 Hangul；按 Escape 关闭，未放入物品/金币、未确认交易 |
 | NOTICE-602-001 | 公告/系统提示窗标题，F602 普通态 | F602；screen `(129,132,66,17)` 估值；窗根 `(107,110)`、背景偏移 `(-220,-2)` | 공지 수정 | 系统提示 | 局部遮盖后绘制中文 | F606 确认约 `(602,136,40,22)`；X hitbox `(655,126,28,26)`；覆盖后 X 与绿勾 `(623,147)` 均实点关闭 F602，ChatOptions 保持打开 | `NOTICE-F602-after-overlay-800x600.png`：标题“系统提示”无 Hangul；两条打开路径均保留中文动态正文；网络 `@!` 公告通过 `OnChat(S.Chat)` 路由 |
 
 ## 资源扫描发现但暂不计入可见实例
@@ -95,8 +97,8 @@
 |---|---|---|---|
 | 背包修理/出售/储存按钮 F263–265、F270–272、F273–275：수리、판매、보관 | 代码注释与 WIL 帧引用 | `InventoryDialog.ApplyLegacyModeArt()` 将这些帧设为 `Index=-1`/隐藏，另画中文“修理/出售/储存” | 当前可见 UI 中未发现这些韩文；待实机检查各模式与 hover/pressed |
 | NPC 修理按钮 F263–265：수리 | `NPCRepairPanel.ApplyLegacyEiLayout()` | 当前切换到 Interface 文字按钮“修理”，帧索引为 -1 | 当前可见 UI 中未发现这些韩文；待实机检查 NPC 修理流程 |
-| 未审读的可达窗口底图 | 静态代码引用：GameInter F201、F1000、F1100–1102、F1050、F705、F751、F280、F631、F51、F20–31；Interface1c F0–2、F50、F80–82 | 角色/装备、NPC 商品/对话、玩家交易、任务详情、设置滑杆、背包滚动、聊天滑杆、药带/技能栏、登录/选角 | 引用与 owner 已定位；帧像素内容和运行时状态尚未逐项审读，不能计入或排除 Hangul |
-| 未审读的可达按钮态帧 | GameInter HUD pressed F81/83/85/91/93/95/97/101/103/105/109/111/113/115/159；聊天 F361/363/365/367/369/371；MagicDialog F410–465；Notice F607；NPC goods F1011/F1013；Login/Select 的 Interface1c 状态帧 | HUD、聊天频道、技能书页签、F602 勾选、NPC 商品、登录及角色创建 | 代码可达引用已定位；这些帧多为图标，但未做像素文字扫描与状态实屏检查，不计入 47 |
+| 已静态审读的可达窗口底图 | GameInter F201（仅固定英文 STATUS）、F1000、F1100–1102、F705、F751、F280、F631、F51、F20–31；Interface1c F0–2/F50/F80–82；F1050 的“교환”见 TRADE-1050-001 | 角色/装备、NPC 商品/对话、玩家交易、任务详情、设置滑杆、背包滚动、聊天滑杆、药带/技能栏、登录/选角 | WIL 帧像素已逐项审读；除单列的 F1050 韩文与 F201 英文外未见固定 Hangul。对应运行时子状态未全部遍历，其他 EI 帧全量清单仍开放 |
+| 已静态审读的按钮态候选/尚未审读 | GameInter HUD pressed F81/83/85/91/93/95/97/101/103/105/109/111/113/115/159；聊天 F361/363/365/367/369/371；MagicDialog F410–465；Notice F607；NPC goods F1011/F1013；Interface1c 登录/选角 F0–2/F11–17/F50–58/F80–82/F85–98 | HUD、聊天频道、技能书页签、F602 勾选、NPC 商品、登录及角色创建 | 已解码并视读所列静态帧，未见 Hangul；Interface1c F2 有英文 ID/PASSWORD，F11–17 与 F51–58 是中文按钮字样，F85–98 为无文字图标；F109 有“?”，MagicDialog F421–431 有 F2–F12 英文按键标记；F101/F111 黄色图形与 F456/F457 徽记无可读文字但装饰含义不确定。登录/选角错误及按下态仍未实屏遍历，不计入 49 |
 | 已知隐藏或不可达的帧引用 | GameInter F1014–1017、F169、F921、F722/F724、F52–55、F610/612/614/616/618/622/624；GameStore F4830 等 | 仓库翻页、角色视图、组队权限、任务条、NPC 滚动、行会尺寸辅助、商城 | 代码将控件隐藏/透明，或商城入口因功能禁用不会打开；无当前可见 Hangul 实例，仍保留为可达性边界记录 |
 | 任务背景 F700：QUESTS / DONE QUESTS | F700 原帧视觉候选 | 纯英文固定文字，不是 Hangul | 不计入韩文实例；中文化范围待评估 |
 
@@ -104,31 +106,34 @@
 
 | 界面/子窗 | 经典入口或父子路径 | 关键页面/数据状态 | 含文字控件/动作候选 | 实测状态/证据 |
 |---|---|---|---|---|
-| 登录、注册、改密、激活、排行 | `LoginScene` 登录按钮及对话框工厂 | 登录错误、注册/激活、忘记/更改密码、排行 | 输入框、确认/取消、错误提示 | 800×600 实开登录页、注册与改密窗并取消；固定标签均为中文，未提交请求；激活/排行/失败分支未遍历 |
-| 选角、建角、删角、开始确认 | `SelectScene` | 空账号、角色详情、三职业/两性别说明、删除/开始/错误弹窗 | 创建/删除/确认/返回 | 800×600 实测选角、三职业/两性别说明与 X 取消，均为中文；一次性 Users.db 角色数 `1→2→1`：创建 UiAuditTemp 成功，删角 NO 保留，YES 删除成功；删除/开始错误分支仍待查（截图索引含代表态） |
-| HUD、聊天条、快捷栏 | `GameScene.CreateHud()`、主面板按钮、键位路由 | 悬停提示、按下、启用/禁用、聊天历史/选项、快捷栏显示 | HUD 16 个入口、文本输入、频道、技能槽 | cap12 韩文见实例 HUD-012-001；其余待遍历 |
-| 聊天记录与聊天选项 | HUD cap9 / Ctrl+O / ChatOptions Save All | 频道标签、过滤列表、添加/删除/重置/保存；保存触发公告提示 | 输入、筛选、页签、保存/重载/取消 | 经典桌面 ChatOptions 不再绘制错误复用的 F750 设置图；7 个基线 Hangul 标签因此不再可达，改为无文字深色面板。修正后窗口裁剪截图无 Hangul、控件未移动；Save All `(265,444)` 仍打开 F602 并显示“聊天布局已保存”。非经典/handheld 背景分支未改 |
-| 背包、角色、改点、仓库、腰带、货币 | `CreateHud()`、物品格菜单、快捷键、NPC 服务 | 空/满列表、4 模式、装备/属性、存取/翻页、确认框 | 格子、页签/模式、拖放、关闭、确认 | 800×600 实开背包和角色窗；样本画面为中文/物品图标，未见 Hangul；背包维修/出售/储存模式及仓库翻页仍未逐态检查 |
-| 设置、帮助、退出/注销 | HUD Menu / cap12 / Alt+Q / Alt+X | F750 选项、帮助窗、F800/F950 两种确认 | 四个开关、两滑条、退出/返回/取消 | Config F750 七标签可读、无可辨 Hangul；两态开关与滑条已实点。F800 问句及按钮均中文、无可辨 Hangul，NO 取消后仍留在游戏；问句下有窄纹理修补带。F950 YES/NO 路径已测，资源本身无 Hangul、按钮为英文 |
-| 技能书、技能栏、任务/追踪/奖励 | HUD cap2/cap8、B/Ctrl+E、任务入口、NPC 任务流 | 学派/空列表/有内容、追踪器、任务详情和奖励 | 页签、技能格、奖励选择、取消 | 800×600 实开 MagicDialog 与 QuestDialog 空状态，未见 Hangul；F400/F700 固定标题为英文；有内容、筛选/页签及奖励分支未遍历 |
-| 行会、行会成员、公告、组队、LFG | HUD Ctrl+F / Ctrl+G、邀请包、行会/组队响应 | 无行会/成员、会长/普通成员、公告、邀请、滚动、权限 | 邀请/升职/踢出/转让/离开/公告/关闭 | F600 九个常态与八个 pressed 标签已覆盖并实屏验收；八个 hitbox 覆盖后均打开预期提示/确认/关闭，取消路径无数据提交。F900 三标签为“邀请/移除/离开队伍”，禁用态移除保持变暗，邀请输入路径可达；动态成员行出现韩文名字，属于变量数据，不计固定标签 |
+| 登录、注册、改密 | `LoginScene` 登录按钮及对话框工厂 | 登录状态/错误提示、注册、改密、退出 | 输入框、确认/取消、错误提示 | 800×600 实开空字段登录页、注册与改密窗并取消；登录页四个按钮标签为中文，ID/PASSWORD 为英文，无 Hangul；未提交请求。错误状态条仍待非自动登录 loopback 检查；忘记/重置密码、激活/重发、排行入口在经典 PC 布局中隐藏，不计为可达界面 |
+| 选角、建角、删角、开始响应 | `SelectScene` | 空账号、角色详情、三职业/两性别说明、删除确认、开始结果/断线错误 | 创建/删除/结果通知/返回 | 800×600 实测选角、三职业/两性别说明与 X 取消，均为中文；一次性 Users.db 角色数 `1→2→1`：创建 UiAuditTemp 成功，删角 NO 保留，YES 删除成功。源码确认 Start 按钮直接发送 `SendStartGame`；成功响应后会出现 GameInter F0 单按钮通知，没有预发送确认/NO。本轮未发送 Start 请求，开始结果/错误仍待隔离运行检查 |
+| HUD、聊天条、快捷栏 | `GameScene.CreateHud()`、主面板按钮、键位路由 | 悬停提示、按下、启用/禁用、聊天历史/选项、快捷栏显示 | HUD 16 个入口、文本输入、频道、技能槽 | cap12 韩文见实例 HUD-012-001，已覆盖；MainPanel 16 个按钮在原 hitbox 内逐一 mouse-down 截图、按钮外释放，按下帧无 Hangul，且未触发回调（总览见 `HUD-buttons-pressed-contact.png`）；聊天频道及其它 HUD hover/disabled 状态仍待核对 |
+| 聊天记录与聊天选项 | HUD cap9 / Ctrl+O / ChatOptions Save All | 频道标签、过滤列表、添加/删除/重置/保存；保存触发公告提示 | 输入、筛选、页签、保存/重载/取消 | 经典桌面 ChatOptions 不再绘制错误复用的 F750 设置图；7 个基线 Hangul 标签因此不再可达，改为无文字深色面板。修正后窗口裁剪截图无 Hangul、控件未移动；Save All `(265,444)` 仍打开 F602 并显示“聊天布局已保存”。R 可打开 LegacyChatDialog；六个频道图标源码绑定中文 hover tooltip、静态帧无 Hangul；鼠标按下对比显示 F366/367 与 F368/369 为金态，其余四对无可辨变化，按钮外释放后输入仍空、未发消息。非经典桌面 1024×768 的 ChatOptions/ConfigDialog 显示现代窗口、无 F750 覆盖；`--legacy-ui --handheld` 下 Config F750 保留原始韩文底图且未叠加中文，符合模式门控。 |
+| 背包、角色、改点、仓库、腰带 | `CreateHud()`、物品格菜单、快捷键、NPC 服务 | 空/满列表、4 模式、装备/属性、存取/翻页、确认框 | 格子、页签/模式、拖放、关闭、确认 | 800×600 实开普通背包和角色窗，未见固定 Hangul；InventoryDialog 将历史韩文 F263–275 设为隐藏帧，NPC 模式改用中文修理/出售/储存按钮。背包服务模式、玩家仓库翻页仍未逐态检查，未选物品或提交动作。CurrencyDialog 的 Ctrl+C 在 LegacyUi 下被 C 键交易请求分支截获，未发现经典 HUD 入口；现代 `--zircon-ui` 下 Ctrl+C 实开“货币”窗，分类为 English、无 Hangul，见 CURRENCY-modern-boundary-1024x768.png |
+| 设置、帮助、退出/注销 | HUD Menu / cap12 / Alt+Q / Alt+X | F750 选项、帮助窗、F800/F950 两种确认 | 四个开关、两滑条、退出/返回/取消 | Config F750 七标签在 800×600 和 1024×768 均可读、无可辨 Hangul 或裁切；两态开关与滑条已实点。F800 问句及按钮均中文、无可辨 Hangul，NO 取消后仍留在游戏；1024×768 也完整显示同一问句与按钮，取消后客户端仍在游戏；800×600 问句下有窄纹理修补带。F950 YES/NO 路径已测，资源本身无 Hangul、按钮为英文 |
+| 技能书、技能栏、任务/追踪/奖励 | HUD cap2/cap8、B/Ctrl+E、任务入口、NPC 任务流 | 学派/空列表/有内容、追踪器、任务详情和奖励 | 页签、技能格、奖励选择、取消 | 800×600 实开 MagicDialog 与 QuestDialog 空状态，未见 Hangul；源码/帧审读确认 F410–465 无 Hangul，F421–431 只含 F2–F12 英文快捷键字样。隔离 loopback 用 `@level 50` 与 `@giveSkills TestHero` 填充技能，八个经典学派逐项切换，固定标题“魔法”、页码无 Hangul；Dark 学派第 2 页显示 2 行，上一页返回 6 行，未施放技能。F400/F700 背景的英文文字不作为韩文候选；QuestDialog 有内容/奖励分支仍待查 |
+| 行会、行会成员、公告、组队、LFG | HUD Ctrl+F / Ctrl+G、邀请包、行会/组队响应 | 无行会/成员、会长/普通成员、公告、邀请、滚动、权限 | 邀请/升职/踢出/转让/离开/公告/关闭 | F600 九个常态与八个 pressed 标签已覆盖并实屏验收；八个 hitbox 覆盖后均打开预期提示/确认/关闭，取消路径无数据提交。1024×768 截图中标题和八个标签仍完整可读、无 Hangul；滚动条压住“退出行会”按钮边缘但未遮字。F900 三标签为“邀请/移除/离开队伍”，禁用态移除保持变暗，邀请输入路径可达；动态成员行出现韩文名字，属于变量数据，不计固定标签 |
 | 通讯、好友、邮件、屏蔽 | 通讯入口、邮件事件、消息列表和详情 | 空/有邮件、在线/离线、写信/回复/附件/错误 | 标签页、发送/领取/删除/确认 | 旧截图覆盖邮件部分流程；本轮未复查所有状态 |
-| NPC 对话、商店、修理、存储、任务、socket/精炼 | NPC 点击 → `NPCDialog` → 页面/服务面板 | 页面切换、物品列表、金额、确认/失败/取消 | 所有 NPC 文字选项、商品/修理/存取/插槽 | 既有 NPC live audit 遍历 230 NPC；本轮查看的对话/购买/仓库/传送图均为中文、未见 Hangul；不等于所有子页全量。修理韩文帧在当前 legacy 代码中隐藏 |
-| 交易、摆摊/寄售、商城、市场历史 | 快捷键/物品格/功能入口 | 数量选择、价格、确认、成功/拒绝/空列表 | 买卖/赠送/下架/领取 | 商城/外部交易及支付入口必须保持阻断；完整状态未遍历 |
-| 地图、小地图、状态、buff、坐骑、伙伴 | HUD/keybind/服务器事件 | 地图尺寸、状态值、buff 空/满、骑乘状态/伙伴存储 | 切换、关闭、召出/收起、信息标签 | F850 六个常态与四个 pressed 标签覆盖后实屏无 Hangul；四个原 hitbox 均点到，loopback 返回三种 command-not-found、坐骑未变；其它窗口状态未验 |
+| NPC 对话、商店、修理、存储、任务、socket/精炼 | NPC 点击 → `NPCDialog` → 页面/服务面板 | 页面切换、物品列表、金额、确认/失败/取消 | 所有 NPC 文字选项、商品/修理/存取/插槽 | 既有 NPC live audit 遍历 230 NPC；本轮在隔离地图点击六面神石打开 NPCDialog，传送选项与“离开”为中文、无 Hangul，Escape 关闭且未选目的地。当前 loopback 地图的 goods/repair/storage/quest/socket/refine 入口和各子页未全部核实；修理历史 Hangul 帧在当前 legacy 代码中隐藏 |
+| 交易、摆摊/寄售、商城、市场历史 | 快捷键/物品格/功能入口 | 数量选择、价格、确认、成功/拒绝/空列表 | 买卖/赠送/下架/领取 | F1050 请求/接受路径已在隔离双客户端 loopback 打开；“确认交易”实屏无 Hangul，随后 Escape 关闭且未放入物品/金币或确认。物品/金币输入、拒绝/超时/失败态仍未遍历；商城/外部支付入口保持阻断 |
+| 地图、小地图、状态、buff、坐骑、伙伴 | HUD/keybind/服务器事件 | 地图尺寸、状态值、buff 空/满、骑乘状态/伙伴存储 | 切换、关闭、召出/收起、信息标签 | F850 六个常态与四个 pressed 标签覆盖后实屏无 Hangul；四个原 hitbox 均点到，loopback 返回三种 command-not-found、坐骑未变；1024×768 六个标签可读且无裁切，本次只开窗未点动作；其它窗口状态未验 |
 | 钓鱼、抓马、掉落/道具数量、确认类弹窗 | 游戏事件、NPC、物品格 | 成功/失败/冷却、数量 1/最大、确认/取消 | 投掷/领取/数量按钮/确认 | 尚未逐项运行；涉及持久状态只用一次性数据库 |
 | 计时、幸运、过滤、包裹/礼包、地牢、排行榜 | `CreateHud()`、热键、事件/奖励路径 | 可见/隐藏、空/有条目、滚动、奖励确认 | 开关、页签、奖励/退出 | 构造不代表在经典配置中可达，待逐路核实 |
 | 所有动态子对话框 | `WindowManager.Open()` 的控件回调及服务事件 | `ConfirmDialog`、`ItemAmountDialog`、改名/邀请/精炼/奖励等 | 每类 Yes/No、取消/失败路径 | 当前仅静态发现，未完成穷举 |
 
 ## 运行与环境证据
 
-- 经典资源根存在：`/home/tetsuya/mir2ei/LegacyEI/Data/GameInter.wil/.wix`；本轮只读解码 F0、F50、F200、F250、F350、F400、F600、F602、F700、F750、F800、F850、F900、F1001 与 F263–275。F0 通知框帧无固定文字，F200 角色窗运行画面未见韩文；离线资源扫描只产生候选。
+- 经典资源根存在：`/home/tetsuya/mir2ei/LegacyEI/Data/GameInter.wil/.wix`；本轮只读解码 F0、F50、F200、F201、F250、F350、F400、F600、F602、F700、F705、F750、F751、F800、F850、F900、F1000、F1001、F1050、F1100–1102、F280、F631、F51、F20–31、F263–275 与 Interface1c F0–2/F11–17/F50–58/F80–82/F85–98。F1050 固定韩文 `교환` 已覆盖并通过双客户端实屏验收；F201 只有英文 STATUS，其它上述静态帧未见固定 Hangul。F0 通知框帧无固定文字，F200 角色窗运行画面未见韩文；其它未列资源帧尚未全量扫描。
 - Unicode Hangul 扫描：GodotClient C# 只有已知 HUD 字面量与资源说明注释；`ServerLibrary`、`LibraryCore`、`ServerCore` C# 文本无韩文命中。GodotClient 的 GDScript、scene/resource/project/config 与 JSON/TXT/CSV/Markdown 文本资源，以及 `ClientData` JSON/TXT/CSV 均无韩文命中。该负扫描不覆盖未解码 EI 二进制帧、服务器运行数据库或自由输入。
+- 新增离线经典登录实测：使用全新 XDG 临时目录，未传账号/密码参数且未连接服务器；800×600 登录页 ID/PASSWORD 字段为空，连接/创建账号/修改密码/结束标签为中文、无可辨 Hangul，截图 `LOGIN-classic-800x600-empty.png`。只按住并在按钮外释放各入口，未提交登录、注册、改密或退出。
 - 已有覆盖前屏幕证据：`screenshots/pc-classic-guild-mail/02-guild-roster-after-login.png`（800×600）。图中 F600 行会窗韩文标题和 8 个按钮可见。OCR 文字框是估值，帧 OCR 个别字符仍须人工核验。
 - 已在 `/tmp/zircon-pc-classic-ui.L4ul50/server` 构建并启动独立 ServerCore，TCP 与人数端口仅绑定 `127.0.0.1:17000` / `127.0.0.1:13000`。服务端使用临时 `Database/System.db`（由 worktree 客户端 System.db 复制）和 `Database/Users.db` 副本，默认备份也落在临时输出目录；地图从只读 `/home/tetsuya/mir2ei/Map` 加载。Web 服务、商城支付开关关闭；邮件主机指向 `127.0.0.1:1`，不使用外部服务。
-- Godot 在 Xvfb `:108` 的完整 800×600 viewport 中运行并进入游戏；资源目录只读，`ClientSettings` 的 `user://` 实际路径隔离在 `/tmp/zircon-pc-classic-ui.L4ul50`。本轮实测 HUD cap12 hover/click、F750 四开关与两滑杆两端、F800 NO 取消、F850 四个动作 hitbox 和失败反馈、F600 八个按钮的提示/确认/关闭路径、Ctrl+O ChatOptions 与 Save All→F602。所有设置保存只写 XDG 临时文件，行会提示均取消，坐骑命令未改变状态。
+- Godot 在 Xvfb `:108` 的完整 800×600 viewport 中运行并进入游戏；资源目录只读，`ClientSettings` 的 `user://` 实际路径隔离在 `/tmp/zircon-pc-classic-ui.L4ul50`。本轮实测 HUD cap12 hover/click、MainPanel 16 个 hitbox 的 mouse-down 状态（按钮外释放，未触发回调）、F750 四开关与两滑杆两端、F800 NO 取消、F850 四个动作 hitbox 和失败反馈、F600 八个按钮的提示/确认/关闭路径、Ctrl+O ChatOptions 与 Save All→F602。所有设置保存只写 XDG 临时文件，行会提示均取消，坐骑命令未改变状态。技能页通过 GM `@level 50`/`@giveSkills TestHero` 仅修改隔离服临时 Users.db；未施放技能、未进行交易。
+- CurrencyDialog 可达性边界：`KeyBindManager` 默认将 Ctrl+C 绑定到货币窗口，但 `GameScene` 的 classic `Key.C` 分支先把裸 C 与 Ctrl+C 路由为 `C.TradeRequest`；经典 HUD 未发现其它货币入口。隔离 `--zircon-ui` 客户端中 Ctrl+C 实开 CurrencyDialog，标题“货币”、分类英文、无 Hangul，见 `CURRENCY-modern-boundary-1024x768.png`。
+- 第二尺寸及模式门控实测：隔离 `Zircon.ini` 临时设置 `LegacyWindowSize=Vector2i(1024, 768)`，Xvfb `:110` 实际窗口为 1024×768；Config F750 七个中文标签完整可读，无裁切/可辨 Hangul，截图 `CONFIG-F750-after-overlay-1024x768.png`。`--zircon-ui` 的 ChatOptions 与 ConfigDialog 以现代窗口显示，无 F750 覆盖；`--legacy-ui --handheld` 的 ConfigDialog 仍显示原始韩文 F750 背景，无中文 overlay。结束后停止测试客户端并恢复临时设置。
 - 实测发现旧 `GameScene.OnChat()` 收到 `S.Chat(MessageType.Announcement)` 只写聊天记录，不开 F602；已加入经典桌面 `ShowLegacyNotice` 路由。重建客户端后，隔离服 `@! PC classic UI audit` 和登录欢迎公告都真实打开 F602；正文保持动态中文。ChatOptions Save All 本地路径也能打开 F602，X 关闭只关闭公告窗。
-- 已知窗口覆盖检查点：最近一次 `dotnet build GodotClient/ZirconClient.csproj --no-incremental` 成功（2 projects、0 errors、6 warnings）；`godot-mono --headless --path GodotClient --script res://Tests/LegacyTextMaskChecks.cs` 返回 PASS，检查含唯一 ID、源帧/viewport bounds、未知映射、按下态映射及横纵扩张范围。800×600 ConfigDialog、Guild F600 常态/按下态、F602、F800、Horse F850 常态/按下态、Group F900 标签均无可辨 Hangul；Guild 提示/确认/关闭、F602 X/绿勾、F800 NO、F900 邀请/禁用移除、Horse 四个命中区均实屏操作。ChatOptions 经典桌面已停止绘制错误复用的 F750 底图，改为无文字面板；中文控件位置不变，Save All 仍打开 F602、绿勾可关闭，窗口截图无 Hangul。F800 问句下留窄纹理修补带。四条坐骑命令仍由隔离服返回 command-not-found，状态未变。其它候选 EI 帧、1024×768 与非经典路径仍未复核。
+- 已知窗口覆盖检查点：最近一次 `dotnet build GodotClient/ZirconClient.csproj --no-incremental` 成功（2 projects、0 errors、6 warnings）；`godot-mono --headless --path GodotClient --script res://Tests/LegacyTextMaskChecks.cs` 返回 PASS，检查含唯一 ID、源帧/viewport bounds、未知映射、按下态映射及横纵扩张范围。800×600 ConfigDialog、Guild F600 常态/按下态、F602、F800、Horse F850 常态/按下态、Group F900 标签均无可辨 Hangul；Guild 提示/确认/关闭、F602 X/绿勾、F800 NO、F900 邀请/禁用移除、Horse 四个命中区均实屏操作。ChatOptions 经典桌面已停止绘制错误复用的 F750 底图，改为无文字面板；中文控件位置不变，Save All 仍打开 F602、绿勾可关闭，窗口截图无 Hangul。F800 问句下留窄纹理修补带。四条坐骑命令仍由隔离服返回 command-not-found，状态未变。新增 F1050 双客户端 TradeRequest/Accept 实测：临时账号先用 `@AllowTrade` 开启交易请求，打开 F1050 后未放物品/金币且未点击“确认交易”，用 Escape 关闭；随后再次切换回默认拒绝交易。其它 EI 帧与全量运行矩阵仍未闭合；1024×768 仅验证 Config F750，非经典/handheld 仅做代表性门控实测。
 - `login_game.sh` 未运行：其流程会清理本 checkout 客户端并在工作树默认目录启动服务端，不能保证数据库副本隔离。`openbox` 与 `tesseract` 不在 PATH；Xvfb、scrot、Xdotool 均可用。外部 EI 资源全程只读。
 
 ## 界面截图索引
@@ -137,6 +142,7 @@
 |---|---|---|
 | `screenshots/pc-classic-chinese-ui/F600-guild-before-coverage.png` | 覆盖前、800×600、两成员状态 | 行会标题和 8 个按钮标签；既有联机实测图 |
 | `screenshots/pc-classic-chinese-ui/GUILD-F600-single-member-before-coverage-800x600.png` | 覆盖前、800×600、单成员状态 | 本轮隔离服截图；行会按钮 OCR rect 估值见实例表 |
+| `screenshots/pc-classic-chinese-ui/LOGIN-classic-800x600-empty.png` | 经典登录页、800×600、输入为空 | 连接/创建账号/修改密码/结束为中文，ID/PASSWORD 为英文；无 Hangul，未发送登录请求 |
 | `screenshots/pc-classic-chinese-ui/PREGAME-SELECT-800x600.png` | 选角页、800×600 | 中文角色详情与入口；未见 Hangul |
 | `screenshots/pc-classic-chinese-ui/PREGAME-CREATE-WARRIOR-800x600.png` | 建角页、男战士 | 中文职业/性别标题与说明；未见 Hangul |
 | `screenshots/pc-classic-chinese-ui/PREGAME-CREATE-MAGE-800x600.png` | 建角页、男法师 | 中文职业说明；未见 Hangul |
@@ -159,9 +165,12 @@
 | `screenshots/pc-classic-chinese-ui/GROUP-F900-remove-disabled-before-coverage-800x600.png` | 覆盖前、800×600、禁用态 | 空成员时中间按钮灰化；原始 hitbox 点击无动作 |
 | `screenshots/pc-classic-chinese-ui/HORSE-F850-before-coverage-800x600.png` | 覆盖前、800×600 | F850 四个韩文动作标签及重量/耐力标签 |
 | `screenshots/pc-classic-chinese-ui/HORSE-F850-command-failures-before-coverage-800x600.png` | 覆盖前、800×600、失败状态 | 点击坐骑动作后 command-not-found 错误；本地服务未改变坐骑状态 |
+| `screenshots/pc-classic-chinese-ui/CHAT-channel-normal-pressed-pairs.png` | LegacyChatDialog 六个频道图标常态/按下态对比 | 800×600 实屏裁剪；F366/367、F368/369 显示金色按下态，其它帧无可辨变化；图标无 Hangul |
+| `screenshots/pc-classic-chinese-ui/HUD-buttons-pressed-contact.png` | 经典 HUD 16 个 MainPanel 按钮按下态裁剪总览 | 源 hitbox 内 mouse-down 后截图、按钮外释放；所有候选帧无 Hangul，未触发回调 |
 | `screenshots/pc-classic-chinese-ui/HUD-cap12-hover-800x600.png` | 覆盖后、hover、800×600 | “帮助窗口（暂未开放）”完整可见；主控件与提示同时入图 |
 | `screenshots/pc-classic-chinese-ui/HUD-cap12-click-noop-800x600.png` | 覆盖后、单击后、800×600 | 点击后仍在游戏 HUD，未打开帮助/组队窗口 |
 | `screenshots/pc-classic-chinese-ui/NOTICE-F602-after-overlay-800x600.png` | 覆盖后、800×600 | “系统提示”标题、动态欢迎消息及绿勾；标题无 Hangul，X/确认均可关闭 |
+| `screenshots/pc-classic-chinese-ui/NOTICE-F602-after-overlay-1024x768.png` | 覆盖后、1024×768 | 登录公告标题“系统提示”四字完整可读 |
 | `screenshots/pc-classic-chinese-ui/EXIT-F800-after-overlay-800x600.png` | 覆盖后、800×600 | “是否退出游戏？/退出/取消”；无可辨 Hangul，文字下有窄纹理修补带 |
 | `screenshots/pc-classic-chinese-ui/EXIT-F800-cancel-after-overlay-800x600.png` | 覆盖后、NO 取消、800×600 | 点击取消后留在游戏 HUD |
 | `screenshots/pc-classic-chinese-ui/GUILD-F600-after-overlay-normal-800x600.png` | 覆盖后、常态、800×600 | 行会标题与八个按回调语义译写的标签；无可辨 Hangul |
@@ -173,6 +182,10 @@
 | `screenshots/pc-classic-chinese-ui/GUILD-F600-pressed-006-800x600.png` | 覆盖后、F621 按下态 | 退出行会；pressed 图已变化，未提交离会确认 |
 | `screenshots/pc-classic-chinese-ui/GUILD-F600-pressed-007-800x600.png` | 覆盖后、F623 按下态 | 解散行会；pressed 图已变化，未执行不支持动作 |
 | `screenshots/pc-classic-chinese-ui/GUILD-F600-pressed-008-800x600.png` | 覆盖后、F625 按下态 | 关闭行会窗；pressed 图已变化 |
+| `screenshots/pc-classic-chinese-ui/GROUP-F900-after-overlay-permission-deny-800x600.png` | 覆盖后、800×600、权限拒绝态 | 动态 `[拒绝]` 可读，韩文背景已清除，无明显修补块 |
+| `screenshots/pc-classic-chinese-ui/GROUP-F900-after-overlay-permission-allow-800x600.png` | 覆盖后、800×600、权限允许态 | 动态 `[允许]` 可读，无 Hangul；测试后恢复拒绝状态 |
+| `screenshots/pc-classic-chinese-ui/GROUP-F900-after-overlay-permission-deny-1024x768.png` | 覆盖后、1024×768、权限拒绝态 | `그룹 허용` 已遮盖，动态 `[拒绝]` 可读，无 Hangul/明显修补块 |
+| `screenshots/pc-classic-chinese-ui/GROUP-F900-after-overlay-permission-allow-1024x768.png` | 覆盖后、1024×768、权限允许态 | 动态 `[允许]` 可读，无 Hangul；权限切换后又恢复拒绝 |
 | `screenshots/pc-classic-chinese-ui/GROUP-F900-after-overlay-actions-crop.png` | 覆盖后、三动作按钮裁剪 | 邀请/移除/离开队伍；中间禁用态变暗；裁剪避开动态 Hangul 玩家名 |
 | `screenshots/pc-classic-chinese-ui/HORSE-F850-after-overlay-normal-800x600.png` | 覆盖后、常态、800×600 | 四个坐骑动作、重量与耐力；无可辨 Hangul |
 | `screenshots/pc-classic-chinese-ui/HORSE-F850-actions-after-overlay-800x600.png` | 覆盖后、四动作点击结果 | loopback command-not-found；坐骑状态未改变 |
@@ -180,15 +193,24 @@
 | `screenshots/pc-classic-chinese-ui/HORSE-F850-pressed-002-800x600.png` | 覆盖后、F863 按下态 | 下马；pressed 图已变化，标签无 Hangul |
 | `screenshots/pc-classic-chinese-ui/HORSE-F850-pressed-003-800x600.png` | 覆盖后、F865 按下态 | 收起坐骑；pressed 图已变化，标签无 Hangul |
 | `screenshots/pc-classic-chinese-ui/HORSE-F850-pressed-004-800x600.png` | 覆盖后、F867 按下态 | 召出坐骑；pressed 图已变化，标签无 Hangul |
+| `screenshots/pc-classic-chinese-ui/CURRENCY-modern-boundary-1024x768.png` | 非经典 `--zircon-ui` 模式 | Ctrl+C 打开“货币”窗口；分类为 English，未见 Hangul；经典模式下该键保留交易请求语义 |
+| `screenshots/pc-classic-chinese-ui/EXIT-F800-after-overlay-1024x768.png` | 覆盖后、1024×768 | “是否退出游戏？/退出/取消”可读、无 Hangul，文本未裁切 |
+| `screenshots/pc-classic-chinese-ui/EXIT-F800-cancel-after-overlay-1024x768.png` | 覆盖后、1024×768、点击取消 | 弹窗关闭且客户端仍在游戏 |
+| `screenshots/pc-classic-chinese-ui/HORSE-F850-after-overlay-1024x768.png` | 覆盖后、1024×768 legacy window | 六个中文坐骑标签可读、无 Hangul 或字形裁切；本次只打开窗口，未点动作 |
+| `screenshots/pc-classic-chinese-ui/GUILD-F600-after-overlay-1024x768.png` | 覆盖后、1024×768 legacy window | 行会标题与八个中文按钮完整可读、无 Hangul；竖向滚动条压住“退出行会”按钮边缘但未遮字 |
+| `screenshots/pc-classic-chinese-ui/CONFIG-F750-after-overlay-1024x768.png` | 覆盖后、1024×768 legacy window | 七个 F750 中文标签无裁切、无可辨 Hangul；对话框和控件完整位于视口内 |
+| `screenshots/pc-classic-chinese-ui/MAGIC-dark-page2-800x600.png` | MagicDialog、Dark 学派第 2 页、800×600 | 隔离 `@level 50`/`@giveSkills` 数据下显示 2 行、页码 2；固定标题“魔法”，无可辨 Hangul，未施放技能 |
+| `screenshots/pc-classic-chinese-ui/TRADE-F1050-after-overlay-800x600.png` | 覆盖后、双客户端交易请求已接受、未确认交易 | F1050 “确认交易”中文可读，无可辨 Hangul；Escape 安全关闭 |
+| `screenshots/pc-classic-chinese-ui/NPC-stone-dialog-800x600.png` | 隔离 loopback 可达 NPCDialog，关闭前、800×600 | 六面神石传送对话与“离开”中文，无可辨 Hangul；Escape 关闭，未选择传送目的地 |
 | `screenshots/pc-classic-chinese-ui/` | 其余覆盖后截图待补 | 只放每种页面/状态的代表截图；提交前检查不含账号、密码、日志或运行数据库 |
 
 ## 阻塞与后续
 
-1. 完成静态帧引用清单的像素审读与运行时可达性核验：至少覆盖 F201、F1000、F1100–1102、F1050、F705、F751、F280、F631、F51、F20–31 及 Interface1c F0–2/F50/F80–82；只把运行中确实出现的固定文字追加到实例表。按钮态候选和动态玩家名另行核对，不把变量名计作固定标签。
-2. F750 Config 与 ChatOptions 背景修正已在 800×600 实屏检查；ChatOptions 经典桌面改用无文字面板，原 F750 重复字样不再进入该窗口。第二尺寸和非经典/handheld 门控仍待验证。
-3. 在支持的第二窗口尺寸（如 1024×768）复核窗口裁切与标签位置，并对非经典桌面/handheld 检查覆盖门控。
-4. 完成界面矩阵的剩余可达页签/数据状态检查，特别是钱包/交易输入、NPC 商品/任务、技能书分页与其它候选背景；外部支付/邮件/商城副作用保持阻断。
+1. 已静态审读表列的可达底图、按钮态与登录/选角 Interface1c 候选，含 F1050 并完成其双客户端运行验收；完整 EI 帧库存及尚未映射的代码引用仍未全量扫描。继续只把运行中确实出现的固定文字追加到实例表；按钮态候选和动态玩家名另行核对，不把变量名计作固定标签。
+2. F750 Config 与 ChatOptions 背景修正已在 800×600 实屏检查；ChatOptions 经典桌面改用无文字面板，原 F750 重复字样不再进入该窗口。Config F750 另在 1024×768 验证无裁切；非经典/handheld 代表性窗口门控已检查，完整窗口矩阵仍待核验。
+3. 1024×768 已复核设置、行会、退出确认、坐骑、组队权限和登录公告。交易等其余窗口的第二尺寸仍待测。
+4. 完成界面矩阵的剩余可达页签/数据状态检查，特别是交易物品/金币输入、NPC 商品/任务、技能书分页、剩余 HUD/chat pressed 与其它候选背景；CurrencyDialog 的 Ctrl+C 在经典模式被交易请求语义占用，现代窗口已实测且不计入经典可达范围。F1050 请求/接受和取消路径已实测，未执行交易确认；外部支付/邮件/商城副作用保持阻断。
 5. 最终运行 Godot 构建、覆盖注册表检查、`git diff --check` 与交付文件白名单审阅。
 6. 按中文提交约定分批提交并推送 `origin/fix/npc-dialog-layout-20261202`，用 `git ls-remote` 核对远端 SHA。
 
-当前仍不得报告“已完成”：47 个基线实例中 40 个以中文覆盖并经 800×600 实屏验收，7 个 ChatOptions F750 底图字样通过移除错误背景而不再进入经典桌面；额外可达帧、全量运行矩阵、第二尺寸和非经典门控尚未闭合。
+目前登记 49 个实例。42 个已覆盖并通过 800×600 实屏检查，7 个通过纠正 ChatOptions 背景移除。其余候选资源和界面状态仍待核验，尚未达到全量验收条件。

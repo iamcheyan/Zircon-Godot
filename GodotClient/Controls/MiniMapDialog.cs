@@ -39,7 +39,7 @@ public partial class MiniMapDialog : DXWindow
     private int _mapIndex;
     private uint _playerObjectID;
     private bool _hasPlayer;
-    private int _originalMiniMapHeight;
+    public bool HasMapTexture { get; private set; }
 
     private Action _onBigMapRequest;
 
@@ -252,29 +252,17 @@ public partial class MiniMapDialog : DXWindow
     {
         _mapWidth = mapWidth;
         _mapHeight = mapHeight;
-        _mapIndex = map.Index;
+        _mapIndex = map?.Index ?? -1;
         _playerObjectID = playerObjectID;
         _hasPlayer = false;
 
         // EI 旧版小地图没有标题栏（map-ui-resource-evidence.json
         // viewport.fixed_minimap_widget 的 rect 就是纯 128x128 地图），
         // 所以 legacy 下不写标题文字。
-        if (!_legacyEiLayout) Text = map.Local();
-        Image.Index = map.MiniMap;
+        if (!_legacyEiLayout) Text = map == null ? string.Empty : map.Local();
+        Image.Index = map?.MiniMap ?? -1;
         Image.Location = Vector2I.Zero;
-
-        if (Image.Index <= 0)
-        {
-            if (_originalMiniMapHeight <= 0) _originalMiniMapHeight = (int)Size.Y;
-            Size = new Vector2I((int)Size.X, 32);
-            AllowResize = false;
-        }
-        else if (_originalMiniMapHeight > 0)
-        {
-            Size = new Vector2I((int)Size.X, _originalMiniMapHeight);
-            _originalMiniMapHeight = 0;
-            AllowResize = true;
-        }
+        HasMapTexture = HandheldTexture != null;
 
         foreach (var m in _objectMarkers.Values)
             m.Dispose();
@@ -284,6 +272,7 @@ public partial class MiniMapDialog : DXWindow
             if (IsInstanceValid(marker)) marker.QueueFree();
         }
         _staticMarkers.Clear();
+        if (!HasMapTexture) return;
 
         ScaleX = Image.Size.X / (float)Math.Max(1, mapWidth);
         ScaleY = Image.Size.Y / (float)Math.Max(1, mapHeight);
@@ -404,6 +393,7 @@ public partial class MiniMapDialog : DXWindow
     /// <summary>动态物体标记 (怪物/物品/其他玩家)。返回 true 表示是玩家 (用于居中)</summary>
     public bool UpdateObject(uint objectID, int cellX, int cellY, ObjectRenderer.Kind kind)
     {
+        if (!HasMapTexture) return false;
         if (objectID == _playerObjectID)
         {
             _hasPlayer = true;
@@ -453,6 +443,7 @@ public partial class MiniMapDialog : DXWindow
     /// <summary>玩家标记 (移动/换图时由 GameScene 更新)</summary>
     public void UpdatePlayer(int cellX, int cellY)
     {
+        if (!HasMapTexture) return;
         _hasPlayer = true;
         UpdatePlayerMarker(cellX, cellY);
     }

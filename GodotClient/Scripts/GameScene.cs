@@ -133,6 +133,19 @@ public partial class GameScene : Control
     // M12: HUD + 键位
     private MainPanel _mainPanel;
     private MiniMapDialog _miniMap;
+    private bool _miniMapRequested = true;
+    private bool CanShowMiniMap => !_hudHidden && !_handheldHudMode && _miniMap?.HasMapTexture == true;
+
+    private void ApplyMiniMapVisibility()
+    {
+        if (_miniMap != null) _miniMap.Visible = CanShowMiniMap && _miniMapRequested;
+    }
+
+    private void SetMiniMapRequested(bool visible)
+    {
+        _miniMapRequested = visible;
+        ApplyMiniMapVisibility();
+    }
     private BigMapDialog _bigMap;
     private BuffDialog _buffDialog;
     private QuestTrackerDialog _questTracker;
@@ -517,7 +530,7 @@ public partial class GameScene : Control
         if (_beltDialog != null) _beltDialog.Visible = normal && Saved(_beltDialog, true);
         if (_questTracker != null) _questTracker.Visible = normal && Saved(_questTracker, ClientSettings.QuestTrackerVisible);
         if (_magicBar != null) _magicBar.Visible = normal && Saved(_magicBar, !AutoLoginArgs.LegacyHud);
-        if (_miniMap != null) _miniMap.Visible = visible && !_handheldHudMode;
+        ApplyMiniMapVisibility();
         if (_buffDialog != null)
             _buffDialog.Visible = AutoLoginArgs.Handheld ? visible && !_handheldHudMode && _buffs.Count > 0 : normal;
         if (_handheldHud != null) _handheldHud.Visible = visible && _handheldHudMode;
@@ -2240,22 +2253,21 @@ public partial class GameScene : Control
         switch (action)
         {
             case KeyBindAction.MapMiniWindow:
+                if (!CanShowMiniMap) break;
                 // map-ui-resource-evidence.json key_table_evidence + Sora 的审计：
                 // 原版 V 是**开/关两态**（0x451770 开 / [0x6518]=0 关，并发
                 // 0x409 通知服务端），不是三态循环。现代模式保留三态。
                 if (AutoLoginArgs.LegacyUi)
                 {
-                    if (_miniMap == null) break;
-                    bool show = !_miniMap.Visible;
                     _miniMap.ResetTransparencyForKeyBind();
-                    _miniMap.Visible = show;
+                    SetMiniMapRequested(!_miniMapRequested);
                     break;
                 }
                 // 原版是三态：显示不透明 -> 半透明 -> 隐藏 -> 显示不透明。
                 if (!_miniMap.Visible)
                 {
                     _miniMap.ResetTransparencyForKeyBind();
-                    _miniMap.Visible = true;
+                    SetMiniMapRequested(true);
                 }
                 else if (Mathf.IsEqualApprox(_miniMap.Opacity, 1f))
                 {
@@ -2263,7 +2275,7 @@ public partial class GameScene : Control
                 }
                 else
                 {
-                    _miniMap.Visible = false;
+                    SetMiniMapRequested(false);
                     _miniMap.ResetTransparencyForKeyBind();
                 }
                 break;
@@ -4743,7 +4755,6 @@ public partial class GameScene : Control
 
         _miniMap = new MiniMapDialog();
         _uiLayer.AddChild(_miniMap);
-        _miniMap.Visible = true; // DXWindow 默认隐藏, HUD 常驻
         _miniMap.SetBigMapRequestHandler(OpenBigMap);
         _miniMap.LayoutChanged += LayoutHud;
 
@@ -5031,7 +5042,7 @@ public partial class GameScene : Control
         };
         _mainPanel.MiniMapButton.MouseClick += (o, e) =>
         {
-            if (!_handheldHudMode && _miniMap != null) _miniMap.Visible = !_miniMap.Visible;
+            if (CanShowMiniMap) SetMiniMapRequested(!_miniMapRequested);
         };
         _mainPanel.ExitButton.MouseClick += (o, e) => OpenExitGameDialog();
         _mainPanel.PartyButton.MouseClick += (o, e) => OpenGroupDialog();
@@ -9497,6 +9508,8 @@ public partial class GameScene : Control
         {
             GD.PrintErr($"[Game] 找不到地图: MapIndex={_playerMapIndex}");
             _statusLabel.Text = string.Format(Lang.GameUi597Label, _playerMapIndex);
+            _miniMap?.SetMap(null, 0, 0, _playerObjectID);
+            ApplyMiniMapVisibility();
             return;
         }
 
@@ -9515,6 +9528,11 @@ public partial class GameScene : Control
             _miniMap?.SetMap(mapInfo, _mapView.Map.Width, _mapView.Map.Height, _playerObjectID);
             _bigMap?.SetMap(mapInfo, _mapView.Map.Width, _mapView.Map.Height, _playerObjectID, isCurrentMap: true);
         }
+        else
+        {
+            _miniMap?.SetMap(null, 0, 0, _playerObjectID);
+        }
+        ApplyMiniMapVisibility();
 
         // 换图: 清空旧地图的周围物体 (首次进图时 _objects 里是 Drain 的新图对象, 不清)
         if (clearObjects)

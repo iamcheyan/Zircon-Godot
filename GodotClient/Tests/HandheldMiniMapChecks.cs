@@ -155,6 +155,33 @@ public partial class HandheldMiniMapChecks : SceneTree
                     && frame.GetPixel(41, 41).A > 0.1f && frame.GetPixel(41, 45).A < 0.05f,
                     "missing map also clears north, markers and arrow and restores the dash");
             }
+            var game = new GameScene();
+            const BindingFlags sceneMembers = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(GameScene).GetField("_miniMap", sceneMembers)!.SetValue(game, source);
+            var refresh = typeof(GameScene).GetMethod("ApplyMiniMapVisibility", sceneMembers)!;
+            var toggle = typeof(GameScene).GetMethod("HandleKeyBind", sceneMembers)!;
+            refresh.Invoke(game, null);
+            toggle.Invoke(game, new object[] { KeyBindAction.MapMiniWindow });
+            source.UpdatePlayer(50, 45);
+            Check(!source.Visible && source.HandheldPlayerCenter == null,
+                "desktop minimap and markers stay hidden on an uncharted map even after the toggle key");
+
+            typeof(MapInfo).GetField("_MiniMap", sceneMembers)!.SetValue(map, fixtureFrame + 1);
+            source.SetMap(map, 100, 90, 1);
+            refresh.Invoke(game, null);
+            Check(!source.Visible, "a configured frame with missing texture stays hidden");
+
+            typeof(MapInfo).GetField("_MiniMap", sceneMembers)!.SetValue(map, fixtureFrame);
+            source.SetMap(map, 100, 90, 1);
+            refresh.Invoke(game, null);
+            Check(source.Visible, "desktop minimap returns on entering a map with a texture");
+            typeof(GameScene).GetMethod("SetMiniMapRequested", sceneMembers)!.Invoke(game, new object[] { false });
+            source.SetMap(new MapInfo(), 100, 90, 1);
+            refresh.Invoke(game, null);
+            source.SetMap(map, 100, 90, 1);
+            refresh.Invoke(game, null);
+            Check(!source.Visible, "manual minimap hiding survives map transitions");
+            game.Free();
             Quit(0);
         }
         catch (Exception error)

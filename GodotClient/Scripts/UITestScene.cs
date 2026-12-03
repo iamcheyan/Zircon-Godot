@@ -689,6 +689,7 @@ public partial class UITestScene : Control
             return;
         }
 
+        window.Position = new Vector2I(10, 10);
         string purity = GameScene.GemPurityText(new ClientUserItem(info, 1)
         {
             CurrentDurability = (int)(Globals.MaxGemPurity * 900M),
@@ -724,9 +725,9 @@ public partial class UITestScene : Control
         window.AddControl(new DXLabel
         {
             Text = preview,
-            FontSize = 9,
-            Location = new Vector2I(30, 30),
-            Size = new Vector2I(360, 260),
+            FontSize = 10,
+            Location = new Vector2I(30, 80),
+            Size = new Vector2I(360, 210),
             TextColour = new Color(0.9f, 0.85f, 0.7f),
         });
         GD.Print(localized

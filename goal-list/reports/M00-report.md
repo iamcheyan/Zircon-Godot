@@ -36,4 +36,4 @@
 
 ## 六、hx90 迁移预检
 
-`BLOCKED`。hx90 .NET 10.0.403、Godot Mono 4.6.3 和 EI 资源已确认。三个现存 System.db 源哈希相同；历史路径 `Debug/ServerCore/Database/System.db` 缺失，四路径 M00 基线仍未完整通过。该路径不是 ServerCore 固定运行时依赖：MirDB 运行时从应用程序基目录的 `Database/System.db` 与 `Database/Users.db` 读取；可在开服门放行后从已校验源创建一次性隔离副本，但不得伪报四处一致或写回缺失历史位置。21:41 JST 无游戏服/客户端进程；PC UI 工作树仍有 14 项修改/未跟踪内容，覆盖台账仍进行中。CPU PSI avg10 0.00%，load 1.71/3.65/4.65，可用内存 44,446,264 KiB；连续十分钟资源证据未形成。PlayerA/B/C、GM 环境变量未配置，尚未建立隔离副本或注册账号。M04 hx90 聊天计划与本轮用例状态见 [M04 报告](M04-report.md)。
+`BLOCKED`。hx90 .NET 10.0.403、Godot Mono 4.6.3 和 EI 资源已确认。三个现存 System.db 源哈希相同；历史路径 `Debug/ServerCore/Database/System.db` 缺失，四路径 M00 基线仍未完整通过。该路径不是 ServerCore 固定运行时依赖：MirDB 从应用程序基目录的 `Database/System.db` 与 `Database/Users.db` 读取；开服门放行后可从已校验源创建隔离副本，不写回历史位置。21:59 JST，PC UI 工作树 clean 且与远端同步（HEAD `771d3c55`），但验收台账仍进行中；无游戏服务/客户端进程或监听。CPU PSI avg10 0.00%，load 1.37/1.70/2.62，可用内存 44,318,984 KiB，为单点样本，未形成连续十分钟证据。受保护 PlayerA/B/C、GM 测试凭据本会话不可用；未建立隔离副本、构建或注册账号。M04 计划与用例状态见 [M04 报告](M04-report.md)。

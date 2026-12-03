@@ -18,6 +18,10 @@
 - 当前无 ServerCore/Godot 游戏进程，无 M00/UI 测试端口监听；发现两个 Xvfb，不终止也不接管。UI 专项工作树有 14 项修改/未跟踪文件，覆盖台账仍标“进行中，未完成”，不得写该工作树或视作已交接。
 - `ZIRCON_QA_PLAYER_A_USER`、`ZIRCON_QA_PLAYER_B_USER`、`ZIRCON_QA_PLAYER_C_USER`、`ZIRCON_QA_PLAYER_PASSWORD`、`ZIRCON_QA_GM_USER`、`ZIRCON_QA_GM_PASSWORD` 当前会话均未配置。不得改用现有账号数据库或猜测凭据；普通账号注册待受保护账号配置可用后进行。
 
+## 最新门槛复核（21:59 JST）
+
+PC UI 工作树 clean 且同步（HEAD `771d3c55`），出售服和 Godot 客户端均已退出；但该专项覆盖台账仍标记“进行中”，没有可交接完成信号。资源门当前单点 PSI/load/memory 达标，但连续十分钟仍由观察器确认；账号配置仍不可用。未启动或接管 Xvfb、服务及客户端。最新阻塞复查已公开：[r02 报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/qa/zircon-m04-hx90-blocked-r01/reports/zircon/m04-three-client-chat/2026-12-03-hx90-blocked-r02/README.md)，commit `cdf973662ee7917288b9925869c1c4cff80f9bfb`。
+
 ## 用例结果
 
 | 用例 | 状态 | 结果 |

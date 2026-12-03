@@ -731,6 +731,7 @@ public partial class CharacterDialog : DXWindow
         // F200/F201 each has a transparent top/left canvas; align the alpha
         // bbox to the same root origin instead of compensating at the window.
         _background.Location = equipmentView ? new Vector2I(-252, -92) : new Vector2I(-6, -92);
+        _background.LegacyTextWindow = nameof(CharacterDialog);
         _background.Size = MirSkin.GetSize(LibraryFile.GameInter, _background.Index);
         UpdateClientAreaForLegacySkin();
         RefreshLegacyAttributeLabels();

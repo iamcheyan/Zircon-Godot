@@ -107,6 +107,7 @@ public partial class QuestDialog : DXWindow
         _background.LibraryFile = LibraryFile.GameInter;
         _background.Index = 700;
         _background.Location = new Vector2I(-86, -36);
+        _background.LegacyTextWindow = nameof(QuestDialog);
         _background.Size = MirSkin.GetSize(LibraryFile.GameInter, 700);
         _background.StretchImage = false;
         _titleLabel.Visible = false;

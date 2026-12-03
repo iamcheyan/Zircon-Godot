@@ -46,6 +46,15 @@ public partial class LegacyTextMaskChecks : SceneTree
         CheckFrames(nameof(NoticeDialog), 602, 1, Array.Empty<int>());
         CheckFrames(nameof(ExitGameDialog), 800, 3, Array.Empty<int>());
         CheckFrames(nameof(GroupDialog), 900, 3, Array.Empty<int>());
+        CheckFrames(nameof(LegacyEiDialog), 150, 1, Array.Empty<int>());
+        CheckCaptionFrame(nameof(LegacyEiDialog), 151, "是");
+        CheckCaptionFrame(nameof(LegacyEiDialog), 152, "是");
+        CheckCaptionFrame(nameof(LegacyEiDialog), 153, "否");
+        CheckCaptionFrame(nameof(LegacyEiDialog), 154, "否");
+        CheckCaptionFrame(nameof(LegacyEiDialog), 155, "否");
+        CheckFrames(nameof(QuestDialog), 700, 2, Array.Empty<int>());
+        CheckFrames(nameof(CharacterDialog), 201, 1, Array.Empty<int>());
+        CheckMaskedSourcePixels(nameof(CharacterDialog), 201);
         CheckFrames(nameof(TradeDialog), 1050, 1, Array.Empty<int>());
         GD.Print("PASS: legacy text overlay IDs, bounds, frame mappings, and expansion validation");
         Quit(0);
@@ -85,4 +94,39 @@ public partial class LegacyTextMaskChecks : SceneTree
                 throw new InvalidOperationException($"Invalid pressed overlay mapping for {window} F{frame}.");
         }
     }
+    private static void CheckCaptionFrame(string window, int frame, string text)
+    {
+        var overlay = LegacyUiFrame.GetOverlay(window, LibraryFile.GameInter, frame);
+        if (overlay == null || overlay.Masks.Length != 1 || overlay.Labels.Length != 1
+            || overlay.Labels[0].Text != text)
+            throw new InvalidOperationException($"Invalid Chinese confirmation caption mapping for F{frame}.");
+    }
+    private static void CheckMaskedSourcePixels(string window, int frame)
+    {
+        var overlay = LegacyUiFrame.GetOverlay(window, LibraryFile.GameInter, frame);
+        var source = MirSkin.GetTexture(LibraryFile.GameInter, frame);
+        using var original = source?.GetImage();
+        if (overlay == null || original == null)
+            throw new InvalidOperationException($"Missing source frame for {window} F{frame}.");
+        var maskedTexture = new LegacyUiFrame.MaskCache().GetTexture(source, overlay);
+        using var masked = maskedTexture.GetImage();
+        var rect = overlay.Masks[0].SourceRect;
+        int changed = 0, originalGold = 0, remainingGold = 0;
+        for (int y = rect.Position.Y; y < rect.End.Y; y++)
+        for (int x = rect.Position.X; x < rect.End.X; x++)
+        {
+            Color before = original.GetPixel(x, y);
+            Color after = masked.GetPixel(x, y);
+            if (before != after) changed++;
+            if (IsGoldCaptionPixel(before)) originalGold++;
+            if (IsGoldCaptionPixel(after)) remainingGold++;
+        }
+        if (changed == 0 || remainingGold >= originalGold / 2)
+            throw new InvalidOperationException($"F201 status glyph mask is incomplete: changed={changed}, gold={originalGold}->{remainingGold}.");
+        GD.Print($"PASS: {window} F{frame} source mask changed {changed} pixels, gold {originalGold}->{remainingGold}");
+    }
+
+    private static bool IsGoldCaptionPixel(Color color)
+        => color.A > .2f && color.R > .50f && color.G > .30f && color.B < .70f
+            && color.R - color.G > .12f && color.G - color.B > .10f;
 }

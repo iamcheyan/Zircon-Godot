@@ -63,15 +63,16 @@ public partial class LegacyEiDialog : DXControl
         Location = location;
         Size = new Vector2I(FrameWidth, FrameHeight);
 
-        AddControl(new DXImageControl
+        var background = new DXImageControl
         {
             LibraryFile = LibraryFile.GameInter,
             Index = 950,
             FixedSize = true,
             Size = new Vector2I(FrameWidth, FrameHeight),
+            LegacyTextWindow = nameof(LegacyEiDialog),
             MouseFilter = MouseFilterEnum.Ignore,
-        });
-
+        };
+        AddControl(background);
         SetMessage(message);
 
         if (buttons == ButtonSet.Check)
@@ -141,6 +142,7 @@ public partial class LegacyEiDialog : DXControl
             Size = size,
             Location = location,
             Text = string.Empty,
+            LegacyTextWindow = normal is 150 or 153 ? nameof(LegacyEiDialog) : null,
         };
         AddControl(button);
         return button;

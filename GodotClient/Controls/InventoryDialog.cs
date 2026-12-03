@@ -784,7 +784,9 @@ public partial class InventoryDialog : DXWindow
         SellButton.Enabled = true;
         ApplyLegacyModeLabel();
         ApplyLegacyModeArt();
-        SetCurrency(0, 0);
+        SetCurrency(
+            GameScene.Game?.Currencies?.FirstOrDefault(x => x.Info == _primaryCurrency)?.Amount ?? 0,
+            GameScene.Game?.Currencies?.FirstOrDefault(x => x.Info?.Type == CurrencyType.GameGold)?.Amount ?? 0);
     }
 
     /// <summary>原版 InventoryDialog.NormalMode：离开 NPC 出售状态并恢复普通按钮。</summary>

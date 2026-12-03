@@ -9,7 +9,7 @@ namespace ZirconClient.Controls;
 /// <summary>Draws legacy frames and optional texture-derived, text-local masks.</summary>
 public partial class LegacyUiFrame : DXControl
 {
-    public enum GlyphColor { Gold, White, Light, DimWhite }
+    public enum GlyphColor { Gold, White, Light, DimWhite, Contrast }
     private const int MaxMaskExpansion = 16;
     public readonly record struct TextMask(string Id, Rect2I SourceRect, string Window, int Expansion = 1)
     {
@@ -150,6 +150,25 @@ public partial class LegacyUiFrame : DXControl
 
         Add(nameof(TradeDialog), 1050, new(512, 512), new(-14, -91),
             ("Confirm", "确认交易", new(382, 115, 34, 18), new(374, 114, 48, 21), GlyphColor.White));
+        Add(nameof(LegacyEiDialog), 150, new(44, 20), new(0x33, 0x7D),
+            ("Yes", "是", new(13, 5, 20, 11), new(0, 0, 44, 20), GlyphColor.White));
+        Add(nameof(LegacyEiDialog), 151, new(44, 20), new(0x33, 0x7D),
+            ("Yes", "是", new(13, 5, 20, 11), new(0, 0, 44, 20), GlyphColor.White));
+        Add(nameof(LegacyEiDialog), 152, new(44, 20), new(0x33, 0x7D),
+            ("Yes", "是", new(13, 5, 20, 11), new(0, 0, 44, 20), GlyphColor.White));
+        Add(nameof(LegacyEiDialog), 153, new(44, 20), new(0xF4, 0x7D),
+            ("No", "否", new(13, 5, 20, 11), new(0, 0, 44, 20), GlyphColor.White));
+        Add(nameof(LegacyEiDialog), 154, new(44, 20), new(0xF4, 0x7D),
+            ("No", "否", new(13, 5, 20, 11), new(0, 0, 44, 20), GlyphColor.White));
+        Add(nameof(LegacyEiDialog), 155, new(44, 20), new(0xF4, 0x7D),
+            ("No", "否", new(13, 5, 20, 11), new(0, 0, 44, 20), GlyphColor.White));
+        Add(nameof(QuestDialog), 700, new(512, 512), new(-86, -36),
+            ("Current", "任务", new(168, 106, 56, 16), new(168, 106, 56, 16), GlyphColor.Contrast),
+            ("Done", "已完成任务", new(238, 106, 92, 16), new(238, 106, 92, 16), GlyphColor.Contrast));
+        Add(nameof(CharacterDialog), 201, new(1024, 512), new(-252, -92),
+            ("Status", "状态", new(538, 116, 78, 18), new(538, 116, 78, 18), GlyphColor.Gold));
+        FrameOverlay status = result[(nameof(CharacterDialog), LibraryFile.GameInter, 201)];
+        status.Masks[0] = status.Masks[0] with { Expansion = 4, ExpansionY = 3, SampleRadius = 12 };
         return result;
     }
 
@@ -347,6 +366,27 @@ public partial class LegacyUiFrame : DXControl
             _ => gold,
         };
     }
+    private static bool IsLegacyContrastTextPixel(Image source, int x, int y)
+    {
+        Color target = source.GetPixel(x, y);
+        if (target.A <= .2f) return false;
+        float targetLuminance = target.R * .299f + target.G * .587f + target.B * .114f;
+        float surroundingLuminance = 0;
+        int samples = 0;
+        for (int dy = -2; dy <= 2; dy++)
+        for (int dx = -2; dx <= 2; dx++)
+        {
+            if (dx == 0 && dy == 0) continue;
+            int px = x + dx;
+            int py = y + dy;
+            if (px < 0 || py < 0 || px >= source.GetWidth() || py >= source.GetHeight()) continue;
+            Color sample = source.GetPixel(px, py);
+            if (sample.A <= .2f) continue;
+            surroundingLuminance += sample.R * .299f + sample.G * .587f + sample.B * .114f;
+            samples++;
+        }
+        return samples > 0 && Mathf.Abs(surroundingLuminance / samples - targetLuminance) > .078f;
+    }
 
     private static Image InpaintLegacyText(Image source, TextMask[] masks)
     {
@@ -360,7 +400,9 @@ public partial class LegacyUiFrame : DXControl
             var glyphPixels = new bool[width, height];
             for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
-                glyphPixels[x, y] = IsLegacyTextPixel(source.GetPixel(rect.Position.X + x, rect.Position.Y + y), mask.Glyph);
+                glyphPixels[x, y] = mask.Glyph == GlyphColor.Contrast
+                    ? IsLegacyContrastTextPixel(source, rect.Position.X + x, rect.Position.Y + y)
+                    : IsLegacyTextPixel(source.GetPixel(rect.Position.X + x, rect.Position.Y + y), mask.Glyph);
 
             var expanded = (bool[,])glyphPixels.Clone();
             int expansionY = mask.ExpansionY == 0 ? mask.Expansion : mask.ExpansionY;

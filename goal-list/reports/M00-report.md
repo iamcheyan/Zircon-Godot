@@ -14,7 +14,7 @@
 
 | 用例 ID | 用例名称 | 参与方 | 状态 | 核心观测 | 证据 |
 |---|---|---|---|---|---|
-| `T-00-GATE` | 隔离与资源运行门 | 无 | `BLOCKED` | 最新快照 15:52 JST：load 17.20/13.97/13.39、CPU PSI some avg10 88.29%、可用内存 7.8 GiB；此前 09:21–15:20 的门快照见运行日志。UI 专项 ServerCore 仍监听 127.0.0.1:17000/13000，2 个 Godot 与 4 个 Xvfb 仍在；NPC/UI 工作树 HEAD `086725a8` clean，但其覆盖台账仍为“进行中，未完成”，全量候选尚未闭合。要求专项终态、无相关进程/端口，且资源连续至少 10 分钟满足 CPU PSI <20%、load ≤4、available ≥4 GiB。当前不满足，未启动本目标服务、客户端或账号操作。 | `run-log-2026-12-03.md`；15:52 快照与目标状态已记录 |
+| `T-00-GATE` | 隔离与资源运行门 | 无 | `BLOCKED` | 最新快照 16:24 JST：load 14.95/16.20/16.70、CPU PSI some avg10 78.48%、可用内存 6.9 GiB；此前快照详见运行日志。UI 专项 ServerCore 仍监听 127.0.0.1:17000/13000，3 个 Godot 与 4 个 Xvfb 仍在；NPC/UI 工作树 HEAD `cff33aa3` clean，但其覆盖台账仍为“进行中，未完成”，49 个固定标签中 42 已实屏验证，全量候选未核实。要求专项终态、无相关进程/端口，且资源连续至少 10 分钟满足 CPU PSI <20%、load ≤4、available ≥4 GiB。当前不满足，未启动本目标服务、客户端或账号操作。 | `run-log-2026-12-03.md`；16:24 快照与目标状态已记录 |
 
 已只读核对四份 System.db：`Debug/ServerCore/Database/System.db`、`mir2ei/Data/System.db`、`mir2ei/Database/System.db`、仓库根目录 `System.db` 的 SHA-256 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，文件大小均为 3,404,603 bytes。只读取哈希/文件属性，没有打开数据库、复制或写入。隔离 Server.ini/Users.db/日志目录、实际工作目录/数据库句柄/loopback 监听确认、PC EI 注册三职业普通账号、同图互见与移动同步仍未执行；正式数据库与账号未被本目标写入。
 

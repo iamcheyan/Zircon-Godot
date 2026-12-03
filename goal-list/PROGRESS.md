@@ -9,7 +9,7 @@
 - **测试服配置**：M00 尚未登记可验证的 loopback 服务与可丢弃数据库副本；不得把现有 `Users.db` 作为测试运行库。
 - **测试角色别名**：`QaAlpha`（战男）、`QaBeta`（道女）、`QaGamma`（法男）、`TestHero`（仅 GM 搭台；登录名和凭据从受保护本机变量读取，不记录于看板）
 
-- **hx90 迁移**：M00–M16 游戏实测计数仍为零。M00 两端独立构建通过；三个可读 System.db 一致，历史 ServerCore 路径副本缺失，四路径验收未通过。PC UI 工作树 23:24 clean 且同步，但其覆盖台账仍进行中；目前无可复用游戏服，账号配置不可用。资源门仅单点样本。见 [M00](reports/M00-report.md)、[M04](reports/M04-report.md) 与[运行日志](reports/run-log-2026-12-03.md)。
+- **hx90 迁移**：M00–M16 游戏实测计数仍为零。M00 两端隔离构建通过；三个可读 System.db 一致，历史 ServerCore 副本缺失，四路径验收未通过。PC UI 专项仍进行中，工作树有一处未提交登录界面修改；无运行服可接续。测试账号配置不可用，资源门仅单点达标。见 [M00](reports/M00-report.md)、[M04](reports/M04-report.md) 与[运行日志](reports/run-log-2026-12-03.md)。
 
 ---
 

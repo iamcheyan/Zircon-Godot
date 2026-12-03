@@ -893,12 +893,11 @@ public partial class UITestScene : Control
         string description = descriptionInfo.Description;
 
         string weaponRow = null;
-        string weaponOriginal = null;
         foreach (KeyValuePair<Stat, int> pair in weaponInfo.Stats.Values)
         {
-            weaponOriginal = weaponInfo.Stats.GetDisplay(pair.Key);
-            if (weaponOriginal == null) continue;
-            weaponRow = GameScene.LocalizeItemTooltipStat(pair.Key, weaponOriginal, useChinese, weaponInfo.Stats);
+            string original = weaponInfo.Stats.GetDisplay(pair.Key);
+            if (original == null) continue;
+            weaponRow = GameScene.LocalizeItemTooltipStat(pair.Key, original, useChinese, weaponInfo.Stats);
             break;
         }
 

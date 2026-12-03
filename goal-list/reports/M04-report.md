@@ -38,6 +38,10 @@ UI 专项运行记录显示其隔离服务与客户端在 23:11 短时活动；2
 
 该阻塞核查已公开：[M00 handoff r03](https://github.com/iamcheyan/mir2ei-test-reports/blob/qa/zircon-m00-build-hx90-r01/reports/zircon/m00-environment/2026-12-03-hx90-handoff-r03/README.md)，归档 SHA `e1005f9916b1a1a222631e1fbf5b5b96e261f850`。
 
+## 结束/交接复核（23:24 JST）
+
+PC UI 工作树已 clean 且同步（HEAD `c4f0c0bf`），但覆盖台账仍标记“进行中，未完成”。当前没有该专项的游戏服务或客户端进程；关联 OMP 会话 interrupted，本轮没有收到运行权交接或空白 Users.db 确认。运行资源只有单点样本，不足十分钟。最新交接阻塞结果已发布：[M00 handoff r04](https://github.com/iamcheyan/mir2ei-test-reports/blob/qa/zircon-m00-build-hx90-r01/reports/zircon/m00-environment/2026-12-03-hx90-handoff-r04/README.md)，归档 SHA `acc3d17d3562b636a1712320ca7c585256052386`。
+
 ## 用例结果
 
 | 用例 | 状态 | 结果 |

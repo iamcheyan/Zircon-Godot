@@ -123,7 +123,7 @@
 | ↳ 任务 NPC 截图 | 智善 | 800×600 | [实屏证据](../screenshots/pc-classic-chinese-ui/NPC-quest-empty-zhishan-800x600.png) |
 | 交易、摆摊/寄售、商城、市场历史 | 快捷键/物品格/功能入口 | 数量选择、价格、确认、成功/拒绝/空列表 | 买卖/赠送/下架/领取 | F1050 双客户端 loopback 请求/接受已实开；交易双方标签“用户/角色名/确认交易”为中文。点击 TestHero 金币 0 打开 `ItemAmountDialog`：“选择数量/确定”，输入为空、无 Hangul；Escape 取消后两侧金币仍为 0、物品栏为空（`TRADE-gold-amount-empty-800x600.png`）。另实点 TradePeer 的“拒绝交易”后请求框关闭，未进入交易窗、未交换物品/金币（`TRADE-request-rejectable-800x600.png`、`TRADE-reject-closed-800x600.png`）；TradePeer AllowTrade 已恢复关闭。源码中 `TradeDialog.ShowRequest` 只创建允许/拒绝按钮，Escape 发送拒绝；`PlayerObject.TradeRequest()` 设置待请求后没有计时器或超时清理路径，因此自动超时不是当前实现可达状态。本轮再次尝试未满足服务端相邻/相向条件，未生成请求。物品输入仍未验；商城/外部支付入口保持阻断 |
 | 地图、小地图、状态、buff、坐骑、伙伴 | HUD/keybind/服务器事件 | 地图尺寸、状态值、buff 空/满、骑乘状态/伙伴存储 | 切换、关闭、召出/收起、信息标签 | F850 六个常态与四个 pressed 标签覆盖后实屏无 Hangul；四个原 hitbox 均点到，loopback 返回三种 command-not-found、坐骑未变；1024×768 六个标签可读且无裁切，本次只开窗未点动作；其它窗口状态未验 |
-| 大地图与小地图 | `Tab` 开关大地图，返回 HUD；`V` 经典显隐；经典小地图右上尺寸按钮 | 沙漠土城地图与坐标、128×128 与 256×256 surface | 回到中心、关闭地图、尺寸切换 | 800×600 实测开关大地图，“回到中心”可读，地图名是动态数据，大小地图均无固定韩文。经典小地图是程序绘制的表面加 1px 灰边框，无烘焙文字：128 态贴右上 (672,0)、边框列 x=671/799、底边 y=127（`MINIMAP-128-800x600.png`）；`V` 连续按键实测可见/隐藏/可见。右上尺寸按钮点击后客户端日志为 `toggle size=(256, 256) loc=(544, 0) area=(0, 0), (256, 256) panel=(256, 256)`，实屏表面扩到 256×256 且仍贴右边缘（`MINIMAP-256-800x600.png`），无文字/Hangul。此前 256 态不可达的原因是 `LayoutChanged → LayoutHud → ApplyLegacyEiLayout` 把尺寸强制复位为 128，已改为保留当前尺寸并用真实宽度定位。键位方面 `T` 在经典模式仍被 `TradeRequest` 绑定提前消费、`B` 本轮未走到 `MapBigWindow` 分支，两者未再改语义 |
+| 大地图与小地图 | `Tab` 开关大地图，返回 HUD；`V` 经典显隐；经典小地图右上尺寸按钮 | 沙漠土城地图与坐标、128×128 与 256×256 surface | 回到中心、关闭地图、尺寸切换 | 800×600 实测开关大地图，“回到中心”可读，地图名是动态数据，大小地图均无固定韩文。经典小地图是程序绘制的表面加 1px 灰边框，无烘焙文字：128 态贴右上 (672,0)、边框列 x=671/799、底边 y=127（`MINIMAP-128-800x600.png`）；`V` 已实测显隐。右上尺寸按钮点击后客户端日志为 `toggle size=(256, 256) loc=(544, 0) area=(0, 0), (256, 256) panel=(256, 256)`，实屏表面扩到 256×256 且仍贴右边缘（`MINIMAP-256-800x600.png`），无文字/Hangul。旧复位原因是 `LayoutChanged → LayoutHud → ApplyLegacyEiLayout` 曾强制回 128，现保留 `IsLarge` 并按真实宽度定位。本轮在武器商地图用 V 显示小地图后连续按 B，表面仍为 128×128，日志无 `toggle size`；B 键动作未通过实测，截图 `MINIMAP-B-key-no-size-change-800x600.png`。T 在经典模式仍被 `TradeRequest` 绑定提前消费；商城/外部支付入口保持阻断 |
 | ↳ 大地图截图 | `Tab` | 800×600 | 回到中心 | [实屏证据](../screenshots/pc-classic-chinese-ui/MAP-bigmap-800x600.png) |
 | 钓鱼、抓马、掉落/道具数量、确认类弹窗 | 游戏事件、NPC、物品格 | 成功/失败/冷却、数量 1/最大、确认/取消 | 投掷/领取/数量按钮/确认 | 尚未逐项运行；涉及持久状态只用一次性数据库 |
 | 计时、幸运、过滤、包裹/礼包、地牢、排行榜 | `CreateHud()`、热键、事件/奖励路径 | 可见/隐藏、空/有条目、滚动、奖励确认 | 开关、页签、奖励/退出 | 构造不代表在经典配置中可达，待逐路核实 |
@@ -242,6 +242,7 @@
 | `screenshots/pc-classic-chinese-ui/CHARACTER-select-stay-800x600.png` | `--stay-select` 普通测试账号角色选择页、800×600 | 开始游戏/创建角色/删除角色/结束等固定标签中文；未开始游戏 |
 | `screenshots/pc-classic-chinese-ui/CHARACTER-delete-confirm-800x600.png` | 角色选择页 F950 删除确认框、800×600 | 删除警告中文、YES/NO 英文；未确认 |
 | `screenshots/pc-classic-chinese-ui/CHARACTER-delete-cancelled-800x600.png` | 点击 NO 后返回角色选择页、800×600 | TestHero 仍在；未发 DeleteCharacter 包 |
+| `screenshots/pc-classic-chinese-ui/MINIMAP-B-key-no-size-change-800x600.png` | 经典模式显示小地图后按 B、800×600 | 仍为 128×128；未见 toggle size 日志，按键未通过 |
 | `screenshots/pc-classic-chinese-ui/` | 其余覆盖后截图待补 | 只放每种页面/状态的代表截图；提交前检查不含账号、密码、日志或运行数据库 |
 
 ## 阻塞与后续

@@ -535,13 +535,80 @@ public partial class UITestScene : Control
             GameScene.LocalizeItemTooltipType(itemType, itemType.ToString(), true) != itemType.ToString());
         bool englishTypes = itemTypes.All(itemType =>
             GameScene.LocalizeItemTooltipType(itemType, itemType.ToString(), false) == itemType.ToString());
+        var gemNames = new[]
+        {
+            (Shape: 0, Chinese: "穿刺", English: "Piercing"),
+            (Shape: 1, Chinese: "武器", English: "Weapon"),
+            (Shape: 2, Chinese: "防具", English: "Armour"),
+            (Shape: 3, Chinese: "诅咒", English: "Curse"),
+            (Shape: 4, Chinese: "重置", English: "Reset"),
+        };
+        bool gemTypes = gemNames.All(gem => GameScene.GemTypeName(gem.Shape, true) == gem.Chinese
+            && GameScene.GemTypeName(gem.Shape, false) == gem.English)
+            && GameScene.GemTypeName(255, true) == "未知"
+            && GameScene.GemTypeName(255, false) == "Unknown";
+        bool training = AuditItemTooltipTrainingLocalization();
         bool cooldown = GameScene.FormatItemTooltipDuration(TimeSpan.FromSeconds(2), true) == "2秒";
         bool english = GameScene.LocalizeItemTooltipStat(Stat.Health, "Health: +10", false) == "Health: +10"
             && englishTypes
             && GameScene.FormatItemTooltipDuration(TimeSpan.FromSeconds(2), false) == "2 Seconds";
-        GD.Print(health && mana && healthPercent && manaPercent && type && cooldown && english
-            ? "[UIItemTooltipLocaleAudit] PASS stat/type/cooldown labels follow UI language"
-            : $"[UIItemTooltipLocaleAudit] FAIL health={health} mana={mana} hp={healthPercent} mp={manaPercent} type={type} cooldown={cooldown} english={english}");
+        GD.Print(health && mana && healthPercent && manaPercent && type && gemTypes && training && cooldown && english
+            ? "[UIItemTooltipLocaleAudit] PASS stat/type/training/gem/cooldown labels follow UI language"
+            : $"[UIItemTooltipLocaleAudit] FAIL health={health} mana={mana} hp={healthPercent} mp={manaPercent} type={type} gem={gemTypes} training={training} cooldown={cooldown} english={english}");
+    }
+    private static bool AuditItemTooltipTrainingLocalization()
+    {
+        var weaponInfo = Globals.ItemInfoList?.Binding.FirstOrDefault(x => x?.ItemType == ItemType.Weapon);
+        var necklaceInfo = Globals.ItemInfoList?.Binding.FirstOrDefault(x => x?.ItemType == ItemType.Necklace);
+        if (weaponInfo == null || necklaceInfo == null
+            || Globals.WeaponExperienceList.Count <= 1 || Globals.AccessoryExperienceList.Count <= 1)
+            return false;
+
+        var weapon = new ClientUserItem(weaponInfo, 1) { Level = 1 };
+        var weaponText = new System.Text.StringBuilder();
+        GameScene.AppendTrainingInfo(weaponText, weapon, weaponInfo, true);
+        var weaponEnglish = new System.Text.StringBuilder();
+        GameScene.AppendTrainingInfo(weaponEnglish, weapon, weaponInfo, false);
+
+        var readyWeapon = new ClientUserItem(weaponInfo, 1)
+        {
+            Level = 1,
+            Flags = UserItemFlags.Refinable,
+        };
+        var readyWeaponText = new System.Text.StringBuilder();
+        GameScene.AppendTrainingInfo(readyWeaponText, readyWeapon, weaponInfo, true);
+        var readyWeaponEnglish = new System.Text.StringBuilder();
+        GameScene.AppendTrainingInfo(readyWeaponEnglish, readyWeapon, weaponInfo, false);
+
+        var necklace = new ClientUserItem(necklaceInfo, 1) { Level = 1 };
+        var necklaceText = new System.Text.StringBuilder();
+        GameScene.AppendTrainingInfo(necklaceText, necklace, necklaceInfo, true);
+        var necklaceEnglish = new System.Text.StringBuilder();
+        GameScene.AppendTrainingInfo(necklaceEnglish, necklace, necklaceInfo, false);
+        var readyNecklace = new ClientUserItem(necklaceInfo, 1)
+        {
+            Level = 1,
+            Flags = UserItemFlags.Refinable,
+        };
+        var readyNecklaceText = new System.Text.StringBuilder();
+        GameScene.AppendTrainingInfo(readyNecklaceText, readyNecklace, necklaceInfo, true);
+        var readyNecklaceEnglish = new System.Text.StringBuilder();
+        GameScene.AppendTrainingInfo(readyNecklaceEnglish, readyNecklace, necklaceInfo, false);
+
+        return weaponText.ToString().Contains("武器等级: 1")
+            && weaponText.ToString().Contains("武器修炼进度:")
+            && readyWeaponText.ToString().Contains("可精炼")
+            && necklaceText.ToString().Contains("项链等级: 1")
+            && necklaceText.ToString().Contains("项链修炼进度:")
+            && readyNecklaceText.ToString().Contains("项链等级: 1")
+            && readyNecklaceText.ToString().Contains("可精炼")
+            && weaponEnglish.ToString().Contains("Weapon Level: 1")
+            && weaponEnglish.ToString().Contains("Weapon Training Points:")
+            && readyWeaponEnglish.ToString().Contains("Ready for Refine")
+            && necklaceEnglish.ToString().Contains("Necklace Level: 1")
+            && necklaceEnglish.ToString().Contains("Necklace Training Points:")
+            && readyNecklaceEnglish.ToString().Contains("Necklace Level: 1")
+            && readyNecklaceEnglish.ToString().Contains("Ready for Refine");
     }
 
     private static void AuditItemTooltipPreview(TestWindow window)
@@ -553,19 +620,34 @@ public partial class UITestScene : Control
             return;
         }
 
-        string text = GameScene.BuildItemHoverCore(new ClientUserItem(info, 1));
-        bool localizedType = text.Contains("\n类型: 武器");
+        var weapon = new ClientUserItem(info, 1) { Level = 1 };
+        string text = GameScene.BuildItemHoverCore(weapon);
+        var training = new System.Text.StringBuilder();
+        GameScene.AppendTrainingInfo(training, weapon, info, true);
+        var readyWeapon = new ClientUserItem(info, 1)
+        {
+            Level = 1,
+            Flags = UserItemFlags.Refinable,
+        };
+        var ready = new System.Text.StringBuilder();
+        GameScene.AppendTrainingInfo(ready, readyWeapon, info, true);
+        string preview = text + training + ready + $"\n宝石类型: {GameScene.GemTypeName(0, true)}";
+        bool localized = preview.Contains("类型: 武器")
+            && preview.Contains("武器等级: 1")
+            && preview.Contains("武器修炼进度:")
+            && preview.Contains("可精炼")
+            && preview.Contains("宝石类型: 穿刺");
         window.AddControl(new DXLabel
         {
-            Text = text,
+            Text = preview,
             FontSize = 10,
             Location = new Vector2I(30, 80),
-            Size = new Vector2I(360, 160),
+            Size = new Vector2I(360, 180),
             TextColour = new Color(0.9f, 0.85f, 0.7f),
         });
-        GD.Print(localizedType
-            ? "[UIItemTooltipPreview] PASS real System.db Weapon"
-            : "[UIItemTooltipPreview] FAIL localized Weapon type");
+        GD.Print(localized
+            ? "[UIItemTooltipPreview] PASS training/refine/gem labels"
+            : "[UIItemTooltipPreview] FAIL training/refine/gem labels");
     }
 
     private static void AuditInventoryParity()

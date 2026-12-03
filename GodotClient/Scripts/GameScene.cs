@@ -6799,7 +6799,7 @@ public partial class GameScene : Control
                     sb.Text.Append($"纯度: {Math.Round(item.CurrentDurability / 1000M)}");
                     break;
                 case ItemType.SocketGem:
-                    sb.NewLine().Append($"宝石类型: {GemTypeName(item.Info.Shape)}");
+                    sb.NewLine().Append($"宝石类型: {GemTypeName(item.Info.Shape, Lang.Current is ChineseMessages)}");
                     sb.NewLine();
                     sb.BeginLine(HoverLineColour.Durability);
                     sb.Text.Append($"纯度: {GemPurityText(item)}");
@@ -6848,7 +6848,7 @@ public partial class GameScene : Control
         }
 
         // ---- 训练信息（武器/饰品等级）----
-        AppendTrainingInfo(sb.Text, item, displayInfo);
+        AppendTrainingInfo(sb.Text, item, displayInfo, Lang.Current is ChineseMessages);
 
         // ---- 需求 ----
         AppendRequirements(sb, item, displayInfo);
@@ -6928,15 +6928,31 @@ public partial class GameScene : Control
         return FinishHover(sb, applyColours);
     }
 
-    private static string GemTypeName(int shape) => shape switch
+    internal static string GemTypeName(int shape, bool useChinese)
     {
-        0 => "Piercing",
-        1 => "Weapon",
-        2 => "Armour",
-        3 => "Curse",
-        4 => "Reset",
-        _ => "Unknown",
-    };
+        if (useChinese)
+        {
+            return shape switch
+            {
+                0 => "穿刺",
+                1 => "武器",
+                2 => "防具",
+                3 => "诅咒",
+                4 => "重置",
+                _ => "未知",
+            };
+        }
+
+        return shape switch
+        {
+            0 => "Piercing",
+            1 => "Weapon",
+            2 => "Armour",
+            3 => "Curse",
+            4 => "Reset",
+            _ => "Unknown",
+        };
+    }
 
     private static string GemPurityText(ClientUserItem item)
     {
@@ -7093,27 +7109,34 @@ public partial class GameScene : Control
             sb.Append('\n').Append($"冷却: {FormatItemTooltipDuration(TimeSpan.FromMilliseconds(item.Info.Durability), Lang.Current is ChineseMessages)}");
     }
 
-    private void AppendTrainingInfo(System.Text.StringBuilder sb, ClientUserItem item, ItemInfo displayInfo)
+    internal static void AppendTrainingInfo(System.Text.StringBuilder sb, ClientUserItem item,
+        ItemInfo displayInfo, bool useChinese)
     {
+        string typeName = LocalizeItemTooltipType(displayInfo.ItemType, displayInfo.ItemType.ToString(), useChinese);
+        string levelLabel = useChinese ? $"{typeName}等级" : $"{displayInfo.ItemType} Level";
+        string trainingLabel = useChinese ? $"{typeName}修炼进度" : $"{displayInfo.ItemType} Training Points";
+        string readyLabel = useChinese ? "可精炼" : "Ready for Refine";
+        string maxLevel = useChinese ? "已满" : "Max";
+
         switch (displayInfo.ItemType)
         {
             case ItemType.Weapon:
                 if ((item.Flags & UserItemFlags.NonRefinable) == UserItemFlags.NonRefinable) return;
-                sb.Append('\n').Append($"{displayInfo.ItemType} Level: " + (item.Level < Globals.WeaponExperienceList.Count ? item.Level.ToString() : "Max"));
+                sb.Append('\n').Append($"{levelLabel}: " + (item.Level < Globals.WeaponExperienceList.Count ? item.Level.ToString() : maxLevel));
                 if (item.Level >= Globals.WeaponExperienceList.Count) return;
                 sb.Append('\n').Append((item.Flags & UserItemFlags.Refinable) == UserItemFlags.Refinable
-                    ? "Ready for Refine"
-                    : $"{displayInfo.ItemType} Training Points: {item.Experience / Globals.WeaponExperienceList[item.Level]:0.##%}");
+                    ? readyLabel
+                    : $"{trainingLabel}: {item.Experience / Globals.WeaponExperienceList[item.Level]:0.##%}");
                 break;
             case ItemType.Necklace:
             case ItemType.Bracelet:
             case ItemType.Ring:
                 if ((item.Flags & UserItemFlags.NonRefinable) == UserItemFlags.NonRefinable) return;
-                sb.Append('\n').Append($"{displayInfo.ItemType} Level: " + (item.Level < Globals.AccessoryExperienceList.Count ? item.Level.ToString() : "Max"));
+                sb.Append('\n').Append($"{levelLabel}: " + (item.Level < Globals.AccessoryExperienceList.Count ? item.Level.ToString() : maxLevel));
                 if (item.Level >= Globals.AccessoryExperienceList.Count) return;
                 sb.Append('\n').Append((item.Flags & UserItemFlags.Refinable) == UserItemFlags.Refinable
-                    ? "Ready for Refine"
-                    : $"{displayInfo.ItemType} Training Points: {item.Experience / Globals.AccessoryExperienceList[item.Level]:0.##%}");
+                    ? readyLabel
+                    : $"{trainingLabel}: {item.Experience / Globals.AccessoryExperienceList[item.Level]:0.##%}");
                 break;
         }
     }

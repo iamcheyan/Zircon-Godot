@@ -14,7 +14,7 @@
 
 | 用例 ID | 用例名称 | 参与方 | 状态 | 核心观测 | 证据 |
 |---|---|---|---|---|---|
-| `T-00-GATE` | 隔离与资源运行门 | 无 | `BLOCKED` | 09:21 JST 快照 load 10.86/9.50/8.82、CPU PSI some avg10 65.71%；09:26 JST 复查 load 9.48/9.24/8.92、CPU PSI 56.98%；09:35 JST 复查 load 9.75/9.12/9.04、CPU PSI 56.74%、available 内存 8.3 GiB；09:43 JST 复查 load 10.88/10.71/9.84、CPU PSI 50.53%、available 内存 8.7 GiB。UI 专项仍运行 2 个 Godot、ServerCore 和 :108/:109/:110 Xvfb，并占用 127.0.0.1:17000/13000；其 NPC 工作树仍有未提交文件。要求至少 10 分钟观测内无其它 QA Godot/ServerCore、CPU PSI <20%、load ≤4、available ≥4 GiB、专属测试端口空闲。当前不满足，因此没有复制/启动服务、核对进程数据库句柄、注册账号或登录。 | `run-log-2026-12-03.md`；四次快照摘要见日志 |
+| `T-00-GATE` | 隔离与资源运行门 | 无 | `BLOCKED` | 09:21 JST 快照 load 10.86/9.50/8.82、CPU PSI some avg10 65.71%；09:26 JST 复查 load 9.48/9.24/8.92、CPU PSI 56.98%；09:35 JST 复查 load 9.75/9.12/9.04、CPU PSI 56.74%、available 内存 8.3 GiB；09:43 JST 复查 load 10.88/10.71/9.84、CPU PSI 50.53%、available 内存 8.7 GiB；10:45 JST 复查 load 5.92/7.76/9.06、CPU PSI 37.70%、available 内存 8.3 GiB。UI 专项仍运行 Godot、ServerCore 和 :108/:109/:110 Xvfb，并占用 127.0.0.1:17000/13000；其 NPC 工作树仍有未提交文件。要求至少 10 分钟观测内无其它 QA Godot/ServerCore、CPU PSI <20%、load ≤4、available ≥4 GiB、专属测试端口空闲。当前不满足，因此没有复制/启动服务、核对进程数据库句柄、注册账号或登录。 | `run-log-2026-12-03.md`；五次快照摘要见日志 |
 
 M00 要求的四份 System.db SHA 对照、隔离 Server.ini/Users.db/日志目录、实际工作目录/数据库文件句柄/loopback 监听确认、PC EI 注册三职业普通账号、同图互见与移动同步均未执行。正式数据库与账号未被本目标访问或写入。
 

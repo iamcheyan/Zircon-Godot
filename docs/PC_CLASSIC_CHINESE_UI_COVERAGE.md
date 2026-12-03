@@ -114,7 +114,7 @@
 | 设置、帮助、退出/注销 | HUD Menu / cap12 / Alt+Q / Alt+X | F750 选项、帮助窗、F800/F950 两种确认 | 四个开关、两滑条、退出/返回/取消 | Config F750 七标签在 800×600 和 1024×768 均可读、无可辨 Hangul 或裁切；两态开关与滑条已实点。F800 问句及按钮均中文、无可辨 Hangul，NO 取消后仍留在游戏；1024×768 也完整显示同一问句与按钮，取消后客户端仍在游戏；800×600 问句下有窄纹理修补带。F950 YES/NO 路径已测，资源本身无 Hangul、按钮为英文 |
 | 技能书、技能栏、任务/追踪/奖励 | HUD cap2/cap8、B/Ctrl+E、任务入口、NPC 任务流 | 学派/空列表/有内容、追踪器、任务详情和奖励 | 页签、技能格、奖励选择、取消 | 800×600 实开 MagicDialog 与 QuestDialog 空状态，未见 Hangul；源码/帧审读确认 F410–465 无 Hangul，F421–431 只含 F2–F12 英文快捷键字样。隔离 loopback 用 `@level 50` 与 `@giveSkills TestHero` 填充技能，八个经典学派逐项切换，固定标题“魔法”、页码无 Hangul；Dark 学派第 2 页显示 2 行，上一页返回 6 行，未施放技能。F400/F700 背景的英文文字不作为韩文候选；QuestDialog 有内容/奖励分支仍待查 |
 | 行会、行会成员、公告、组队、LFG | HUD Ctrl+F / Ctrl+G、邀请包、行会/组队响应 | 无行会/成员、会长/普通成员、公告、邀请、滚动、权限 | 邀请/升职/踢出/转让/离开/公告/关闭 | F600 九个常态与八个 pressed 标签已覆盖并实屏验收；八个 hitbox 覆盖后均打开预期提示/确认/关闭，取消路径无数据提交。1024×768 截图中标题和八个标签仍完整可读、无 Hangul；滚动条压住“退出行会”按钮边缘但未遮字。F900 三标签为“邀请/移除/离开队伍”，禁用态移除保持变暗，邀请输入路径可达；动态成员行出现韩文名字，属于变量数据，不计固定标签 |
-| 通讯、好友、邮件、屏蔽 | 通讯入口、邮件事件、消息列表和详情 | 空/有邮件、在线/离线、写信/回复/附件/错误 | 标签页、发送/领取/删除/确认 | 旧截图覆盖邮件部分流程；本轮未复查所有状态 |
+| 通讯、好友、邮件、屏蔽 | 逗号打开 `CommunicationDialog`，点击页签切换 | 好友、收件箱、写邮件、屏蔽 | 标签页、发送/领取/删除/确认 | 1024×768 隔离服实测好友页及收件箱、写邮件、屏蔽三个页签，未见固定韩文。未提交写信或名单操作。有内容、附件和错误分支仍待核验。 |
 | NPC 对话、商店、修理、存储、任务、socket/精炼 | NPC 点击 → `NPCDialog` → 页面/服务面板 | 页面切换、物品列表、金额、确认/失败/取消 | 所有 NPC 文字选项、商品/修理/存取/插槽 | 既有 NPC live audit 遍历 230 NPC；本轮在隔离地图点击六面神石打开 NPCDialog，传送选项与“离开”为中文、无 Hangul，Escape 关闭且未选目的地。当前 loopback 地图的 goods/repair/storage/quest/socket/refine 入口和各子页未全部核实；修理历史 Hangul 帧在当前 legacy 代码中隐藏 |
 | 交易、摆摊/寄售、商城、市场历史 | 快捷键/物品格/功能入口 | 数量选择、价格、确认、成功/拒绝/空列表 | 买卖/赠送/下架/领取 | F1050 请求/接受路径已在隔离双客户端 loopback 打开；“确认交易”实屏无 Hangul，随后 Escape 关闭且未放入物品/金币或确认。物品/金币输入、拒绝/超时/失败态仍未遍历；商城/外部支付入口保持阻断 |
 | 地图、小地图、状态、buff、坐骑、伙伴 | HUD/keybind/服务器事件 | 地图尺寸、状态值、buff 空/满、骑乘状态/伙伴存储 | 切换、关闭、召出/收起、信息标签 | F850 六个常态与四个 pressed 标签覆盖后实屏无 Hangul；四个原 hitbox 均点到，loopback 返回三种 command-not-found、坐骑未变；1024×768 六个标签可读且无裁切，本次只开窗未点动作；其它窗口状态未验 |
@@ -203,6 +203,7 @@
 | `screenshots/pc-classic-chinese-ui/CONFIG-F750-after-overlay-1024x768.png` | 覆盖后、1024×768 legacy window | 七个 F750 中文标签无裁切、无可辨 Hangul；对话框和控件完整位于视口内 |
 | `screenshots/pc-classic-chinese-ui/MAGIC-dark-page2-800x600.png` | MagicDialog、Dark 学派第 2 页、800×600 | 隔离 `@level 50`/`@giveSkills` 数据下显示 2 行、页码 2；固定标题“魔法”，无可辨 Hangul，未施放技能 |
 | `screenshots/pc-classic-chinese-ui/TRADE-F1050-after-overlay-800x600.png` | 覆盖后、双客户端交易请求已接受、未确认交易 | F1050 “确认交易”中文可读，无可辨 Hangul；Escape 安全关闭 |
+| `screenshots/pc-classic-chinese-ui/COMMUNICATION-tabs-1024x768-crops.png` | 1024×768 实屏裁剪 | 收件箱、写邮件、屏蔽页签固定文字为中文。 |
 | `screenshots/pc-classic-chinese-ui/NPC-stone-dialog-800x600.png` | 隔离 loopback 可达 NPCDialog，关闭前、800×600 | 六面神石传送对话与“离开”中文，无可辨 Hangul；Escape 关闭，未选择传送目的地 |
 | `screenshots/pc-classic-chinese-ui/` | 其余覆盖后截图待补 | 只放每种页面/状态的代表截图；提交前检查不含账号、密码、日志或运行数据库 |
 

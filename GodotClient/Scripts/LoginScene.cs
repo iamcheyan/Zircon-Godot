@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using Library;
 using ZirconClient.Controls;
+using ZirconClient.Translations;
 using ZirconClient.Network;
 using S = Library.Network.ServerPackets;
 
@@ -1001,6 +1002,43 @@ public partial class LoginScene : Control
             // 必须画在输入框/按钮**之下**：子节点后加入者画在上面，而 F2 的右框线
             // (x=225) 落在账号输入框矩形 (128..227) 内部，压在上面会盖住输入文字。
             _loginDialogFrame.MoveChild(fieldStrip, 0);
+            if (!AutoLoginArgs.Handheld && Lang.Current is ChineseMessages)
+            {
+                // F2 contains both captions and borders. Keep the original border pixels
+                // and replace only the captions, leaving the LineEdits untouched.
+                fieldStrip.DrawImage = false;
+                var texture = MirSkin.GetTexture(LibraryFile.Interface1c, 2);
+                if (texture != null)
+                {
+                    foreach (int x in new[] { 27, 225 })
+                        fieldStrip.AddChild(new TextureRect
+                        {
+                            Texture = new AtlasTexture { Atlas = texture, Region = new Rect2(x, 0, 102, 20), FilterClip = true },
+                            Position = new Vector2(x, 0),
+                            MouseFilter = MouseFilterEnum.Ignore,
+                        });
+                }
+
+                AddFieldCaption("账号", 0, 25);
+                AddFieldCaption(Lang.LoginPasswordLabel6, 138, 72);
+
+                void AddFieldCaption(string text, int x, int width)
+                {
+                    fieldStrip.AddChild(new DXLabel
+                    {
+                        Text = text,
+                        AutoSize = false,
+                        FontSize = 11,
+                        Position = new Vector2(x, 0),
+                        Size = new Vector2(width, 20),
+                        Align = HorizontalAlignment.Center,
+                        VAlign = VerticalAlignment.Center,
+                        DrawOutline = true,
+                        TextColour = new Color(1f, .88f, .55f),
+                        MouseFilter = MouseFilterEnum.Ignore,
+                    });
+                }
+            }
         }
 
         GD.Print($"[LegacyLogin] EI 布局: email={_skinEmail?.Location}/{_skinEmail?.Size} vis={_skinEmail?.Visible} "

@@ -7570,7 +7570,7 @@ public partial class GameScene : Control
     private void AppendSetInfo(HoverBuilder sb, ClientUserItem item, SetInfo set)
     {
         sb.NewLine().Append(LocalizeTooltipStatus("Item Set:", Lang.Current is ChineseMessages));
-        sb.NewLine().Append($"    {set.SetName}");
+        sb.NewLine().Append($"    {set.Local()}");
         sb.NewLine().Append(LocalizeTooltipStatus("Parts:", Lang.Current is ChineseMessages));
 
         bool hasFullSet = true;
@@ -7595,7 +7595,7 @@ public partial class GameScene : Control
             if (!hasPart)
                 hasFullSet = false;
 
-            sb.NewLine().Append("    " + info.ItemName);
+            sb.NewLine().Append("    " + info.Local());
         }
 
         sb.NewLine().Append(LocalizeTooltipStatus("Set Bonus:", Lang.Current is ChineseMessages));

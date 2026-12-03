@@ -8029,6 +8029,23 @@
    "ja": "血の渇望"
   }
  },
+ "sets": {
+  "Ancient Kingdom": {
+   "zh": "古王国"
+  },
+  "Gale Set": {
+   "zh": "狂风"
+  },
+  "Life Stealing": {
+   "zh": "虹魔"
+  },
+  "Summoning": {
+   "zh": "记忆"
+  },
+  "Vigor": {
+   "zh": "魔血"
+  }
+ },
  "maps": {
   "Bichon Town": {
    "zh": "比奇县",

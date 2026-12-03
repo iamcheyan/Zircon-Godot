@@ -9,7 +9,7 @@ namespace ZirconClient.Scripts;
 
 /// <summary>
 /// 数据层本土化显示名映射表（方案 B：不动数据库，客户端查表显示）。
-/// 对齐原版架构建议：世界数据（物品/怪物/NPC/魔法/地图名）保持英文原名，
+/// 对齐原版架构建议：世界数据（物品/套装/怪物/NPC/魔法/地图名）保持英文原名，
 /// 翻译放客户端显示层，按当前语言查表替换，查不到回退英文。
 ///
 /// 数据源: GodotClient/translations/db_names.json（由翻译工具生成，可热更新）。
@@ -20,6 +20,7 @@ public static class LocalizedName
     private static Dictionary<string, Dictionary<string, string>> _monsters;
     private static Dictionary<string, Dictionary<string, string>> _npcs;
     private static Dictionary<string, Dictionary<string, string>> _magics;
+    private static Dictionary<string, Dictionary<string, string>> _sets;
     private static Dictionary<string, Dictionary<string, string>> _maps;
     private static bool _loaded;
 
@@ -36,13 +37,14 @@ public static class LocalizedName
             _monsters = ParseSection(root, "monsters");
             _npcs = ParseSection(root, "npcs");
             _magics = ParseSection(root, "magics");
+            _sets = ParseSection(root, "sets");
             _maps = ParseSection(root, "maps");
-            GD.Print($"[Localize] 名称映射表已加载: 物品{_items.Count} 怪物{_monsters.Count} NPC{_npcs.Count} 魔法{_magics.Count} 地图{_maps.Count}");
+            GD.Print($"[Localize] 名称映射表已加载: 物品{_items.Count} 套装{_sets.Count} 怪物{_monsters.Count} NPC{_npcs.Count} 魔法{_magics.Count} 地图{_maps.Count}");
         }
         catch (System.Exception ex)
         {
             GD.PrintErr($"[Localize] 名称映射表加载失败: {ex.Message}");
-            _items = _monsters = _npcs = _magics = _maps = new Dictionary<string, Dictionary<string, string>>();
+            _items = _sets = _monsters = _npcs = _magics = _maps = new Dictionary<string, Dictionary<string, string>>();
         }
     }
 
@@ -96,6 +98,7 @@ public static class LocalizedName
     public static string Local(this NPCInfo info) { EnsureLoaded(); return Lookup(_npcs, info?.NPCName, info?.NPCName); }
     public static string Local(this MagicInfo info) { EnsureLoaded(); return Lookup(_magics, info?.Name, info?.Name); }
     public static string Local(this MapInfo info) { EnsureLoaded(); return Lookup(_maps, info?.Description, info?.Description); }
+    public static string Local(this SetInfo info) { EnsureLoaded(); return Lookup(_sets, info?.SetName, info?.SetName); }
 
     /// <summary>职业中文名（Warrior=战士 等）。</summary>
     public static string Local(this MirClass cls) =>

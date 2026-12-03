@@ -199,6 +199,7 @@ public partial class UITestScene : Control
         if (_uiAudit) AuditInventorySaleMode();
         if (_uiAudit) AuditItemTooltipStatLocalization();
         if (_uiAudit) AuditItemTooltipStatusLocalization();
+        if (_uiAudit) AuditItemTooltipDataTextLocalization();
         if (_uiAudit) AuditItemTooltipPreview(win);
         if (_uiAudit) AuditInventoryParity();
         if (_uiAudit) AuditEquipmentParity();
@@ -739,6 +740,82 @@ public partial class UITestScene : Control
             ? "[UIItemTooltipStatusAudit] PASS dynamic status labels follow UI language"
             : $"[UIItemTooltipStatusAudit] FAIL chinese={chinese} english={english} fragments={fragments} revival={revival} gender={gender} requirement={requirement} purity={gemPurity}");
     }
+    private static void AuditItemTooltipDataTextLocalization()
+    {
+        var itemInfos = Globals.ItemInfoList?.Binding;
+        if (itemInfos == null)
+        {
+            GD.Print("[UIItemTooltipDataTextAudit] BLOCKED no ItemInfoList");
+            return;
+        }
+
+        var expectedSetNames = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["Ancient Kingdom"] = "古王国",
+            ["Gale Set"] = "狂风",
+            ["Life Stealing"] = "虹魔",
+            ["Summoning"] = "记忆",
+            ["Vigor"] = "魔血",
+        };
+        var sets = new Dictionary<string, SetInfo>(StringComparer.Ordinal);
+        var descriptionValues = new HashSet<string>(StringComparer.Ordinal);
+        foreach (ItemInfo info in itemInfos)
+        {
+            if (info == null) continue;
+            if (!string.IsNullOrWhiteSpace(info.Description)) descriptionValues.Add(info.Description);
+            if (info.Set != null && !string.IsNullOrWhiteSpace(info.Set.SetName))
+                sets[info.Set.SetName] = info.Set;
+        }
+
+        bool useChinese = Lang.Current is ChineseMessages;
+        bool setNames = sets.Count == expectedSetNames.Count;
+        bool englishFallback = true;
+        int partCount = 0;
+        var missingParts = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (KeyValuePair<string, string> pair in expectedSetNames)
+        {
+            if (!sets.TryGetValue(pair.Key, out SetInfo set))
+            {
+                setNames = false;
+                continue;
+            }
+
+            string setName = set.Local();
+            if (setName != (useChinese ? pair.Value : pair.Key)) setNames = false;
+            foreach (ItemInfo part in set.Items ?? Enumerable.Empty<ItemInfo>())
+            {
+                partCount++;
+                string partName = part.Local();
+                if (useChinese)
+                {
+                    if (ContainsAsciiLetters(part.ItemName) && partName == part.ItemName)
+                        missingParts.Add(part.ItemName);
+                }
+                else if (partName != part.ItemName)
+                {
+                    englishFallback = false;
+                }
+            }
+        }
+
+        var expectedDescriptions = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "使用后立即复活",
+            "特修全身装备",
+            "特修全部佩戴饰品",
+            "特修头盔、护甲与鞋子",
+        };
+        bool descriptionsMatch = descriptionValues.SetEquals(expectedDescriptions);
+        bool pass = setNames && partCount > 0 && missingParts.Count == 0 && englishFallback && descriptionsMatch;
+        string language = useChinese ? "CHINESE" : "ENGLISH";
+        GD.Print(pass
+            ? $"[UIItemTooltipDataTextAudit] PASS lang={language} sets={sets.Count} parts={partCount} descriptions={descriptionValues.Count}"
+            : $"[UIItemTooltipDataTextAudit] FAIL lang={language} sets={sets.Count}/{expectedSetNames.Count} names={setNames} parts={partCount} missingParts={string.Join(",", missingParts)} english={englishFallback} descriptions={descriptionsMatch} descCount={descriptionValues.Count}");
+
+        static bool ContainsAsciiLetters(string value)
+            => !string.IsNullOrEmpty(value) && value.Any(character =>
+                (character >= 'A' && character <= 'Z') || (character >= 'a' && character <= 'z'));
+    }
     private static bool AuditItemTooltipTrainingLocalization()
     {
         var weaponInfo = Globals.ItemInfoList?.Binding.FirstOrDefault(x => x?.ItemType == ItemType.Weapon);
@@ -799,25 +876,36 @@ public partial class UITestScene : Control
         var itemInfos = Globals.ItemInfoList?.Binding;
         var weaponInfo = itemInfos?.FirstOrDefault(x => x?.ItemType == ItemType.Weapon && x.Stats.Values.Count > 0);
         var setItemInfo = itemInfos?.FirstOrDefault(x => x?.Set?.SetStats != null && x.Set.SetStats.Count > 0);
-        if (weaponInfo == null || setItemInfo?.Set == null)
+        var descriptionInfo = itemInfos?.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x?.Description));
+        if (weaponInfo == null || setItemInfo?.Set == null || descriptionInfo == null)
         {
-            GD.Print("[UIItemTooltipStatPreview] BLOCKED missing weapon or set stats");
+            GD.Print("[UIItemTooltipDataTextPreview] BLOCKED missing weapon, set or description data");
             return;
         }
 
+        bool useChinese = Lang.Current is ChineseMessages;
         window.Position = new Vector2I(10, 10);
+        string setName = setItemInfo.Set.Local();
+        var partNames = (setItemInfo.Set.Items ?? Enumerable.Empty<ItemInfo>())
+            .Take(2)
+            .Select(info => info.Local())
+            .ToList();
+        string description = descriptionInfo.Description;
+
         string weaponRow = null;
+        string weaponOriginal = null;
         foreach (KeyValuePair<Stat, int> pair in weaponInfo.Stats.Values)
         {
-            string original = weaponInfo.Stats.GetDisplay(pair.Key);
-            if (original == null) continue;
-            weaponRow = GameScene.LocalizeItemTooltipStat(pair.Key, original, true, weaponInfo.Stats);
-            if (weaponRow != null) break;
+            weaponOriginal = weaponInfo.Stats.GetDisplay(pair.Key);
+            if (weaponOriginal == null) continue;
+            weaponRow = GameScene.LocalizeItemTooltipStat(pair.Key, weaponOriginal, useChinese, weaponInfo.Stats);
+            break;
         }
 
         var gemStats = new Stats();
         gemStats[Stat.FireAttack] = 3;
-        string gemRow = GameScene.LocalizeItemTooltipStat(Stat.FireAttack, gemStats.GetDisplay(Stat.FireAttack), true, gemStats);
+        string gemOriginal = gemStats.GetDisplay(Stat.FireAttack);
+        string gemRow = GameScene.LocalizeItemTooltipStat(Stat.FireAttack, gemOriginal, useChinese, gemStats);
 
         var setStats = new Stats();
         foreach (SetInfoStat stat in setItemInfo.Set.SetStats)
@@ -827,36 +915,43 @@ public partial class UITestScene : Control
         {
             string original = setStats.GetDisplay(pair.Key);
             if (original == null) continue;
-            setRows.Add(GameScene.LocalizeItemTooltipStat(pair.Key, original, true, setStats));
+            setRows.Add(GameScene.LocalizeItemTooltipStat(pair.Key, original, useChinese, setStats));
             if (setRows.Count == 3) break;
         }
 
+        string setLabel = GameScene.LocalizeTooltipStatus("Item Set:", useChinese);
+        string partsLabel = GameScene.LocalizeTooltipStatus("Parts:", useChinese);
+        string setBonusLabel = GameScene.LocalizeTooltipStatus("Set Bonus:", useChinese);
+        string descriptionLabel = useChinese ? "说明:" : "Description:";
+        string equipmentLabel = useChinese ? "装备属性:" : "Equipment Stats:";
+        string gemLabel = useChinese ? "宝石属性:" : "Gem Stats:";
         var previewLines = new List<string>
         {
-            "装备属性:",
-            weaponRow,
-            "宝石属性:",
-            gemRow,
-            GameScene.LocalizeTooltipStatus("Set Bonus:", true),
+            $"{setLabel} {setName}",
+            partsLabel,
         };
+        previewLines.AddRange(partNames.Select(name => "    " + name));
+        previewLines.Add($"{descriptionLabel} {description}");
+        previewLines.Add(equipmentLabel);
+        previewLines.Add(weaponRow);
+        previewLines.Add(gemLabel);
+        previewLines.Add(gemRow);
+        previewLines.Add(setBonusLabel);
         previewLines.AddRange(setRows);
         string preview = string.Join("\n", previewLines);
-        bool localized = weaponRow != null && weaponRow.StartsWith("物理攻击:", StringComparison.Ordinal)
-            && gemRow == "元素攻击: 火焰 +3"
-            && setRows.Any(row => row.StartsWith("攻击速度:", StringComparison.Ordinal))
-            && setRows.Any(row => row.StartsWith("元素攻击:", StringComparison.Ordinal))
-            && setRows.Any(row => row.StartsWith("暴击率:", StringComparison.Ordinal));
+        bool visible = !string.IsNullOrWhiteSpace(setName) && partNames.Count > 0
+            && !string.IsNullOrWhiteSpace(description) && weaponRow != null && gemRow != null && setRows.Count > 0;
         window.AddControl(new DXLabel
         {
             Text = preview,
-            FontSize = 10,
+            FontSize = 9,
             Location = new Vector2I(30, 80),
             Size = new Vector2I(360, 210),
             TextColour = new Color(0.9f, 0.85f, 0.7f),
         });
-        GD.Print(localized
-            ? "[UIItemTooltipStatPreview] PASS equipment, gem stat and set rows"
-            : "[UIItemTooltipStatPreview] FAIL equipment, gem stat and set rows");
+        GD.Print(visible
+            ? $"[UIItemTooltipDataTextPreview] PASS lang={(useChinese ? "CHINESE" : "ENGLISH")} set={setName} parts={partNames.Count} setRows={setRows.Count}"
+            : "[UIItemTooltipDataTextPreview] FAIL missing preview text");
     }
 
     private static void AuditInventoryParity()

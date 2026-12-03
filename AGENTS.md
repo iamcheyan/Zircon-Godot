@@ -216,7 +216,7 @@ godot-mono --path /home/tetsuya/development/Zircon/GodotClient -- --server 127.0
     ```
   - 症状：服务端库比客户端库「旧」时，`@move` 到客户端没有的地图会让**客户端停在
     旧图但坐标已被改写**（玩家与服务端失联）；服务端库缺少客户端的地图时，那些
-    地图无法进入。诊断与修复记录见 `docs/CLIENT_GAMEPLAY_TEST_2026-10-04.md` 第四节。
+    地图无法进入。诊断与修复记录见 [docs/CLIENT_GAMEPLAY_TEST_2026-10-04.md](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/CLIENT_GAMEPLAY_TEST_2026-10-04.md) 第四节。
 - **goal 体系**：omp goal 跑在 tmux（一 goal 一会话）；goal_watchdog.sh GOALS 数组注册（id|jsonl|tmux会话|workdir|label）；终态自动回收记 ~/.omp/logs/goal-completed.log
 
 ---
@@ -318,3 +318,12 @@ When modifying a documented subsystem:
 3. Update only affected documentation; do not regenerate every document.
 
 Never automatically rewrite the entire documentation set after every feature change.
+
+## 测试报告归档
+
+人工测试、自动化测试和派给其他执行者的任务，都使用 [MIR2EI 测试档案](https://github.com/iamcheyan/mir2ei-test-reports) 作为交付入口。派单时必须附上该仓库的[归档规则](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/AGENTS.md)。
+
+- 开测前按项目和模块写计划，说明环境、前置条件、操作步骤、预期结果和取证方式。计划放在报告仓库的 `plans/<项目>/<模块>.md`。
+- 每完成一个可独立验收的部分，就提交并推送报告和已审核的截图。报告按 `reports/<项目>/<模块>/<日期>-<轮次>/README.md` 归档，截图放在该轮的 `screenshots/`，注明对应的用例和客户端视角。
+- 报告记录测试时间、客户端和服务端的源码提交、预期与实际结果。失败、阻塞和复测也要留档。复测另开一轮，链接原报告。每次推送后回传报告链接和提交号。
+- 公开前检查报告、截图画面和元数据。凭据、私人聊天、原始日志、数据库和内部连接信息留在本地。源码仓库保留运行资源、测试代码、工具和所需数据。

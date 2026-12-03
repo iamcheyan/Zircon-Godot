@@ -120,7 +120,7 @@
 | ↳ NPC 修理面板截图 | 铁汉 → 修理武器 | 800×600 | [实屏证据](../screenshots/pc-classic-chinese-ui/NPC-repair-panel-800x600.png) |
 | ↳ 仓库窗截图 | 赵老头 → 查看物品 | 800×600 | [实屏证据](../screenshots/pc-classic-chinese-ui/STORAGE-F1001-800x600.png) |
 | ↳ 任务 NPC 截图 | 智善 | 800×600 | [实屏证据](../screenshots/pc-classic-chinese-ui/NPC-quest-empty-zhishan-800x600.png) |
-| 交易、摆摊/寄售、商城、市场历史 | 快捷键/物品格/功能入口 | 数量选择、价格、确认、成功/拒绝/空列表 | 买卖/赠送/下架/领取 | F1050 请求/接受路径已在隔离双客户端 loopback 打开；“确认交易”实屏无 Hangul，随后 Escape 关闭且未放入物品/金币或确认。物品/金币输入、拒绝/超时/失败态仍未遍历；商城/外部支付入口保持阻断 |
+| 交易、摆摊/寄售、商城、市场历史 | 快捷键/物品格/功能入口 | 数量选择、价格、确认、成功/拒绝/空列表 | 买卖/赠送/下架/领取 | F1050 双客户端 loopback 请求/接受已实开；交易双方标签“用户/角色名/确认交易”为中文。点击 TestHero 金币 0 打开 `ItemAmountDialog`：“选择数量/确定”，输入为空、无 Hangul；Escape 取消后两侧金币仍为 0、物品栏为空，随后 Escape 关闭交易窗，未放入物品、输入金额或确认交易（`TRADE-gold-amount-empty-800x600.png`）。拒绝/超时/失败态、物品输入仍未验；商城/外部支付入口保持阻断 |
 | 地图、小地图、状态、buff、坐骑、伙伴 | HUD/keybind/服务器事件 | 地图尺寸、状态值、buff 空/满、骑乘状态/伙伴存储 | 切换、关闭、召出/收起、信息标签 | F850 六个常态与四个 pressed 标签覆盖后实屏无 Hangul；四个原 hitbox 均点到，loopback 返回三种 command-not-found、坐骑未变；1024×768 六个标签可读且无裁切，本次只开窗未点动作；其它窗口状态未验 |
 | 大地图与小地图 | `Tab` 开关大地图，返回 HUD；`V` 经典显隐；经典小地图右上尺寸按钮 | 沙漠土城地图与坐标、128×128 与 256×256 surface | 回到中心、关闭地图、尺寸切换 | 800×600 实测开关大地图，“回到中心”可读，地图名是动态数据，大小地图均无固定韩文。经典小地图是程序绘制的表面加 1px 灰边框，无烘焙文字：128 态贴右上 (672,0)、边框列 x=671/799、底边 y=127（`MINIMAP-128-800x600.png`）；`V` 连续按键实测可见/隐藏/可见。右上尺寸按钮点击后客户端日志为 `toggle size=(256, 256) loc=(544, 0) area=(0, 0), (256, 256) panel=(256, 256)`，实屏表面扩到 256×256 且仍贴右边缘（`MINIMAP-256-800x600.png`），无文字/Hangul。此前 256 态不可达的原因是 `LayoutChanged → LayoutHud → ApplyLegacyEiLayout` 把尺寸强制复位为 128，已改为保留当前尺寸并用真实宽度定位。键位方面 `T` 在经典模式仍被 `TradeRequest` 绑定提前消费、`B` 本轮未走到 `MapBigWindow` 分支，两者未再改语义 |
 | ↳ 大地图截图 | `Tab` | 800×600 | 回到中心 | [实屏证据](../screenshots/pc-classic-chinese-ui/MAP-bigmap-800x600.png) |
@@ -225,6 +225,7 @@
 | `screenshots/pc-classic-chinese-ui/NPC-quest-empty-zhishan-800x600.png` | 智善任务页、800×600 | 当日无任务，仅“结束”；无可辨 Hangul |
 | `screenshots/pc-classic-chinese-ui/CREATE-name-exists-800x600.png` | 建角页、`AlreadyExists` 错误、800×600 | “此角色名已经存在。”与职业说明；无 Hangul |
 | `screenshots/pc-classic-chinese-ui/NPC-goods-list-800x600.png` | 铁汉 → 购买武器、F1000 商品面板、800×600 | 木剑/匕首/青铜剑/乌木剑/短剑与价格均为中文；无 Hangul，未下单 |
+| `screenshots/pc-classic-chinese-ui/TRADE-gold-amount-empty-800x600.png` | 双客户端 F1050、金币数量输入空态、800×600 | “选择数量/确定”中文，输入为空；取消后金币仍为 0、未交易 |
 | `screenshots/pc-classic-chinese-ui/` | 其余覆盖后截图待补 | 只放每种页面/状态的代表截图；提交前检查不含账号、密码、日志或运行数据库 |
 
 ## 阻塞与后续

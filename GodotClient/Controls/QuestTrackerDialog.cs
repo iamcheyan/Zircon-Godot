@@ -4,6 +4,7 @@ using Godot;
 using Library;
 using Library.SystemModels;
 using ZirconClient.Scripts;
+using ZirconClient.Translations;
 
 namespace ZirconClient.Controls;
 
@@ -108,17 +109,11 @@ public partial class QuestTrackerDialog : DXWindow
         {
             var quest = userQuest.Quest;
             if (quest == null) continue;
-
-            var label = new DXLabel
-            {
-                Text = quest.QuestName,
-                DrawOutline = true,
-                OutlineColour = Colors.Black,
-                IsControl = false,
-                Location = new Vector2I(15, Lines.Count * 15),
-            };
-            TextPanel.AddControl(label);
-            Lines.Add(label);
+            bool chinese = Lang.Current is ChineseMessages;
+            int iconBaseY = Lines.Count * 15;
+            string title = quest.Local();
+            if (userQuest.IsComplete) title += chinese ? "（已完成）" : " (Complete)";
+            AddTextLines(title, 15, 10);
 
             var icon = new DXAnimatedControl
             {
@@ -128,46 +123,27 @@ public partial class QuestTrackerDialog : DXWindow
                 AnimationDelay = System.TimeSpan.FromSeconds(1),
                 Animated = true,
                 Loop = true,
-                Location = new Vector2I(0, Lines.Count * 15 - 15),
+                Location = new Vector2I(0, iconBaseY),
                 IsControl = false,
             };
-            icon.SetMeta("base_y", Lines.Count * 15 - 15);
+            icon.SetMeta("base_y", iconBaseY);
             TextPanel.AddControl(icon);
             _icons.Add(icon);
 
             if (userQuest.IsComplete)
             {
-                label.Text += " (Complete)";
-                var finish = new DXLabel
-                {
-                    Text = $"Goto {quest.FinishNPC?.Local()} in {quest.FinishNPC?.RegionName}",
-                    TextColour = Colors.White,
-                    DrawOutline = true,
-                    OutlineColour = Colors.Black,
-                    IsControl = false,
-                    Location = new Vector2I(25, Lines.Count * 15),
-                };
-                TextPanel.AddControl(finish);
-                Lines.Add(finish);
+                string finish = chinese
+                    ? $"前往{quest.FinishNPC?.Local()}：{quest.FinishNPC?.LocalRegionName()}"
+                    : $"Goto {quest.FinishNPC?.Local()} in {quest.FinishNPC?.RegionName}";
+                AddTextLines(finish, 25, 10);
             }
             else
             {
-                foreach (var task in quest.Tasks)
+                foreach (var task in quest.Tasks ?? System.Linq.Enumerable.Empty<QuestTask>())
                 {
                     var userTask = userQuest.Tasks.FirstOrDefault(x => x.Task == task);
                     if (userTask != null && userTask.Completed) continue;
-
-                    var taskLabel = new DXLabel
-                    {
-                        Text = GameScene.Game?.GetTaskText(task, userQuest) ?? string.Empty,
-                        TextColour = Colors.White,
-                        DrawOutline = true,
-                        OutlineColour = Colors.Black,
-                        IsControl = false,
-                        Location = new Vector2I(25, Lines.Count * 15),
-                    };
-                    TextPanel.AddControl(taskLabel);
-                    Lines.Add(taskLabel);
+                    AddTextLines(GameScene.Game?.GetTaskText(task, userQuest) ?? string.Empty, 25, 10);
                 }
             }
         }
@@ -175,6 +151,35 @@ public partial class QuestTrackerDialog : DXWindow
         Visible = Lines.Count > 0;
         ScrollBar.Value = 0;
         UpdateScrollBar();
+    }
+
+    /// <summary>自检用：追踪器当前文本行，避免通过控件树顺序推断显示内容。</summary>
+    internal IReadOnlyList<string> TextLinesForTest => Lines.Select(line => line.Text).ToList();
+
+    private void AddTextLines(string text, int x, int fontSize)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return;
+        int width = System.Math.Max(1, (int)TextPanel.Size.X - x - 2);
+        float scale = TextPanel.GetGlobalTransformWithCanvas().X.Length();
+        if (scale < 0.01f) scale = 1f;
+        string wrapped = QuestTextLayout.Wrap(text, fontSize, width * scale);
+        foreach (string lineText in wrapped.Split('\n'))
+        {
+            var label = new DXLabel
+            {
+                Text = lineText,
+                FontSize = fontSize,
+                TextColour = Colors.White,
+                DrawOutline = true,
+                OutlineColour = Colors.Black,
+                IsControl = false,
+                Location = new Vector2I(x, Lines.Count * 15),
+                Size = new Vector2I(width, 15),
+                AutoSize = false,
+            };
+            TextPanel.AddControl(label);
+            Lines.Add(label);
+        }
     }
 
     private void UpdateScrollBar()

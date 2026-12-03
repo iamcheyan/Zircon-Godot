@@ -227,6 +227,7 @@ public partial class QuestDialog : DXWindow
         }
         _legacyAcceptButton.Visible = true;
         _legacyPageButton.Visible = true;
+        LegacyQuestTabOverlay.AddTo(this);
         UpdateClientAreaForLegacySkin();
     }
 
@@ -272,7 +273,7 @@ public partial class QuestDialog : DXWindow
         QuestInfo quest = _selectedQuest?.Quest ?? _selectedAvailable;
         string text = quest == null
             ? string.Empty
-            : GameScene.Game?.GetQuestText(quest, _selectedQuest, true) ?? quest.AcceptText ?? string.Empty;
+            : GameScene.Game?.GetQuestText(quest, _selectedQuest, true) ?? LocalizedName.LocalQuestText(quest.AcceptText ?? string.Empty);
 
         _legacyDetailOffset = Math.Clamp(_legacyDetailOffset, 0, 3);
         var lines = text.Replace("\r", string.Empty).Split('\n');
@@ -294,7 +295,7 @@ public partial class QuestDialog : DXWindow
             };
             _detailPanel.AddControl(_legacyDetailText);
         }
-        _legacyDetailText.Text = shown;
+        _legacyDetailText.Text = QuestTextLayout.Wrap(_legacyDetailText, shown);
         _legacyDetailText.Visible = true;
     }
 
@@ -512,7 +513,7 @@ public partial class QuestDialog : DXWindow
                 availableY += 22;
                 foreach (var quest in group)
                 {
-                    var questTitle = AddLine(string.Format(Lang.QuestAcceptLabel, quest.QuestType, quest.QuestName), 12, new Color(1f, 0.85f, 0.3f), 18, availableY);
+                    var questTitle = AddLine(string.Format(Lang.QuestAcceptLabel, quest.QuestType.Local(), quest.Local()), 12, new Color(1f, 0.85f, 0.3f), 18, availableY);
                     questTitle.MouseFilter = Control.MouseFilterEnum.Stop;
                     questTitle.GuiInput += e =>
                     {
@@ -525,7 +526,7 @@ public partial class QuestDialog : DXWindow
                     availableY += 22;
                     if (!string.IsNullOrWhiteSpace(quest.AcceptText))
                     {
-                        AddLine(quest.AcceptText, 10, Colors.White, 28, availableY);
+                        AddLine(GameScene.Game?.GetQuestText(quest, null) ?? LocalizedName.LocalQuestText(quest.AcceptText ?? string.Empty), 10, Colors.White, 28, availableY);
                         availableY += 18;
                     }
                     foreach (var task in quest.Tasks ?? Enumerable.Empty<QuestTask>())
@@ -550,8 +551,9 @@ public partial class QuestDialog : DXWindow
                 foreach (var info in _available)
                 {
                     var quest = info;
-                    var line = AddLine(string.Format(Lang.QuestAcceptLabel, quest.QuestType, quest.QuestName),
-                        12, LegacyListRowNormal, lx, ly + LegacyListRowPitch * row);
+                    var line = AddLine(quest.Local(), 9, LegacyListRowNormal, lx, ly + LegacyListRowPitch * row);
+                    line.Size = new Vector2I(200, 20);
+                    line.AutoSize = false;
                     line.MouseFilter = Control.MouseFilterEnum.Stop;
                     line.GuiInput += e =>
                     {
@@ -571,10 +573,11 @@ public partial class QuestDialog : DXWindow
                     var quest = userQuest;
                     bool complete = quest.IsComplete;
                     bool selected = ReferenceEquals(quest, _selectedQuest);
-                    var line = AddLine($"[{quest.Quest.QuestType}] {quest.Quest.QuestName}"
-                        + (complete ? Lang.QuestUi156Label : Lang.QuestUi157Label),
-                        12, selected ? LegacyListRowSelected : LegacyListRowNormal,
+                    var line = AddLine(quest.Quest.Local(), 9,
+                        selected ? LegacyListRowSelected : LegacyListRowNormal,
                         lx, ly + LegacyListRowPitch * row);
+                    line.Size = new Vector2I(200, 20);
+                    line.AutoSize = false;
                     line.MouseFilter = Control.MouseFilterEnum.Stop;
                     int questIndex = quest.Quest.Index;
                     line.GuiInput += e =>
@@ -623,7 +626,7 @@ public partial class QuestDialog : DXWindow
             y += 22;
             foreach (var userQuest in group)
             {
-                var questTitle = AddLine($"[{userQuest.Quest.QuestType}] {userQuest.Quest.QuestName}" + (userQuest.IsComplete ? Lang.QuestUi156Label : Lang.QuestUi157Label), 12, new Color(1f, 0.85f, 0.3f), 18, y);
+                var questTitle = AddLine($"[{userQuest.Quest.QuestType.Local()}] {userQuest.Quest.Local()}" + (userQuest.IsComplete ? Lang.QuestUi156Label : Lang.QuestUi157Label), 12, new Color(1f, 0.85f, 0.3f), 18, y);
                 questTitle.MouseFilter = Control.MouseFilterEnum.Stop;
                 int questIndex = userQuest.Quest.Index;
                 bool complete = userQuest.IsComplete;
@@ -734,12 +737,12 @@ public partial class QuestDialog : DXWindow
             return;
         }
 
-        AddDetailText(quest.QuestName, 10, 38, 12, new Color(1f, .85f, .3f));
+        AddDetailText(quest.Local(), 10, 38, 12, new Color(1f, .85f, .3f));
         AddDetailText(Lang.QuestQuestLabel5, 10, 64, 10, new Color(1f, .85f, .3f));
-        string description = GameScene.Game?.GetQuestText(quest, _selectedQuest, true) ?? quest.AcceptText ?? string.Empty;
+        string description = GameScene.Game?.GetQuestText(quest, _selectedQuest, true) ?? LocalizedName.LocalQuestText(quest.AcceptText ?? string.Empty);
         AddDetailText(description, 10, 84, 10, Colors.White, 285, 62);
         AddDetailText(Lang.QuestQuestLabel6, 10, 152, 10, new Color(1f, .85f, .3f));
-        AddDetailText(GameScene.Game?.GetTaskText(quest, _selectedQuest) ?? string.Join("\n", quest.Tasks?.Select(t => t?.Task.ToString()) ?? Enumerable.Empty<string>()), 10, 172, 10, Colors.White, 285, 48);
+        AddDetailText(GameScene.Game?.GetTaskText(quest, _selectedQuest) ?? string.Join("\n", quest.Tasks?.Select(t => t == null ? string.Empty : t.Task.Local()) ?? Enumerable.Empty<string>()), 10, 172, 10, Colors.White, 285, 48);
         AddDetailText(Lang.QuestTabRewardsLabel, 10, 230, 10, new Color(1f, .85f, .3f));
         var rewards = quest.Rewards?.Where(r => r?.Item != null && !r.Choice).Take(5).ToList() ?? new List<QuestReward>();
         if (rewards.Count == 0) AddDetailText(Lang.QuestNoneLabel, 10, 250, 9, Colors.Gray);
@@ -805,13 +808,13 @@ public partial class QuestDialog : DXWindow
     };
 
     private static string MapName(QuestInfo quest)
-        => quest?.StartNPC?.Region?.Map?.Description ?? Lang.QuestUnknownLabel;
+        => quest?.StartNPC?.Region?.Map?.LocalPlayerDescription() ?? Lang.QuestUnknownLabel;
 
     private void AddLocationLink(NPCInfo npc, int x, int y)
     {
         var label = new DXLabel
         {
-            Text = npc?.RegionName ?? Lang.QuestUnknownLabel2,
+            Text = npc?.LocalRegionName() ?? Lang.QuestUnknownLabel2,
             FontSize = 9,
             TextColour = new Color(.7f, .9f, 1f),
             DrawOutline = true,

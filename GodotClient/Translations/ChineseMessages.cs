@@ -1235,6 +1235,7 @@ namespace ZirconClient.Translations
         public override string QuestEndLabel { get; set; } = "结束：";
         public override string QuestNoneLabel { get; set; } = "无固定物品奖励";
         public override string QuestQuestLabel { get; set; } = "当前任务";
+        public override string QuestCompletedTabLabel { get; set; } = "已完成任务";
         public override string QuestQuestLabel10 { get; set; } = "确定要放弃这个任务吗？";
         public override string QuestQuestLabel2 { get; set; } = "可接任务";
         public override string QuestQuestLabel3 { get; set; } = "显示任务追踪";

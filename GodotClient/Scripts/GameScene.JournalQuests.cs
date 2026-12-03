@@ -22,12 +22,12 @@ public partial class GameScene
             string badge = quest.Completed ? "已完成" : ready ? "待交付" : "进行中";
             if (!quest.Completed && quest.Track) badge += " · 追踪中";
 
-            string detail = $"{info.QuestType} · {map?.Local() ?? Lang.QuestUnknownLabel}\n\n"
+            string detail = $"{info.QuestType.Local()} · {map?.LocalPlayerDescription() ?? Lang.QuestUnknownLabel}\n\n"
                 + GetQuestText(info, quest) + "\n\n" + GetTaskText(info, quest);
             if (ready && info.FinishNPC != null)
                 detail += $"\n\n请与 {info.FinishNPC.Local()} 对话交付任务。";
 
-            rows.Add(new JournalEntry(quest.Index.ToString(CultureInfo.InvariantCulture), info.QuestName, detail, badge));
+            rows.Add(new JournalEntry(quest.Index.ToString(CultureInfo.InvariantCulture), info.Local(), detail, badge));
         }
     }
 

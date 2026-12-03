@@ -9,10 +9,10 @@ namespace ZirconClient.Scripts;
 
 /// <summary>
 /// 数据层本土化显示名映射表（方案 B：不动数据库，客户端查表显示）。
-/// 对齐原版架构建议：世界数据（物品/套装/怪物/NPC/魔法/地图名）保持英文原名，
+/// 对齐原版架构建议：System.db 原文保持不变，名称与任务文本由客户端按当前语言映射。
 /// 翻译放客户端显示层，按当前语言查表替换，查不到回退英文。
 ///
-/// 数据源: GodotClient/translations/db_names.json（由翻译工具生成，可热更新）。
+/// 名称映射在 `db_names.json`，任务名和叙述映射在 `quest_texts.json`。
 /// </summary>
 public static class LocalizedName
 {
@@ -22,6 +22,9 @@ public static class LocalizedName
     private static Dictionary<string, Dictionary<string, string>> _magics;
     private static Dictionary<string, Dictionary<string, string>> _sets;
     private static Dictionary<string, Dictionary<string, string>> _maps;
+    private static Dictionary<string, string> _questNames;
+    private static Dictionary<string, string> _questTexts;
+    private static bool _questTextLoaded;
     private static bool _loaded;
 
     private static void EnsureLoaded()
@@ -47,6 +50,25 @@ public static class LocalizedName
             _items = _sets = _monsters = _npcs = _magics = _maps = new Dictionary<string, Dictionary<string, string>>();
         }
     }
+    private static void EnsureQuestTextLoaded()
+    {
+        if (_questTextLoaded) return;
+        _questTextLoaded = true;
+        try
+        {
+            using var doc = JsonDocument.Parse(FileAccess.GetFileAsString("res://translations/quest_texts.json"));
+            var root = doc.RootElement;
+            _questNames = ParseTextSection(root, "questNames");
+            _questTexts = ParseTextSection(root, "questTexts");
+            GD.Print($"[Localize] 任务文本映射表已加载: 任务名{_questNames.Count} 文本{_questTexts.Count}");
+        }
+        catch (System.Exception ex)
+        {
+            GD.PrintErr($"[Localize] 任务文本映射表加载失败: {ex.Message}");
+            _questNames = new Dictionary<string, string>();
+            _questTexts = new Dictionary<string, string>();
+        }
+    }
 
     private static Dictionary<string, Dictionary<string, string>> ParseSection(JsonElement root, string section)
     {
@@ -65,6 +87,14 @@ public static class LocalizedName
                 result[compact] = entry;
             }
         }
+        return result;
+    }
+    private static Dictionary<string, string> ParseTextSection(JsonElement root, string section)
+    {
+        var result = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
+        if (!root.TryGetProperty(section, out var values)) return result;
+        foreach (var prop in values.EnumerateObject())
+            result[prop.Name] = prop.Value.GetString() ?? string.Empty;
         return result;
     }
 
@@ -92,6 +122,14 @@ public static class LocalizedName
         }
         return fallback ?? name;
     }
+    private static string LookupQuestText(Dictionary<string, string> table, string source)
+    {
+        if (string.IsNullOrEmpty(source)) return source ?? string.Empty;
+        if (LangCode == "CN" && table != null && table.TryGetValue(source, out string translated)
+            && !string.IsNullOrWhiteSpace(translated))
+            return translated;
+        return source;
+    }
 
     public static string Local(this ItemInfo info) { EnsureLoaded(); return Lookup(_items, info?.ItemName, info?.ItemName); }
     public static string Local(this MonsterInfo info) { EnsureLoaded(); return Lookup(_monsters, info?.MonsterName, info?.MonsterName); }
@@ -99,6 +137,52 @@ public static class LocalizedName
     public static string Local(this MagicInfo info) { EnsureLoaded(); return Lookup(_magics, info?.Name, info?.Name); }
     public static string Local(this MapInfo info) { EnsureLoaded(); return Lookup(_maps, info?.Description, info?.Description); }
     public static string Local(this SetInfo info) { EnsureLoaded(); return Lookup(_sets, info?.SetName, info?.SetName); }
+    public static string Local(this QuestInfo info)
+    {
+        EnsureQuestTextLoaded();
+        return LookupQuestText(_questNames, info?.QuestName);
+    }
+
+    public static string LocalQuestText(string text)
+    {
+        EnsureQuestTextLoaded();
+        return LookupQuestText(_questTexts, text);
+    }
+
+    public static string LocalPlayerDescription(this MapInfo info)
+    {
+        EnsureLoaded();
+        return Lookup(_maps, info?.PlayerDescription, info?.PlayerDescription);
+    }
+
+    public static string LocalRegionName(this NPCInfo npc)
+    {
+        if (npc == null) return string.Empty;
+        string source = npc.RegionName ?? string.Empty;
+        if (LangCode != "CN") return source;
+        var region = npc.Region;
+        if (region?.Map == null) return LocalQuestText(source);
+        return $"{region.Map.Local()} ({region.Map.FileName}) - {LocalQuestText(region.Description ?? string.Empty)}";
+    }
+
+    public static string Local(this QuestType type) => LangCode != "CN" ? type.ToString() : type switch
+    {
+        QuestType.General => "普通",
+        QuestType.Daily => "每日",
+        QuestType.Weekly => "每周",
+        QuestType.Repeatable => "重复",
+        QuestType.Story => "主线",
+        QuestType.Account => "账号",
+        _ => type.ToString(),
+    };
+
+    public static string Local(this QuestTaskType type) => LangCode != "CN" ? type.ToString() : type switch
+    {
+        QuestTaskType.KillMonster => "击杀",
+        QuestTaskType.GainItem => "收集",
+        QuestTaskType.VisitRegion => "前往",
+        _ => type.ToString(),
+    };
 
     /// <summary>职业中文名（Warrior=战士 等）。</summary>
     public static string Local(this MirClass cls) =>

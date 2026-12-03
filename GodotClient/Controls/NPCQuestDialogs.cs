@@ -41,14 +41,15 @@ public sealed partial class NPCQuestListDialog : DXWindow
         close.Location = new Vector2I(7, 7);
         close.MouseClick += (s, e) => WindowManager.Close(this); AddControl(close);
         int panelWidth = Math.Max(210, (int)Size.X - 25);
-        _list = new DXControl { Location = new Vector2I(8, 37), Size = new Vector2I(panelWidth, 300), Clip = true }; AddControl(_list);
+        _list = new DXControl { Location = new Vector2I(8, 90), Size = new Vector2I(panelWidth, 240), Clip = true }; AddControl(_list);
         AddControl(new DXLabel { Text = Lang.QuestQuestLabel2, FontSize = 9, Size = new Vector2I(170, 18), Location = new Vector2I(15, 344), IsControl = false, Align = HorizontalAlignment.Center });
         AddControl(new DXLabel { Text = Lang.NPCQuestsCountLabel, FontSize = 9, Size = new Vector2I(50, 18), Location = new Vector2I(205, 344), IsControl = false, Align = HorizontalAlignment.Center });
-        _scroll = new DXVScrollBar { Location = new Vector2I(panelWidth - 20, 37), Size = new Vector2I(22, 300), VisibleSize = 300, Change = 22, HideWhenNoScroll = true };
+        _scroll = new DXVScrollBar { Location = new Vector2I(panelWidth - 20, 90), Size = new Vector2I(22, 240), VisibleSize = 240, Change = 22, HideWhenNoScroll = true };
         _scroll.UpButton.LibraryFile = LibraryFile.GameInter; _scroll.UpButton.Index = 723;
         _scroll.DownButton.LibraryFile = LibraryFile.GameInter; _scroll.DownButton.Index = 723;
         _scroll.PositionBar.LibraryFile = LibraryFile.None; _scroll.PositionBar.Index = -1;
         _scroll.ValueChanged += (s, e) => RefreshRows(); AddControl(_scroll);
+        LegacyQuestTabOverlay.AddTo(this);
     }
 
     public void OpenFor(NPCInfo npc)
@@ -66,7 +67,7 @@ public sealed partial class NPCQuestListDialog : DXWindow
             if (quest == null || userQuest == null || userQuest.Completed) continue;
             if (userQuest.IsComplete) complete.Add(quest); else current.Add(quest);
         }
-        static void SortQuests(List<QuestInfo> list) => list.Sort((a, b) => string.Compare(a?.QuestName, b?.QuestName, System.StringComparison.Ordinal));
+        static void SortQuests(List<QuestInfo> list) => list.Sort((a, b) => string.Compare(a?.Local(), b?.Local(), System.StringComparison.Ordinal));
         SortQuests(complete); SortQuests(available); SortQuests(current);
         _quests.AddRange(complete); _quests.AddRange(available); _quests.AddRange(current);
         _scroll.Value = 0;
@@ -81,15 +82,15 @@ public sealed partial class NPCQuestListDialog : DXWindow
         foreach (var row in _rows) { _list.RemoveControl(row); row.QueueFree(); }
         _rows.Clear();
         int first = (int)_scroll.Value / 22;
-        // 2026-10-04: 列表区高 300、行距 22 -> 可见 13 行；原先写死 7 行是按旧的
-        // 134 高列表算的，换成 F700 窗口后必须跟着改，否则下半部分永远空着。
+        // F700 的烘焙页签位于 y=73..85；列表从 y=90 开始，避免任务行压在页签上。
+        // 240 高、22 行距可见 10 行，剩余任务仍由滚动条访问。
         int visibleRows = Math.Max(1, (int)_list.Size.Y / 22);
         for (int i = first; i < _quests.Count && i < first + visibleRows; i++)
         {
             var quest = _quests[i];
             var row = new DXButton
             {
-                Text = quest?.QuestName ?? Lang.NPCQuestsQuestLabel3, FontSize = 9,
+                Text = quest?.Local() ?? Lang.NPCQuestsQuestLabel3, FontSize = 9,
                 TextColour = new Color(1f, .85f, .3f), LibraryFile = LibraryFile.Interface, Index = -1,
                 Location = new Vector2I(0, (i - first) * 22), Size = new Vector2I(Math.Max(190, (int)_list.Size.X - 25), 21),
             };
@@ -97,6 +98,7 @@ public sealed partial class NPCQuestListDialog : DXWindow
             _list.AddControl(row); _rows.Add(row);
         }
     }
+    internal IReadOnlyList<string> RowsForTest => _rows.Select(row => row.Text).ToList();
 }
 
 /// <summary>原版 Interface 212 任务详情：描述、目标、奖励和接受/完成按钮。</summary>
@@ -135,8 +137,8 @@ public sealed partial class NPCQuestDialog : DXWindow
         var close = new DXButton { LibraryFile = LibraryFile.GameInter, Index = 161, HoverIndex = 162, PressedIndex = 162 };
         close.Location = new Vector2I(7, 7);
         _name = new DXLabel { FontSize = 12, TextColour = new Color(1f, .85f, .3f), DrawOutline = true, Size = new Vector2I(334, 28), Location = new Vector2I(10, 40), IsControl = false }; AddControl(_name);
-        _description = new DXLabel { FontSize = 10, TextColour = Colors.White, Size = new Vector2I(313, 81), Location = new Vector2I(13, 86), IsControl = false }; AddControl(_description);
-        _tasks = new DXLabel { FontSize = 10, TextColour = Colors.White, Size = new Vector2I(334, 61), Location = new Vector2I(13, 185), IsControl = false }; AddControl(_tasks);
+        _description = new DXLabel { FontSize = 10, TextColour = Colors.White, Size = new Vector2I(245, 90), Location = new Vector2I(13, 90), AutoSize = false, IsControl = false }; AddControl(_description);
+        _tasks = new DXLabel { FontSize = 10, TextColour = Colors.White, Size = new Vector2I(245, 65), Location = new Vector2I(13, 185), AutoSize = false, IsControl = false }; AddControl(_tasks);
         AddControl(new DXLabel { Text = Lang.QuestTabRewardsLabel, FontSize = 10, DrawOutline = true, Location = new Vector2I(10, 270), IsControl = false });
         _rewardGrid = new DXItemGrid { GridSize = new Vector2I(5, 1), GridType = GridType.None, ItemGrid = _rewards, ReadOnly = true, Location = new Vector2I(12, 292) }; AddControl(_rewardGrid);
         AddControl(new DXLabel { Text = Lang.NPCQuestsRewardLabel, FontSize = 10, DrawOutline = true, Location = new Vector2I(215, 270), IsControl = false });
@@ -171,17 +173,18 @@ public sealed partial class NPCQuestDialog : DXWindow
             WindowManager.Close(this);
         };
         AddControl(_complete);
+        LegacyQuestTabOverlay.AddTo(this);
     }
 
     public void OpenFor(QuestInfo quest)
     {
         _quest = quest;
         if (quest == null) return;
-        _name.Text = quest.QuestName ?? Lang.QuestTabTasksLabel;
+        _name.Text = quest.Local() ?? Lang.QuestTabTasksLabel;
         var game = GameScene.Game;
         var userQuest = game?.GetUserQuest(quest.Index);
-        _description.Text = game?.GetQuestText(quest, userQuest) ?? quest.AcceptText ?? quest.ProgressText ?? quest.CompletedText ?? string.Empty;
-        _tasks.Text = game?.GetTaskText(quest, userQuest) ?? string.Empty;
+        _description.Text = QuestTextLayout.Wrap(_description, game?.GetQuestText(quest, userQuest) ?? LocalizedName.LocalQuestText(quest.AcceptText ?? quest.ProgressText ?? quest.CompletedText ?? string.Empty));
+        _tasks.Text = QuestTextLayout.Wrap(_tasks, game?.GetTaskText(quest, userQuest) ?? string.Empty);
         _selectedChoice = -1;
         _choiceRewards.Clear();
         for (int i = 0; i < _rewards.Length; i++) _rewards[i] = null;

@@ -1199,6 +1199,7 @@ public static class Lang
     public static string QuestEndLabel => Current.QuestEndLabel;
     public static string QuestNoneLabel => Current.QuestNoneLabel;
     public static string QuestQuestLabel => Current.QuestQuestLabel;
+    public static string QuestCompletedTabLabel => Current.QuestCompletedTabLabel;
     public static string QuestQuestLabel10 => Current.QuestQuestLabel10;
     public static string QuestQuestLabel2 => Current.QuestQuestLabel2;
     public static string QuestQuestLabel3 => Current.QuestQuestLabel3;

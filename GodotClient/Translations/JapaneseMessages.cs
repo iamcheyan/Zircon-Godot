@@ -1220,6 +1220,7 @@ namespace ZirconClient.Translations
         public override string QuestEndLabel { get; set; } = "終了：";
         public override string QuestNoneLabel { get; set; } = "固定アイテム報酬なし";
         public override string QuestQuestLabel { get; set; } = "現在のクエスト";
+        public override string QuestCompletedTabLabel { get; set; } = "完了したクエスト";
         public override string QuestQuestLabel10 { get; set; } = "このクエストを放棄してもよろしいですか？";
         public override string QuestQuestLabel2 { get; set; } = "受注可能なクエスト";
         public override string QuestQuestLabel3 { get; set; } = "クエストトラッカーを表示";

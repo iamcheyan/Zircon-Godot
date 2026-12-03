@@ -27,6 +27,7 @@ public partial class UITestScene : Control
     private bool _rankingAudit;
     private bool _monsterAudit;
     private bool _questAudit;
+    private bool _questTextAudit;
     private bool _chatAudit;
     private bool _characterAudit;
     private bool _storageAudit;
@@ -67,6 +68,7 @@ public partial class UITestScene : Control
         _rankingAudit = OS.GetCmdlineUserArgs().Contains("--ranking-audit");
         _monsterAudit = OS.GetCmdlineUserArgs().Contains("--monster-audit");
         _questAudit = OS.GetCmdlineUserArgs().Contains("--quest-audit");
+        _questTextAudit = OS.GetCmdlineUserArgs().Contains("--quest-text-audit");
         _chatAudit = OS.GetCmdlineUserArgs().Contains("--chat-audit");
         _characterAudit = OS.GetCmdlineUserArgs().Contains("--character-audit");
         _storageAudit = OS.GetCmdlineUserArgs().Contains("--storage-audit");
@@ -112,6 +114,13 @@ public partial class UITestScene : Control
         };
         AddChild(bg);
         Node uiParent = _uiLayer != null ? (Node)_uiLayer : this;
+        if (_questTextAudit)
+        {
+            if (_questAudit) AuditQuest();
+            AuditQuestTextLocalization(uiParent);
+            ScreenshotThenWait();
+            return;
+        }
 
         // HUD 专项回归：用真实 MainPanel 检查底图、文字/血条子控件和九个
         // 功能按钮是否仍处于同一逻辑坐标系，并用 Godot 输入事件验证命中。
@@ -1386,6 +1395,401 @@ public partial class UITestScene : Control
         GD.Print(valid ? $"[UIQuestAudit] PASS {details} operation=observer/index-guard reward=selected-guard"
             : $"[UIQuestAudit] FAIL {details} operation={operationGuards} reward={rewardGuard}");
         dialog.QueueFree();
+    }
+    private void AuditQuestTextLocalization(Node previewParent)
+    {
+        Lang.Reload();
+        bool chinese = Lang.Current is ChineseMessages;
+        bool english = Lang.Current is EnglishMessages;
+        if (!chinese && !english)
+        {
+            GD.Print("[UIQuestTextAudit] FAIL unsupported-language");
+            return;
+        }
+        if (!ZirconClient.Network.DatabaseLoader.Load())
+        {
+            GD.Print("[UIQuestTextAudit] FAIL database-load");
+            return;
+        }
+
+        var quests = (Globals.QuestInfoList?.Binding ?? Enumerable.Empty<QuestInfo>())
+            .Where(quest => quest != null)
+            .OrderBy(quest => quest.Index)
+            .ToList();
+        if (quests.Count == 0)
+        {
+            GD.Print("[UIQuestTextAudit] FAIL no-quest-data");
+            return;
+        }
+
+        int englishNames = 0, nameFailures = 0, typeFailures = 0;
+        int textRows = 0, englishTextRows = 0, translatedTextRows = 0, textFailures = 0;
+        int entityRows = 0, entityFailures = 0, locationRows = 0, locationFailures = 0;
+        int taskRows = 0, killTasks = 0, gainItemTasks = 0, visitRegionTasks = 0, taskFailures = 0;
+        int questOutputFailures = 0, trackerFailures = 0;
+        int globalTaskRows = 0, unassociatedTaskRows = 0;
+        bool orphanTaskValid = false;
+        int tabFailures = 0, listFailures = 0, questDialogFailures = 0;
+        var visibleTaskIndices = new HashSet<int>();
+        bool valid = true;
+
+        void CheckText(string source)
+        {
+            if (string.IsNullOrEmpty(source)) return;
+            textRows++;
+            string displayed = LocalizedName.LocalQuestText(source);
+            bool sourceHasEnglish = HasEnglishOutsidePlaceholders(source);
+            if (sourceHasEnglish)
+            {
+                englishTextRows++;
+                if (chinese)
+                {
+                    if (displayed == source || !HasChineseCharacters(displayed) || HasEnglishOutsidePlaceholders(displayed))
+                        textFailures++;
+                    else
+                        translatedTextRows++;
+                }
+            }
+            else if (chinese && HasEnglishOutsidePlaceholders(displayed))
+                textFailures++;
+            if (english && displayed != source) textFailures++;
+        }
+
+        void CheckEntity(string source, string displayed)
+        {
+            if (string.IsNullOrEmpty(source)) return;
+            entityRows++;
+            if (chinese)
+            {
+                if (HasAsciiLetters(displayed) || (HasAsciiLetters(source) && !HasChineseCharacters(displayed)))
+                    entityFailures++;
+            }
+            else if (displayed != source)
+                entityFailures++;
+        }
+
+        void CheckLocation(NPCInfo npc)
+        {
+            if (npc == null) return;
+            CheckEntity(npc.NPCName, npc.Local());
+            CheckText(npc.Region?.Description);
+            string source = npc.RegionName ?? string.Empty;
+            if (string.IsNullOrEmpty(source)) return;
+            locationRows++;
+            string displayed = npc.LocalRegionName();
+            if (chinese)
+            {
+                if (!HasChineseCharacters(displayed) || HasAsciiLetters(displayed)) locationFailures++;
+            }
+            else if (displayed != source)
+                locationFailures++;
+        }
+
+        var previousGame = GameScene.Game;
+        var game = new GameScene { StartInfo = new StartInformation { Name = "测试角色", Level = 255 } };
+        GameScene.Game = game;
+        try
+        {
+            foreach (var quest in quests)
+            {
+                string questName = quest.Local();
+                if (HasAsciiLetters(quest.QuestName)) englishNames++;
+                if (chinese)
+                {
+                    if (!HasChineseCharacters(questName) || HasAsciiLetters(questName)) nameFailures++;
+                }
+                else if (questName != quest.QuestName)
+                    nameFailures++;
+
+                string typeName = quest.QuestType.Local();
+                if (chinese)
+                {
+                    if (!HasChineseCharacters(typeName) || HasAsciiLetters(typeName)) typeFailures++;
+                }
+                else if (typeName != quest.QuestType.ToString())
+                    typeFailures++;
+
+                string title = string.Format(Lang.QuestAcceptLabel, typeName, questName);
+                if (chinese
+                    ? !HasChineseCharacters(title) || HasEnglishOutsidePlaceholders(title)
+                    : title != string.Format(Lang.QuestAcceptLabel, quest.QuestType.ToString(), quest.QuestName))
+                    nameFailures++;
+
+                CheckText(quest.AcceptText);
+                CheckText(quest.ProgressText);
+                CheckText(quest.CompletedText);
+                CheckText(quest.ArchiveText);
+                CheckLocation(quest.StartNPC);
+                CheckLocation(quest.FinishNPC);
+
+                var inProgress = CreateQuestState(quest, false);
+                var complete = CreateQuestState(quest, true);
+                var archived = CreateQuestState(quest, true, true);
+                if (game.GetQuestText(quest, null) != ExpectedQuestText(quest, quest.AcceptText, game.StartInfo.Name)
+                    || game.GetQuestText(quest, inProgress, true) != ExpectedQuestText(quest, quest.ProgressText, game.StartInfo.Name)
+                    || game.GetQuestText(quest, complete) != ExpectedQuestText(quest, quest.CompletedText, game.StartInfo.Name)
+                    || game.GetQuestText(quest, archived) != ExpectedQuestText(quest, quest.ArchiveText, game.StartInfo.Name))
+                    questOutputFailures++;
+
+                foreach (var task in quest.Tasks ?? Enumerable.Empty<QuestTask>())
+                {
+                    if (task == null) continue;
+                    taskRows++;
+                    visibleTaskIndices.Add(task.Index);
+                    switch (task.Task)
+                    {
+                        case QuestTaskType.KillMonster: killTasks++; break;
+                        case QuestTaskType.GainItem: gainItemTasks++; break;
+                        case QuestTaskType.VisitRegion: visitRegionTasks++; break;
+                    }
+
+                    CheckEntity(task.ItemParameter?.ItemName, task.ItemParameter?.Local());
+                    CheckText(task.MobDescription);
+                    CheckText(task.RegionParameter?.Description);
+                    CheckEntity(task.RegionParameter?.Map?.PlayerDescription,
+                        task.RegionParameter?.Map?.LocalPlayerDescription());
+                    foreach (var detail in task.MonsterDetails ?? Enumerable.Empty<QuestTaskMonsterDetails>())
+                    {
+                        CheckEntity(detail?.Monster?.MonsterName, detail?.Monster?.Local());
+                        CheckEntity(detail?.Map?.PlayerDescription, detail?.Map?.LocalPlayerDescription());
+                    }
+
+                    var taskProgress = CreateSingleTaskState(quest, task, 0);
+                    string progressText = game.GetTaskText(task, taskProgress);
+                    var taskComplete = CreateSingleTaskState(quest, task, task.Amount);
+                    string completeText = game.GetTaskText(task, taskComplete);
+                    if (chinese)
+                    {
+                        if (!HasChineseCharacters(progressText) || HasEnglishOutsidePlaceholders(progressText)
+                            || !completeText.Contains("已完成", StringComparison.Ordinal)
+                            || HasEnglishOutsidePlaceholders(completeText))
+                            taskFailures++;
+                    }
+                    else if (progressText != ExpectedOriginalQuestTaskText(task, taskProgress)
+                        || completeText != ExpectedOriginalQuestTaskText(task, taskComplete))
+                        taskFailures++;
+                }
+            }
+            var globalTasks = (Globals.QuestTaskList?.Binding ?? Enumerable.Empty<QuestTask>())
+                .Where(task => task != null).ToList();
+            globalTaskRows = globalTasks.Count;
+            var unassociatedTasks = globalTasks.Where(task => !visibleTaskIndices.Contains(task.Index)).ToList();
+            unassociatedTaskRows = unassociatedTasks.Count;
+            orphanTaskValid = globalTaskRows == 46 && unassociatedTasks.Count == 1
+                && unassociatedTasks[0].Index == 35
+                && unassociatedTasks[0].Quest == null
+                && unassociatedTasks[0].Amount == 0
+                && unassociatedTasks[0].ItemParameter == null
+                && unassociatedTasks[0].RegionParameter == null
+                && string.IsNullOrEmpty(unassociatedTasks[0].MobDescription)
+                && (unassociatedTasks[0].MonsterDetails?.Count ?? 0) == 0;
+
+
+            foreach (QuestType type in Enum.GetValues<QuestType>())
+            {
+                string displayed = type.Local();
+                if (chinese ? !HasChineseCharacters(displayed) || HasAsciiLetters(displayed) : displayed != type.ToString())
+                    typeFailures++;
+            }
+            foreach (QuestTaskType type in Enum.GetValues<QuestTaskType>())
+            {
+                string displayed = type.Local();
+                if (chinese ? !HasChineseCharacters(displayed) || HasAsciiLetters(displayed) : displayed != type.ToString())
+                    typeFailures++;
+            }
+
+            QuestInfo previewQuest = quests.FirstOrDefault(quest => quest.QuestName == "Crushing the Remains Pt. 2" && quest.Tasks?.Count > 0)
+                ?? quests.FirstOrDefault(quest => quest.Tasks?.Count > 0);
+            if (previewQuest == null)
+                trackerFailures++;
+            else
+            {
+                var sampleState = CreateQuestState(previewQuest, false);
+                var dialog = new NPCQuestDialog { Location = new Vector2I(390, 40) };
+                dialog.OpenFor(previewQuest);
+                if (HasLocalizedQuestTabs(dialog) != chinese) tabFailures++;
+
+                var questWindow = new QuestDialog { Location = new Vector2I(20, 40) };
+                questWindow.ApplyLegacyEiLayout();
+                questWindow.SetQuestsForTest(new[] { sampleState });
+                questWindow.SelectFirstQuestForTest();
+                var questRows = questWindow.LegacyListRowsForTest;
+                if (questRows.Count == 0
+                    || questRows[0].Text != (chinese ? previewQuest.Local() : previewQuest.QuestName))
+                    questDialogFailures++;
+                if (HasLocalizedQuestTabs(questWindow) != chinese) tabFailures++;
+
+                QuestInfo listQuest = quests.FirstOrDefault(quest => quest.StartNPC != null && game.CanAcceptQuest(quest));
+                if (listQuest == null)
+                    listFailures++;
+                else
+                {
+                    var listDialog = new NPCQuestListDialog();
+                    listDialog.OpenFor(listQuest.StartNPC);
+                    if (!listDialog.RowsForTest.Contains(listQuest.Local())) listFailures++;
+                    if (HasLocalizedQuestTabs(listDialog) != chinese) tabFailures++;
+                    listDialog.Free();
+                }
+
+                var tracker = new QuestTrackerDialog { Location = new Vector2I(520, 500), Opacity = 0.3f };
+                tracker.PopulateQuests(new[] { sampleState });
+                var trackerLines = tracker.TextLinesForTest;
+                var activeTask = previewQuest.Tasks.First();
+                string activeTaskText = chinese
+                    ? game.GetTaskText(activeTask, sampleState)
+                    : ExpectedOriginalQuestTaskText(activeTask, sampleState);
+                var expectedActiveLines = QuestTextLayout.Wrap(previewQuest.Local(), 10, 214).Split('\n')
+                    .Concat(QuestTextLayout.Wrap(activeTaskText, 10, 204).Split('\n'));
+                if (!trackerLines.SequenceEqual(expectedActiveLines)) trackerFailures++;
+
+                var completed = CreateQuestState(previewQuest, true);
+                var completedTracker = new QuestTrackerDialog();
+                completedTracker.PopulateQuests(new[] { completed });
+                var completedLines = completedTracker.TextLinesForTest;
+                string expectedCompletedTitle = chinese ? previewQuest.Local() + "（已完成）" : previewQuest.QuestName + " (Complete)";
+                string expectedFinish = chinese
+                    ? $"前往{previewQuest.FinishNPC?.Local()}：{previewQuest.FinishNPC?.LocalRegionName()}"
+                    : $"Goto {previewQuest.FinishNPC?.Local()} in {previewQuest.FinishNPC?.RegionName}";
+                var expectedCompletedLines = QuestTextLayout.Wrap(expectedCompletedTitle, 10, 214).Split('\n')
+                    .Concat(QuestTextLayout.Wrap(expectedFinish, 10, 204).Split('\n'));
+                if (!completedLines.SequenceEqual(expectedCompletedLines)) trackerFailures++;
+                completedTracker.Free();
+
+                GameScene.Game = null;
+                WindowManager.Open(questWindow, previewParent);
+                WindowManager.Open(dialog, previewParent);
+                WindowManager.Open(tracker, previewParent);
+            }
+        }
+        finally
+        {
+            GameScene.Game = previousGame;
+        }
+
+        valid = quests.Count == 38 && englishNames == 34 && taskRows == 45
+            && globalTaskRows == 46 && unassociatedTaskRows == 1 && orphanTaskValid
+            && (chinese ? translatedTextRows == englishTextRows : translatedTextRows == 0)
+            && killTasks > 0 && gainItemTasks > 0 && visitRegionTasks > 0
+            && nameFailures == 0 && typeFailures == 0 && textFailures == 0
+            && entityFailures == 0 && locationFailures == 0 && taskFailures == 0
+            && questOutputFailures == 0 && trackerFailures == 0 && tabFailures == 0
+            && listFailures == 0 && questDialogFailures == 0;
+        GD.Print(valid
+            ? $"[UIQuestTextAudit] PASS lang={(chinese ? "CHINESE" : "ENGLISH")} quests={quests.Count} englishNames={englishNames} textRows={textRows} englishTextRows={englishTextRows} mappedRows={translatedTextRows} tasks={taskRows} globalTasks={globalTaskRows} unattached={unassociatedTaskRows} kill={killTasks} gainItem={gainItemTasks} visitRegion={visitRegionTasks} locations={locationRows} entities={entityRows}"
+            : $"[UIQuestTextAudit] FAIL lang={(chinese ? "CHINESE" : "ENGLISH")} quests={quests.Count} englishNames={englishNames} textRows={textRows} englishTextRows={englishTextRows} mappedRows={translatedTextRows} tasks={taskRows} globalTasks={globalTaskRows} unattached={unassociatedTaskRows} kill={killTasks} gainItem={gainItemTasks} visitRegion={visitRegionTasks} locations={locationRows} entities={entityRows} errors=name:{nameFailures},type:{typeFailures},text:{textFailures},entity:{entityFailures},location:{locationFailures},task:{taskFailures},orphan:{orphanTaskValid},questOutput:{questOutputFailures},tracker:{trackerFailures},tabs:{tabFailures},list:{listFailures},questDialog:{questDialogFailures}");
+    }
+
+    private static bool HasAsciiLetters(string text)
+        => !string.IsNullOrEmpty(text) && text.Any(char.IsAsciiLetter);
+
+    private static bool HasChineseCharacters(string text)
+        => !string.IsNullOrEmpty(text) && text.Any(c => c >= '\u4e00' && c <= '\u9fff');
+
+    private static bool HasEnglishOutsidePlaceholders(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return false;
+        string display = text
+            .Replace("[PLAYERNAME]", string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("[STARTNAME]", string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("[FINISHNAME]", string.Empty, StringComparison.OrdinalIgnoreCase);
+        return HasAsciiLetters(display);
+    }
+
+    private static ClientUserQuest CreateQuestState(QuestInfo quest, bool complete, bool archived = false)
+    {
+        var tasks = (quest.Tasks ?? Enumerable.Empty<QuestTask>())
+            .Where(task => task != null)
+            .Select(task => new ClientUserQuestTask
+            {
+                Index = task.Index,
+                Task = task,
+                TaskIndex = task.Index,
+                Amount = complete ? task.Amount : 0,
+            }).ToList();
+        return new ClientUserQuest
+        {
+            Index = quest.Index,
+            Quest = quest,
+            QuestIndex = quest.Index,
+            Track = true,
+            Completed = archived,
+            Tasks = tasks,
+        };
+    }
+
+    private static ClientUserQuest CreateSingleTaskState(QuestInfo quest, QuestTask task, long amount)
+        => new()
+        {
+            Index = quest.Index,
+            Quest = quest,
+            QuestIndex = quest.Index,
+            Tasks = new List<ClientUserQuestTask>
+            {
+                new() { Index = task.Index, Task = task, TaskIndex = task.Index, Amount = amount },
+            },
+        };
+
+    private static string ExpectedQuestText(QuestInfo quest, string source, string playerName)
+        => LocalizedName.LocalQuestText(source ?? string.Empty)
+            .Replace("[PLAYERNAME]", playerName ?? string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("[STARTNAME]", quest.StartNPC?.Local() ?? string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("[FINISHNAME]", quest.FinishNPC?.Local() ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+
+    private static string ExpectedOriginalQuestTaskText(QuestTask task, ClientUserQuest userQuest)
+    {
+        if (task == null) return string.Empty;
+        var parts = new List<string>();
+        switch (task.Task)
+        {
+            case QuestTaskType.KillMonster:
+                parts.Add($"Kill {task.Amount}");
+                break;
+            case QuestTaskType.GainItem:
+                parts.Add($"Collect {task.Amount} {task.ItemParameter?.ItemName}");
+                break;
+            case QuestTaskType.VisitRegion:
+                parts.Add($"Goto {task.RegionParameter?.Description} in {task.RegionParameter?.Map?.PlayerDescription}");
+                break;
+        }
+        if (string.IsNullOrEmpty(task.MobDescription))
+        {
+            if (task.Task == QuestTaskType.GainItem && task.MonsterDetails?.Count > 0) parts.Add("from");
+            var monsters = new List<string>();
+            foreach (var detail in task.MonsterDetails ?? Enumerable.Empty<QuestTaskMonsterDetails>())
+            {
+                if (detail?.Monster == null) continue;
+                if (monsters.Count >= 3) { monsters.Add("..."); break; }
+                monsters.Add(detail.Monster.MonsterName +
+                    (detail.Map == null ? string.Empty : $" in {detail.Map.PlayerDescription}"));
+            }
+            if (monsters.Count > 0) parts.Add(string.Join(" or ", monsters));
+        }
+        else
+        {
+            if (task.Task == QuestTaskType.GainItem && task.MonsterDetails?.Count > 0) parts.Add("from");
+            parts.Add(task.MobDescription);
+        }
+        var userTask = userQuest?.Tasks?.FirstOrDefault(x => x?.Task == task || x?.TaskIndex == task.Index);
+        if (userQuest != null)
+            parts.Add(userTask?.Completed == true ? "(Completed)" :
+                task.Task == QuestTaskType.VisitRegion ? string.Empty : $"({userTask?.Amount ?? 0}/{task.Amount})");
+        return string.Join(" ", parts.Where(x => !string.IsNullOrWhiteSpace(x)));
+    }
+
+    private static IEnumerable<DXControl> DescendantControls(DXControl parent)
+    {
+        foreach (var child in parent.Controls)
+        {
+            yield return child;
+            foreach (var descendant in DescendantControls(child)) yield return descendant;
+        }
+    }
+
+    private static bool HasLocalizedQuestTabs(DXControl parent)
+    {
+        var labels = DescendantControls(parent).OfType<DXLabel>();
+        return labels.Any(label => label.Name == "LegacyQuestCurrentTabLabel" && label.Text == Lang.QuestQuestLabel)
+            && labels.Any(label => label.Name == "LegacyQuestCompletedTabLabel" && label.Text == Lang.QuestCompletedTabLabel);
     }
 
     private static void AuditChat()

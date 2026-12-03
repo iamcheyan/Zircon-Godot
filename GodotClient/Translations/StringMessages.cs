@@ -1221,6 +1221,7 @@ namespace ZirconClient.Translations
         public abstract string QuestEndLabel { get; set; }
         public abstract string QuestNoneLabel { get; set; }
         public abstract string QuestQuestLabel { get; set; }
+        public abstract string QuestCompletedTabLabel { get; set; }
         public abstract string QuestQuestLabel10 { get; set; }
         public abstract string QuestQuestLabel2 { get; set; }
         public abstract string QuestQuestLabel3 { get; set; }

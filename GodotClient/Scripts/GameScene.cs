@@ -249,6 +249,7 @@ public partial class GameScene : Control
             userQuest.Completed ? questInfo.ArchiveText :
             userQuest.IsComplete && !isLog ? questInfo.CompletedText : questInfo.ProgressText;
         text ??= string.Empty;
+        text = LocalizedName.LocalQuestText(text);
         text = text.Replace("[PLAYERNAME]", StartInfo?.Name ?? string.Empty, StringComparison.OrdinalIgnoreCase);
         text = text.Replace("[STARTNAME]", questInfo.StartNPC?.Local() ?? string.Empty, StringComparison.OrdinalIgnoreCase);
         text = text.Replace("[FINISHNAME]", questInfo.FinishNPC?.Local() ?? string.Empty, StringComparison.OrdinalIgnoreCase);
@@ -261,43 +262,69 @@ public partial class GameScene : Control
     public string GetTaskText(QuestTask task, ClientUserQuest userQuest)
     {
         if (task == null) return string.Empty;
+        bool chinese = Lang.Current is ChineseMessages;
         var parts = new List<string>();
         switch (task.Task)
         {
             case QuestTaskType.KillMonster:
-                parts.Add($"Kill {task.Amount}");
+                parts.Add(chinese ? $"击杀 {task.Amount} 个" : $"Kill {task.Amount}");
                 break;
             case QuestTaskType.GainItem:
-                parts.Add($"Collect {task.Amount} {task.ItemParameter?.ItemName}");
+            {
+                string itemName = task.ItemParameter?.Local() ?? string.Empty;
+                parts.Add(chinese ? $"收集 {task.Amount} 个 {itemName}" : $"Collect {task.Amount} {itemName}");
                 break;
+            }
             case QuestTaskType.VisitRegion:
-                parts.Add($"Goto {task.RegionParameter?.Description} in {task.RegionParameter?.Map?.PlayerDescription}");
+            {
+                string regionName = task.RegionParameter?.Description ?? string.Empty;
+                string mapName = task.RegionParameter?.Map?.PlayerDescription ?? string.Empty;
+                if (chinese)
+                {
+                    regionName = LocalizedName.LocalQuestText(regionName);
+                    mapName = task.RegionParameter?.Map?.LocalPlayerDescription() ?? string.Empty;
+                    parts.Add($"前往{regionName}（{mapName}）");
+                }
+                else
+                    parts.Add($"Goto {task.RegionParameter?.Description} in {task.RegionParameter?.Map?.PlayerDescription}");
                 break;
+            }
         }
 
         if (string.IsNullOrEmpty(task.MobDescription))
         {
-            if (task.Task == QuestTaskType.GainItem && task.MonsterDetails?.Count > 0) parts.Add("from");
+            if (task.Task == QuestTaskType.GainItem && task.MonsterDetails?.Count > 0)
+                parts.Add(chinese ? "来源" : "from");
             var monsters = new List<string>();
             foreach (var detail in task.MonsterDetails ?? Enumerable.Empty<QuestTaskMonsterDetails>())
             {
                 if (detail?.Monster == null) continue;
                 if (monsters.Count >= 3) { monsters.Add("..."); break; }
-                monsters.Add(detail.Monster.MonsterName +
-                    (detail.Map == null ? string.Empty : $" in {detail.Map.PlayerDescription}"));
+                string monsterName = detail.Monster.Local();
+                if (detail.Map != null)
+                {
+                    string detailMap = chinese ? detail.Map.LocalPlayerDescription() : detail.Map.PlayerDescription;
+                    monsterName += chinese ? $"（{detailMap}）" : $" in {detail.Map.PlayerDescription}";
+                }
+                monsters.Add(monsterName);
             }
-            if (monsters.Count > 0) parts.Add(string.Join(" or ", monsters));
+            if (monsters.Count > 0) parts.Add(string.Join(chinese ? "或" : " or ", monsters));
         }
         else
         {
-            if (task.Task == QuestTaskType.GainItem && task.MonsterDetails?.Count > 0) parts.Add("from");
-            parts.Add(task.MobDescription);
+            if (task.Task == QuestTaskType.GainItem && task.MonsterDetails?.Count > 0)
+                parts.Add(chinese ? "来源" : "from");
+            parts.Add(LocalizedName.LocalQuestText(task.MobDescription));
         }
 
         var userTask = userQuest?.Tasks?.FirstOrDefault(x => x?.Task == task || x?.TaskIndex == task.Index);
         if (userQuest != null)
-            parts.Add(userTask?.Completed == true ? "(Completed)" :
-                task.Task == QuestTaskType.VisitRegion ? string.Empty : $"({userTask?.Amount ?? 0}/{task.Amount})");
+        {
+            if (userTask?.Completed == true)
+                parts.Add(chinese ? "（已完成）" : "(Completed)");
+            else if (task.Task != QuestTaskType.VisitRegion)
+                parts.Add(chinese ? $"（{userTask?.Amount ?? 0}/{task.Amount}）" : $"({userTask?.Amount ?? 0}/{task.Amount})");
+        }
         return string.Join(" ", parts.Where(x => !string.IsNullOrWhiteSpace(x)));
     }
 

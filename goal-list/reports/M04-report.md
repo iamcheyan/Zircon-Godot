@@ -28,6 +28,10 @@ PC UI 工作树 clean 且同步（HEAD `771d3c55`），出售服和 Godot 客户
 
 公开报告：[M00 隔离构建 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/qa/zircon-m00-build-hx90-r01/reports/zircon/m00-environment/2026-12-03-hx90-build-r01/README.md)，归档分支 SHA `a2532483370c278a6f565e632bfb230548682711`。
 
+## 资源交接复核（23:11–23:14 JST）
+
+UI 专项运行记录显示其隔离服务与客户端在 23:11 短时活动；23:13–23:14 的直接复查时相应进程和监听已退出。没有收到可复用服务的运行权交接，也没有证据证明其临时 Users.db 为空白；未连接、读取或修改该库。23:14 UI 覆盖台账仍进行中，工作树有源码修改与新截图。没有启动第二服。运行资源阻塞复查已公开：[M00 handoff r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/qa/zircon-m00-build-hx90-r01/reports/zircon/m00-environment/2026-12-03-hx90-handoff-r02/README.md)，归档 SHA `e0d19db33fc21fd7207371fd92b1f73f7c4cee3d`。
+
 ## 用例结果
 
 | 用例 | 状态 | 结果 |

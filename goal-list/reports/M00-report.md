@@ -8,13 +8,13 @@
 
 ## 一、前置搭建记录
 
-未搭建游戏服务副本。23:04 JST PC UI 专项验收台账仍进行中，专项工作树有两个未提交源码文件；没有服务端或游戏客户端进程。M00 本轮只做隔离编译子步骤，未操作对方工作树、客户端、账号或服务。
+未搭建游戏服务副本。23:14 JST PC UI 专项验收台账仍进行中，工作树有两个未提交源码改动和一张未跟踪截图；其短时隔离服务和客户端已退出。当前无 ServerCore/Godot 游戏进程。M00 本轮只做隔离编译子步骤，未操作对方工作树、客户端、账号或服务。
 
 ## 二、用例执行明细
 
 | 用例 ID | 用例名称 | 参与方 | 状态 | 核心观测 | 证据 |
 |---|---|---|---|---|---|
-| `T-00-GATE` | 隔离与资源运行门 | 无 | `BLOCKED` | 23:04 JST：CPU PSI some avg10 0.09%、load 1.97/1.76/2.06、可用内存 43,890,536 KiB；即时数值达标但未连续观察十分钟。PC UI 工作区仍有两个源码修改，专项台账仍进行中。未启动游戏进程或监听。 | 本轮只读快照；详见运行日志 |
+| `T-00-GATE` | 隔离与资源运行门 | 无 | `BLOCKED` | 23:14 JST：CPU PSI some avg10 0.00%、load 2.22/3.14/2.64、可用内存 44,217,976 KiB；即时数值达标但未连续观察十分钟。PC UI 工作区仍有未提交文件，专项台账仍进行中。其短时服务/客户端已退出；未启动本轮游戏进程或监听。 | 本轮只读快照；详见运行日志 |
 | `T-01` | 系统库基线与隔离构建 | 无 | `BLOCKED` | 三份可读 System.db 副本哈希相同，历史 ServerCore 位置副本缺失；四路径基线无法完成。ServerCore 隔离构建 0 warnings/0 errors，GodotClient 隔离构建 6 warnings/0 errors；构建产物定向到临时目录，未启动游戏。构建子项通过不使整个 T-01 通过。 | 构建摘要；三源文件属性/哈希摘要 |
 
 hx90 当前只读核对：`mir2ei/Data/System.db`、`mir2ei/Database/System.db` 与仓库根 `System.db` 的 SHA-256 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`（各 3,404,603 bytes）；`Debug/ServerCore/Database/System.db` 缺失。历史报告中曾有四处一致的旧快照，不代表 hx90 当前状态。MirDB 运行时使用应用程序目录中的 `Database/System.db`/`Users.db`，所以缺失历史位置不是固定运行时路径；隔离副本可从已校验源生成，但四路径检查仍未通过。未复制或打开任何 System.db/Users.db。
@@ -25,7 +25,7 @@ hx90 当前只读核对：`mir2ei/Data/System.db`、`mir2ei/Database/System.db` 
 
 ## 四、已知口径 / 阻塞项 / 明确未测项
 
-- **BLOCKED**：PC UI 专项仍进行中；资源门仅有单点达标快照，连续十分钟尚未证明；测试账号受保护配置当前不可用；M00 四处基线有一处历史副本缺失。
+- **BLOCKED**：PC UI 专项仍进行中且工作树未 clean；其短时服务现已退出，未完成资源交接；资源门只有单点样本、未证明连续十分钟；测试账号受保护配置当前不可用；M00 四处基线有一处历史副本缺失。
 - **未做**：隔离服务启动、端口/cwd/实际数据库句柄核验、普通账号注册、三职业创建、三端同图互见与移动同步。两项独立目录构建已做。
 - 下游 M01–M16 因 M00 未通过，均不得开始实机写状态用例。
 
@@ -37,4 +37,4 @@ hx90 当前只读核对：`mir2ei/Data/System.db`、`mir2ei/Database/System.db` 
 
 ## 六、hx90 迁移预检
 
-`BLOCKED`。hx90 使用 .NET 10.0.403、Godot Mono 4.6.3。来源检查见第二节：三个静态 System.db 副本哈希相同，历史 `Debug/ServerCore/Database/System.db` 路径缺失；缺失不是 ServerCore 固定运行时路径，但 M00 四路径基线仍 incomplete。源码基线 `2a69faeb27129fc129a6c9724818c88db7227103` 的 ServerCore 与 GodotClient 已在独立临时输出目录构建成功（0 与 6 warnings，均 0 errors）。23:04 JST UI 专项仍进行中且工作树有 2 个未提交源码文件。无游戏服/客户端进程；CPU PSI avg10 0.09%、load 1.97/1.76/2.06、可用内存 43,890,536 KiB，仅单次采样。测试凭据不可用；尚未建库或注册。M04 计划与状态见 [M04 报告](M04-report.md)。
+`BLOCKED`。hx90 使用 .NET 10.0.403、Godot Mono 4.6.3。三个静态 System.db 副本哈希相同，历史 `Debug/ServerCore/Database/System.db` 路径缺失；缺失不是 ServerCore 固定运行时路径，但 M00 四路径基线仍 incomplete。源码基线 `2a69faeb27129fc129a6c9724818c88db7227103` 的 ServerCore 与 GodotClient 已在独立临时输出目录构建成功（0 与 6 warnings，均 0 errors）。23:14 JST UI 专项仍进行中，工作树两处源码修改加一张未跟踪截图；其短时服务与客户端已退出，未交接给本轮。资源仅一个样本（PSI avg10 0.00%、load 2.22/3.14/2.64、内存 44,217,976 KiB）。测试凭据不可用；尚未建库或注册。M04 计划与状态见 [M04 报告](M04-report.md)。

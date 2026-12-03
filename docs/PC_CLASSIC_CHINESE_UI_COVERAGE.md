@@ -225,6 +225,7 @@
 | `screenshots/pc-classic-chinese-ui/NPC-quest-empty-zhishan-800x600.png` | 智善任务页、800×600 | 当日无任务，仅“结束”；无可辨 Hangul |
 | `screenshots/pc-classic-chinese-ui/CREATE-name-exists-800x600.png` | 建角页、`AlreadyExists` 错误、800×600 | “此角色名已经存在。”与职业说明；无 Hangul |
 | `screenshots/pc-classic-chinese-ui/NPC-goods-list-800x600.png` | 铁汉 → 购买武器、F1000 商品面板、800×600 | 木剑/匕首/青铜剑/乌木剑/短剑与价格均为中文；无 Hangul，未下单 |
+| `screenshots/pc-classic-chinese-ui/NPC-audit-ahkang-goods-800x600.png` | NPC #13 啊康、NpcAudit BuySell 页、800×600 | 五种武器与价格中文；巡检只打开页面，未双击商品或购买；无 Hangul |
 | `screenshots/pc-classic-chinese-ui/TRADE-gold-amount-empty-800x600.png` | 双客户端 F1050、金币数量输入空态、800×600 | “选择数量/确定”中文，输入为空；取消后金币仍为 0、未交易 |
 | `screenshots/pc-classic-chinese-ui/` | 其余覆盖后截图待补 | 只放每种页面/状态的代表截图；提交前检查不含账号、密码、日志或运行数据库 |
 

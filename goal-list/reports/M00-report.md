@@ -14,7 +14,7 @@
 
 | 用例 ID | 用例名称 | 参与方 | 状态 | 核心观测 | 证据 |
 |---|---|---|---|---|---|
-| `T-00-GATE` | 隔离与资源运行门 | 无 | `BLOCKED` | 09:21 JST load 10.86/9.50/8.82、CPU PSI some avg10 65.71%；09:26 JST load 9.48/9.24/8.92、CPU PSI 56.98%；09:35 JST load 9.75/9.12/9.04、CPU PSI 56.74%；09:43 JST load 10.88/10.71/9.84、CPU PSI 50.53%；10:45 JST load 5.92/7.76/9.06、CPU PSI 37.70%；11:21 JST load 5.74/5.28/6.27、CPU PSI 29.84%；13:38 JST load 15.66/15.98/14.59、CPU PSI 69.69%；13:44 JST load 10.72/13.61/14.10、CPU PSI 53.27%；14:17 JST load 15.03/14.62/13.89、CPU PSI 69.32%、可用内存 7.6 GiB。UI 专项 ServerCore 仍监听 127.0.0.1:17000/13000，主机可见 2 个 Godot、5 个 Xvfb；NPC 工作树仍有未提交文件。要求连续 10 分钟无其他 QA Godot/ServerCore、CPU PSI <20%、load ≤4、available ≥4 GiB、测试端口空闲、UI 专项终态且工作树 clean。当前不满足，未启动本目标服务或登录账号。 | `run-log-2026-12-03.md`；最新快照详见 14:17 条目 |
+| `T-00-GATE` | 隔离与资源运行门 | 无 | `BLOCKED` | 最新快照 15:20 JST：load 17.33/12.57/11.52、CPU PSI some avg10 86.18%、可用内存 7.8 GiB；此前 09:21–14:17 的门快照见运行日志。UI 专项 ServerCore 仍监听 127.0.0.1:17000/13000，3 个 Godot 和 4 个 Xvfb 仍在；NPC/UI 工作树 HEAD `57148e40` clean，但其覆盖台账明确标为“进行中，未完成”。要求专项终态、无相关进程/端口，且资源至少连续 10 分钟满足 CPU PSI <20%、load ≤4、available ≥4 GiB。当前不满足，未启动本目标服务、客户端或账号操作。 | `run-log-2026-12-03.md`；15:20 快照与目标状态已记录 |
 
 已只读核对四份 System.db：`Debug/ServerCore/Database/System.db`、`mir2ei/Data/System.db`、`mir2ei/Database/System.db`、仓库根目录 `System.db` 的 SHA-256 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，文件大小均为 3,404,603 bytes。只读取哈希/文件属性，没有打开数据库、复制或写入。隔离 Server.ini/Users.db/日志目录、实际工作目录/数据库句柄/loopback 监听确认、PC EI 注册三职业普通账号、同图互见与移动同步仍未执行；正式数据库与账号未被本目标写入。
 

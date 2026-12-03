@@ -204,6 +204,7 @@
 | `screenshots/pc-classic-chinese-ui/MAGIC-dark-page2-800x600.png` | MagicDialog、Dark 学派第 2 页、800×600 | 隔离 `@level 50`/`@giveSkills` 数据下显示 2 行、页码 2；固定标题“魔法”，无可辨 Hangul，未施放技能 |
 | `screenshots/pc-classic-chinese-ui/TRADE-F1050-after-overlay-800x600.png` | 覆盖后、双客户端交易请求已接受、未确认交易 | F1050 “确认交易”中文可读，无可辨 Hangul；Escape 安全关闭 |
 | `screenshots/pc-classic-chinese-ui/COMMUNICATION-tabs-1024x768-crops.png` | 1024×768 实屏裁剪 | 收件箱、写邮件、屏蔽页签固定文字为中文。 |
+| `screenshots/pc-classic-chinese-ui/COMMUNICATION-tabs-800x600-crops.png` | 800×600 实屏裁剪 | 好友、收件箱、写邮件、屏蔽四页固定文字为简体中文。 |
 | `screenshots/pc-classic-chinese-ui/NPC-stone-dialog-800x600.png` | 隔离 loopback 可达 NPCDialog，关闭前、800×600 | 六面神石传送对话与“离开”中文，无可辨 Hangul；Escape 关闭，未选择传送目的地 |
 | `screenshots/pc-classic-chinese-ui/` | 其余覆盖后截图待补 | 只放每种页面/状态的代表截图；提交前检查不含账号、密码、日志或运行数据库 |
 

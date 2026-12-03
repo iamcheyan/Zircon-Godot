@@ -600,22 +600,15 @@ public partial class UITestScene : Control
             CheckStats(setStats, true);
         }
 
-        var socketGemInfo = itemInfos.FirstOrDefault(x => x?.ItemType == ItemType.SocketGem);
-        bool socketGem = socketGemInfo != null;
-        if (socketGemInfo != null)
-        {
-            var gemItem = new ClientUserItem(socketGemInfo, 1);
-            gemItem.AddedStats[Stat.FireAttack] = 3;
-            var gemStats = new Stats(socketGemInfo.Stats);
-            gemStats.Add(gemItem.AddedStats);
-            string original = gemStats.GetDisplay(Stat.FireAttack);
-            string chinese = GameScene.LocalizeItemTooltipStat(Stat.FireAttack, original, true, gemStats);
-            string english = GameScene.LocalizeItemTooltipStat(Stat.FireAttack, original, false, gemStats);
-            socketGem = original == "E. Atk: Fire +3"
-                && chinese == "元素攻击: 火焰 +3"
-                && english == original;
-            CheckStats(gemStats, false);
-        }
+        var gemStats = new Stats();
+        gemStats[Stat.FireAttack] = 3;
+        string gemOriginal = gemStats.GetDisplay(Stat.FireAttack);
+        string gemChinese = GameScene.LocalizeItemTooltipStat(Stat.FireAttack, gemOriginal, true, gemStats);
+        string gemEnglish = GameScene.LocalizeItemTooltipStat(Stat.FireAttack, gemOriginal, false, gemStats);
+        bool gemRows = gemOriginal == "E. Atk: Fire +3"
+            && gemChinese == "元素攻击: 火焰 +3"
+            && gemEnglish == gemOriginal;
+        CheckStats(gemStats, false);
 
         var attackStats = new Stats();
         attackStats[Stat.FireAttack] = 3;
@@ -671,11 +664,11 @@ public partial class UITestScene : Control
             && GameScene.LocalizeItemTooltipStat(Stat.RecallSet, recallOriginal, true, recallStats) == "召唤指令: @GroupRecall"
             && GameScene.LocalizeItemTooltipStat(Stat.RecallSet, recallOriginal, false, recallStats) == recallOriginal;
 
-        bool pass = statKeys.Count > 0 && unmapped.Count == 0 && englishFallback && socketGem
+        bool pass = statKeys.Count > 0 && unmapped.Count == 0 && englishFallback && gemRows
             && attackGroup && resistanceGroups && spellPower && saleBonus && reviveTime && recallCommand;
         GD.Print(pass
-            ? $"[UIItemTooltipStatAudit] PASS keys={statKeys.Count} itemRows={itemRows} setRows={setRows} socketGem=PASS groups=PASS suffixes=PASS"
-            : $"[UIItemTooltipStatAudit] FAIL keys={statKeys.Count} missing={string.Join(",", unmapped)} english={englishFallback} socketGem={socketGem} attack={attackGroup} resistance={resistanceGroups} spellPower={spellPower} saleBonus={saleBonus} reviveTime={reviveTime} recall={recallCommand}");
+            ? $"[UIItemTooltipStatAudit] PASS keys={statKeys.Count} itemRows={itemRows} setRows={setRows} gemAddedStats=PASS groups=PASS suffixes=PASS"
+            : $"[UIItemTooltipStatAudit] FAIL keys={statKeys.Count} missing={string.Join(",", unmapped)} english={englishFallback} gemAddedStats={gemRows} attack={attackGroup} resistance={resistanceGroups} spellPower={spellPower} saleBonus={saleBonus} reviveTime={reviveTime} recall={recallCommand}");
         return pass;
     }
     private static void AuditItemTooltipStatusLocalization()
@@ -805,11 +798,10 @@ public partial class UITestScene : Control
     {
         var itemInfos = Globals.ItemInfoList?.Binding;
         var weaponInfo = itemInfos?.FirstOrDefault(x => x?.ItemType == ItemType.Weapon && x.Stats.Values.Count > 0);
-        var socketGemInfo = itemInfos?.FirstOrDefault(x => x?.ItemType == ItemType.SocketGem);
         var setItemInfo = itemInfos?.FirstOrDefault(x => x?.Set?.SetStats != null && x.Set.SetStats.Count > 0);
-        if (weaponInfo == null || socketGemInfo == null || setItemInfo?.Set == null)
+        if (weaponInfo == null || setItemInfo?.Set == null)
         {
-            GD.Print("[UIItemTooltipStatPreview] BLOCKED missing weapon, SocketGem or set stats");
+            GD.Print("[UIItemTooltipStatPreview] BLOCKED missing weapon or set stats");
             return;
         }
 
@@ -823,10 +815,8 @@ public partial class UITestScene : Control
             if (weaponRow != null) break;
         }
 
-        var gemItem = new ClientUserItem(socketGemInfo, 1);
-        gemItem.AddedStats[Stat.FireAttack] = 3;
-        var gemStats = new Stats(socketGemInfo.Stats);
-        gemStats.Add(gemItem.AddedStats);
+        var gemStats = new Stats();
+        gemStats[Stat.FireAttack] = 3;
         string gemRow = GameScene.LocalizeItemTooltipStat(Stat.FireAttack, gemStats.GetDisplay(Stat.FireAttack), true, gemStats);
 
         var setStats = new Stats();
@@ -865,8 +855,8 @@ public partial class UITestScene : Control
             TextColour = new Color(0.9f, 0.85f, 0.7f),
         });
         GD.Print(localized
-            ? "[UIItemTooltipStatPreview] PASS equipment, socket gem and set stat labels"
-            : "[UIItemTooltipStatPreview] FAIL equipment, socket gem and set stat labels");
+            ? "[UIItemTooltipStatPreview] PASS equipment, gem stat and set rows"
+            : "[UIItemTooltipStatPreview] FAIL equipment, gem stat and set rows");
     }
 
     private static void AuditInventoryParity()

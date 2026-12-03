@@ -117,6 +117,7 @@
 | 行会、行会成员、公告、组队、LFG | HUD Ctrl+F / Ctrl+G、邀请包、行会/组队响应 | 无行会/成员、会长/普通成员、公告、邀请、滚动、权限 | 邀请/升职/踢出/转让/离开/公告/关闭 | F600 九个常态与八个 pressed 标签已覆盖并实屏验收；八个 hitbox 覆盖后均打开预期提示/确认/关闭，取消路径无数据提交。1024×768 截图中标题和八个标签仍完整可读、无 Hangul；滚动条压住“退出行会”按钮边缘但未遮字。F900 三标签为“邀请/移除/离开队伍”，禁用态移除保持变暗，邀请输入路径可达；动态成员行出现韩文名字，属于变量数据，不计固定标签 |
 | 通讯、好友、邮件、屏蔽 | 逗号打开 `CommunicationDialog`，点击页签切换 | 好友、收件箱、写邮件、屏蔽 | 标签页、发送/领取/删除/确认 | 1024×768 隔离服实测好友页及收件箱、写邮件、屏蔽三个页签，未见固定韩文；本轮 800×600 复核好友页（在线/全部好友、当前暂无好友、添加/删除好友）与收件箱空态（分类/标题/日期、领取全部/删除全部/新邮件），全部中文、无 Hangul（`COMM-mail-inbox-empty-800x600.png`）。未提交写信或名单操作。该临时库没有邮件，正文/附件与错误分支仍待核验。 |
 | NPC 对话、商店、修理、存储、任务、socket/精炼 | NPC 点击 → `NPCDialog` → 页面/服务面板 | 页面切换、物品列表、金额、确认/失败/取消 | 所有 NPC 文字选项、商品/修理/存取/插槽 | 本轮以隔离服主密码登录取得 TempAdmin（`[Account Logon] Admin: True`，仅内存标记），用 `@move` 逐个走到服务 NPC。六面神石入口/传送选项为中文；#62 啊宋“出售材料”页与 #214 医神“出售药品”页为中文，未选物品/出售；药房今日任务页显示“今天没事情可拜托你了”。#60 铁汉“修理武器”页实开 `NPCRepairPanel`：标题“修理物品”、“维修费用: 0”、背包/装备/仓库/行会仓库、特殊修理、使用行会资金、修理，均中文无 Hangul（`NPC-repair-panel-800x600.png`），未提交修理。#147 赵老头“查看物品”实开 F1001 仓库窗：标题“仓库”与页码，翻页/确认/关闭为图标，无 Hangul（`STORAGE-F1001-800x600.png`），未取放物品。#157 智善当日无任务，仅“结束”（`NPC-quest-empty-zhishan-800x600.png`）。该隔离库没有任何提供镶嵌/打孔/精炼或灵兽管理的服务页 NPC，socket/refine 与伙伴存储面板因此不可达，未计入已验。#60 铁汉“购买武器”第二次点击后实开 F1000 商品面板（木剑 50/匕首 100/青铜剑 500/乌木剑 1,000/短剑 1,000），标题与价格均中文，未下单；药房“购买药品”两次点击均停在原菜单，未进入商品页，原因未查明，仍记为未验。修理历史 Hangul 帧在 legacy 代码中隐藏 |
+| ↳ 普通玩家 NPC 出售实测 | `test@test.com`（服务端 `Account.Admin=False`）→ #60 铁汉 → 出售武器 | 短剑×1（Weapon，售价 543） | 右键选中后点击“出售” | 客户端提示“你出售1件商品获得543金币”；余额 100,000,000→100,000,543；原格售后无 tooltip。客户端收到服务端 `ItemsChanged`、`CurrencyChanged` 并播放 `GoldGained`；服务端日志记录 NPC=`铁汉`，未发现单独 NPCSell 文本行 |
 | ↳ NPC 修理面板截图 | 铁汉 → 修理武器 | 800×600 | [实屏证据](../screenshots/pc-classic-chinese-ui/NPC-repair-panel-800x600.png) |
 | ↳ 仓库窗截图 | 赵老头 → 查看物品 | 800×600 | [实屏证据](../screenshots/pc-classic-chinese-ui/STORAGE-F1001-800x600.png) |
 | ↳ 任务 NPC 截图 | 智善 | 800×600 | [实屏证据](../screenshots/pc-classic-chinese-ui/NPC-quest-empty-zhishan-800x600.png) |
@@ -230,6 +231,10 @@
 | `screenshots/pc-classic-chinese-ui/TRADE-gold-amount-empty-800x600.png` | 双客户端 F1050、金币数量输入空态、800×600 | “选择数量/确定”中文，输入为空；取消后金币仍为 0、未交易 |
 | `screenshots/pc-classic-chinese-ui/TRADE-request-rejectable-800x600.png` | TradePeer 收到 TestHero 交易请求、800×600 | “允许交易/拒绝交易”中文按钮；无 Hangul |
 | `screenshots/pc-classic-chinese-ui/TRADE-reject-closed-800x600.png` | 点击“拒绝交易”后、800×600 | 请求框关闭，没有交易窗或物品/金币交换 |
+| `screenshots/pc-classic-chinese-ui/NPC-sale-before-800x600.png` | 普通账号出售前、800×600 | 背包含短剑×1，GoldLabel 100,000,000 |
+| `screenshots/pc-classic-chinese-ui/NPC-sale-selected-800x600.png` | 普通账号短剑待售、800×600 | 短剑×1，出售小计 543，未提交 |
+| `screenshots/pc-classic-chinese-ui/NPC-sale-after-800x600.png` | 普通账号出售后、800×600 | “你出售1件商品获得543金币”；GoldLabel 100,000,543 |
+| `screenshots/pc-classic-chinese-ui/NPC-sale-empty-cell-800x600.png` | 出售后检查原物品格、800×600 | 原格无 tooltip，短剑已移除；服务器下发 ItemsChanged/CurrencyChanged |
 | `screenshots/pc-classic-chinese-ui/` | 其余覆盖后截图待补 | 只放每种页面/状态的代表截图；提交前检查不含账号、密码、日志或运行数据库 |
 
 ## 阻塞与后续

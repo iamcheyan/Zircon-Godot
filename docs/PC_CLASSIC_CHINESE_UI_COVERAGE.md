@@ -120,7 +120,7 @@
 | ↳ NPC 修理面板截图 | 铁汉 → 修理武器 | 800×600 | [实屏证据](../screenshots/pc-classic-chinese-ui/NPC-repair-panel-800x600.png) |
 | ↳ 仓库窗截图 | 赵老头 → 查看物品 | 800×600 | [实屏证据](../screenshots/pc-classic-chinese-ui/STORAGE-F1001-800x600.png) |
 | ↳ 任务 NPC 截图 | 智善 | 800×600 | [实屏证据](../screenshots/pc-classic-chinese-ui/NPC-quest-empty-zhishan-800x600.png) |
-| 交易、摆摊/寄售、商城、市场历史 | 快捷键/物品格/功能入口 | 数量选择、价格、确认、成功/拒绝/空列表 | 买卖/赠送/下架/领取 | F1050 双客户端 loopback 请求/接受已实开；交易双方标签“用户/角色名/确认交易”为中文。点击 TestHero 金币 0 打开 `ItemAmountDialog`：“选择数量/确定”，输入为空、无 Hangul；Escape 取消后两侧金币仍为 0、物品栏为空，随后 Escape 关闭交易窗，未放入物品、输入金额或确认交易（`TRADE-gold-amount-empty-800x600.png`）。拒绝/超时/失败态、物品输入仍未验；商城/外部支付入口保持阻断 |
+| 交易、摆摊/寄售、商城、市场历史 | 快捷键/物品格/功能入口 | 数量选择、价格、确认、成功/拒绝/空列表 | 买卖/赠送/下架/领取 | F1050 双客户端 loopback 请求/接受已实开；交易双方标签“用户/角色名/确认交易”为中文。点击 TestHero 金币 0 打开 `ItemAmountDialog`：“选择数量/确定”，输入为空、无 Hangul；Escape 取消后两侧金币仍为 0、物品栏为空（`TRADE-gold-amount-empty-800x600.png`）。另实点 TradePeer 的“拒绝交易”后请求框关闭，未进入交易窗、未交换物品/金币（`TRADE-request-rejectable-800x600.png`、`TRADE-reject-closed-800x600.png`）；测试后 TradePeer AllowTrade 恢复关闭。物品输入与请求超时仍未验；商城/外部支付入口保持阻断 |
 | 地图、小地图、状态、buff、坐骑、伙伴 | HUD/keybind/服务器事件 | 地图尺寸、状态值、buff 空/满、骑乘状态/伙伴存储 | 切换、关闭、召出/收起、信息标签 | F850 六个常态与四个 pressed 标签覆盖后实屏无 Hangul；四个原 hitbox 均点到，loopback 返回三种 command-not-found、坐骑未变；1024×768 六个标签可读且无裁切，本次只开窗未点动作；其它窗口状态未验 |
 | 大地图与小地图 | `Tab` 开关大地图，返回 HUD；`V` 经典显隐；经典小地图右上尺寸按钮 | 沙漠土城地图与坐标、128×128 与 256×256 surface | 回到中心、关闭地图、尺寸切换 | 800×600 实测开关大地图，“回到中心”可读，地图名是动态数据，大小地图均无固定韩文。经典小地图是程序绘制的表面加 1px 灰边框，无烘焙文字：128 态贴右上 (672,0)、边框列 x=671/799、底边 y=127（`MINIMAP-128-800x600.png`）；`V` 连续按键实测可见/隐藏/可见。右上尺寸按钮点击后客户端日志为 `toggle size=(256, 256) loc=(544, 0) area=(0, 0), (256, 256) panel=(256, 256)`，实屏表面扩到 256×256 且仍贴右边缘（`MINIMAP-256-800x600.png`），无文字/Hangul。此前 256 态不可达的原因是 `LayoutChanged → LayoutHud → ApplyLegacyEiLayout` 把尺寸强制复位为 128，已改为保留当前尺寸并用真实宽度定位。键位方面 `T` 在经典模式仍被 `TradeRequest` 绑定提前消费、`B` 本轮未走到 `MapBigWindow` 分支，两者未再改语义 |
 | ↳ 大地图截图 | `Tab` | 800×600 | 回到中心 | [实屏证据](../screenshots/pc-classic-chinese-ui/MAP-bigmap-800x600.png) |
@@ -228,6 +228,8 @@
 | `screenshots/pc-classic-chinese-ui/NPC-audit-ahkang-goods-800x600.png` | NPC #13 啊康、NpcAudit BuySell 页、800×600 | 五种武器与价格中文；巡检只打开页面，未双击商品或购买；无 Hangul |
 | `screenshots/pc-classic-chinese-ui/NPC-audit-ahkang-buy-sell-800x600.png` | NPC #13 啊康、`NpcAudit` 五页遍历中的 BuySell 页、800×600 | 商品名称与价格中文；未双击商品或购买；无 Hangul |
 | `screenshots/pc-classic-chinese-ui/TRADE-gold-amount-empty-800x600.png` | 双客户端 F1050、金币数量输入空态、800×600 | “选择数量/确定”中文，输入为空；取消后金币仍为 0、未交易 |
+| `screenshots/pc-classic-chinese-ui/TRADE-request-rejectable-800x600.png` | TradePeer 收到 TestHero 交易请求、800×600 | “允许交易/拒绝交易”中文按钮；无 Hangul |
+| `screenshots/pc-classic-chinese-ui/TRADE-reject-closed-800x600.png` | 点击“拒绝交易”后、800×600 | 请求框关闭，没有交易窗或物品/金币交换 |
 | `screenshots/pc-classic-chinese-ui/` | 其余覆盖后截图待补 | 只放每种页面/状态的代表截图；提交前检查不含账号、密码、日志或运行数据库 |
 
 ## 阻塞与后续
@@ -235,7 +237,7 @@
 1. 已静态审读表列的可达底图、按钮态与登录/选角 Interface1c 候选，含 F1050 并完成其双客户端运行验收；完整 EI 帧库存及尚未映射的代码引用仍未全量扫描。继续只把运行中确实出现的固定文字追加到实例表；按钮态候选和动态玩家名另行核对，不把变量名计作固定标签。
 2. F750 Config 与 ChatOptions 背景修正已在 800×600 实屏检查；ChatOptions 经典桌面改用无文字面板，原 F750 重复字样不再进入该窗口。Config F750 另在 1024×768 验证无裁切；非经典/handheld 代表性窗口门控已检查，完整窗口矩阵仍待核验。
 3. 1024×768 已复核设置、行会、退出确认、坐骑、组队权限、登录公告与 F900 权限两态；本轮 800×600 复验经典小地图 128/256 与 NPC 修理、仓库、任务页。交易等其余窗口的第二尺寸仍待测。
-4. 剩余未验：交易物品输入与拒绝/超时（金币数量弹窗已实开，取消后双方金币仍为 0）、邮件正文/附件/错误分支、`ConfirmDialog` 与改名/邀请/奖励等动态框、登录/选角更多错误态、HUD disabled 组合。socket/精炼与灵兽管理在当前数据库没有对应服务页 NPC，属数据不可达，不计入待验。CurrencyDialog 的 Ctrl+C 在经典模式被交易请求语义占用，现代窗口已实测且不计入经典可达范围；外部支付/邮件/商城副作用保持阻断。
+4. 剩余未验：交易物品输入与请求超时（金币数量弹窗已实开，拒绝态已验证，取消后双方金币仍为 0）、邮件正文/附件/错误分支、`ConfirmDialog` 与改名/邀请/奖励等动态框、登录/选角更多错误态、HUD disabled 组合。socket/精炼与灵兽管理在当前数据库没有对应服务页 NPC，属数据不可达，不计入待验。CurrencyDialog 的 Ctrl+C 在经典模式被交易请求语义占用，现代窗口已实测且不计入经典可达范围；外部支付/邮件/商城副作用保持阻断。
 5. 最终运行 Godot 构建、覆盖注册表检查、`git diff --check` 与交付文件白名单审阅。
 6. 按中文提交约定分批提交并推送 `origin/fix/npc-dialog-layout-20261202`，用 `git ls-remote` 核对远端 SHA。
 

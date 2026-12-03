@@ -223,6 +223,7 @@
 | `screenshots/pc-classic-chinese-ui/STORAGE-F1001-800x600.png` | 赵老头 → 查看物品、F1001 仓库窗、800×600 | 标题“仓库”与页码；无 Hangul，未取放物品 |
 | `screenshots/pc-classic-chinese-ui/NPC-quest-empty-zhishan-800x600.png` | 智善任务页、800×600 | 当日无任务，仅“结束”；无可辨 Hangul |
 | `screenshots/pc-classic-chinese-ui/CREATE-name-exists-800x600.png` | 建角页、`AlreadyExists` 错误、800×600 | “此角色名已经存在。”与职业说明；无 Hangul |
+| `screenshots/pc-classic-chinese-ui/NPC-goods-list-800x600.png` | 铁汉 → 购买武器、F1000 商品面板、800×600 | 木剑/匕首/青铜剑/乌木剑/短剑与价格均为中文；无 Hangul，未下单 |
 | `screenshots/pc-classic-chinese-ui/` | 其余覆盖后截图待补 | 只放每种页面/状态的代表截图；提交前检查不含账号、密码、日志或运行数据库 |
 
 ## 阻塞与后续
@@ -230,7 +231,7 @@
 1. 已静态审读表列的可达底图、按钮态与登录/选角 Interface1c 候选，含 F1050 并完成其双客户端运行验收；完整 EI 帧库存及尚未映射的代码引用仍未全量扫描。继续只把运行中确实出现的固定文字追加到实例表；按钮态候选和动态玩家名另行核对，不把变量名计作固定标签。
 2. F750 Config 与 ChatOptions 背景修正已在 800×600 实屏检查；ChatOptions 经典桌面改用无文字面板，原 F750 重复字样不再进入该窗口。Config F750 另在 1024×768 验证无裁切；非经典/handheld 代表性窗口门控已检查，完整窗口矩阵仍待核验。
 3. 1024×768 已复核设置、行会、退出确认、坐骑、组队权限、登录公告与 F900 权限两态；本轮 800×600 复验经典小地图 128/256 与 NPC 修理、仓库、任务页。交易等其余窗口的第二尺寸仍待测。
-4. 剩余未验：交易物品/金币输入与拒绝/超时、NPC 商品买入列表（点“购买药品”只回同一菜单，疑为入口链接问题，未再排查）、邮件正文/附件/错误分支、`ConfirmDialog` 与改名/邀请/奖励等动态框、登录/选角更多错误态、HUD hover/disabled 全量。socket/精炼与灵兽管理在当前数据库没有对应服务页 NPC，属数据不可达，不计入待验。CurrencyDialog 的 Ctrl+C 在经典模式被交易请求语义占用，现代窗口已实测且不计入经典可达范围；外部支付/邮件/商城副作用保持阻断。
+4. 剩余未验：交易物品/金币输入与拒绝/超时、邮件正文/附件/错误分支、`ConfirmDialog` 与改名/邀请/奖励等动态框、登录/选角更多错误态、HUD disabled 组合。socket/精炼与灵兽管理在当前数据库没有对应服务页 NPC，属数据不可达，不计入待验。CurrencyDialog 的 Ctrl+C 在经典模式被交易请求语义占用，现代窗口已实测且不计入经典可达范围；外部支付/邮件/商城副作用保持阻断。
 5. 最终运行 Godot 构建、覆盖注册表检查、`git diff --check` 与交付文件白名单审阅。
 6. 按中文提交约定分批提交并推送 `origin/fix/npc-dialog-layout-20261202`，用 `git ls-remote` 核对远端 SHA。
 

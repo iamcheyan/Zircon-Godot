@@ -196,6 +196,7 @@ public partial class UITestScene : Control
         if (_uiAudit) AuditDisabledInputGuard();
         if (_uiAudit) AuditItemGridPropagation();
         if (_uiAudit) AuditInventorySaleMode();
+        if (_uiAudit) AuditItemTooltipStatLocalization();
         if (_uiAudit) AuditInventoryParity();
         if (_uiAudit) AuditEquipmentParity();
         if (_uiAudit) AuditBeltLinkParity();
@@ -520,6 +521,21 @@ public partial class UITestScene : Control
             : $"[UIInventorySaleAudit] FAIL first={first} total={total} second={second} normal={normal} mode={dialog.InvMode}");
         cell.QueueFree();
         dialog.QueueFree();
+    }
+    private static void AuditItemTooltipStatLocalization()
+    {
+        bool health = GameScene.LocalizeItemTooltipStat(Stat.Health, "Health: +10", true) == "生命: +10";
+        bool mana = GameScene.LocalizeItemTooltipStat(Stat.Mana, "Mana: +5", true) == "魔法: +5";
+        bool healthPercent = GameScene.LocalizeItemTooltipStat(Stat.HealthPercent, "Health: +5%", true) == "生命: +5%";
+        bool manaPercent = GameScene.LocalizeItemTooltipStat(Stat.ManaPercent, "Mana: +5%", true) == "魔法: +5%";
+        bool type = GameScene.LocalizeItemTooltipType(ItemType.Consumable, "Consumable", true) == "消耗品";
+        bool cooldown = GameScene.FormatItemTooltipDuration(TimeSpan.FromSeconds(2), true) == "2秒";
+        bool english = GameScene.LocalizeItemTooltipStat(Stat.Health, "Health: +10", false) == "Health: +10"
+            && GameScene.LocalizeItemTooltipType(ItemType.Consumable, "Consumable", false) == "Consumable"
+            && GameScene.FormatItemTooltipDuration(TimeSpan.FromSeconds(2), false) == "2 Seconds";
+        GD.Print(health && mana && healthPercent && manaPercent && type && cooldown && english
+            ? "[UIItemTooltipLocaleAudit] PASS stat/type/cooldown labels follow UI language"
+            : $"[UIItemTooltipLocaleAudit] FAIL health={health} mana={mana} hp={healthPercent} mp={manaPercent} type={type} cooldown={cooldown} english={english}");
     }
 
     private static void AuditInventoryParity()

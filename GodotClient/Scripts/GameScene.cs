@@ -12,6 +12,7 @@ using S = Library.Network.ServerPackets;
 using C = Library.Network.ClientPackets;
 using ZirconClient.Controls;
 using ZirconClient.Formats;
+using ZirconClient.Translations;
 
 namespace ZirconClient.Scripts;
 
@@ -6708,7 +6709,7 @@ public partial class GameScene : Control
         // 原版 AddItemLabelMetadata 的 Type 行。
         var typeMember = typeof(ItemType).GetMember(displayInfo.ItemType.ToString()).FirstOrDefault();
         var description = typeMember?.GetCustomAttribute<System.ComponentModel.DescriptionAttribute>()?.Description;
-        sb.Append('\n').Append($"类型: {description ?? displayInfo.ItemType.ToString()}");
+        sb.Append('\n').Append($"类型: {LocalizeItemTooltipType(displayInfo.ItemType, description ?? displayInfo.ItemType.ToString(), Lang.Current is ChineseMessages)}");
 
         // 原版 Expirable 标记的过期时间行。
         if ((item.Flags & UserItemFlags.Expirable) == UserItemFlags.Expirable)
@@ -6769,7 +6770,7 @@ public partial class GameScene : Control
         {
             var typeMember = typeof(ItemType).GetMember(displayInfo.ItemType.ToString()).FirstOrDefault();
             var typeDesc = typeMember?.GetCustomAttribute<System.ComponentModel.DescriptionAttribute>()?.Description;
-            sb.NewLine().Append($"类型: {typeDesc ?? displayInfo.ItemType.ToString()}");
+            sb.NewLine().Append($"类型: {LocalizeItemTooltipType(displayInfo.ItemType, typeDesc ?? displayInfo.ItemType.ToString(), Lang.Current is ChineseMessages)}");
         }
 
         if (item.Info.Durability > 0)
@@ -6952,6 +6953,37 @@ public partial class GameScene : Control
     private static bool IsCurrencyItem(ItemInfo info)
         => Globals.CurrencyInfoList?.Binding.FirstOrDefault(x => x.DropItem == info) != null;
 
+    internal static string LocalizeItemTooltipStat(Stat stat, string text, bool useChinese)
+    {
+        if (!useChinese || text == null) return text;
+        string english = stat switch
+        {
+            Stat.Health or Stat.HealthPercent => "Health",
+            Stat.Mana or Stat.ManaPercent => "Mana",
+            _ => null,
+        };
+        if (english == null || !text.StartsWith(english, StringComparison.Ordinal)) return text;
+        string translated = stat is Stat.Health or Stat.HealthPercent ? "生命" : "魔法";
+        return translated + text[english.Length..];
+    }
+    internal static string LocalizeItemTooltipType(ItemType itemType, string text, bool useChinese)
+        => useChinese && itemType == ItemType.Consumable
+            ? Lang.GameStoreDialogConsumablesLabel
+            : text;
+
+    internal static string FormatItemTooltipDuration(TimeSpan duration, bool useChinese)
+    {
+        if (!useChinese) return Functions.ToString(duration, true);
+        if (duration.TotalSeconds > 0 && duration.TotalSeconds < 1) return "不足1秒";
+        var parts = new List<string>(4);
+        if (duration.Days > 0) parts.Add($"{duration.Days}天");
+        if (duration.Hours > 0) parts.Add($"{duration.Hours}小时");
+        if (duration.Minutes > 0) parts.Add($"{duration.Minutes}分钟");
+        if (duration.Seconds > 0) parts.Add($"{duration.Seconds}秒");
+        return parts.Count == 0 ? "0秒" : string.Join(" ", parts);
+    }
+
+
     private void AppendEquipmentStats(HoverBuilder sb, ClientUserItem item, ItemInfo displayInfo)
     {
         Stats stats = new Stats();
@@ -6970,7 +7002,7 @@ public partial class GameScene : Control
 
         foreach (KeyValuePair<Stat, int> pair in stats.Values)
         {
-            string text = stats.GetDisplay(pair.Key);
+            string text = LocalizeItemTooltipStat(pair.Key, stats.GetDisplay(pair.Key), Lang.Current is ChineseMessages);
             if (text == null) continue;
             string added = item.AddedStats.GetFormat(pair.Key);
             // 该行是否带 "(+N)" 加成后缀 —— 决定用普通白还是加成形淡绿。
@@ -7009,13 +7041,13 @@ public partial class GameScene : Control
 
         foreach (KeyValuePair<Stat, int> pair in stats.Values)
         {
-            string text = stats.GetDisplay(pair.Key);
+            string text = LocalizeItemTooltipStat(pair.Key, stats.GetDisplay(pair.Key), Lang.Current is ChineseMessages);
             if (text == null) continue;
             sb.Append('\n').Append(text);
         }
 
         if (item.Info.Durability > 0)
-            sb.Append('\n').Append($"冷却: {Functions.ToString(TimeSpan.FromMilliseconds(item.Info.Durability), true)}");
+            sb.Append('\n').Append($"冷却: {FormatItemTooltipDuration(TimeSpan.FromMilliseconds(item.Info.Durability), Lang.Current is ChineseMessages)}");
     }
 
     private void AppendTrainingInfo(System.Text.StringBuilder sb, ClientUserItem item, ItemInfo displayInfo)

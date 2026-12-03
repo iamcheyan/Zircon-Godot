@@ -127,7 +127,7 @@
 | ↳ 大地图截图 | `Tab` | 800×600 | 回到中心 | [实屏证据](../screenshots/pc-classic-chinese-ui/MAP-bigmap-800x600.png) |
 | 钓鱼、抓马、掉落/道具数量、确认类弹窗 | 游戏事件、NPC、物品格 | 成功/失败/冷却、数量 1/最大、确认/取消 | 投掷/领取/数量按钮/确认 | 尚未逐项运行；涉及持久状态只用一次性数据库 |
 | 计时、幸运、过滤、包裹/礼包、地牢、排行榜 | `CreateHud()`、热键、事件/奖励路径 | 可见/隐藏、空/有条目、滚动、奖励确认 | 开关、页签、奖励/退出 | 构造不代表在经典配置中可达，待逐路核实 |
-| 所有动态子对话框 | `WindowManager.Open()` 的控件回调及服务事件 | `ConfirmDialog`、`ItemAmountDialog`、改名/邀请/精炼/奖励等 | 每类确认/取消/失败路径 | 800×600 背包内 `Shift`+左键可堆叠物品（太阳水 50 个）实开 `ItemAmountDialog`：标题“选择数量”、按钮“确认”、数量 1，无 Hangul（`ITEMAMOUNT-split-800x600.png`）；按 X 取消后未拆分、物品与金币未变。同屏物品提示固定标签为中文（名称/类型/数量/Health/Mana/冷却/售价/说明），其中“类型”取值仍是英文 `Consume` 数据串。新增 `--stay-select` 选角停留：固定标签“选择角色后点进入游戏/开始游戏/创建角色/删除角色/结束”均中文；点击“删除角色”实开 F950 确认框，正文中文，F950 原烤 YES/NO 已改为“是/否”，实屏截图无可读英文残字（`CHARACTER-delete-confirm-chinese-800x600.png`）。点击“否”保留角色，未发 `DeleteCharacter`；既有完整路径截图见 `CHARACTER-select-stay-800x600.png`、`CHARACTER-delete-cancelled-800x600.png`。其它改名/邀请/精炼/奖励等动态框仍未穷举 |
+| 所有动态子对话框 | `WindowManager.Open()` 的控件回调及服务事件 | `ConfirmDialog`、`ItemAmountDialog`、改名/邀请/精炼/奖励等 | 每类确认/取消/失败路径 | 800×600 背包内 `Shift`+左键可堆叠物品（太阳水 50 个）实开 `ItemAmountDialog`：标题“选择数量”、按钮“确认”、数量 1，无 Hangul（`ITEMAMOUNT-split-800x600.png`）；按 X 取消后未拆分、物品与金币未变。物品提示中 Health/Mana、Consumable 与 2 Seconds 已按中文界面改为“生命/魔法/消耗品/2秒”；普通合成消耗品 `万年雪霜`（Health +170、Mana +250）实屏提示可读，数量保持 1/750、未使用（见 `ITEM-tooltip-health-mana-chinese-crop.png`）。英文设置的保留映射由 `UIItemTooltipLocaleAudit` 检查；其它 ItemType 类型值和完整英文提示仍未穷举。同屏其余固定标签为中文（名称/类型/数量/冷却/售价/说明）。新增 `--stay-select` 选角停留：固定标签“选择角色后点进入游戏/开始游戏/创建角色/删除角色/结束”均中文；F950 删除确认正文与“是/否”中文；点击“否”保留角色，未发 `DeleteCharacter`。截图见 `CHARACTER-select-stay-800x600.png`、`CHARACTER-delete-confirm-chinese-800x600.png`、`CHARACTER-delete-cancelled-chinese-800x600.png`。其它改名/邀请/精炼/奖励等动态框仍未穷举 |
 
 ## 运行与环境证据
 
@@ -142,7 +142,7 @@
 - CurrencyDialog 可达性边界：`KeyBindManager` 默认将 Ctrl+C 绑定到货币窗口，但 `GameScene` 的 classic `Key.C` 分支先把裸 C 与 Ctrl+C 路由为 `C.TradeRequest`；经典 HUD 未发现其它货币入口。隔离 `--zircon-ui` 客户端中 Ctrl+C 实开 CurrencyDialog，标题“货币”、分类英文、无 Hangul，见 `CURRENCY-modern-boundary-1024x768.png`。
 - 第二尺寸及模式门控实测：隔离 `Zircon.ini` 临时设置 `LegacyWindowSize=Vector2i(1024, 768)`，Xvfb `:110` 实际窗口为 1024×768；Config F750 七个中文标签完整可读，无裁切/可辨 Hangul，截图 `CONFIG-F750-after-overlay-1024x768.png`。`--zircon-ui` 的 ChatOptions 与 ConfigDialog 以现代窗口显示，无 F750 覆盖；`--legacy-ui --handheld` 的 ConfigDialog 仍显示原始韩文 F750 背景，无中文 overlay。结束后停止测试客户端并恢复临时设置。
 - 实测发现旧 `GameScene.OnChat()` 收到 `S.Chat(MessageType.Announcement)` 只写聊天记录，不开 F602；已加入经典桌面 `ShowLegacyNotice` 路由。重建客户端后，隔离服 `@! PC classic UI audit` 和登录欢迎公告都真实打开 F602；正文保持动态中文。ChatOptions Save All 本地路径也能打开 F602，X 关闭只关闭公告窗。
-- 最新检查（2026-12-03，本轮最后一次代码编辑后）：`dotnet build GodotClient/ZirconClient.csproj --no-restore -v:q` 成功，0 errors、6 warnings；独立 Xvfb 上的 `godot-mono --audio-driver Dummy --path GodotClient --script res://Tests/LegacyTextMaskChecks.cs` exit 0，overlay 注册/边界 PASS，F201 源帧金色字形像素 `170 → 21`。800×600 实屏确认 F700“任务/已完成任务”无可读英文残字，F201“状态”无可辨 `STATUS`，F950“是/否”与 NO 保留角色路径生效。普通玩家 NPC 出售通过，见本节隔离 DB 数量/余额回读。此前 Config、Guild、F602、F800、Horse、Group、Trade 等既有状态矩阵和未闭合项见下文；完整 EI 帧库存、其它动态窗口与全量运行矩阵仍未闭合。
+- 最新检查（2026-12-03）：GodotClient 构建成功（6 warnings、0 errors）；独立 Xvfb 上 `UITestScene --ui-audit` 的 `UIItemTooltipLocaleAudit` 与既有 `UIItemHoverAudit` PASS。800×600 普通玩家实屏悬停合成消耗品显示“万年雪霜/类型: 消耗品/数量: 1/750/生命: +170/魔法: +250/冷却: 2秒/售价: 2,500”；停服后隔离 Users.db 读回 `Admin=False`、数量 1、金币 1,000，确认只悬停、未使用。已裁剪截图 `ITEM-tooltip-health-mana-chinese-crop.png`。固定韩文实例仍为 49 个；全量 EI 帧库存、其它 ItemType 名称、其它动态窗口与全量运行矩阵仍未闭合。
 - `login_game.sh` 未运行：其流程会清理本 checkout 客户端并在工作树默认目录启动服务端，不能保证数据库副本隔离。`openbox` 与 `tesseract` 不在 PATH；Xvfb、scrot、Xdotool 均可用。外部 EI 资源全程只读。
 
 ## 界面截图索引
@@ -246,6 +246,7 @@
 | `screenshots/pc-classic-chinese-ui/CHARACTER-F201-after-chinese-overlay-800x600.png` | 经典角色面板 F201、覆盖后、800×600 | “状态”，无可辨 STATUS 残字 |
 | `screenshots/pc-classic-chinese-ui/CHARACTER-delete-confirm-chinese-800x600.png` | 选角删除确认 F950、覆盖后、800×600 | 删除正文与“是/否”均中文；不含登录凭据 |
 | `screenshots/pc-classic-chinese-ui/CHARACTER-delete-cancelled-chinese-800x600.png` | 点击“否”后的选角页、覆盖后、800×600 | SaleAudit 仍显示；未发删除包 |
+| `screenshots/pc-classic-chinese-ui/ITEM-tooltip-health-mana-chinese-crop.png` | 合成普通消耗品万年雪霜的经典悬停提示裁剪图 | “生命 +170/魔法 +250/类型 消耗品/冷却 2秒/数量 1/750”，物品未使用；不含凭据 |
 | `screenshots/pc-classic-chinese-ui/COMM-mail-read-detail-800x600.png` | TradePeer → TestHero 隔离游戏邮件阅读页、800×600 | 正文与发件人中文、金币 0、无附件；未回复 |
 | `screenshots/pc-classic-chinese-ui/COMM-mail-deleted-empty-800x600.png` | 删除临时测试信后收件箱、800×600 | 收到 MailDelete 后列表为空；无 Hangul |
 | `screenshots/pc-classic-chinese-ui/COMM-mail-self-send-error-800x600.png` | TestHero 本人给本人写信、服务端自寄拦截、800×600 | “你不能给自己发邮件”；0 金、无附件；邮件记录未创建 |
@@ -264,5 +265,6 @@
 4. 剩余未验：交易物品输入（未放物品/未确认交易）、有效但不存在的邮件收件人与附件错误、改名/邀请/精炼/奖励等其它动态框、登录/选角更多错误态、HUD disabled 组合。客户端 `TradeDialog.ShowRequest` 与服务端 `PlayerObject.TradeRequest()` 均无计时器/超时清理，自动超时不是当前实现的可达 UI 状态。邮件正文/阅读/删除、自寄拦截、短收件名禁用态已实测；F950 删除确认已点 NO、未发删除包。socket/精炼与灵兽管理在当前数据库无对应服务页 NPC，属数据不可达，不计入待验。CurrencyDialog 的 Ctrl+C 在经典模式被交易请求语义占用，现代窗口已实测且不计入经典可达范围；外部支付/邮件/商城副作用保持阻断。
 5. 最终运行 Godot 构建、覆盖注册表检查、`git diff --check` 与交付文件白名单审阅。
 6. 已按中文提交约定选择性提交并分批推送，最近一次推送后用 `git ls-remote` 核对；后续覆盖差异继续按此约定提交。
+7. 长期公开归档要求：按 [mir2ei-test-reports](https://github.com/iamcheyan/mir2ei-test-reports) 的 `AGENTS.md`，每个独立验收部分（含 FAIL、BLOCKED、复测）分别整理计划/脱敏报告/逐张审核的合成证据，提交推送并记录 URL 与 SHA；并行归档用独立运行目录和分支，不覆盖他人 main。公开材料不得含账号凭据、真实个人资料、日志或数据库。普通玩家出售 r02 报告：[报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-pc-classic-2026-12-03/reports/zircon/npc-shops/2026-12-03-ordinary-weapon-sale-r02/README.md)，归档 commit `c0d465e890f6dc52fd2090b503e242f3563b1dc1`；本轮 F700/F201/F950 UI 报告待同一独立分支提交。
 
 目前登记 49 个实例。42 个已覆盖并通过 800×600 实屏检查，7 个通过纠正 ChatOptions 背景移除。其余候选资源和界面状态仍待核验，尚未达到全量验收条件。

@@ -15,7 +15,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 53,
@@ -23,7 +24,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 57,
@@ -31,7 +33,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 165,
@@ -39,7 +42,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 618,
@@ -47,7 +51,8 @@
       "websiteListed": true,
       "inEdges": 0,
       "outEdges": 1,
-      "classification": "no-in-edge"
+      "classification": "no-in-edge",
+      "access_review": "待确认单向入口、传送NPC或数据缺口"
     },
     {
       "mapIndex": 619,
@@ -55,7 +60,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 0,
-      "classification": "no-out-edge"
+      "classification": "no-out-edge",
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
     },
     {
       "mapIndex": 630,
@@ -63,7 +69,8 @@
       "websiteListed": true,
       "inEdges": 0,
       "outEdges": 1,
-      "classification": "no-in-edge"
+      "classification": "no-in-edge",
+      "access_review": "待确认单向入口、传送NPC或数据缺口"
     },
     {
       "mapIndex": 648,
@@ -71,7 +78,8 @@
       "websiteListed": true,
       "inEdges": 0,
       "outEdges": 1,
-      "classification": "no-in-edge"
+      "classification": "no-in-edge",
+      "access_review": "待确认单向入口、传送NPC或数据缺口"
     },
     {
       "mapIndex": 649,
@@ -79,7 +87,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 0,
-      "classification": "no-out-edge"
+      "classification": "no-out-edge",
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
     },
     {
       "mapIndex": 691,
@@ -87,7 +96,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 760,
@@ -95,7 +105,8 @@
       "websiteListed": true,
       "inEdges": 0,
       "outEdges": 1,
-      "classification": "no-in-edge"
+      "classification": "no-in-edge",
+      "access_review": "待确认单向入口、传送NPC或数据缺口"
     },
     {
       "mapIndex": 763,
@@ -103,7 +114,8 @@
       "websiteListed": true,
       "inEdges": 0,
       "outEdges": 1,
-      "classification": "no-in-edge"
+      "classification": "no-in-edge",
+      "access_review": "待确认单向入口、传送NPC或数据缺口"
     },
     {
       "mapIndex": 769,
@@ -111,7 +123,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 770,
@@ -119,7 +132,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 799,
@@ -127,7 +141,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 800,
@@ -135,7 +150,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 801,
@@ -143,7 +159,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 802,
@@ -151,7 +168,8 @@
       "websiteListed": true,
       "inEdges": 4,
       "outEdges": 4,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 803,
@@ -159,7 +177,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 804,
@@ -167,7 +186,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 805,
@@ -175,7 +195,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 4,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 806,
@@ -183,7 +204,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 0,
-      "classification": "no-out-edge"
+      "classification": "no-out-edge",
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
     },
     {
       "mapIndex": 807,
@@ -191,7 +213,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 808,
@@ -199,7 +222,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 809,
@@ -207,7 +231,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 858,
@@ -215,7 +240,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 859,
@@ -223,7 +249,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 0,
-      "classification": "no-out-edge"
+      "classification": "no-out-edge",
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
     },
     {
       "mapIndex": 860,
@@ -231,7 +258,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 883,
@@ -239,7 +267,8 @@
       "websiteListed": true,
       "inEdges": 0,
       "outEdges": 1,
-      "classification": "no-in-edge"
+      "classification": "no-in-edge",
+      "access_review": "待确认单向入口、传送NPC或数据缺口"
     },
     {
       "mapIndex": 884,
@@ -247,7 +276,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 0,
-      "classification": "no-out-edge"
+      "classification": "no-out-edge",
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
     },
     {
       "mapIndex": 945,
@@ -255,7 +285,8 @@
       "websiteListed": true,
       "inEdges": 0,
       "outEdges": 1,
-      "classification": "no-in-edge"
+      "classification": "no-in-edge",
+      "access_review": "待确认单向入口、传送NPC或数据缺口"
     },
     {
       "mapIndex": 946,
@@ -263,7 +294,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 947,
@@ -271,7 +303,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 948,
@@ -279,7 +312,8 @@
       "websiteListed": true,
       "inEdges": 4,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 949,
@@ -287,7 +321,8 @@
       "websiteListed": true,
       "inEdges": 5,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 950,
@@ -295,7 +330,8 @@
       "websiteListed": true,
       "inEdges": 4,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 951,
@@ -303,7 +339,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 952,
@@ -311,7 +348,8 @@
       "websiteListed": true,
       "inEdges": 4,
       "outEdges": 4,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 953,
@@ -319,7 +357,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 954,
@@ -327,7 +366,8 @@
       "websiteListed": true,
       "inEdges": 4,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 955,
@@ -335,7 +375,8 @@
       "websiteListed": true,
       "inEdges": 4,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 956,
@@ -343,7 +384,8 @@
       "websiteListed": true,
       "inEdges": 4,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 957,
@@ -351,7 +393,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 958,
@@ -359,7 +402,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 959,
@@ -367,7 +411,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 960,
@@ -375,7 +420,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 4,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 961,
@@ -383,7 +429,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 962,
@@ -391,7 +438,8 @@
       "websiteListed": true,
       "inEdges": 4,
       "outEdges": 5,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 963,
@@ -399,7 +447,8 @@
       "websiteListed": true,
       "inEdges": 4,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 964,
@@ -407,7 +456,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 4,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 965,
@@ -415,7 +465,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 4,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 966,
@@ -423,7 +474,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 4,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 967,
@@ -431,7 +483,8 @@
       "websiteListed": true,
       "inEdges": 4,
       "outEdges": 3,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 968,
@@ -439,7 +492,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 4,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 969,
@@ -447,7 +501,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 4,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 970,
@@ -455,7 +510,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 4,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 971,
@@ -463,7 +519,8 @@
       "websiteListed": true,
       "inEdges": 3,
       "outEdges": 4,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 972,
@@ -471,7 +528,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 973,
@@ -479,7 +537,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 974,
@@ -487,7 +546,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 975,
@@ -495,7 +555,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1041,
@@ -503,7 +564,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1042,
@@ -511,7 +573,8 @@
       "websiteListed": true,
       "inEdges": 4,
       "outEdges": 5,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1043,
@@ -519,7 +582,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1044,
@@ -527,7 +591,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1048,
@@ -535,7 +600,8 @@
       "websiteListed": true,
       "inEdges": 4,
       "outEdges": 4,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1049,
@@ -543,7 +609,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1050,
@@ -551,7 +618,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 0,
-      "classification": "no-out-edge"
+      "classification": "no-out-edge",
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
     },
     {
       "mapIndex": 1051,
@@ -559,7 +627,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1053,
@@ -567,7 +636,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1054,
@@ -575,7 +645,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1107,
@@ -583,7 +654,8 @@
       "websiteListed": true,
       "inEdges": 4,
       "outEdges": 5,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1108,
@@ -591,7 +663,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1115,
@@ -599,7 +672,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1117,
@@ -607,7 +681,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1118,
@@ -615,7 +690,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1119,
@@ -623,7 +699,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 2,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1120,
@@ -631,7 +708,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 0,
-      "classification": "no-out-edge"
+      "classification": "no-out-edge",
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
     },
     {
       "mapIndex": 1122,
@@ -639,7 +717,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1123,
@@ -647,7 +726,8 @@
       "websiteListed": true,
       "inEdges": 0,
       "outEdges": 2,
-      "classification": "no-in-edge"
+      "classification": "no-in-edge",
+      "access_review": "待确认单向入口、传送NPC或数据缺口"
     },
     {
       "mapIndex": 1124,
@@ -655,7 +735,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 0,
-      "classification": "no-out-edge"
+      "classification": "no-out-edge",
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
     },
     {
       "mapIndex": 1127,
@@ -663,7 +744,8 @@
       "websiteListed": true,
       "inEdges": 0,
       "outEdges": 1,
-      "classification": "no-in-edge"
+      "classification": "no-in-edge",
+      "access_review": "待确认单向入口、传送NPC或数据缺口"
     },
     {
       "mapIndex": 1128,
@@ -671,7 +753,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1129,
@@ -679,7 +762,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 0,
-      "classification": "no-out-edge"
+      "classification": "no-out-edge",
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
     },
     {
       "mapIndex": 1136,
@@ -687,7 +771,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 0,
-      "classification": "no-out-edge"
+      "classification": "no-out-edge",
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
     },
     {
       "mapIndex": 1137,
@@ -695,7 +780,8 @@
       "websiteListed": true,
       "inEdges": 0,
       "outEdges": 1,
-      "classification": "no-in-edge"
+      "classification": "no-in-edge",
+      "access_review": "待确认单向入口、传送NPC或数据缺口"
     },
     {
       "mapIndex": 1141,
@@ -703,7 +789,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1142,
@@ -711,7 +798,8 @@
       "websiteListed": true,
       "inEdges": 0,
       "outEdges": 1,
-      "classification": "no-in-edge"
+      "classification": "no-in-edge",
+      "access_review": "待确认单向入口、传送NPC或数据缺口"
     },
     {
       "mapIndex": 1144,
@@ -719,7 +807,8 @@
       "websiteListed": true,
       "inEdges": 2,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1146,
@@ -727,7 +816,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1147,
@@ -735,7 +825,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1149,
@@ -743,7 +834,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1150,
@@ -751,7 +843,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1174,
@@ -759,7 +852,8 @@
       "websiteListed": true,
       "inEdges": 0,
       "outEdges": 1,
-      "classification": "no-in-edge"
+      "classification": "no-in-edge",
+      "access_review": "待确认单向入口、传送NPC或数据缺口"
     },
     {
       "mapIndex": 1175,
@@ -767,7 +861,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1176,
@@ -775,7 +870,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 1,
-      "classification": "unreachable-with-edges"
+      "classification": "unreachable-with-edges",
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
     },
     {
       "mapIndex": 1177,
@@ -783,7 +879,8 @@
       "websiteListed": true,
       "inEdges": 1,
       "outEdges": 0,
-      "classification": "no-out-edge"
+      "classification": "no-out-edge",
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
     }
   ]
 }

@@ -144,6 +144,7 @@
 | `screenshots/pc-classic-chinese-ui/GUILD-F600-single-member-before-coverage-800x600.png` | 覆盖前、800×600、单成员状态 | 本轮隔离服截图；行会按钮 OCR rect 估值见实例表 |
 | `screenshots/pc-classic-chinese-ui/LOGIN-classic-800x600-empty.png` | 经典登录页、800×600、输入为空 | 连接/创建账号/修改密码/结束为中文，ID/PASSWORD 为英文；无 Hangul，未发送登录请求 |
 | `screenshots/pc-classic-chinese-ui/PREGAME-SELECT-800x600.png` | 选角页、800×600 | 中文角色详情与入口；未见 Hangul |
+| `screenshots/pc-classic-chinese-ui/PREGAME-SELECT-FULL-800x600.png` | 选角满槽提示、800×600 | 离线双角色预览点击“创建角色”，显示中文两角色上限提示，点击勾号后返回选角。 |
 | `screenshots/pc-classic-chinese-ui/PREGAME-CREATE-WARRIOR-800x600.png` | 建角页、男战士 | 中文职业/性别标题与说明；未见 Hangul |
 | `screenshots/pc-classic-chinese-ui/PREGAME-CREATE-MAGE-800x600.png` | 建角页、男法师 | 中文职业说明；未见 Hangul |
 | `screenshots/pc-classic-chinese-ui/PREGAME-CREATE-TAOIST-800x600.png` | 建角页、男道士 | 中文职业说明；未见 Hangul |

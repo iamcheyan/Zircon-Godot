@@ -165,7 +165,7 @@ end;
 修复：legacy 模式下 `_Process` 在叠加块前早退。现代 Zircon UI 路径不变。
 
 **A/B 实证**（同一 `--legacy-slot-preview` 序列，仅切换该 guard；截图
-`screenshots/ei-create-text-2026-09-29/06-overlay-before-fix.png` 与
+[screenshots/ei-create-text-2026-09-29/06-overlay-before-fix.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-create-text-2026-09-29/06-overlay-before-fix.png) 与
 `07-overlay-after-fix.png`，为 (430,200)-(520,290) 区域 4× 放大）：
 
 - **修复前**：在洞窟岩壁 (450,200) 处叠出一枚**发光球体 + 剑**图标

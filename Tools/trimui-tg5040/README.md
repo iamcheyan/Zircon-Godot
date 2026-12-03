@@ -131,7 +131,7 @@ Tools/trimui-tg5040/deploy.sh
 - Godot headless `HandheldActionIntegrationChecks`、`HandheldBindingsChecks`、`HandheldHudChecks`、`HandheldInputChecks`、`HandheldQuickLayoutChecks`、`HandheldMiniMapChecks` 与 `RunningContinuityChecks --offline-movement-test` 通过。
 - Xvfb/OpenGL 在 640×360 实际渲染手札绑定页、第二页、固定槽、功能候选、清空候选、保存失败和阈值页；F2 动作页、固定槽、L2 长按及组合提示截图见 `evidence/handheld-actions-ui-2026-11-24-verified/` 与 `evidence/handheld-actions-hud-2026-11-24/`。HUD 截图使用无地图角色夹具，未验证实际地图纹理或真实角色绑定数据。
 - `godot-fbdev/rebuild-client.sh` 使用已有 AArch64 fbdev 模板完成 ARM64 导出，产物 201 个文件，启动器可执行文件含 `GDPC`，配套 `ZirconClient.dll` 已生成并列入 SHA-256 manifest。此为当前工作树构建，不代表已部署。
-- TG5040（PJOS 1.5.3 / A133）已备份并仅更新客户端；197 个部署文件校验通过。经现有 MainUI 原生入口启动，核对运行进程映射的 DLL 哈希并取得[真机进图截图](evidence/tg5040-native-actions-world-2026-11-24.png)。实体输入、绑定保存重登、施法/用药未验收，见[整合报告](../../docs/HANDHELD_ACTIONS_INTEGRATION_REPORT.md)。
+- TG5040（PJOS 1.5.3 / A133）已备份并仅更新客户端；197 个部署文件校验通过。经现有 MainUI 原生入口启动，核对运行进程映射的 DLL 哈希并取得[真机进图截图](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/Tools/trimui-tg5040/evidence/tg5040-native-actions-world-2026-11-24.png)。实体输入、绑定保存重登、施法/用药未验收，见[整合报告](../../docs/HANDHELD_ACTIONS_INTEGRATION_REPORT.md)。
 
 - 本机 Godot Mono/X11 接隔离服务端和存档副本：完成 TestHero 登录、地图绘制；测试账号补齐到 61 个技能、431 件物品。
 - 显式开启掌机模式：键盘模拟 F10/方向键验证 HUD 双向切换、技能/腰带面板；确认释放未绑定的火球术并收到服务端 `ObjectMagic`。
@@ -141,13 +141,13 @@ Tools/trimui-tg5040/deploy.sh
 
 卡上原 `Mir2eiClient` 连无画面启动都在文本服务初始化期间段错误；其末尾没有嵌入 PCK 的 `GDPC` 标记。用卡上另一个已能启动的客户端所对应的 fbdev 模板，重新导出 `2d7ff081` 的 ARM64 客户端与配套 `data_ZirconClient_linuxbsd_arm64`，并同步更新服务端程序。通过原生启动入口两次进入地图；原有数据库未被覆盖，部署前备份位于卡上 `apps/Zircon/backups/tg5040-pre-2d7ff081/`。
 
-[实机进图截图（1280×720，读取 fbdev 当前显示页）](evidence/tg5040-world.png)。此图只证明默认 HUD 和地图已上屏，不证明掌机快选或新版 fbdev 输入实现已经验收；该轮导出复用了已有模板。
+[实机进图截图（1280×720，读取 fbdev 当前显示页）](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/Tools/trimui-tg5040/evidence/tg5040-world.png)。此图只证明默认 HUD 和地图已上屏，不证明掌机快选或新版 fbdev 输入实现已经验收；该轮导出复用了已有模板。
 
-[掌机 HUD 实机截图](evidence/tg5040-compact-hud.png)：用重新从 `2d7ff081` 构建的 fbdev 后端在 TG5040 进图，以 evdev 测试手柄触发 Start；日志记录掌机 HUD 和默认 HUD 双向切换。截图可见紧凑状态栏、右上小地图及底部聊天栏隐藏。这个测试不等同于实体按键验收。
+[掌机 HUD 实机截图](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/Tools/trimui-tg5040/evidence/tg5040-compact-hud.png)：用重新从 `2d7ff081` 构建的 fbdev 后端在 TG5040 进图，以 evdev 测试手柄触发 Start；日志记录掌机 HUD 和默认 HUD 双向切换。截图可见紧凑状态栏、右上小地图及底部聊天栏隐藏。这个测试不等同于实体按键验收。
 
-[技能快选实机截图](evidence/tg5040-skills.png)：在掌机 HUD 中用 evdev 测试手柄触发十字键上，显示九个技能、选中框和详情。面板完整上屏；640×360 内部渲染下的小字仍偏难读。本次未验证释放技能。
+[技能快选实机截图](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/Tools/trimui-tg5040/evidence/tg5040-skills.png)：在掌机 HUD 中用 evdev 测试手柄触发十字键上，显示九个技能、选中框和详情。面板完整上屏；640×360 内部渲染下的小字仍偏难读。本次未验证释放技能。
 
-[腰带快选实机截图](evidence/tg5040-belt.png)：按 B 退出技能快选，再用 evdev 测试手柄触发十字键下，显示十格腰带及选中框。面板完整上屏，小字辨识度仍有限；本次未验证道具消耗。
+[腰带快选实机截图](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/Tools/trimui-tg5040/evidence/tg5040-belt.png)：按 B 退出技能快选，再用 evdev 测试手柄触发十字键下，显示十格腰带及选中框。面板完整上屏，小字辨识度仍有限；本次未验证道具消耗。
 
 ### 掌机输入回归与稳定性（2026-11-23）
 
@@ -162,9 +162,9 @@ ZIRCON_HANDHELD=1 MIR3_EI_ROOT=~/mir2ei godot-mono --headless \
 
 当前脚本覆盖永久聊天栏不拦截游戏、可见对话框拦截输入、关闭后恢复、两套 HUD 使用统一世界瞄准格等行为。历史 `HandheldQuickSelect` 仅由隔离布局测试实例化，运行时十字键不再打开旧快选面板；现用 `HandheldQuickLayoutChecks` 验证六格绑定动作区。脚本不连接服务端，不验证 NPC 对话或技能命中。
 
-**实机 NPC 对话：**角色在 `(379,442)`，用紧凑 HUD 选中 `(379,444)` 的六面神石（对象 54），按 A 打开[传送对话框](evidence/tg5040-npc-dialog.png)。对话中保持左摇杆向右，再按 B 关闭：两个阶段角色坐标都未改变。摇杆回中后重新向上推，角色才移动到 `(379,440)`。未选择收费传送选项；从远处按 A 自动接近未验证成功。
+**实机 NPC 对话：**角色在 `(379,442)`，用紧凑 HUD 选中 `(379,444)` 的六面神石（对象 54），按 A 打开[传送对话框](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/Tools/trimui-tg5040/evidence/tg5040-npc-dialog.png)。对话中保持左摇杆向右，再按 B 关闭：两个阶段角色坐标都未改变。摇杆回中后重新向上推，角色才移动到 `(379,440)`。未选择收费传送选项；从远处按 A 自动接近未验证成功。
 
-当前 TG5040 运行画面：[默认 HUD](evidence/tg5040-default-hud-2026-11-23.png) · [紧凑掌机 HUD](evidence/tg5040-compact-hud-2026-11-23.png) · [腰带选择器](evidence/tg5040-belt-selector-2026-11-23.png)。画面来自 framebuffer mmap 的当前显示页；两种 HUD 均通过 Start 在运行中来回切换。
+当前 TG5040 运行画面：[默认 HUD](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/Tools/trimui-tg5040/evidence/tg5040-default-hud-2026-11-23.png) · [紧凑掌机 HUD](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/Tools/trimui-tg5040/evidence/tg5040-compact-hud-2026-11-23.png) · [腰带选择器](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/Tools/trimui-tg5040/evidence/tg5040-belt-selector-2026-11-23.png)。画面来自 framebuffer mmap 的当前显示页；两种 HUD 均通过 Start 在运行中来回切换。
 
 修复包括把 compact/default HUD 的技能落点选择与选择器临时指针状态解耦，并移除指针/准星绘制循环中的逐帧小数组分配。完整 fbdev 客户端已重新导出并配套使用其 .NET 程序集。
 

@@ -12,8 +12,8 @@ description: Reviewed temporary audit resources; records selected evidence, prov
 
 ## 已复核但未重复收录
 
-- `GameInter.wil` F1001 已有仓库证据图 `legacy-ei-ui/gameinter-frame-1001-wil-2026-09-24.png`；与临时提取版尺寸及可见像素逐点一致，不重复复制。
-- 临时 Guard 修复截图中两张与 `docs/screenshots/guards/07_bichon_guards_after_coordinate_fix.png`、`08_mongchon_archer_after_coordinate_fix.png` 的 SHA-256 完全相同，不重复收录。
+- `GameInter.wil` F1001 已有仓库证据图 [legacy-ei-ui/gameinter-frame-1001-wil-2026-09-24.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/evidence/legacy-ei-ui/gameinter-frame-1001-wil-2026-09-24.png)；与临时提取版尺寸及可见像素逐点一致，不重复复制。
+- 临时 Guard 修复截图中两张与 [docs/screenshots/guards/07_bichon_guards_after_coordinate_fix.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/guards/07_bichon_guards_after_coordinate_fix.png)、`08_mongchon_archer_after_coordinate_fix.png` 的 SHA-256 完全相同，不重复收录。
 - 旧 `zircon-ui-acceptance-2026-09-24` 截图已有对应的 UI 审计/证据，不作为本次新素材重复提交。
 
 ## 未收录与原因

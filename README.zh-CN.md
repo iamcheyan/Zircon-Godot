@@ -59,16 +59,11 @@ RenderingCore/   原版渲染组件，仅作参考
 LibraryEditor/   图库和资源工具
 BotRunner/       自动化玩法与测试支持
 docs/            审计、交接和代码文档
-screenshots/     客户端运行截图
 ```
 
 ## 游戏截图
 
-![伙伴与战斗](screenshots/gameplay_companion_combat.jpg)
-
-![网络调试与游戏画面](screenshots/gameplay_network_debug.jpg)
-
-![窗口化战斗](screenshots/gameplay_windowed_combat.png)
+测试报告和截图见[历史测试归档](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/legacy/2026-12-03-source-migration/README.md)。
 
 ## 文档与开发约定
 

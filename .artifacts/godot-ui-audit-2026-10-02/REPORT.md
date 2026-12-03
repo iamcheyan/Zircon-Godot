@@ -28,7 +28,7 @@ ServerCore，legacy EI 界面（`--window=800x600`，逻辑画布 = 窗口像素
 - **预期**：原版是 toggle。证据：旧 `Client/Scenes/GameScene.cs:1348` `case KeyBindAction.ConfigWindow: ConfigBox.Visible = !ConfigBox.Visible;`；`Client/Scenes/Views/MenuDialog.cs:116` 同。
 - **根因**：`GameScene.OpenConfigDialog()` 只调 `WindowManager.Open`（无 toggle 分支），而 `N` 键、HUD cap11、菜单「设置」三个入口全部只走该方法。
 - **修复**：`GameScene.OpenConfigDialog` 改 `WindowManager.Toggle`。
-- **验证**：`N` 开 → 探针有 `ConfigDialog`；`N` 再按 → 探针无 `ConfigDialog`。截图 `evidence/10-fix-n-config-open.png` / `evidence/11-fix-n-config-closed.png`。
+- **验证**：`N` 开 → 探针有 `ConfigDialog`；`N` 再按 → 探针无 `ConfigDialog`。截图 [evidence/10-fix-n-config-open.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/10-fix-n-config-open.png) / [evidence/11-fix-n-config-closed.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/11-fix-n-config-closed.png)。
 - **提交**：见本目录 `REPORT.md` 末「提交记录」。
 
 ### ISSUE-2 行会窗（id4 / F600）无法用同一入口关闭 — 已修复
@@ -37,7 +37,7 @@ ServerCore，legacy EI 界面（`--window=800x600`，逻辑画布 = 窗口像素
 - **预期**：原版是 toggle。证据：旧 `Client/Scenes/GameScene.cs:1403` `case KeyBindAction.GuildWindow: GuildBox.Visible = !GuildBox.Visible;`；`MenuDialog.cs:138` 同。
 - **根因**：同 ISSUE-1，`OpenGuildDialog()` 只 Open。**注意**该方法是**共享入口**：服务端行会邀请包 `OnGuildInvite`（`GameScene.cs:2879`）也调它，那条路径必须「确保可见」而不是切换。
 - **修复**：`OpenGuildDialog` 改 `WindowManager.Toggle`；新增 `EnsureGuildDialogOpen()`（只 Open），`OnGuildInvite` 改调它。
-- **验证**：`F` 开 → 有 `GuildDialog`；`F` 再按 → 无。截图 `evidence/12-fix-f-guild-open.png` / `evidence/13-fix-f-guild-closed.png`。
+- **验证**：`F` 开 → 有 `GuildDialog`；`F` 再按 → 无。截图 [evidence/12-fix-f-guild-open.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/12-fix-f-guild-open.png) / [evidence/13-fix-f-guild-closed.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/13-fix-f-guild-closed.png)。
 - **回归**：服务端邀请路径仍为 open-only（未被 toggle 影响）。
 
 ### ISSUE-3 聊天窗（F350）打开后 Esc 无法关闭，且**所有热键同时失效** — 已修复
@@ -50,7 +50,7 @@ ServerCore，legacy EI 界面（`--window=800x600`，逻辑画布 = 窗口像素
 - **修复**：
   - `LegacyChatDialog` 订阅 `_input.Canceled += CancelChatInput`；`CancelChatInput()` 清空文本 + 清链接物品 + `CloseChat()`（走 `WindowManager`，保证 Z 序与 `OpenWindows` 同步，避免「不可见但仍在列表」的残留）。
   - 与 `FilterDropDialog` 的既有 `Canceled` 用法保持一致，未改动共享基类行为。
-- **验证**：按 `R` → 探针 `<no-dump: LineEdit focused>`（输入框确实获得焦点）→ 按 `Esc` → 探针恢复正常输出且无聊天窗；随后 `Q`/`N`/`F` 热键全部恢复。截图 `evidence/14-fix-r-chat-open.png` / `evidence/15-fix-esc-chat-closed.png`。
+- **验证**：按 `R` → 探针 `<no-dump: LineEdit focused>`（输入框确实获得焦点）→ 按 `Esc` → 探针恢复正常输出且无聊天窗；随后 `Q`/`N`/`F` 热键全部恢复。截图 [evidence/14-fix-r-chat-open.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/14-fix-r-chat-open.png) / [evidence/15-fix-esc-chat-closed.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/15-fix-esc-chat-closed.png)。
 - **回归**：Esc 关窗后立即按 `Q`/`N`/`F`/`Z`/`S` 均正常开合（见 §2 矩阵）。
 
 ### ISSUE-4 服务端可重复投递的确认/邀请面板会**叠加重复**（用户报告的「重复弹出/重复出现」）— 已修复
@@ -82,7 +82,7 @@ ServerCore，legacy EI 界面（`--window=800x600`，逻辑画布 = 窗口像素
   并把内容层重新置回上层。
 - **验证**：
   - 真机 `F` 开 → 点 (672,444) → 探针无 `GuildDialog`；连续 3 轮「开→点关闭钮」全部 CLOSED。
-    截图 `evidence/20-guild-open-with-close-visible.png` / `evidence/21-guild-closed-via-close-btn.png`。
+    截图 [evidence/20-guild-open-with-close-visible.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/20-guild-open-with-close-visible.png) / [evidence/21-guild-closed-via-close-btn.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/21-guild-closed-via-close-btn.png)。
   - 新增**永久回归自检** `--legacy-audit` 的 `closeHit` 项（`LegacyHudLayoutLab.AuditCloseButtonReachability`）：
     对 12 个 legacy 窗口断言「关闭钮中心点上最上层控件就是关闭钮本身」。
     **敏感性已验证**：移除该 `BringToFront()` 后 `closeHit=False blocked=[guild@(570,422)->DXControl@(0,0)/(596,446)]`，
@@ -115,7 +115,7 @@ ServerCore，legacy EI 界面（`--window=800x600`，逻辑画布 = 窗口像素
 - **修复**：`DrawImage` 改为属性，setter 在值变化时 `QueueRedraw()`。
 - **验证**：真机 3 轮 on/off，ON 区域每轮 diff 稳定 **249px**（修复前 115→0→0）。
   截图 `evidence/24-before-config-toggle-on/off.png`（修复前）与
-  `evidence/22-fixed-config-toggle-on.png` / `evidence/23-fixed-config-toggle-off.png`（修复后）。
+  [evidence/22-fixed-config-toggle-on.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/22-fixed-config-toggle-on.png) / [evidence/23-fixed-config-toggle-off.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/23-fixed-config-toggle-off.png)（修复后）。
 
 ## 2. 热键/窗口生命周期矩阵（修复后复跑）
 
@@ -163,7 +163,7 @@ ServerCore，legacy EI 界面（`--window=800x600`，逻辑画布 = 窗口像素
 | `LogoutConfirmDialog`（F950） | `Alt+X` | `Esc` ✓、NO(486,286) ✓ 关闭 | YES(293,286) ✓ 真实登出到选人界面（日志回到 StartGame 流程） | **PASS** |
 | `ExitGameDialog` | `Alt+Q` | `Esc` ✓ | 窗口 (218,176) 364x184 | **PASS** |
 
-证据：`evidence/30-f950-logout-confirm.png`、`evidence/31-exitgame-confirm.png`。
+证据：[evidence/30-f950-logout-confirm.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/30-f950-logout-confirm.png)、[evidence/31-exitgame-confirm.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/31-exitgame-confirm.png)。
 
 **永久回归自检**（项目自带，可随时重跑）：
 ```

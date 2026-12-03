@@ -24,11 +24,11 @@
 
 证据（修复前，真实登录采集，`test@test.com`，800×600，Xvfb :123）：
 
-- `screenshots/character-select-flash/before_fix/crop_f_005.png` —— 闪帧本体：
+- [screenshots/character-select-flash/before_fix/crop_f_005.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/character-select-flash/before_fix/crop_f_005.png) —— 闪帧本体：
   选人屏右侧槽位上叠加的现代 ZL 角色帧（青蓝色立绘），下方字样"登录成功！角色数：2"。
 - `screenshots/character-select-flash/before_fix/crop_f_006..008.png` —— 同一次
   录屏的连续帧，闪帧只在个别帧出现，前后帧均正常（符合"短暂一帧/数帧"的描述）。
-- `screenshots/character-select-flash/before_fix/zl_1560.png` —— 现代库
+- [screenshots/character-select-flash/before_fix/zl_1560.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/character-select-flash/before_fix/zl_1560.png) —— 现代库
   `Interface1c.Zl` 第 1560 帧的原始内容（512×1024 现代角色立绘），与闪帧同源。
 
 ## 二、根因（源码级）
@@ -136,18 +136,18 @@ F1080-1094、法师女地焰 F1384-1391、道士女光点 F1984-1994 的有效�
 
 修复后样帧（已入库）：
 
-- `screenshots/character-select-flash/after_fix/wizard_m_f0040.png`
-- `screenshots/character-select-flash/after_fix/wizard_f_f0040.png`
-- `screenshots/character-select-flash/after_fix/warrior_m_f0040.png`
-- `screenshots/character-select-flash/after_fix/warrior_f_f0040.png`
-- `screenshots/character-select-flash/after_fix/taoist_m_f0040.png`
-- `screenshots/character-select-flash/after_fix/taoist_f_f0040.png`
+- [screenshots/character-select-flash/after_fix/wizard_m_f0040.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/character-select-flash/after_fix/wizard_m_f0040.png)
+- [screenshots/character-select-flash/after_fix/wizard_f_f0040.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/character-select-flash/after_fix/wizard_f_f0040.png)
+- [screenshots/character-select-flash/after_fix/warrior_m_f0040.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/character-select-flash/after_fix/warrior_m_f0040.png)
+- [screenshots/character-select-flash/after_fix/warrior_f_f0040.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/character-select-flash/after_fix/warrior_f_f0040.png)
+- [screenshots/character-select-flash/after_fix/taoist_m_f0040.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/character-select-flash/after_fix/taoist_m_f0040.png)
+- [screenshots/character-select-flash/after_fix/taoist_f_f0040.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/character-select-flash/after_fix/taoist_f_f0040.png)
 
 对比图（左=修复前真实登录闪帧，右=修复后同视口稳定帧）：
 
-- `screenshots/character-select-flash/compare/wizard_m_before_after.png`
-- `screenshots/character-select-flash/compare/warrior_m_before_after.png`
-- `screenshots/character-select-flash/compare/taoist_m_before_after.png`
+- [screenshots/character-select-flash/compare/wizard_m_before_after.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/character-select-flash/compare/wizard_m_before_after.png)
+- [screenshots/character-select-flash/compare/warrior_m_before_after.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/character-select-flash/compare/warrior_m_before_after.png)
+- [screenshots/character-select-flash/compare/taoist_m_before_after.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/character-select-flash/compare/taoist_m_before_after.png)
 
 ### 3. 真实登录回归（修复后，24 个完整登录→选人周期）
 
@@ -173,9 +173,9 @@ AlreadyLoggedIn）。共 **24 个成功登录周期**：
 
 修复后真实登录样帧（已入库）：
 
-- `screenshots/character-select-flash/after_fix_reallogin/800x600_cycle03.png`
+- [screenshots/character-select-flash/after_fix_reallogin/800x600_cycle03.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/character-select-flash/after_fix_reallogin/800x600_cycle03.png)
   （800×600，TestHero 战士 255 级 + 道士女洞窟待机，画面纯净）
-- `screenshots/character-select-flash/after_fix_reallogin/1280host_cycle02.png`
+- [screenshots/character-select-flash/after_fix_reallogin/1280host_cycle02.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/character-select-flash/after_fix_reallogin/1280host_cycle02.png)
   （1280×1024 桌面，单角色道士 70 级）
 
 ### 4. 周期数统计汇总

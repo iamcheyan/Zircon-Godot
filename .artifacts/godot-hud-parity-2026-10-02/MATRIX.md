@@ -55,8 +55,8 @@
 
 | 模式 | 开关 | 窗口尺寸行为 | 实测 |
 |---|---|---|---|
-| EI legacy（默认） | 无参数 / `--legacy-ui` / `--legacy-hud` | 强制 800×600（`GameScene.cs:1075` → `ApplyLegacyPregameWindow(800,600)`），与原版固定 800×600 一致 | `shots/05-legacy-hud-sweep.png`、`shots/03-…-viewport.png` |
-| 现代 Zircon | `--zircon-ui` | 跟随 `--window=WxH`（最小 1024×768） | 800×600 `shots/24-zircon-ui-800x600.png`；1024×768 `shots/23-zircon-ui-1024x768-final.png` |
+| EI legacy（默认） | 无参数 / `--legacy-ui` / `--legacy-hud` | 强制 800×600（`GameScene.cs:1075` → `ApplyLegacyPregameWindow(800,600)`），与原版固定 800×600 一致 | [shots/05-legacy-hud-sweep.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-hud-parity-2026-10-02/shots/05-legacy-hud-sweep.png)、`shots/03-…-viewport.png` |
+| 现代 Zircon | `--zircon-ui` | 跟随 `--window=WxH`（最小 1024×768） | 800×600 [shots/24-zircon-ui-800x600.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-hud-parity-2026-10-02/shots/24-zircon-ui-800x600.png)；1024×768 [shots/23-zircon-ui-1024x768-final.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-hud-parity-2026-10-02/shots/23-zircon-ui-1024x768-final.png) |
 
 模式判定代码：`AutoLoginArgs.cs:94,96`
 （`LegacyUi = Has("--legacy-ui") || !Has("--zircon-ui")`；`LegacyHud = Has("--legacy-hud") || LegacyUi`）。
@@ -73,7 +73,7 @@
   这与原版 EI 3.0 固定 800×600 一致（原版主 HUD 就是 800×600 屏坐标），**不是缺陷**。
 - 尝试用 `ZIRCON_UI_SCALE=2` + `--window=1600x1200` 制造第二渲染尺寸：实测窗口仍为
   800×600，HUD 层被放大到 2× 后**超出窗口被裁切**（截图
-  `shots/30-legacy-scale2-1600x1200.png` 只见左上局部）。该环境变量是 `UiScaler.cs:68-70`
+  [shots/30-legacy-scale2-1600x1200.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-hud-parity-2026-10-02/shots/30-legacy-scale2-1600x1200.png) 只见左上局部）。该环境变量是 `UiScaler.cs:68-70`
   与 `GameScene.cs:5015` 标注的**调试钩子**，不是可用渲染尺寸，故不作为复验依据。
 - **可用的第二尺寸在 AC/DC 之外**：现代 `--zircon-ui` 模式按
   `--window=WxH` 自适应，已在 800×600 与 1024×768 两个尺寸真实复验（D 段表格）。

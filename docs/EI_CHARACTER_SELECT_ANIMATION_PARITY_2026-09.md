@@ -457,7 +457,7 @@ bbox（画布坐标系）。下表三行即入库的三张全屏图：
 **图片级穷尽（本轮新增）**：对本地 **1898 张**图片（Mir3-Research 全库 + 仓库
 `docs/`/`screenshots/`/`.artifacts` + 两个 EI 客户端副本目录）做"是否含原版 F50 选角背景"
 的相似度扫描（缩到 320×240 灰度后与 F50 做归一化相关），命中仅两张，且**都是我方产物**：
-`.artifacts/legacy-login-flow-2026-09-27/select-bg-f50.png`（= F50 原帧导出，1.000）与本项目
+[.artifacts/legacy-login-flow-2026-09-27/select-bg-f50.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/legacy-login-flow-2026-09-27/select-bg-f50.png)（= F50 原帧导出，1.000）与本项目
 `06-offline-prediction-slots-v2-f0.png`（0.962）。其余最高 0.52（其它地图的实机图），
 无一张原版选角屏。对照校验：研究库里确有一张**原版客户端**截图
 （`docs/research/ei2-research/images/iamcheyan/SCREEN0001.jpg`，原版登录屏 + 韩文

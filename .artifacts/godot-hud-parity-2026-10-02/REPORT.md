@@ -64,7 +64,7 @@ DC 值 rect : SetRect(736, 586, 794, 598)   @0x0042A7AA-0x0042A7C3
 （DISPLAY=:102，本地 ServerCore 127.0.0.1:7000）
 
 - 日志：`[LegacyHud] PASS viewport=(800, 600) location=(0, 464) ... ac=0-0@(636, 121) dc=0-0@(736, 121)`。
-- 截图：`shots/02-ingame-legacy-800x600.png`、`shots/03-ingame-legacy-800x600-viewport.png`。
+- 截图：[shots/02-ingame-legacy-800x600.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-hud-parity-2026-10-02/shots/02-ingame-legacy-800x600.png)、[shots/03-ingame-legacy-800x600-viewport.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-hud-parity-2026-10-02/shots/03-ingame-legacy-800x600-viewport.png)。
 - 像素实测（viewport 截图，F50 位于 y=464，与日志一致）：
 
 | 元素 | 实测 ink bbox | 中心 x | 原版目标中心 x | 颜色实测 |
@@ -82,7 +82,7 @@ DC 值 rect : SetRect(736, 586, 794, 598)   @0x0042A7AA-0x0042A7C3
 ### 3.1 严重缺陷：EI 玩家球在现代模式被拉伸成巨型乱码块（本会话批次 2）
 
 - **现象**：`--zircon-ui` 1024×768 真机截图中，HP/MP 区域出现约 110px 高的巨型
-  金色字形块（形似 "DC"），压在血蓝条与数值上（`shots/20-zircon-ui-1024x768.png`）。
+  金色字形块（形似 "DC"），压在血蓝条与数值上（[shots/20-zircon-ui-1024x768.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-hud-parity-2026-10-02/shots/20-zircon-ui-1024x768.png)）。
 - **根因（已证）**：`MainPanel._playerOrb` 是**旧版 EI 专有**控件，位于面板相对
   `(49,13)`、尺寸 `112×110`，构造期即 `Visible`，而现代模式**没有任何代码把它关掉**。
   其 `DrawPlayerOrb` 取 `MirSkin.GetTexture(GameInter, 62)`：legacy 模式解析的是
@@ -100,17 +100,17 @@ DC 值 rect : SetRect(736, 586, 794, 598)   @0x0042A7AA-0x0042A7C3
   反复改写 `Align=Center`，与构造期约定冲突，且 `Size.X==0` 时按 0 宽居中会把文字
   推到 `Location` 左侧。
 - **验收**：
-  - 现代：`shots/23-zircon-ui-1024x768-final.png` —— 巨型乱码块消失，HUD 可读
+  - 现代：[shots/23-zircon-ui-1024x768-final.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-hud-parity-2026-10-02/shots/23-zircon-ui-1024x768-final.png) —— 巨型乱码块消失，HUD 可读
     （HP/MP/IP 条、CL 道士、LV 255、AC 2-25、DC 25-25、MAC 7-49、SC 45-101）。
-  - legacy 回归：`shots/04-legacy-regression-800x600.png` —— 球体正常渲染，
+  - legacy 回归：[shots/04-legacy-regression-800x600.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-hud-parity-2026-10-02/shots/04-legacy-regression-800x600.png) —— 球体正常渲染，
     日志 `[LegacyHud] PASS ... orb=(49,13)/(112,110) visible=True`。
-- 修复前证据图：`shots/20-zircon-ui-1024x768.png`；viewport 原图 `shots/21-...`。
+- 修复前证据图：[shots/20-zircon-ui-1024x768.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-hud-parity-2026-10-02/shots/20-zircon-ui-1024x768.png)；viewport 原图 `shots/21-...`。
 
 ### 3.2 现代模式血/蓝数值标签水平重叠（残余，未改）
 
 `HealthLabel`/`ManaLabel` 按 `HealthBar(43×70)`/`ManaBar(42×70)` 居中，
 但 "8950/8950"（54px）宽于 43px 的条，导致两个标签互相覆盖
-（`shots/23-zircon-ui-1024x768-final.png` 中 `8950/8950` 与 `3680/3680` 叠在一起）。
+（[shots/23-zircon-ui-1024x768-final.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-hud-parity-2026-10-02/shots/23-zircon-ui-1024x768-final.png) 中 `8950/8950` 与 `3680/3680` 叠在一起）。
 
 - 这是**现代 Zircon UI 自有的布局问题**：EI legacy HUD 不用这两个标签（改用球体悬停
   黄色提示），因此**没有原版对照坐标**，不属于本目标的 EI 保真范围。
@@ -125,8 +125,8 @@ DC 值 rect : SetRect(736, 586, 794, 598)   @0x0042A7AA-0x0042A7C3
   AC/DC 与 800×600 结果完全一致（F50 y=464、AC cx=664、DC cx=764）。
   这与原版 EI 3.0 固定 800×600 一致，不是缺陷。
 - **现代模式**在 1024×768 实测（本报告 §3）。
-- 截图：`shots/11-ingame-legacy-1024x768.png`（legacy 请求 1024 仍为 800×600）、
-  `shots/23-zircon-ui-1024x768-final.png`（现代）。
+- 截图：[shots/11-ingame-legacy-1024x768.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-hud-parity-2026-10-02/shots/11-ingame-legacy-1024x768.png)（legacy 请求 1024 仍为 800×600）、
+  [shots/23-zircon-ui-1024x768-final.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-hud-parity-2026-10-02/shots/23-zircon-ui-1024x768-final.png)（现代）。
 
 ## 5. 残余项
 

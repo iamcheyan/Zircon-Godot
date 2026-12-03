@@ -175,7 +175,7 @@ FallbackDataSize`；`Shadow/Overlay` 段、尺寸偏移、帧序、索引 Id 全
   相对 EI 版整体错行 2 行，需 roll 校正后才对得上）；3320–3392 的「经典套装」是
   另一套配色、不在本机可达素材里；
 - 用 Overlay 补是**零外部依赖、可枚举验证**的；色调差 ≤16% 且只出现在被抠的区域
-  （离线放大对照图 `docs/screenshots/overlay-hole-fix-2026-10-05/fill_method_comparison.png`：
+  （离线放大对照图 [docs/screenshots/overlay-hole-fix-2026-10-05/fill_method_comparison.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/overlay-hole-fix-2026-10-05/fill_method_comparison.png)：
   truth | broken | overlay 补 | 最优缩放补，
   肉眼与原画一致）。
 
@@ -214,7 +214,7 @@ Equip.Zl    : repaired=85  unchanged=8608  entries=798   PASS
 
 1. **生产解码复核**：修复件用 Godot `MapTestScene --dump-zl-file/…-index/…-output`
    读回，日志 `codec=Png`、帧 1003/940/3320 导出的 RGBA 手臂与侧摆已恢复
-  （对照图 `docs/screenshots/overlay-hole-fix-2026-10-05/broken_vs_fixed_frames.png`）。
+  （对照图 [docs/screenshots/overlay-hole-fix-2026-10-05/broken_vs_fixed_frames.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/overlay-hole-fix-2026-10-05/broken_vs_fixed_frames.png)）。
 2. **实机复核**：本机 ServerCore + EI 复古 HUD 客户端登录 `TestHero`：
    - 日志 `[MirSkin] UI 库 Inventory 在 legacy 目录缺失，回退到 …/Data/: Inventory.Zl`
      → 确认读的是 `mir2ei/Data`（WIL 无该帧时才回退 ZL）；

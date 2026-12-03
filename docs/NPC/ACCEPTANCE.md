@@ -79,7 +79,7 @@
 
 ## 6. 实机截图证据 ⚠️ 部分
 
-- `docs/screenshots/npc_alignment/00_entry.png` — 实机进入游戏画面（Xvfb 无头环境截取）
+- [docs/screenshots/npc_alignment/00_entry.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/npc_alignment/00_entry.png) — 实机进入游戏画面（Xvfb 无头环境截取）
 - `docs/npc_alignment/server_npc_spawn_evidence.txt` + `RESULTS.md` — 服务端生成计数实机证据
 - 受限说明: 测试账号 `test@test.com` 与其他并行智能体共享，会话被反复抢占，
   且 `@move` GM 命令输入在无头 Xvfb 下受输入法/修饰键干扰，多城镇逐点截图

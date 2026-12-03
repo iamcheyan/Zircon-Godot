@@ -69,7 +69,7 @@
   4. 旧 `Client/Scenes/Views/MainPanel.cs` 的 `(470,20)/(470,40)` 是**现代九格
      属性栏**版本，legacy HUD 有自己的布局覆盖，**不能照搬**。
 - **修复**：→ `(636,118)` 61×13 / `(734,118)` 62×13，只填数值。
-- **验证**：真机截图 `../godot-ui-audit-2026-10-02/evidence/40-hud-acdc-before.png` → `../godot-ui-audit-2026-10-02/evidence/41-hud-acdc-after.png`；
+- **验证**：真机截图 [../godot-ui-audit-2026-10-02/evidence/40-hud-acdc-before.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/40-hud-acdc-before.png) → [../godot-ui-audit-2026-10-02/evidence/41-hud-acdc-after.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/41-hud-acdc-after.png)；
   `--legacy-audit` 新增断言「位置 == (636,118)/(734,118) 且文本不以 AC/DC 开头」。
 
 ### ISSUE-B 主 HUD 聊天输入条带 Zircon 窗口金框 — 已修复，提交 `5a12603b`
@@ -84,7 +84,7 @@
   `_input.Border=false`、`_input.BackColour=Transparent`
   （避免 `FocusChanged` 聚焦时切成黑块，`ChatTextBox.cs:75`）。
 - **验证**：真机逐行实测输入条带 `y 569..584` 的 `max` 从 47 降到 ≤56（金线消失）；
-  `../godot-ui-audit-2026-10-02/evidence/43-hud-chat-input-before.png` → `../godot-ui-audit-2026-10-02/evidence/44-hud-chat-input-after.png`。
+  [../godot-ui-audit-2026-10-02/evidence/43-hud-chat-input-before.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/43-hud-chat-input-before.png) → [../godot-ui-audit-2026-10-02/evidence/44-hud-chat-input-after.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/44-hud-chat-input-after.png)。
 
 ### ISSUE-C Zircon 扩展 HUD 控件带窗口金框 — 已修复，提交 `1ff758eb`
 
@@ -93,7 +93,7 @@
   （EI 原版 HUD 无这些控件），却都保留了 `DXWindow.DrawChrome` 默认 true。
 - **修复**：三者构造期显式 `DrawChrome = false`。
 - **验证**：真机 buff 条金框消失，只剩图标自身边框；
-  `../godot-ui-audit-2026-10-02/evidence/45-hud-buff-frame-before.png` → `../godot-ui-audit-2026-10-02/evidence/46-hud-buff-frame-after.png`。
+  [../godot-ui-audit-2026-10-02/evidence/45-hud-buff-frame-before.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/45-hud-buff-frame-before.png) → [../godot-ui-audit-2026-10-02/evidence/46-hud-buff-frame-after.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/godot-ui-audit-2026-10-02/evidence/46-hud-buff-frame-after.png)。
 - **对照（本来就正确的）**：`MiniMapDialog.cs:83`、`BeltDialog.cs:132` 早已
   `DrawChrome=false`；`MagicBar` 是裸 `Control` 无 chrome；`MainPanel` 用自绘 F50。
 

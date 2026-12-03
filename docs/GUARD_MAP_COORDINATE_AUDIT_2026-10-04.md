@@ -140,12 +140,12 @@
 
 | # | 位置 | 观察 | 证据 |
 | --- | --- | --- | --- |
-| 01 | 比奇 `0` (454,362) | **4 名大刀守卫**沿城墙列队渲染，即原版 4 条坐标 | `docs/screenshots/guards/01_bichon_original_mud3_guards_454_362.png` |
-| 02 | 比奇 `0` (143,214) | 收到 31 个怪物包（=23 大刀 + 8 弓箭全数下发），树木遮挡导致画面只露 1~2 个 | `docs/screenshots/guards/02_bichon_gate_guards_and_archers_143_214.png` |
-| 03 | 道馆 `1` (400,130) | 收到 4 个怪物包，带刀侍卫模型渲染正常 | `docs/screenshots/guards/03_dao_town_townguards_400_130.png` |
-| 04 | 银杏山谷 `02` (284,205) | **2 名弓箭守卫（持弓+箭袋）+ 「卫士」悬停名标签** 清晰可见 | `docs/screenshots/guards/04_ginkgo_guards_archers_284_205_postfix.png` |
-| 05 | 同上局部放大 | 弓箭守卫模型细节 | `docs/screenshots/guards/05_ginkgo_archers_zoom_postfix.png` |
-| 06 | 同上局部放大 | 悬停名 `卫士`（`chinese_alias.json`: `卫士 = Guard`） | `docs/screenshots/guards/06_ginkgo_guard_weishi_zoom_postfix.png` |
+| 01 | 比奇 `0` (454,362) | **4 名大刀守卫**沿城墙列队渲染，即原版 4 条坐标 | [docs/screenshots/guards/01_bichon_original_mud3_guards_454_362.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/guards/01_bichon_original_mud3_guards_454_362.png) |
+| 02 | 比奇 `0` (143,214) | 收到 31 个怪物包（=23 大刀 + 8 弓箭全数下发），树木遮挡导致画面只露 1~2 个 | [docs/screenshots/guards/02_bichon_gate_guards_and_archers_143_214.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/guards/02_bichon_gate_guards_and_archers_143_214.png) |
+| 03 | 道馆 `1` (400,130) | 收到 4 个怪物包，带刀侍卫模型渲染正常 | [docs/screenshots/guards/03_dao_town_townguards_400_130.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/guards/03_dao_town_townguards_400_130.png) |
+| 04 | 银杏山谷 `02` (284,205) | **2 名弓箭守卫（持弓+箭袋）+ 「卫士」悬停名标签** 清晰可见 | [docs/screenshots/guards/04_ginkgo_guards_archers_284_205_postfix.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/guards/04_ginkgo_guards_archers_284_205_postfix.png) |
+| 05 | 同上局部放大 | 弓箭守卫模型细节 | [docs/screenshots/guards/05_ginkgo_archers_zoom_postfix.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/guards/05_ginkgo_archers_zoom_postfix.png) |
+| 06 | 同上局部放大 | 悬停名 `卫士`（`chinese_alias.json`: `卫士 = Guard`） | [docs/screenshots/guards/06_ginkgo_guard_weishi_zoom_postfix.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/guards/06_ginkgo_guard_weishi_zoom_postfix.png) |
 
 服务端侧：`Map.CreateGuards()` 失败会打 `Failed to spawn Guard ...`。启动预载的 3 张图（比奇 `0`、盟重 `2`、道馆 `1`）
 在修复前后均为 **0 条失败**；银杏山谷 `02` 为惰性加载，进图时才有结论（见 §6）。

@@ -9,8 +9,8 @@
 
 ## 截图
 
-1. `01-slot0-initial.png` — 登录后停留在选角页，初始选中第一个槽位。
-2. `02-slot1-selected.png` — 点击第二个槽位后仍停留在选角页；两个名称标签的亮/暗颜色互换，确认选择状态已切换，未触发“开始游戏”。
+1. [01-slot0-initial.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-legacy-character-selection-2026-09-28/01-slot0-initial.png) — 登录后停留在选角页，初始选中第一个槽位。
+2. [02-slot1-selected.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-legacy-character-selection-2026-09-28/02-slot1-selected.png) — 点击第二个槽位后仍停留在选角页；两个名称标签的亮/暗颜色互换，确认选择状态已切换，未触发“开始游戏”。
 
 ## 结果与限制
 

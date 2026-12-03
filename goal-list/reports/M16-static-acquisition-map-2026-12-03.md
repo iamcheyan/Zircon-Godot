@@ -94,6 +94,12 @@ flowchart LR
 
 本轮可读的 `portal-goal-20261202/scan/server-scan.json` 只含地图清单与 MovementInfo；不含 ItemInfo、MagicInfo、DropInfo、NPCGood、NPCInfo、QuestReward、MineInfo 或 FishingInfo，因此不能从该快照计算 366 件物品/61 本技能书的当前获取 join。另有历史 `Mir3-Research/docs/database/views/README.md` 记载 244 张地图、309 种怪物等旧数据，与当前白名单 627 图/191 怪物规模不匹配，未将其旧表导出用于本轮命中率或渠道结论。扫描副本里的 `System.db` 是 MirDB 格式；轻量 SQLite 只读尝试按格式拒绝，本轮没有 build 探针或运行全库导出。
 
+## 后续 System.db JSON 导出路径（尚未执行）
+
+已只读检查 `Mir3-Research/Tools/SystemDbProbe/Program.cs`：`--json` 会按集合导出 `{count, rows}`，行含 `Index`；DBObject 引用输出为 `{Index, Name}`，适合按整数 Index 连接 ItemInfo、MagicInfo、DropInfo、MonsterInfo、RespawnInfo、NPCGood、NPCInfo、QuestReward、MineInfo、FishingInfo、LootBoxInfo 与 BundleInfo。
+
+安全执行顺序：运行门和 UI 专项终态条件全部通过后，以四份已核对哈希之一复制到本轮私有临时副本；对副本再验 SHA，使用最终源 worktree 对应的探测器仅导出到本轮临时目录；对导出输入/输出保留哈希与非敏感摘要；完成 join 后将文件留在隔离 artifacts。绝不让探测器打开四份正式位置，也不把现有旧版 views 文档混入当前 join。探测器尚未构建/运行，任何集合命中数和获取渠道均待导出后计算。
+
 因此以下关系保留为待当前 System.db 只读导出后的 join 方案，而不是已完成渠道结果：
 
 - 白名单 `zircon_index` ↔ ItemInfo / MagicInfo / 技能书；

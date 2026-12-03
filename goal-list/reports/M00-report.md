@@ -1,22 +1,23 @@
 # 模块验收报告：M00 - 环境与账号基建
 
 - **执行日期**：2026-12-03
-- **执行环境**：未启动本目标测试服；未选定运行副本；无本轮 System.db MD5；无客户端构建/运行
+- **执行环境**：hx90，源码 `2a69faeb27129fc129a6c9724818c88db7227103`；.NET 10.0.403。ServerCore 和 GodotClient 隔离构建通过；未选择/启动游戏服，未启动客户端。
 - **参与角色**：无。未创建普通账号，也未读取或使用任何账号凭据。
 - **本关结论**：`BLOCKED`
-- **五态统计**：`PASS: 0` | `EXPECTED_REJECT: 0` | `KNOWN_LIMIT: 0` | `BUG: 0` | `BLOCKED: 1`
+- **五态统计**：`PASS: 0` | `EXPECTED_REJECT: 0` | `KNOWN_LIMIT: 0` | `BUG: 0` | `BLOCKED: 2`
 
 ## 一、前置搭建记录
 
-未搭建。并行 PC 经典 UI 覆盖任务仍有两个 Godot 客户端、单机 ServerCore 和 Xvfb 会话存活，工作树有未提交文档及未跟踪截图。不得操作该任务的客户端、账号、进程、端口或文件。
+未搭建游戏服务副本。23:04 JST PC UI 专项验收台账仍进行中，专项工作树有两个未提交源码文件；没有服务端或游戏客户端进程。M00 本轮只做隔离编译子步骤，未操作对方工作树、客户端、账号或服务。
 
 ## 二、用例执行明细
 
 | 用例 ID | 用例名称 | 参与方 | 状态 | 核心观测 | 证据 |
 |---|---|---|---|---|---|
-| `T-00-GATE` | 隔离与资源运行门 | 无 | `BLOCKED` | 最新快照 19:38 JST：load 7.68/8.90/9.73、CPU PSI some avg10 42.53%、可用内存 7.1 GiB；此前快照详见运行日志。UI 专项 ServerCore 仍监听 127.0.0.1:17000/13000，1 个 Godot 与 4 个 Xvfb 仍在；NPC/UI 工作树 HEAD `2918bc12` clean 且同步，但其目标仍“进行中，未完成”（42/49 实屏验证，全量候选未知）。CPU/load、进程/端口及终态门槛不满足，未启动本目标服务、客户端或账号操作。 | `run-log-2026-12-03.md`；19:38 快照与目标状态已记录 |
+| `T-00-GATE` | 隔离与资源运行门 | 无 | `BLOCKED` | 23:04 JST：CPU PSI some avg10 0.09%、load 1.97/1.76/2.06、可用内存 43,890,536 KiB；即时数值达标但未连续观察十分钟。PC UI 工作区仍有两个源码修改，专项台账仍进行中。未启动游戏进程或监听。 | 本轮只读快照；详见运行日志 |
+| `T-01` | 系统库基线与隔离构建 | 无 | `BLOCKED` | 三份可读 System.db 副本哈希相同，历史 ServerCore 位置副本缺失；四路径基线无法完成。ServerCore 隔离构建 0 warnings/0 errors，GodotClient 隔离构建 6 warnings/0 errors；构建产物定向到临时目录，未启动游戏。构建子项通过不使整个 T-01 通过。 | 构建摘要；三源文件属性/哈希摘要 |
 
-已只读核对四份 System.db：`Debug/ServerCore/Database/System.db`、`mir2ei/Data/System.db`、`mir2ei/Database/System.db`、仓库根目录 `System.db` 的 SHA-256 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，文件大小均为 3,404,603 bytes。只读取哈希/文件属性，没有打开数据库、复制或写入。隔离 Server.ini/Users.db/日志目录、实际工作目录/数据库句柄/loopback 监听确认、PC EI 注册三职业普通账号、同图互见与移动同步仍未执行；正式数据库与账号未被本目标写入。
+hx90 当前只读核对：`mir2ei/Data/System.db`、`mir2ei/Database/System.db` 与仓库根 `System.db` 的 SHA-256 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`（各 3,404,603 bytes）；`Debug/ServerCore/Database/System.db` 缺失。历史报告中曾有四处一致的旧快照，不代表 hx90 当前状态。MirDB 运行时使用应用程序目录中的 `Database/System.db`/`Users.db`，所以缺失历史位置不是固定运行时路径；隔离副本可从已校验源生成，但四路径检查仍未通过。未复制或打开任何 System.db/Users.db。
 
 ## 三、发现的缺陷
 
@@ -24,8 +25,8 @@
 
 ## 四、已知口径 / 阻塞项 / 明确未测项
 
-- **BLOCKED**：并行 UI 专项仍运行，且 CPU PSI/load 显著超过门槛；缺少连续 10 分钟达标观察。
-- **本关明确未做**：System.db 四处校验、测试服启动、端口/进程隔离证明、账号注册、三职业创建、客户端三开、同图互见与移动同步。
+- **BLOCKED**：PC UI 专项仍进行中；资源门仅有单点达标快照，连续十分钟尚未证明；测试账号受保护配置当前不可用；M00 四处基线有一处历史副本缺失。
+- **未做**：隔离服务启动、端口/cwd/实际数据库句柄核验、普通账号注册、三职业创建、三端同图互见与移动同步。两项独立目录构建已做。
 - 下游 M01–M16 因 M00 未通过，均不得开始实机写状态用例。
 
 ## 五、收尾检查
@@ -36,4 +37,4 @@
 
 ## 六、hx90 迁移预检
 
-`BLOCKED`。hx90 .NET 10.0.403、Godot Mono 4.6.3 和 EI 资源已确认。三个现存 System.db 源哈希相同；历史路径 `Debug/ServerCore/Database/System.db` 缺失，四路径 M00 基线仍未完整通过。该路径不是 ServerCore 固定运行时依赖：MirDB 从应用程序基目录的 `Database/System.db` 与 `Database/Users.db` 读取；开服门放行后可从已校验源创建隔离副本，不写回历史位置。21:59 JST，PC UI 工作树 clean 且与远端同步（HEAD `771d3c55`），但验收台账仍进行中；无游戏服务/客户端进程或监听。CPU PSI avg10 0.00%，load 1.37/1.70/2.62，可用内存 44,318,984 KiB，为单点样本，未形成连续十分钟证据。受保护 PlayerA/B/C、GM 测试凭据本会话不可用；未建立隔离副本、构建或注册账号。M04 计划与用例状态见 [M04 报告](M04-report.md)。
+`BLOCKED`。hx90 使用 .NET 10.0.403、Godot Mono 4.6.3。来源检查见第二节：三个静态 System.db 副本哈希相同，历史 `Debug/ServerCore/Database/System.db` 路径缺失；缺失不是 ServerCore 固定运行时路径，但 M00 四路径基线仍 incomplete。源码基线 `2a69faeb27129fc129a6c9724818c88db7227103` 的 ServerCore 与 GodotClient 已在独立临时输出目录构建成功（0 与 6 warnings，均 0 errors）。23:04 JST UI 专项仍进行中且工作树有 2 个未提交源码文件。无游戏服/客户端进程；CPU PSI avg10 0.09%、load 1.97/1.76/2.06、可用内存 43,890,536 KiB，仅单次采样。测试凭据不可用；尚未建库或注册。M04 计划与状态见 [M04 报告](M04-report.md)。

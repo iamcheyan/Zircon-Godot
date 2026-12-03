@@ -22,6 +22,12 @@
 
 PC UI 工作树 clean 且同步（HEAD `771d3c55`），出售服和 Godot 客户端均已退出；但该专项覆盖台账仍标记“进行中”，没有可交接完成信号。资源门当前单点 PSI/load/memory 达标，但连续十分钟仍由观察器确认；账号配置仍不可用。未启动或接管 Xvfb、服务及客户端。最新阻塞复查已公开：[r02 报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/qa/zircon-m04-hx90-blocked-r01/reports/zircon/m04-three-client-chat/2026-12-03-hx90-blocked-r02/README.md)，commit `cdf973662ee7917288b9925869c1c4cff80f9bfb`。
 
+## M00 构建子项交接（23:03–23:04 JST）
+
+使用 QA 源码 SHA `2a69faeb27129fc129a6c9724818c88db7227103`，ServerCore 与 GodotClient 均在独立临时输出位置构建成功，分别 0 warnings/0 errors、6 warnings/0 errors。产物路径核对确认默认 ServerCore 输出目录未生成本轮二进制。没有启动游戏进程。23:04 复核 PC UI 工作树有两个未提交源码文件，覆盖台账仍进行中；故不启动 M00 服务。
+
+公开报告：[M00 隔离构建 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/qa/zircon-m00-build-hx90-r01/reports/zircon/m00-environment/2026-12-03-hx90-build-r01/README.md)，归档分支 SHA `a2532483370c278a6f565e632bfb230548682711`。
+
 ## 用例结果
 
 | 用例 | 状态 | 结果 |

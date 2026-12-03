@@ -667,8 +667,8 @@ public partial class UITestScene : Control
         bool pass = statKeys.Count > 0 && unmapped.Count == 0 && englishFallback && gemRows
             && attackGroup && resistanceGroups && spellPower && saleBonus && reviveTime && recallCommand;
         GD.Print(pass
-            ? $"[UIItemTooltipStatAudit] PASS keys={statKeys.Count} itemRows={itemRows} setRows={setRows} gemAddedStats=PASS groups=PASS suffixes=PASS"
-            : $"[UIItemTooltipStatAudit] FAIL keys={statKeys.Count} missing={string.Join(",", unmapped)} english={englishFallback} gemAddedStats={gemRows} attack={attackGroup} resistance={resistanceGroups} spellPower={spellPower} saleBonus={saleBonus} reviveTime={reviveTime} recall={recallCommand}");
+            ? $"[UIItemTooltipStatAudit] PASS keys={statKeys.Count} itemRows={itemRows} setRows={setRows} gemStatFixture=PASS groups=PASS suffixes=PASS"
+            : $"[UIItemTooltipStatAudit] FAIL keys={statKeys.Count} missing={string.Join(",", unmapped)} english={englishFallback} gemStatFixture={gemRows} attack={attackGroup} resistance={resistanceGroups} spellPower={spellPower} saleBonus={saleBonus} reviveTime={reviveTime} recall={recallCommand}");
         return pass;
     }
     private static void AuditItemTooltipStatusLocalization()

@@ -107,7 +107,7 @@
 ## 可达界面候选矩阵（静态入口；尚非运行遍历清单）
 | 界面/子窗 | 经典入口或父子路径 | 关键页面/数据状态 | 含文字控件/动作候选 | 实测状态/证据 |
 |---|---|---|---|---|
-| 登录、注册、改密 | `LoginScene` 登录按钮及对话框工厂 | 登录状态/错误提示、注册、改密、退出 | 输入框、确认/取消、错误提示 | 800×600 实开空字段登录页、注册与改密窗并取消。四个按钮标签为中文，ID/PASSWORD 为英文。手动向隔离服提交一次错误密码，状态条显示 `登录失败: BadPassword`，未见韩文。忘记/重置密码、激活/重发、排行入口在经典 PC 布局中隐藏。 |
+| 登录、注册、改密 | `LoginScene` 登录按钮及对话框工厂 | 登录状态/错误提示、注册、改密、退出 | 输入框、确认/取消、错误提示 | 800×600 中文经典登录现显示“账号/密码”；英文经典模式保留原 `ID/PASSWORD`。空字段中文/英文页均实开，登录按钮在断连时禁用，点击后仍留在登录页，见本轮截图。初次启动出现自动填充，已通过 UI 清空字段、删除初始截图并重新审核空字段截图；没有公开预填数据。错误密码、连接拒绝状态仍有中文提示；忘记/重置密码、激活/重发、排行入口在经典 PC 布局中隐藏。连接状态下空字段提交仍待验 |
 | 选角、建角、删角、开始响应 | `SelectScene` | 空账号、角色详情、三职业/两性别说明、删除确认、开始结果/断线错误 | 创建/删除/结果通知/返回 | 800×600 实测选角、三职业/两性别说明与 X 取消，均为中文；一次性 Users.db 角色数 `1→2→1`：创建 UiAuditTemp 成功，删角 NO 保留，YES 删除成功。本轮用不存在邮箱登录，隔离服的单机模式自动建号并自动建角，因同名已存在返回 `AlreadyExists`，建角页弹出“此角色名已经存在。”并保留职业说明，全程中文、无 Hangul（`CREATE-name-exists-800x600.png`）。源码确认 Start 按钮直接发送 `SendStartGame`；成功响应后会出现 GameInter F0 单按钮通知，没有预发送确认/NO。开始结果/断线错误仍待核验 |
 | HUD、聊天条、快捷栏 | `GameScene.CreateHud()`、主面板按钮、键位路由 | 悬停提示、按下、启用/禁用、聊天历史/选项、快捷栏显示 | HUD 16 个入口、文本输入、频道、技能槽 | cap12 韩文见实例 HUD-012-001，已覆盖；MainPanel 16 个按钮在原 hitbox 内逐一 mouse-down 截图、按钮外释放，按下帧无 Hangul，且未触发回调（总览见 `HUD-buttons-pressed-contact.png`）。悬停提示经源码核查全部来自 `Lang.MainPanel*ButtonHint`（中文资源，键位名动态拼接）与两处中文字面量“战斗力/贡献”，没有烤在帧里的固定文字；HUD 装饰帧 F63/F67/F68 已在静态复查中视读。聊天频道与其余 HUD disabled 组合仍未逐一实点 |
 | 聊天记录与聊天选项 | HUD cap9 / Ctrl+O / ChatOptions Save All | 频道标签、过滤列表、添加/删除/重置/保存；保存触发公告提示 | 输入、筛选、页签、保存/重载/取消 | 经典桌面 ChatOptions 不再绘制错误复用的 F750 设置图；7 个基线 Hangul 标签因此不再可达，改为无文字深色面板。修正后窗口裁剪截图无 Hangul、控件未移动；Save All `(265,444)` 仍打开 F602 并显示“聊天布局已保存”。R 可打开 LegacyChatDialog；六个频道图标源码绑定中文 hover tooltip、静态帧无 Hangul；鼠标按下对比显示 F366/367 与 F368/369 为金态，其余四对无可辨变化，按钮外释放后输入仍空、未发消息。非经典桌面 1024×768 的 ChatOptions/ConfigDialog 显示现代窗口、无 F750 覆盖；`--legacy-ui --handheld` 下 Config F750 保留原始韩文底图且未叠加中文，符合模式门控。 |
@@ -151,10 +151,13 @@
 |---|---|---|
 | `screenshots/pc-classic-chinese-ui/F600-guild-before-coverage.png` | 覆盖前、800×600、两成员状态 | 行会标题和 8 个按钮标签；既有联机实测图 |
 | `screenshots/pc-classic-chinese-ui/GUILD-F600-single-member-before-coverage-800x600.png` | 覆盖前、800×600、单成员状态 | 本轮隔离服截图；行会按钮 OCR rect 估值见实例表 |
-| `screenshots/pc-classic-chinese-ui/LOGIN-classic-800x600-empty.png` | 经典登录页、800×600、输入为空 | 连接/创建账号/修改密码/结束为中文，ID/PASSWORD 为英文；无 Hangul，未发送登录请求 |
+| `screenshots/pc-classic-chinese-ui/LOGIN-classic-800x600-empty.png` | 覆盖前、经典登录页、800×600、输入为空 | 按钮中文，ID/PASSWORD 英文；保留为原始基线证据 |
 | `screenshots/pc-classic-chinese-ui/LOGIN-wrong-password-800x600.png` | loopback 错误凭据拒绝页，清空用户名/密码后、800×600 | `登录失败: WrongPassword`；字段为空；未见 Hangul |
 | `screenshots/pc-classic-chinese-ui/LOGIN-connection-refused-800x600.png` | loopback 端口拒绝连接页，清空用户名/密码后、800×600 | “无法连接服务端”；字段为空；未见 Hangul |
 | `screenshots/pc-classic-chinese-ui/LOGIN-bad-password-status-crop.png` | 手动登录失败、800×600 状态栏裁剪 | `登录失败: BadPassword`，未见韩文。截图仅保留状态栏。 |
+| `screenshots/pc-classic-chinese-ui/LOGIN-zh-empty-fields-800x600.png` | 覆盖后、中文经典登录页、800×600 | “账号/密码”中文、字段为空；无凭据 |
+| `screenshots/pc-classic-chinese-ui/LOGIN-en-empty-fields-800x600.png` | 覆盖后、英文经典登录页、800×600 | `ID/PASSWORD` 英文回退、字段为空；无凭据 |
+| `screenshots/pc-classic-chinese-ui/LOGIN-empty-disabled-click-800x600.png` | 中文经典登录页空字段点击“登录”后、800×600 | 断连禁用态，仍留空白登录页；连接状态下提交未验证 |
 | `screenshots/pc-classic-chinese-ui/PREGAME-SELECT-800x600.png` | 选角页、800×600 | 中文角色详情与入口；未见 Hangul |
 | `screenshots/pc-classic-chinese-ui/PREGAME-SELECT-FULL-800x600.png` | 选角满槽提示、800×600 | 离线双角色预览点击“创建角色”，显示中文两角色上限提示，点击勾号后返回选角。 |
 | `screenshots/pc-classic-chinese-ui/PREGAME-CREATE-WARRIOR-800x600.png` | 建角页、男战士 | 中文职业/性别标题与说明；未见 Hangul |
@@ -271,5 +274,6 @@
 - F700/F201/F950 固定标签：[报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-pc-classic-2026-12-03/reports/zircon/classic-ui-chinese/2026-12-03-f700-f201-f950/README.md)，报告 commit `1a69210add62460f4db6028877ca6eb1253e05ac`，去元数据截图 commit `8bb75a567b44b85349e643a8cfddaeecdba6ad8d`。
 - 物品提示 Health/Mana/Consumable/冷却复测：[报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-pc-classic-2026-12-03/reports/zircon/classic-ui-chinese/2026-12-03-item-tooltip-localization/README.md)，报告 commit `020118aef47aaaad4c454e5d5473d10873997d8d`，截图元数据清理 commit `ce0bfd4426baad2bf80387c88a0b84f2f92b4ca8`。
 - F201 运行时 LEVEL/HP/MP 中文标签：[报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-pc-classic-2026-12-03/reports/zircon/classic-ui-chinese/2026-12-03-f201-dynamic-labels/README.md)，report/archive branch commit `7a1112c4f9cea2b1d32768dcea5bff3c638202af`。该归档分支 HEAD 为此 SHA。
+- 登录页账号密码字段：[报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-pc-classic-2026-12-03/reports/zircon/classic-ui-chinese/2026-12-03-login-labels/README.md)，归档 commit `0c0a3a4fd6541155ce03e26b2381d292bac0fd78`。断连禁用态已验证，连接状态下空字段提交仍未覆盖。归档分支当前 HEAD 为 `0c0a3a4fd6541155ce03e26b2381d292bac0fd78`。
 
 目前登记 49 个实例。42 个已覆盖并通过 800×600 实屏检查，7 个通过纠正 ChatOptions 背景移除。其余候选资源和界面状态仍待核验，尚未达到全量验收条件。

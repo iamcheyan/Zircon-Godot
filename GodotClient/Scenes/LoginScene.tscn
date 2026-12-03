@@ -36,7 +36,7 @@ custom_minimum_size = Vector2(80, 0)
 [node name="EmailEdit" type="LineEdit" parent="VBox/EmailRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "test@test.com"
+text = ""
 placeholder_text = "邮箱"
 
 [node name="PasswordRow" type="HBoxContainer" parent="VBox"]
@@ -50,7 +50,7 @@ custom_minimum_size = Vector2(80, 0)
 [node name="PasswordEdit" type="LineEdit" parent="VBox/PasswordRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "test123"
+text = ""
 secret = true
 placeholder_text = "密码"
 

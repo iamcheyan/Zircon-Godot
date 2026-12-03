@@ -6967,9 +6967,52 @@ public partial class GameScene : Control
         return translated + text[english.Length..];
     }
     internal static string LocalizeItemTooltipType(ItemType itemType, string text, bool useChinese)
-        => useChinese && itemType == ItemType.Consumable
-            ? Lang.GameStoreDialogConsumablesLabel
-            : text;
+    {
+        if (!useChinese || text == null) return text;
+
+        return itemType switch
+        {
+            ItemType.Nothing => "无类别",
+            ItemType.Consumable => Lang.GameStoreDialogConsumablesLabel,
+            ItemType.Weapon => "武器",
+            ItemType.Armour => "防具",
+            ItemType.Torch => "火把",
+            ItemType.Helmet => "头盔",
+            ItemType.Necklace => "项链",
+            ItemType.Bracelet => "手镯",
+            ItemType.Ring => "戒指",
+            ItemType.Shoes => "鞋子",
+            ItemType.Poison => "毒药",
+            ItemType.Amulet => "护身符",
+            ItemType.Meat => "肉类",
+            ItemType.Ore => "矿石",
+            ItemType.Book => "技能书",
+            ItemType.Scroll => "卷轴",
+            ItemType.DarkStone => "黑铁矿石",
+            ItemType.RefineSpecial => "精炼特殊材料",
+            ItemType.HorseArmour => "马具",
+            ItemType.Flower => "花卉",
+            ItemType.CompanionFood => "宠物食物",
+            ItemType.CompanionBag => "宠物背包",
+            ItemType.CompanionHead => "宠物头饰",
+            ItemType.CompanionBack => "宠物背饰",
+            ItemType.System => "系统物品",
+            ItemType.ItemPart => "物品部件",
+            ItemType.Emblem => "徽章",
+            ItemType.Shield => "盾牌",
+            ItemType.Costume => "时装",
+            ItemType.Hook => "鱼钩",
+            ItemType.Float => "浮漂",
+            ItemType.Bait => "鱼饵",
+            ItemType.Finder => "探测器",
+            ItemType.Reel => "渔轮",
+            ItemType.Currency => "货币",
+            ItemType.Bundle => "礼包",
+            ItemType.LootBox => "宝箱",
+            ItemType.SocketGem => "镶嵌宝石",
+            _ => text,
+        };
+    }
 
     internal static string FormatItemTooltipDuration(TimeSpan duration, bool useChinese)
     {

@@ -8,6 +8,7 @@ using Library;
 using Library.SystemModels;
 using ZirconClient.Controls;
 using ZirconClient.Formats;
+using ZirconClient.Translations;
 using S = Library.Network.ServerPackets;
 
 namespace ZirconClient.Scripts;
@@ -197,6 +198,7 @@ public partial class UITestScene : Control
         if (_uiAudit) AuditItemGridPropagation();
         if (_uiAudit) AuditInventorySaleMode();
         if (_uiAudit) AuditItemTooltipStatLocalization();
+        if (_uiAudit) AuditItemTooltipPreview(win);
         if (_uiAudit) AuditInventoryParity();
         if (_uiAudit) AuditEquipmentParity();
         if (_uiAudit) AuditBeltLinkParity();
@@ -528,14 +530,42 @@ public partial class UITestScene : Control
         bool mana = GameScene.LocalizeItemTooltipStat(Stat.Mana, "Mana: +5", true) == "魔法: +5";
         bool healthPercent = GameScene.LocalizeItemTooltipStat(Stat.HealthPercent, "Health: +5%", true) == "生命: +5%";
         bool manaPercent = GameScene.LocalizeItemTooltipStat(Stat.ManaPercent, "Mana: +5%", true) == "魔法: +5%";
-        bool type = GameScene.LocalizeItemTooltipType(ItemType.Consumable, "Consumable", true) == "消耗品";
+        var itemTypes = Enum.GetValues<ItemType>();
+        bool type = itemTypes.All(itemType =>
+            GameScene.LocalizeItemTooltipType(itemType, itemType.ToString(), true) != itemType.ToString());
+        bool englishTypes = itemTypes.All(itemType =>
+            GameScene.LocalizeItemTooltipType(itemType, itemType.ToString(), false) == itemType.ToString());
         bool cooldown = GameScene.FormatItemTooltipDuration(TimeSpan.FromSeconds(2), true) == "2秒";
         bool english = GameScene.LocalizeItemTooltipStat(Stat.Health, "Health: +10", false) == "Health: +10"
-            && GameScene.LocalizeItemTooltipType(ItemType.Consumable, "Consumable", false) == "Consumable"
+            && englishTypes
             && GameScene.FormatItemTooltipDuration(TimeSpan.FromSeconds(2), false) == "2 Seconds";
         GD.Print(health && mana && healthPercent && manaPercent && type && cooldown && english
             ? "[UIItemTooltipLocaleAudit] PASS stat/type/cooldown labels follow UI language"
             : $"[UIItemTooltipLocaleAudit] FAIL health={health} mana={mana} hp={healthPercent} mp={manaPercent} type={type} cooldown={cooldown} english={english}");
+    }
+
+    private static void AuditItemTooltipPreview(TestWindow window)
+    {
+        var info = Globals.ItemInfoList?.Binding.FirstOrDefault(x => x?.ItemType == ItemType.Weapon);
+        if (info == null)
+        {
+            GD.Print("[UIItemTooltipPreview] BLOCKED no Weapon ItemInfo");
+            return;
+        }
+
+        string text = GameScene.BuildItemHoverCore(new ClientUserItem(info, 1));
+        bool localizedType = text.Contains("\n类型: 武器");
+        window.AddControl(new DXLabel
+        {
+            Text = text,
+            FontSize = 10,
+            Location = new Vector2I(30, 80),
+            Size = new Vector2I(360, 160),
+            TextColour = new Color(0.9f, 0.85f, 0.7f),
+        });
+        GD.Print(localizedType
+            ? "[UIItemTooltipPreview] PASS real System.db Weapon"
+            : "[UIItemTooltipPreview] FAIL localized Weapon type");
     }
 
     private static void AuditInventoryParity()
@@ -612,8 +642,10 @@ public partial class UITestScene : Control
             var plain = new ClientUserItem(info, 2);
             string plainText = GameScene.BuildItemHoverCore(plain);
             // 悬停文本跟随当前语言；旧断言写死英文，中文/日文运行时会被误报为失败。
+            string expectedType = GameScene.LocalizeItemTooltipType(info.ItemType,
+                info.ItemType.ToString(), Lang.Current is ChineseMessages);
             bool plainOk = plainText.StartsWith(info.Local() ?? info.ItemName)
-                && (plainText.Contains("类型:") || plainText.Contains("Type:") || plainText.Contains("タイプ:"));
+                && plainText.Contains($"类型: {expectedType}");
             var partInfo = Globals.ItemInfoList?.Binding.FirstOrDefault(x => x?.ItemEffect == ItemEffect.ItemPart);
             bool partOk = true;
             if (partInfo != null)

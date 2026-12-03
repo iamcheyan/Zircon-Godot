@@ -593,7 +593,7 @@ public partial class UITestScene : Control
         bool revival = GameScene.FormatItemTooltipRevival(TimeSpan.Zero, true) == "复活已就绪"
             && GameScene.FormatItemTooltipRevival(TimeSpan.FromSeconds(2), true) == "复活将在2秒后就绪"
             && GameScene.FormatItemTooltipRevival(TimeSpan.Zero, false) == "Revival ready"
-            && GameScene.FormatItemTooltipRevival(TimeSpan.FromSeconds(2), false).StartsWith("Revival ready in ", StringComparison.Ordinal);
+            && GameScene.FormatItemTooltipRevival(TimeSpan.FromSeconds(2), false) == "Revival ready in 2 Seconds";
         bool gender = GameScene.FormatItemTooltipRequiredGender(RequiredGender.Male, true) == "男性"
             && GameScene.FormatItemTooltipRequiredGender(RequiredGender.Female, true) == "女性"
             && GameScene.FormatItemTooltipRequiredGender(RequiredGender.Male, false) == "Male";

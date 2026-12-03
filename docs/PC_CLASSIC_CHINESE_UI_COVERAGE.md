@@ -262,13 +262,14 @@
 
 1. 已静态审读表列的可达底图、按钮态与登录/选角 Interface1c 候选，含 F1050 并完成其双客户端运行验收；完整 EI 帧库存及尚未映射的代码引用仍未全量扫描。继续只把运行中确实出现的固定文字追加到实例表；按钮态候选和动态玩家名另行核对，不把变量名计作固定标签。
 2. F750 Config 与 ChatOptions 背景修正已在 800×600 实屏检查；ChatOptions 经典桌面改用无文字面板，原 F750 重复字样不再进入该窗口。Config F750 另在 1024×768 验证无裁切；非经典/handheld 代表性窗口门控已检查，完整窗口矩阵仍待核验。
-3. 1024×768 已复核设置、行会、退出确认、坐骑、组队权限、登录公告与 F900 权限两态；800×600 已实测经典小地图 128/256、NPC 修理/仓库/任务页、普通玩家 NPC 出售、邮件阅读/错误态、F950 中文确认并取消。新增经典 F700/F201 页签覆盖并实屏验收。屏幕尺寸按钮能扩到 256×256；经典模式 `B` 键在小地图可见时仍未观察到尺寸切换。交易等其它窗口第二尺寸仍待测。
+3. 1024×768 已复核设置、行会、退出确认、坐骑、组队权限、登录公告与 F900 权限两态；800×600 已实测经典小地图 128/256、NPC 修理/仓库/任务页、普通玩家 NPC 出售、邮件阅读/错误态、F950 中文确认并取消。新增经典 F700/F201 固定与动态标签覆盖并实屏验收。屏幕尺寸按钮能扩到 256×256；经典模式 `B` 键在小地图可见时仍未观察到尺寸切换。交易等其它窗口第二尺寸仍待测。
 4. 剩余未验：交易物品输入（未放物品/未确认交易）、有效但不存在的邮件收件人与附件错误、改名/邀请/精炼/奖励等其它动态框、登录/选角更多错误态、HUD disabled 组合。客户端 `TradeDialog.ShowRequest` 与服务端 `PlayerObject.TradeRequest()` 均无计时器/超时清理，自动超时不是当前实现的可达 UI 状态。邮件正文/阅读/删除、自寄拦截、短收件名禁用态已实测；F950 删除确认已点 NO、未发删除包。socket/精炼与灵兽管理在当前数据库无对应服务页 NPC，属数据不可达，不计入待验。CurrencyDialog 的 Ctrl+C 在经典模式被交易请求语义占用，现代窗口已实测且不计入经典可达范围；外部支付/邮件/商城副作用保持阻断。
 5. 最终运行 Godot 构建、覆盖注册表检查、`git diff --check` 与交付文件白名单审阅。
 6. 已按中文提交约定选择性提交并分批推送，最近一次推送后用 `git ls-remote` 核对；后续覆盖差异继续按此约定提交。
 7. 长期归档按 [mir2ei-test-reports/AGENTS.md](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-pc-classic-2026-12-03/AGENTS.md) 执行：每个独立验收部分（包括 FAIL、BLOCKED、复测）都建立项目/模块/轮次目录，先计划，测后写脱敏报告并逐张审核合成截图；各部分独立提交推送，报告附 URL/SHA。并行归档用独立目录和分支，不覆盖其他任务；不得公开凭据、真实个人资料、原始日志或数据库。
 - 普通玩家 NPC 出售 r02：[报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-pc-classic-2026-12-03/reports/zircon/npc-shops/2026-12-03-ordinary-weapon-sale-r02/README.md)，内容 commit `c0d465e890f6dc52fd2090b503e242f3563b1dc1`，去元数据截图 commit `dc83a4dd2a8c7daa82d543fde890f1a552a41e01`。
 - F700/F201/F950 固定标签：[报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-pc-classic-2026-12-03/reports/zircon/classic-ui-chinese/2026-12-03-f700-f201-f950/README.md)，报告 commit `1a69210add62460f4db6028877ca6eb1253e05ac`，去元数据截图 commit `8bb75a567b44b85349e643a8cfddaeecdba6ad8d`。
-- 物品提示 Health/Mana/Consumable/冷却复测：[报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-pc-classic-2026-12-03/reports/zircon/classic-ui-chinese/2026-12-03-item-tooltip-localization/README.md)，报告 commit `020118aef47aaaad4c454e5d5473d10873997d8d`，去元数据截图 commit `ce0bfd4426baad2bf80387c88a0b84f2f92b4ca8`。归档分支目前 HEAD 为 `ce0bfd4426baad2bf80387c88a0b84f2f92b4ca8`。
+- 物品提示 Health/Mana/Consumable/冷却复测：[报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-pc-classic-2026-12-03/reports/zircon/classic-ui-chinese/2026-12-03-item-tooltip-localization/README.md)，报告 commit `020118aef47aaaad4c454e5d5473d10873997d8d`，截图元数据清理 commit `ce0bfd4426baad2bf80387c88a0b84f2f92b4ca8`。
+- F201 运行时 LEVEL/HP/MP 中文标签：[报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-pc-classic-2026-12-03/reports/zircon/classic-ui-chinese/2026-12-03-f201-dynamic-labels/README.md)，report/archive branch commit `7a1112c4f9cea2b1d32768dcea5bff3c638202af`。该归档分支 HEAD 为此 SHA。
 
 目前登记 49 个实例。42 个已覆盖并通过 800×600 实屏检查，7 个通过纠正 ChatOptions 背景移除。其余候选资源和界面状态仍待核验，尚未达到全量验收条件。

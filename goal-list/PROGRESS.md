@@ -5,7 +5,7 @@
 
 ## 总体汇总
 
-- **当前阶段**：阶段 A 离线准备已完成（M14 NPC 索引、M15 源码采样计划、M16 获取关系/地图候选分类）；所有 M00–M16 用例仍未开始。M00 仍是实机玩法唯一前置，因并行 PC UI 验收及资源门尚未通过而 BLOCKED。
+- **当前阶段**：阶段 A 低资源准备已部分完成：M13 静态审计清单、M14 全量分页索引、M15 公式采样计划及 M16 地图白名单关联已整理；M16 物品/技能书至 Drop/商店/任务的当前库 join 尚缺当前 System.db 导出，不能算完成。所有 M00–M16 实机用例仍未开始。M00 因并行 PC UI 验收及资源门未通过而 BLOCKED。
 - **测试服配置**：M00 尚未登记可验证的 loopback 服务与可丢弃数据库副本；不得把现有 `Users.db` 作为测试运行库。
 - **测试角色别名**：`QaAlpha`（战男）、`QaBeta`（道女）、`QaGamma`（法男）、`TestHero`（仅 GM 搭台；登录名和凭据从受保护本机变量读取，不记录于看板）
 
@@ -34,7 +34,7 @@
 | 3 | [M10 结婚、外观、排行与观战](modules/M10-结婚外观排行与观战.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |
 | 3 | [M11 任务成就与NPC进阶服务](modules/M11-任务成就与NPC进阶服务.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |
 | 3 | [M12 生活宠物坐骑副本与并发压测](modules/M12-生活宠物坐骑副本与并发压测.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |
-| 4 | [M13 UI界面与交互控件全量体检](modules/M13-UI界面与交互控件全量体检.md) | `BLOCKED` | M00 未通过；UI 覆盖专项隔离中 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |
+| 4 | [M13 UI界面与交互控件全量体检](modules/M13-UI界面与交互控件全量体检.md) | `BLOCKED` | M00 未通过；UI 覆盖专项隔离中 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) / [静态清单](reports/M13-static-audit-checklist-2026-12-03.md) | 2026-12-03 |
 | 4 | [M14 全图NPC对话与脚本功能全扫](modules/M14-全图NPC对话与脚本功能全扫.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) / [离线索引](reports/M14-npc-index-2026-12-03.md) | 2026-12-03 |
 | 4 | [M15 角色属性战斗公式与爆率数值校验](modules/M15-角色属性战斗公式与爆率数值校验.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) / [离线方案](reports/M15-formula-sampling-plan-2026-12-03.md) | 2026-12-03 |
 | 4 | [M16 资料站对账物品可获取性与地图刷怪](modules/M16-资料站对账物品可获取性与地图刷怪.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) / [离线关系](reports/M16-static-acquisition-map-2026-12-03.md) | 2026-12-03 |

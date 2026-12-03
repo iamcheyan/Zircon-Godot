@@ -59,6 +59,35 @@ flowchart LR
 
 另有准备报告记录 `d1602`、`d2101` 服务端/客户端地图文件 hash 不一致；须先确认隔离服务端实际加载目录与客户端只读资源版本。未证明同一资源版本前，不将离线落点审计推广到实机结论。
 
-## 静态获取矩阵骨架
+## 可用扫描快照的地图 join 结果
 
-实机阶段将每个白名单单件物品和 61 本技能书展开为一行：`白名单名称 | index | DropInfo候选 | 在刷怪Respawn | 地图可达候选 | NPCGood候选 | 230 NPC匹配 | QuestReward/其他合法渠道 | 普通玩家实取证据 | 重登后状态 | 结论`。渠道为零时列“未发现静态渠道”，数据疑点记 `NEEDS_DB_DECISION`，不得自行改库。实机抽样要求低/中/高阶物品与书各 5 件，共 15 件，并保存操作前/后及服务端依据。
+已将 `map-reachability-candidates-2026-12-03.json` 的 97 个候选按地图文件 ID 关联到 `mir3-website/data/maps.json`，并从既有只读 `server-scan.json` 补入 movement ID 与明确门槛字段。每行保留资料站中文名、类别、安全区、地图文件标记、刷怪总数/区域数、NPC 数、进/出 movement ID，以及显式门槛字段。97/97 均在资料站地图清单中。
+
+| 拓扑分类 | 资料站类别 | 数量 | 资料站摘要 | 解释 |
+|---|---|---:|---|---|
+| 有入/出边但从 `0` 不可达 | 地下城/洞窟 | 70 | 26 张有刷怪，4 张有 NPC | 候选多为副本/分层地图；仍需核对入口服务/实例条件，不能据此判故障 |
+| 有入/出边但从 `0` 不可达 | 其他 | 3 | 无刷怪摘要 | 需核实脚本入口或清理口径 |
+| 有入/出边但从 `0` 不可达 | 城镇主城 | 1 | 有 NPC | 需核实普通地图/传送 NPC 的入口 |
+| 无入边 | 地下城/洞窟 | 9 | 4 张有刷怪，1 张有 NPC | 可能为门外脚本入口或孤岛，待核实 |
+| 无入边 | 其他 | 1 | 无刷怪/NPC 摘要 | 待查入口来源 |
+| 无入边 | 城镇附属 | 2 | 1 张有 NPC | 待查 NPC/脚本入口 |
+| 无出边 | 地下城/洞窟 | 9 | 5 张有刷怪 | 待查单向副本终点、回城服务或陷阱 |
+| 无出边 | 其他 | 1 | 有 NPC | 待查传送服务或可接受终点 |
+| 无出边 | 城镇附属 | 1 | 有 NPC | 待查返回入口 |
+
+候选边字段审查结果：这 97 张地图关联到的 movement 边中，没有发现 `minLevel/maxLevel`、`needItem`、`needHole`、`instance` 或 `skip` 被设置的记录。全快照仅有 2 条显式 `minLevel=45` 连接，均进入地图文件 `8`，不关联这 97 个候选。`needSpawn=-1` 在 1,757 条记录中均出现；本阶段不推断该哨兵值的执行语义。各 movement id 和字段原值见候选 JSON。
+
+地图候选 JSON 同时保留唯一 `destBad`：MovementInfo #4733，D9022 `(172,152)` → d903 `(196,161)`。这是既有离线地图解析结果，仍需在确认隔离服务端实际地图版本后复测落点。
+
+## 当前获取路径数据限制
+
+本轮可读的 `portal-goal-20261202/scan/server-scan.json` 只含地图清单与 MovementInfo；不含 ItemInfo、MagicInfo、DropInfo、NPCGood、NPCInfo、QuestReward、MineInfo 或 FishingInfo，因此不能从该快照计算 366 件物品/61 本技能书的当前获取 join。另有历史 `Mir3-Research/docs/database/views/README.md` 记载 244 张地图、309 种怪物等旧数据，与当前白名单 627 图/191 怪物规模不匹配，未将其旧表导出用于本轮命中率或渠道结论。扫描副本里的 `System.db` 是 MirDB 格式；轻量 SQLite 只读尝试按格式拒绝，本轮没有 build 探针或运行全库导出。
+
+因此以下关系保留为待当前 System.db 只读导出后的 join 方案，而不是已完成渠道结果：
+
+- 白名单 `zircon_index` ↔ ItemInfo / MagicInfo / 技能书；
+- ItemInfo ↔ DropInfo ↔ MonsterInfo ↔ RespawnInfo ↔ MapInfo；
+- ItemInfo ↔ NPCGood ↔ NPCInfo ↔ 230 位活动 NPC；
+- ItemInfo ↔ QuestReward / MineInfo / FishingInfo / LootBoxInfo / BundleInfo / 出生物品。
+
+实机阶段将每个白名单单件物品和 61 本技能书展开为一行：`白名单名称 | index | DropInfo候选 | 在刷怪Respawn | 地图可达候选 | NPCGood候选 | 230 NPC匹配 | QuestReward/其他合法渠道 | 普通玩家实取证据 | 重登后状态 | 结论`。数据疑点记 `NEEDS_DB_DECISION`，不得自行改库。实机抽样要求低/中/高阶物品与书各 5 件，共 15 件，并保存操作前/后及服务端依据。

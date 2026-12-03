@@ -16,7 +16,23 @@
       "inEdges": 2,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "真天宫4层南部",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 10,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3822,
+        3825
+      ],
+      "scan_out_movement_ids": [
+        3823,
+        3824
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 53,
@@ -25,7 +41,23 @@
       "inEdges": 2,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "真天宫4层东部",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 10,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3818,
+        3821
+      ],
+      "scan_out_movement_ids": [
+        3819,
+        3820
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 57,
@@ -34,7 +66,21 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "真天宫6层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 10,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3826
+      ],
+      "scan_out_movement_ids": [
+        3827
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 165,
@@ -43,7 +89,34 @@
       "inEdges": 2,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "赤月山谷1层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 91,
+      "website_spawn_regions": 4,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3828,
+        3835,
+        3836,
+        4120,
+        4126,
+        4127,
+        4729,
+        4741,
+        4742,
+        4743,
+        4744,
+        4745,
+        4746
+      ],
+      "scan_out_movement_ids": [
+        4121,
+        4728
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 618,
@@ -52,7 +125,26 @@
       "inEdges": 0,
       "outEdges": 1,
       "classification": "no-in-edge",
-      "access_review": "待确认单向入口、传送NPC或数据缺口"
+      "access_review": "待确认单向入口、传送NPC或数据缺口",
+      "website_name_zh": "试练场",
+      "website_category": "其他",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [],
+      "scan_out_movement_ids": [
+        3956,
+        3957,
+        3958,
+        3959,
+        3960,
+        3961,
+        3962,
+        3963
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 619,
@@ -61,7 +153,26 @@
       "inEdges": 1,
       "outEdges": 0,
       "classification": "no-out-edge",
-      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同",
+      "website_name_zh": "试练场",
+      "website_category": "其他",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 1,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3956,
+        3957,
+        3958,
+        3959,
+        3960,
+        3961,
+        3962,
+        3963
+      ],
+      "scan_out_movement_ids": [],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 630,
@@ -70,7 +181,46 @@
       "inEdges": 0,
       "outEdges": 1,
       "classification": "no-in-edge",
-      "access_review": "待确认单向入口、传送NPC或数据缺口"
+      "access_review": "待确认单向入口、传送NPC或数据缺口",
+      "website_name_zh": "比奇县",
+      "website_category": "城镇附属",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 1,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [],
+      "scan_out_movement_ids": [
+        3869,
+        3870,
+        3871,
+        3872,
+        3873,
+        3874,
+        3875,
+        3876,
+        3877,
+        3878,
+        3879,
+        3880,
+        3881,
+        3882,
+        3883,
+        3884,
+        3885,
+        3886,
+        3887,
+        3888,
+        3889,
+        3890,
+        3891,
+        3892,
+        3893,
+        3894,
+        3895,
+        3896
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 648,
@@ -79,7 +229,26 @@
       "inEdges": 0,
       "outEdges": 1,
       "classification": "no-in-edge",
-      "access_review": "待确认单向入口、传送NPC或数据缺口"
+      "access_review": "待确认单向入口、传送NPC或数据缺口",
+      "website_name_zh": "试练场",
+      "website_category": "城镇附属",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [],
+      "scan_out_movement_ids": [
+        3948,
+        3949,
+        3950,
+        3951,
+        3952,
+        3953,
+        3954,
+        3955
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 649,
@@ -88,7 +257,26 @@
       "inEdges": 1,
       "outEdges": 0,
       "classification": "no-out-edge",
-      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同",
+      "website_name_zh": "试练场",
+      "website_category": "城镇附属",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 1,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3948,
+        3949,
+        3950,
+        3951,
+        3952,
+        3953,
+        3954,
+        3955
+      ],
+      "scan_out_movement_ids": [],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 691,
@@ -97,7 +285,26 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "流放岛",
+      "website_category": "城镇主城",
+      "website_safe_zone": true,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 3,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3815,
+        4060,
+        4061,
+        4062
+      ],
+      "scan_out_movement_ids": [
+        3814,
+        4058,
+        4059
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 760,
@@ -106,7 +313,25 @@
       "inEdges": 0,
       "outEdges": 1,
       "classification": "no-in-edge",
-      "access_review": "待确认单向入口、传送NPC或数据缺口"
+      "access_review": "待确认单向入口、传送NPC或数据缺口",
+      "website_name_zh": "沃玛神殿1层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 8,
+      "website_spawn_regions": 3,
+      "website_npc_count": 1,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [],
+      "scan_out_movement_ids": [
+        3858,
+        3859,
+        3860,
+        3861,
+        3862,
+        3863,
+        3864
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 763,
@@ -115,7 +340,19 @@
       "inEdges": 0,
       "outEdges": 1,
       "classification": "no-in-edge",
-      "access_review": "待确认单向入口、传送NPC或数据缺口"
+      "access_review": "待确认单向入口、传送NPC或数据缺口",
+      "website_name_zh": "沃玛神殿师徒关",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [],
+      "scan_out_movement_ids": [
+        3868
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 769,
@@ -124,7 +361,23 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "沃玛神殿1层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 1,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3637,
+        3638
+      ],
+      "scan_out_movement_ids": [
+        3635,
+        3636
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 770,
@@ -133,7 +386,23 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "沃玛神殿2层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 1,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3635,
+        3636
+      ],
+      "scan_out_movement_ids": [
+        3637,
+        3638
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 799,
@@ -142,7 +411,21 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "潘夜神殿大厅",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 5,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3788
+      ],
+      "scan_out_movement_ids": [
+        3787
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 800,
@@ -151,7 +434,23 @@
       "inEdges": 2,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "潘夜神殿4层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 452,
+      "website_spawn_regions": 2,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3787,
+        3790
+      ],
+      "scan_out_movement_ids": [
+        3788,
+        3789
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 801,
@@ -160,7 +459,23 @@
       "inEdges": 2,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "潘夜神殿5层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 447,
+      "website_spawn_regions": 2,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3789,
+        3792
+      ],
+      "scan_out_movement_ids": [
+        3790,
+        3791
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 802,
@@ -169,7 +484,27 @@
       "inEdges": 4,
       "outEdges": 4,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "潘夜神殿6层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 497,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3791,
+        3794,
+        3796,
+        3798
+      ],
+      "scan_out_movement_ids": [
+        3792,
+        3793,
+        3795,
+        3797
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 803,
@@ -178,7 +513,23 @@
       "inEdges": 2,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "潘夜神殿7层西部",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 522,
+      "website_spawn_regions": 2,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3793,
+        3800
+      ],
+      "scan_out_movement_ids": [
+        3794,
+        3799
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 804,
@@ -187,7 +538,23 @@
       "inEdges": 2,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "潘夜神殿7层东部",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 452,
+      "website_spawn_regions": 2,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3795,
+        3802
+      ],
+      "scan_out_movement_ids": [
+        3796,
+        3801
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 805,
@@ -196,7 +563,27 @@
       "inEdges": 3,
       "outEdges": 4,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "潘夜神殿8层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 432,
+      "website_spawn_regions": 2,
+      "website_npc_count": 1,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3797,
+        3799,
+        3801
+      ],
+      "scan_out_movement_ids": [
+        3798,
+        3800,
+        3802,
+        3803,
+        4094
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 806,
@@ -205,7 +592,20 @@
       "inEdges": 1,
       "outEdges": 0,
       "classification": "no-out-edge",
-      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同",
+      "website_name_zh": "潘夜神殿",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 51,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3803,
+        4094
+      ],
+      "scan_out_movement_ids": [],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 807,
@@ -214,7 +614,28 @@
       "inEdges": 2,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "罪孽洞穴1层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 4,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3814,
+        3817,
+        4058,
+        4059
+      ],
+      "scan_out_movement_ids": [
+        3815,
+        3816,
+        4060,
+        4061,
+        4062
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 808,
@@ -223,7 +644,25 @@
       "inEdges": 3,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "罪孽洞穴2层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 4,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3816,
+        3819,
+        3823
+      ],
+      "scan_out_movement_ids": [
+        3817,
+        3818,
+        3822
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 809,
@@ -232,7 +671,25 @@
       "inEdges": 3,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "罪孽洞穴4层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 10,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3820,
+        3824,
+        3827
+      ],
+      "scan_out_movement_ids": [
+        3821,
+        3825,
+        3826
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 858,
@@ -241,7 +698,26 @@
       "inEdges": 1,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "矿山2层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 116,
+      "website_spawn_regions": 2,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3850
+      ],
+      "scan_out_movement_ids": [
+        3513,
+        3514,
+        3515,
+        3516,
+        3517,
+        3851
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 859,
@@ -250,7 +726,23 @@
       "inEdges": 1,
       "outEdges": 0,
       "classification": "no-out-edge",
-      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同",
+      "website_name_zh": "矿山2层·分室",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 20,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3513,
+        3514,
+        3515,
+        3516,
+        3517
+      ],
+      "scan_out_movement_ids": [],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 860,
@@ -259,7 +751,21 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "矿山2层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3851
+      ],
+      "scan_out_movement_ids": [
+        3850
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 883,
@@ -268,7 +774,23 @@
       "inEdges": 0,
       "outEdges": 1,
       "classification": "no-in-edge",
-      "access_review": "待确认单向入口、传送NPC或数据缺口"
+      "access_review": "待确认单向入口、传送NPC或数据缺口",
+      "website_name_zh": "南部矿山2层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 116,
+      "website_spawn_regions": 2,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [],
+      "scan_out_movement_ids": [
+        3553,
+        3554,
+        3555,
+        3556,
+        3557
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 884,
@@ -277,7 +799,23 @@
       "inEdges": 1,
       "outEdges": 0,
       "classification": "no-out-edge",
-      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同",
+      "website_name_zh": "尸王房",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 20,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3553,
+        3554,
+        3555,
+        3556,
+        3557
+      ],
+      "scan_out_movement_ids": [],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 945,
@@ -286,7 +824,19 @@
       "inEdges": 0,
       "outEdges": 1,
       "classification": "no-in-edge",
-      "access_review": "待确认单向入口、传送NPC或数据缺口"
+      "access_review": "待确认单向入口、传送NPC或数据缺口",
+      "website_name_zh": "石阁5层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 811,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [],
+      "scan_out_movement_ids": [
+        3736
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 946,
@@ -295,7 +845,22 @@
       "inEdges": 2,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 200,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3736,
+        4425
+      ],
+      "scan_out_movement_ids": [
+        4426
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 947,
@@ -304,7 +869,27 @@
       "inEdges": 3,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室1",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4344,
+        4368,
+        4387,
+        4415
+      ],
+      "scan_out_movement_ids": [
+        4330,
+        4355,
+        4378,
+        4402
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 948,
@@ -313,7 +898,28 @@
       "inEdges": 4,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室2",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4348,
+        4358,
+        4389,
+        4405,
+        4433
+      ],
+      "scan_out_movement_ids": [
+        4331,
+        4356,
+        4379,
+        4403
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 949,
@@ -322,7 +928,29 @@
       "inEdges": 5,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室3",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4353,
+        4356,
+        4394,
+        4403,
+        4431,
+        4434
+      ],
+      "scan_out_movement_ids": [
+        4332,
+        4357,
+        4380,
+        4404
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 950,
@@ -331,7 +959,27 @@
       "inEdges": 4,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室4",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4345,
+        4372,
+        4392,
+        4418
+      ],
+      "scan_out_movement_ids": [
+        4333,
+        4358,
+        4381,
+        4405
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 951,
@@ -340,7 +988,27 @@
       "inEdges": 3,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室5",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4347,
+        4355,
+        4396,
+        4402
+      ],
+      "scan_out_movement_ids": [
+        4334,
+        4359,
+        4382,
+        4406
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 952,
@@ -349,7 +1017,28 @@
       "inEdges": 4,
       "outEdges": 4,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室6",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4339,
+        4363,
+        4377,
+        4397,
+        4409
+      ],
+      "scan_out_movement_ids": [
+        4335,
+        4360,
+        4383,
+        4427
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 953,
@@ -358,7 +1047,27 @@
       "inEdges": 3,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室7",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4341,
+        4374,
+        4379,
+        4412
+      ],
+      "scan_out_movement_ids": [
+        4336,
+        4361,
+        4384,
+        4407
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 954,
@@ -367,7 +1076,27 @@
       "inEdges": 4,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室8",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4334,
+        4376,
+        4400,
+        4419
+      ],
+      "scan_out_movement_ids": [
+        4337,
+        4362,
+        4385,
+        4408
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 955,
@@ -376,7 +1105,27 @@
       "inEdges": 4,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室9",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4330,
+        4367,
+        4388,
+        4423
+      ],
+      "scan_out_movement_ids": [
+        4338,
+        4363,
+        4386,
+        4409
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 956,
@@ -385,7 +1134,27 @@
       "inEdges": 4,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室10",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4333,
+        4360,
+        4399,
+        4432
+      ],
+      "scan_out_movement_ids": [
+        4339,
+        4364,
+        4387,
+        4410
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 957,
@@ -394,7 +1163,27 @@
       "inEdges": 3,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室11",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4352,
+        4357,
+        4381,
+        4404
+      ],
+      "scan_out_movement_ids": [
+        4340,
+        4365,
+        4388,
+        4411
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 958,
@@ -403,7 +1192,25 @@
       "inEdges": 2,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室12",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4354,
+        4401
+      ],
+      "scan_out_movement_ids": [
+        4341,
+        4366,
+        4389,
+        4412
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 959,
@@ -412,7 +1219,27 @@
       "inEdges": 3,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室13",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4335,
+        4365,
+        4395,
+        4411
+      ],
+      "scan_out_movement_ids": [
+        4342,
+        4367,
+        4390,
+        4413
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 960,
@@ -421,7 +1248,27 @@
       "inEdges": 3,
       "outEdges": 4,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室14",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4349,
+        4361,
+        4382,
+        4407
+      ],
+      "scan_out_movement_ids": [
+        4343,
+        4368,
+        4391,
+        4414
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 961,
@@ -430,7 +1277,27 @@
       "inEdges": 3,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室15",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4340,
+        4364,
+        4384,
+        4410
+      ],
+      "scan_out_movement_ids": [
+        4344,
+        4369,
+        4392,
+        4415
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 962,
@@ -439,7 +1306,28 @@
       "inEdges": 4,
       "outEdges": 5,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室16",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4331,
+        4373,
+        4390,
+        4414
+      ],
+      "scan_out_movement_ids": [
+        4345,
+        4370,
+        4393,
+        4416,
+        4428
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 963,
@@ -448,7 +1336,26 @@
       "inEdges": 4,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室17",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4351,
+        4371,
+        4380,
+        4417
+      ],
+      "scan_out_movement_ids": [
+        4346,
+        4371,
+        4394
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 964,
@@ -457,7 +1364,27 @@
       "inEdges": 3,
       "outEdges": 4,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室18",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4342,
+        4391,
+        4413,
+        4424
+      ],
+      "scan_out_movement_ids": [
+        4347,
+        4372,
+        4395,
+        4417
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 965,
@@ -466,7 +1393,26 @@
       "inEdges": 2,
       "outEdges": 4,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室19",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4337,
+        4385,
+        4421
+      ],
+      "scan_out_movement_ids": [
+        4348,
+        4373,
+        4396,
+        4418
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 966,
@@ -475,7 +1421,26 @@
       "inEdges": 3,
       "outEdges": 4,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室20",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4346,
+        4370,
+        4422
+      ],
+      "scan_out_movement_ids": [
+        4349,
+        4374,
+        4397,
+        4419
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 967,
@@ -484,7 +1449,27 @@
       "inEdges": 4,
       "outEdges": 3,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室21",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4336,
+        4375,
+        4383,
+        4420
+      ],
+      "scan_out_movement_ids": [
+        4350,
+        4398,
+        4420,
+        4429
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 968,
@@ -493,7 +1478,27 @@
       "inEdges": 3,
       "outEdges": 4,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室22",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4332,
+        4362,
+        4378,
+        4408
+      ],
+      "scan_out_movement_ids": [
+        4351,
+        4375,
+        4399,
+        4421
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 969,
@@ -502,7 +1507,26 @@
       "inEdges": 3,
       "outEdges": 4,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室23",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4343,
+        4366,
+        4393
+      ],
+      "scan_out_movement_ids": [
+        4352,
+        4400,
+        4422,
+        4430
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 970,
@@ -511,7 +1535,27 @@
       "inEdges": 3,
       "outEdges": 4,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室24",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4338,
+        4369,
+        4386,
+        4416
+      ],
+      "scan_out_movement_ids": [
+        4353,
+        4376,
+        4401,
+        4423
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 971,
@@ -520,7 +1564,28 @@
       "inEdges": 3,
       "outEdges": 4,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室25",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4350,
+        4359,
+        4398,
+        4406,
+        4426
+      ],
+      "scan_out_movement_ids": [
+        4354,
+        4377,
+        4424,
+        4425
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 972,
@@ -529,7 +1594,21 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室50",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4427
+      ],
+      "scan_out_movement_ids": [
+        4431
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 973,
@@ -538,7 +1617,21 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室51",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4428
+      ],
+      "scan_out_movement_ids": [
+        4432
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 974,
@@ -547,7 +1640,21 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室52",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4429
+      ],
+      "scan_out_movement_ids": [
+        4433
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 975,
@@ -556,7 +1663,21 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "石阁6层·分室53",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4430
+      ],
+      "scan_out_movement_ids": [
+        4434
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1041,
@@ -565,7 +1686,22 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "神舰入口",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 1,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4121
+      ],
+      "scan_out_movement_ids": [
+        3828,
+        4120
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1042,
@@ -574,7 +1710,41 @@
       "inEdges": 4,
       "outEdges": 5,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "神舰地下2层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 51,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3830,
+        4123,
+        4728,
+        4731,
+        4732
+      ],
+      "scan_out_movement_ids": [
+        3829,
+        3831,
+        3835,
+        3836,
+        3837,
+        3838,
+        4122,
+        4126,
+        4127,
+        4729,
+        4730,
+        4741,
+        4742,
+        4743,
+        4744,
+        4745,
+        4746
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1043,
@@ -583,7 +1753,21 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "医务室",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4730
+      ],
+      "scan_out_movement_ids": [
+        4731
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1044,
@@ -592,7 +1776,21 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "机械室",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 13,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3831
+      ],
+      "scan_out_movement_ids": [
+        4732
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1048,
@@ -601,7 +1799,30 @@
       "inEdges": 4,
       "outEdges": 4,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "神舰地下2层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 91,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3829,
+        4122,
+        4734,
+        4736,
+        4748,
+        4783
+      ],
+      "scan_out_movement_ids": [
+        3830,
+        3833,
+        4123,
+        4733,
+        4735
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1049,
@@ -610,7 +1831,24 @@
       "inEdges": 2,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "医务室",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 1,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3837,
+        3838,
+        4747,
+        4782
+      ],
+      "scan_out_movement_ids": [
+        4734
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1050,
@@ -619,7 +1857,19 @@
       "inEdges": 1,
       "outEdges": 0,
       "classification": "no-out-edge",
-      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同",
+      "website_name_zh": "厨房",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 1,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4735
+      ],
+      "scan_out_movement_ids": [],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1051,
@@ -628,7 +1878,21 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "士兵食堂",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 1,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3833
+      ],
+      "scan_out_movement_ids": [
+        4736
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1053,
@@ -637,7 +1901,21 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "参谋室",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4739
+      ],
+      "scan_out_movement_ids": [
+        4740
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1054,
@@ -646,7 +1924,21 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "长官食堂",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4780
+      ],
+      "scan_out_movement_ids": [
+        4781
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1107,
@@ -655,7 +1947,31 @@
       "inEdges": 4,
       "outEdges": 5,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "神舰地下1层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 111,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4124,
+        4733,
+        4738,
+        4740,
+        4781
+      ],
+      "scan_out_movement_ids": [
+        4737,
+        4739,
+        4747,
+        4748,
+        4780,
+        4782,
+        4783
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1108,
@@ -664,7 +1980,22 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "调控室",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 61,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4737
+      ],
+      "scan_out_movement_ids": [
+        4124,
+        4738
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1115,
@@ -673,7 +2004,26 @@
       "inEdges": 2,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "冰原雪城",
+      "website_category": "其他",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4141,
+        4148,
+        4149,
+        4150,
+        4151
+      ],
+      "scan_out_movement_ids": [
+        4140,
+        4152
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1117,
@@ -682,7 +2032,23 @@
       "inEdges": 2,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "冰原地下1层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4140,
+        4143
+      ],
+      "scan_out_movement_ids": [
+        4141,
+        4142
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1118,
@@ -691,7 +2057,24 @@
       "inEdges": 2,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "冰原地下2层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4142,
+        4146
+      ],
+      "scan_out_movement_ids": [
+        4143,
+        4144,
+        4145
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1119,
@@ -700,7 +2083,23 @@
       "inEdges": 1,
       "outEdges": 2,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "冰原通道",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4144,
+        4145
+      ],
+      "scan_out_movement_ids": [
+        4146,
+        4147
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1120,
@@ -709,7 +2108,19 @@
       "inEdges": 1,
       "outEdges": 0,
       "classification": "no-out-edge",
-      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同",
+      "website_name_zh": "冰宫之颠",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4147
+      ],
+      "scan_out_movement_ids": [],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1122,
@@ -718,7 +2129,25 @@
       "inEdges": 2,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "绝情塔口",
+      "website_category": "其他",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4152,
+        4153
+      ],
+      "scan_out_movement_ids": [
+        4148,
+        4149,
+        4150,
+        4151
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1123,
@@ -727,7 +2156,25 @@
       "inEdges": 0,
       "outEdges": 2,
       "classification": "no-in-edge",
-      "access_review": "待确认单向入口、传送NPC或数据缺口"
+      "access_review": "待确认单向入口、传送NPC或数据缺口",
+      "website_name_zh": "绝情塔1层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [],
+      "scan_out_movement_ids": [
+        4153,
+        4154,
+        4155,
+        4156,
+        4157,
+        4158,
+        4159
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1124,
@@ -736,7 +2183,24 @@
       "inEdges": 1,
       "outEdges": 0,
       "classification": "no-out-edge",
-      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同",
+      "website_name_zh": "绝情塔2层",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4154,
+        4155,
+        4156,
+        4157,
+        4158,
+        4159
+      ],
+      "scan_out_movement_ids": [],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1127,
@@ -745,7 +2209,19 @@
       "inEdges": 0,
       "outEdges": 1,
       "classification": "no-in-edge",
-      "access_review": "待确认单向入口、传送NPC或数据缺口"
+      "access_review": "待确认单向入口、传送NPC或数据缺口",
+      "website_name_zh": "魔界·虚幻",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [],
+      "scan_out_movement_ids": [
+        4163
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1128,
@@ -754,7 +2230,21 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "魔界·暗影",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4163
+      ],
+      "scan_out_movement_ids": [
+        4164
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1129,
@@ -763,7 +2253,19 @@
       "inEdges": 1,
       "outEdges": 0,
       "classification": "no-out-edge",
-      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同",
+      "website_name_zh": "魔界·终极决斗",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4164
+      ],
+      "scan_out_movement_ids": [],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1136,
@@ -772,7 +2274,19 @@
       "inEdges": 1,
       "outEdges": 0,
       "classification": "no-out-edge",
-      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同",
+      "website_name_zh": "异界神灵之地",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 300,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4125
+      ],
+      "scan_out_movement_ids": [],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1137,
@@ -781,7 +2295,19 @@
       "inEdges": 0,
       "outEdges": 1,
       "classification": "no-in-edge",
-      "access_review": "待确认单向入口、传送NPC或数据缺口"
+      "access_review": "待确认单向入口、传送NPC或数据缺口",
+      "website_name_zh": "异界神灵",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 100,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [],
+      "scan_out_movement_ids": [
+        4125
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1141,
@@ -790,7 +2316,21 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "BOSS集中营",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 4800,
+      "website_spawn_regions": 4,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3976
+      ],
+      "scan_out_movement_ids": [
+        3976
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1142,
@@ -799,7 +2339,19 @@
       "inEdges": 0,
       "outEdges": 1,
       "classification": "no-in-edge",
-      "access_review": "待确认单向入口、传送NPC或数据缺口"
+      "access_review": "待确认单向入口、传送NPC或数据缺口",
+      "website_name_zh": "玛法.四象",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [],
+      "scan_out_movement_ids": [
+        3977
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1144,
@@ -808,7 +2360,36 @@
       "inEdges": 2,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "玛法.之地",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3977,
+        3978,
+        3979,
+        3980,
+        3981,
+        3982,
+        3983,
+        3984,
+        3985
+      ],
+      "scan_out_movement_ids": [
+        3978,
+        3979,
+        3980,
+        3981,
+        3982,
+        3983,
+        3984,
+        3985
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1146,
@@ -817,7 +2398,22 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "龙穴溪谷①",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 400,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3987,
+        3988
+      ],
+      "scan_out_movement_ids": [
+        3986
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1147,
@@ -826,7 +2422,22 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "龙穴溪谷②",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 400,
+      "website_spawn_regions": 1,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3986
+      ],
+      "scan_out_movement_ids": [
+        3987,
+        3988
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1149,
@@ -835,7 +2446,25 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "月河城",
+      "website_category": "其他",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3992,
+        3993,
+        3994
+      ],
+      "scan_out_movement_ids": [
+        3989,
+        3990,
+        3991
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1150,
@@ -844,7 +2473,25 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "月河渊",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3989,
+        3990,
+        3991
+      ],
+      "scan_out_movement_ids": [
+        3992,
+        3993,
+        3994
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1174,
@@ -853,7 +2500,19 @@
       "inEdges": 0,
       "outEdges": 1,
       "classification": "no-in-edge",
-      "access_review": "待确认单向入口、传送NPC或数据缺口"
+      "access_review": "待确认单向入口、传送NPC或数据缺口",
+      "website_name_zh": "兵马佣通道",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [],
+      "scan_out_movement_ids": [
+        3996
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1175,
@@ -862,7 +2521,24 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "兵马佣广场",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3996
+      ],
+      "scan_out_movement_ids": [
+        3997,
+        3998,
+        3999,
+        4000
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1176,
@@ -871,7 +2547,27 @@
       "inEdges": 1,
       "outEdges": 1,
       "classification": "unreachable-with-edges",
-      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷"
+      "access_review": "待门槛/实例/任务入口分类；拓扑候选不能单独判缺陷",
+      "website_name_zh": "兵马佣兵场",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        3997,
+        3998,
+        3999,
+        4000
+      ],
+      "scan_out_movement_ids": [
+        4001,
+        4002,
+        4003,
+        4004
+      ],
+      "explicit_scanned_movement_gates": []
     },
     {
       "mapIndex": 1177,
@@ -880,7 +2576,22 @@
       "inEdges": 1,
       "outEdges": 0,
       "classification": "no-out-edge",
-      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同"
+      "access_review": "待确认单向出口、回城/传送NPC或可接受死胡同",
+      "website_name_zh": "兵马佣禁地",
+      "website_category": "地下城/洞窟",
+      "website_safe_zone": false,
+      "website_total_mob_count": 0,
+      "website_spawn_regions": 0,
+      "website_npc_count": 0,
+      "website_has_map_file": true,
+      "scan_in_movement_ids": [
+        4001,
+        4002,
+        4003,
+        4004
+      ],
+      "scan_out_movement_ids": [],
+      "explicit_scanned_movement_gates": []
     }
   ]
 }

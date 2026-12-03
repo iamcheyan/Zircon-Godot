@@ -7045,18 +7045,207 @@ public partial class GameScene : Control
     private static bool IsCurrencyItem(ItemInfo info)
         => Globals.CurrencyInfoList?.Binding.FirstOrDefault(x => x.DropItem == info) != null;
 
-    internal static string LocalizeItemTooltipStat(Stat stat, string text, bool useChinese)
+    internal static string LocalizeItemTooltipStat(Stat stat, string text, bool useChinese, Stats sourceStats = null)
     {
         if (!useChinese || text == null) return text;
+
+        if (stat == Stat.ItemReviveTime && sourceStats != null)
+        {
+            int seconds = sourceStats[stat];
+            string duration = seconds < 0
+                ? "永久"
+                : FormatItemTooltipDuration(TimeSpan.FromSeconds(seconds), true);
+            return $"复活冷却: {duration}";
+        }
+
+        string saleBonus = LocalizeItemTooltipSaleBonus(stat, text);
+        if (saleBonus != null) return saleBonus;
+
+        string elementRow = LocalizeItemTooltipElementRow(text);
+        if (!ReferenceEquals(elementRow, text)) return elementRow;
+
+        if (stat == Stat.MaxSC && text.StartsWith("Spell Power", StringComparison.Ordinal))
+            return "法术攻击" + text["Spell Power".Length..];
+
+        if (!TryGetItemTooltipStatTitle(stat, out string english, out string translated)
+            || !text.StartsWith(english, StringComparison.Ordinal)) return text;
+
+        return translated + text[english.Length..];
+    }
+
+    internal static string LocalizeItemTooltipStatFormat(Stat stat, string text, bool useChinese, Stats sourceStats)
+    {
+        if (!useChinese || text == null) return text;
+
+        if (stat == Stat.ItemReviveTime && sourceStats != null)
+        {
+            int seconds = sourceStats[stat];
+            return seconds < 0 ? "永久" : FormatItemTooltipDuration(TimeSpan.FromSeconds(seconds), true);
+        }
+
+        if (stat is Stat.SaleBonus5 or Stat.SaleBonus10 or Stat.SaleBonus15 or Stat.SaleBonus20
+            && text.EndsWith(" or more", StringComparison.Ordinal))
+            return text[..^" or more".Length] + "件及以上";
+
+        return text;
+    }
+
+    private static string LocalizeItemTooltipSaleBonus(Stat stat, string text)
+    {
         string english = stat switch
         {
-            Stat.Health or Stat.HealthPercent => "Health",
-            Stat.Mana or Stat.ManaPercent => "Mana",
+            Stat.SaleBonus5 => "5% more profit when selling",
+            Stat.SaleBonus10 => "10% more profit when selling",
+            Stat.SaleBonus15 => "15% more profit when selling",
+            Stat.SaleBonus20 => "20% more profit when selling",
             _ => null,
         };
-        if (english == null || !text.StartsWith(english, StringComparison.Ordinal)) return text;
-        string translated = stat is Stat.Health or Stat.HealthPercent ? "生命" : "魔法";
-        return translated + text[english.Length..];
+        if (english == null || !text.StartsWith(english, StringComparison.Ordinal)) return null;
+
+        string translated = stat switch
+        {
+            Stat.SaleBonus5 => "出售利润增加5%",
+            Stat.SaleBonus10 => "出售利润增加10%",
+            Stat.SaleBonus15 => "出售利润增加15%",
+            _ => "出售利润增加20%",
+        };
+        string value = text[english.Length..];
+        if (value.StartsWith(": ", StringComparison.Ordinal)) value = value[2..];
+        if (value.EndsWith(" or more", StringComparison.Ordinal))
+            value = value[..^" or more".Length] + "件及以上";
+        return $"{translated}: {value}";
+    }
+
+    private static string LocalizeItemTooltipElementRow(string text)
+    {
+        string englishPrefix;
+        string translatedPrefix;
+        if (text.StartsWith("E. Atk: ", StringComparison.Ordinal))
+        {
+            englishPrefix = "E. Atk: ";
+            translatedPrefix = "元素攻击: ";
+        }
+        else if (text.StartsWith("E. Adv: ", StringComparison.Ordinal))
+        {
+            englishPrefix = "E. Adv: ";
+            translatedPrefix = "元素抗性: ";
+        }
+        else if (text.StartsWith("E. Dis: ", StringComparison.Ordinal))
+        {
+            englishPrefix = "E. Dis: ";
+            translatedPrefix = "元素弱点: ";
+        }
+        else
+        {
+            return text;
+        }
+
+        var builder = new System.Text.StringBuilder(text.Length + 12);
+        builder.Append(translatedPrefix);
+        for (int index = englishPrefix.Length; index < text.Length;)
+        {
+            ReadOnlySpan<char> remaining = text.AsSpan(index);
+            if (remaining.StartsWith("Lightning", StringComparison.Ordinal))
+            {
+                builder.Append("雷电");
+                index += "Lightning".Length;
+            }
+            else if (remaining.StartsWith("Physical", StringComparison.Ordinal))
+            {
+                builder.Append("物理");
+                index += "Physical".Length;
+            }
+            else if (remaining.StartsWith("Phantom", StringComparison.Ordinal))
+            {
+                builder.Append("幻影");
+                index += "Phantom".Length;
+            }
+            else if (remaining.StartsWith("Fire", StringComparison.Ordinal))
+            {
+                builder.Append("火焰");
+                index += "Fire".Length;
+            }
+            else if (remaining.StartsWith("Wind", StringComparison.Ordinal))
+            {
+                builder.Append("风");
+                index += "Wind".Length;
+            }
+            else if (remaining.StartsWith("Holy", StringComparison.Ordinal))
+            {
+                builder.Append("神圣");
+                index += "Holy".Length;
+            }
+            else if (remaining.StartsWith("Dark", StringComparison.Ordinal))
+            {
+                builder.Append("黑暗");
+                index += "Dark".Length;
+            }
+            else if (remaining.StartsWith("Ice", StringComparison.Ordinal))
+            {
+                builder.Append("冰");
+                index += "Ice".Length;
+            }
+            else
+            {
+                builder.Append(text[index++]);
+            }
+        }
+        return builder.ToString();
+    }
+
+    private static bool TryGetItemTooltipStatTitle(Stat stat, out string english, out string translated)
+    {
+        switch (stat)
+        {
+            case Stat.Health:
+            case Stat.HealthPercent: english = "Health"; translated = "生命"; return true;
+            case Stat.Mana:
+            case Stat.ManaPercent: english = "Mana"; translated = "魔法"; return true;
+            case Stat.MinAC:
+            case Stat.MaxAC: english = "AC"; translated = "物理防御"; return true;
+            case Stat.MinMR:
+            case Stat.MaxMR: english = "MR"; translated = "魔法防御"; return true;
+            case Stat.MinDC:
+            case Stat.MaxDC:
+            case Stat.DCPercent: english = "DC"; translated = "物理攻击"; return true;
+            case Stat.MinMC:
+            case Stat.MaxMC:
+            case Stat.MCPercent: english = "MC"; translated = "魔法攻击"; return true;
+            case Stat.MinSC:
+            case Stat.MaxSC:
+            case Stat.SCPercent: english = "SC"; translated = "道术攻击"; return true;
+            case Stat.Accuracy: english = "Accuracy"; translated = "准确"; return true;
+            case Stat.Agility: english = "Agility"; translated = "敏捷"; return true;
+            case Stat.AttackSpeed: english = "Attack Speed"; translated = "攻击速度"; return true;
+            case Stat.Light: english = "Light Radius"; translated = "照明范围"; return true;
+            case Stat.Luck: english = "Luck"; translated = "幸运"; return true;
+            case Stat.Comfort: english = "Comfort"; translated = "恢复间隔"; return true;
+            case Stat.LifeSteal: english = "Life Steal"; translated = "吸血"; return true;
+            case Stat.ExperienceRate: english = "Experience Rate"; translated = "经验倍率"; return true;
+            case Stat.DropRate: english = "Drop Rate"; translated = "掉落率"; return true;
+            case Stat.SkillRate: english = "Skill Rate"; translated = "技能倍率"; return true;
+            case Stat.FireAffinity: english = "Affinity: Fire"; translated = "火焰亲和"; return true;
+            case Stat.IceAffinity: english = "Affinity: Ice"; translated = "冰霜亲和"; return true;
+            case Stat.LightningAffinity: english = "Affinity: Lightning"; translated = "雷电亲和"; return true;
+            case Stat.WindAffinity: english = "Affinity: Wind"; translated = "风元素亲和"; return true;
+            case Stat.HolyAffinity: english = "Affinity: Holy"; translated = "神圣亲和"; return true;
+            case Stat.DarkAffinity: english = "Affinity: Dark"; translated = "黑暗亲和"; return true;
+            case Stat.PhantomAffinity: english = "Affinity: Phantom"; translated = "幻影亲和"; return true;
+            case Stat.CriticalChance: english = "Critical Chance"; translated = "暴击率"; return true;
+            case Stat.WearWeight: english = "Wear Weight"; translated = "穿戴负重"; return true;
+            case Stat.HandWeight: english = "Hand Weight"; translated = "手持负重"; return true;
+            case Stat.ItemReviveTime: english = "Revive Cool Down"; translated = "复活冷却"; return true;
+            case Stat.BossTracker: english = "Locates Boss Monsters on the Map"; translated = "地图首领定位"; return true;
+            case Stat.PlayerTracker: english = "Locates Players on the Map"; translated = "地图玩家定位"; return true;
+            case Stat.WeightRate: english = "Weight Rate"; translated = "负重倍率"; return true;
+            case Stat.RecallSet: english = "Recall Command: "; translated = "召唤指令: "; return true;
+            case Stat.ProtectionRing: english = "Protection Ring"; translated = "护身戒指"; return true;
+            case Stat.BaseExperienceRate: english = "Base Experience Rate"; translated = "基础经验倍率"; return true;
+            case Stat.CriticalDamage: english = "Critical Dmg (PvE)"; translated = "PVE暴击伤害"; return true;
+            case Stat.ParalysisChance: english = "Paralysis Chance"; translated = "麻痹概率"; return true;
+            case Stat.PoisonResistance: english = "Poison Resistance"; translated = "中毒抗性"; return true;
+            default: english = null; translated = null; return false;
+        }
     }
     internal static string LocalizeItemTooltipType(ItemType itemType, string text, bool useChinese)
     {
@@ -7137,9 +7326,9 @@ public partial class GameScene : Control
 
         foreach (KeyValuePair<Stat, int> pair in stats.Values)
         {
-            string text = LocalizeItemTooltipStat(pair.Key, stats.GetDisplay(pair.Key), Lang.Current is ChineseMessages);
+            string text = LocalizeItemTooltipStat(pair.Key, stats.GetDisplay(pair.Key), Lang.Current is ChineseMessages, stats);
             if (text == null) continue;
-            string added = item.AddedStats.GetFormat(pair.Key);
+            string added = LocalizeItemTooltipStatFormat(pair.Key, item.AddedStats.GetFormat(pair.Key), Lang.Current is ChineseMessages, item.AddedStats);
             // 该行是否带 "(+N)" 加成后缀 —— 决定用普通白还是加成形淡绿。
             bool hasBonus = false;
 
@@ -7176,7 +7365,7 @@ public partial class GameScene : Control
 
         foreach (KeyValuePair<Stat, int> pair in stats.Values)
         {
-            string text = LocalizeItemTooltipStat(pair.Key, stats.GetDisplay(pair.Key), Lang.Current is ChineseMessages);
+            string text = LocalizeItemTooltipStat(pair.Key, stats.GetDisplay(pair.Key), Lang.Current is ChineseMessages, stats);
             if (text == null) continue;
             sb.Append('\n').Append(text);
         }
@@ -7287,7 +7476,7 @@ public partial class GameScene : Control
             gemStats.Add(gemItem.AddedStats);
             foreach (KeyValuePair<Stat, int> pair in gemStats.Values)
             {
-                string text = gemStats.GetDisplay(pair.Key);
+                string text = LocalizeItemTooltipStat(pair.Key, gemStats.GetDisplay(pair.Key), Lang.Current is ChineseMessages, gemStats);
                 if (text == null) continue;
                 sb.NewLine().Append(text);
             }
@@ -7420,7 +7609,7 @@ public partial class GameScene : Control
 
         foreach (KeyValuePair<Stat, int> pair in setBonus.Values)
         {
-            string text = setBonus.GetDisplay(pair.Key);
+            string text = LocalizeItemTooltipStat(pair.Key, setBonus.GetDisplay(pair.Key), Lang.Current is ChineseMessages, setBonus);
             if (text == null) continue;
             sb.NewLine().Append("    " + text);
         }

@@ -550,12 +550,133 @@ public partial class UITestScene : Control
             && GameScene.GemTypeName(255, false) == "Unknown";
         bool training = AuditItemTooltipTrainingLocalization();
         bool cooldown = GameScene.FormatItemTooltipDuration(TimeSpan.FromSeconds(2), true) == "2秒";
+        bool itemStats = AuditCurrentItemTooltipStatRows();
         bool english = GameScene.LocalizeItemTooltipStat(Stat.Health, "Health: +10", false) == "Health: +10"
             && englishTypes
             && GameScene.FormatItemTooltipDuration(TimeSpan.FromSeconds(2), false) == "2 Seconds";
-        GD.Print(health && mana && healthPercent && manaPercent && type && gemTypes && training && cooldown && english
-            ? "[UIItemTooltipLocaleAudit] PASS stat/type/training/gem/cooldown labels follow UI language"
-            : $"[UIItemTooltipLocaleAudit] FAIL health={health} mana={mana} hp={healthPercent} mp={manaPercent} type={type} gem={gemTypes} training={training} cooldown={cooldown} english={english}");
+        GD.Print(health && mana && healthPercent && manaPercent && type && gemTypes && training && cooldown && itemStats && english
+            ? "[UIItemTooltipLocaleAudit] PASS stat/type/training/gem/cooldown and item stat rows follow UI language"
+            : $"[UIItemTooltipLocaleAudit] FAIL health={health} mana={mana} hp={healthPercent} mp={manaPercent} type={type} gem={gemTypes} training={training} cooldown={cooldown} itemStats={itemStats} english={english}");
+    }
+
+    private static bool AuditCurrentItemTooltipStatRows()
+    {
+        var itemInfos = Globals.ItemInfoList?.Binding;
+        if (itemInfos == null)
+        {
+            GD.Print("[UIItemTooltipStatAudit] BLOCKED no ItemInfoList");
+            return false;
+        }
+
+        var statKeys = new HashSet<Stat>();
+        var unmapped = new SortedSet<Stat>();
+        int itemRows = 0;
+        int setRows = 0;
+        bool englishFallback = true;
+
+        void CheckStats(Stats stats, bool isSet)
+        {
+            foreach (KeyValuePair<Stat, int> pair in stats.Values)
+            {
+                string original = stats.GetDisplay(pair.Key);
+                if (original == null) continue;
+                statKeys.Add(pair.Key);
+                if (isSet) setRows++; else itemRows++;
+                if (GameScene.LocalizeItemTooltipStat(pair.Key, original, true, stats) == original)
+                    unmapped.Add(pair.Key);
+                if (GameScene.LocalizeItemTooltipStat(pair.Key, original, false, stats) != original)
+                    englishFallback = false;
+            }
+        }
+
+        foreach (ItemInfo info in itemInfos)
+        {
+            if (info == null) continue;
+            CheckStats(info.Stats, false);
+            if (info.Set?.SetStats == null) continue;
+            var setStats = new Stats();
+            foreach (SetInfoStat stat in info.Set.SetStats)
+                setStats[stat.Stat] += stat.Amount;
+            CheckStats(setStats, true);
+        }
+
+        var socketGemInfo = itemInfos.FirstOrDefault(x => x?.ItemType == ItemType.SocketGem);
+        bool socketGem = socketGemInfo != null;
+        if (socketGemInfo != null)
+        {
+            var gemItem = new ClientUserItem(socketGemInfo, 1);
+            gemItem.AddedStats[Stat.FireAttack] = 3;
+            var gemStats = new Stats(socketGemInfo.Stats);
+            gemStats.Add(gemItem.AddedStats);
+            string original = gemStats.GetDisplay(Stat.FireAttack);
+            string chinese = GameScene.LocalizeItemTooltipStat(Stat.FireAttack, original, true, gemStats);
+            string english = GameScene.LocalizeItemTooltipStat(Stat.FireAttack, original, false, gemStats);
+            socketGem = original == "E. Atk: Fire +3"
+                && chinese == "元素攻击: 火焰 +3"
+                && english == original;
+            CheckStats(gemStats, false);
+        }
+
+        var attackStats = new Stats();
+        attackStats[Stat.FireAttack] = 3;
+        attackStats[Stat.WindAttack] = 2;
+        string attackOriginal = attackStats.GetDisplay(Stat.FireAttack);
+        bool attackGroup = attackOriginal == "E. Atk: Fire +3, Wind +2"
+            && GameScene.LocalizeItemTooltipStat(Stat.FireAttack, attackOriginal, true, attackStats) == "元素攻击: 火焰 +3, 风 +2"
+            && GameScene.LocalizeItemTooltipStat(Stat.FireAttack, attackOriginal, false, attackStats) == attackOriginal;
+
+        var resistanceStats = new Stats();
+        resistanceStats[Stat.FireResistance] = 2;
+        resistanceStats[Stat.IceResistance] = -1;
+        string resistanceOriginal = resistanceStats.GetDisplay(Stat.FireResistance);
+        string weaknessOriginal = resistanceStats.GetDisplay(Stat.IceResistance);
+        bool resistanceGroups = resistanceOriginal == "E. Adv: Fire x2"
+            && weaknessOriginal == "E. Dis: Ice x1"
+            && GameScene.LocalizeItemTooltipStat(Stat.FireResistance, resistanceOriginal, true, resistanceStats) == "元素抗性: 火焰 x2"
+            && GameScene.LocalizeItemTooltipStat(Stat.IceResistance, weaknessOriginal, true, resistanceStats) == "元素弱点: 冰 x1"
+            && GameScene.LocalizeItemTooltipStat(Stat.FireResistance, resistanceOriginal, false, resistanceStats) == resistanceOriginal
+            && GameScene.LocalizeItemTooltipStat(Stat.IceResistance, weaknessOriginal, false, resistanceStats) == weaknessOriginal;
+
+        var spellPowerStats = new Stats();
+        spellPowerStats[Stat.MinMC] = 2;
+        spellPowerStats[Stat.MaxMC] = 5;
+        spellPowerStats[Stat.MinSC] = 2;
+        spellPowerStats[Stat.MaxSC] = 5;
+        string spellPowerOriginal = spellPowerStats.GetDisplay(Stat.MaxSC);
+        bool spellPower = spellPowerOriginal == "Spell Power: 2-5"
+            && GameScene.LocalizeItemTooltipStat(Stat.MaxSC, spellPowerOriginal, true, spellPowerStats) == "法术攻击: 2-5"
+            && GameScene.LocalizeItemTooltipStat(Stat.MaxSC, spellPowerOriginal, false, spellPowerStats) == spellPowerOriginal;
+
+        var saleStats = new Stats();
+        saleStats[Stat.SaleBonus5] = 10;
+        string saleOriginal = saleStats.GetDisplay(Stat.SaleBonus5);
+        bool saleBonus = saleOriginal == "5% more profit when selling: 10 or more"
+            && GameScene.LocalizeItemTooltipStat(Stat.SaleBonus5, saleOriginal, true, saleStats) == "出售利润增加5%: 10件及以上"
+            && GameScene.LocalizeItemTooltipStat(Stat.SaleBonus5, saleOriginal, false, saleStats) == saleOriginal
+            && GameScene.LocalizeItemTooltipStatFormat(Stat.SaleBonus5, saleStats.GetFormat(Stat.SaleBonus5), true, saleStats) == "10件及以上"
+            && GameScene.LocalizeItemTooltipStatFormat(Stat.SaleBonus5, saleStats.GetFormat(Stat.SaleBonus5), false, saleStats) == saleStats.GetFormat(Stat.SaleBonus5);
+
+        var reviveStats = new Stats();
+        reviveStats[Stat.ItemReviveTime] = 300;
+        string reviveOriginal = reviveStats.GetDisplay(Stat.ItemReviveTime);
+        bool reviveTime = GameScene.LocalizeItemTooltipStat(Stat.ItemReviveTime, reviveOriginal, true, reviveStats) == "复活冷却: 5分钟"
+            && GameScene.LocalizeItemTooltipStat(Stat.ItemReviveTime, reviveOriginal, false, reviveStats) == reviveOriginal
+            && GameScene.LocalizeItemTooltipStatFormat(Stat.ItemReviveTime, reviveStats.GetFormat(Stat.ItemReviveTime), true, reviveStats) == "5分钟"
+            && GameScene.LocalizeItemTooltipStatFormat(Stat.ItemReviveTime, reviveStats.GetFormat(Stat.ItemReviveTime), false, reviveStats) == reviveStats.GetFormat(Stat.ItemReviveTime);
+
+        var recallStats = new Stats();
+        recallStats[Stat.RecallSet] = 1;
+        string recallOriginal = recallStats.GetDisplay(Stat.RecallSet);
+        bool recallCommand = recallOriginal == "Recall Command: @GroupRecall"
+            && GameScene.LocalizeItemTooltipStat(Stat.RecallSet, recallOriginal, true, recallStats) == "召唤指令: @GroupRecall"
+            && GameScene.LocalizeItemTooltipStat(Stat.RecallSet, recallOriginal, false, recallStats) == recallOriginal;
+
+        bool pass = statKeys.Count > 0 && unmapped.Count == 0 && englishFallback && socketGem
+            && attackGroup && resistanceGroups && spellPower && saleBonus && reviveTime && recallCommand;
+        GD.Print(pass
+            ? $"[UIItemTooltipStatAudit] PASS keys={statKeys.Count} itemRows={itemRows} setRows={setRows} socketGem=PASS groups=PASS suffixes=PASS"
+            : $"[UIItemTooltipStatAudit] FAIL keys={statKeys.Count} missing={string.Join(",", unmapped)} english={englishFallback} socketGem={socketGem} attack={attackGroup} resistance={resistanceGroups} spellPower={spellPower} saleBonus={saleBonus} reviveTime={reviveTime} recall={recallCommand}");
+        return pass;
     }
     private static void AuditItemTooltipStatusLocalization()
     {
@@ -682,46 +803,59 @@ public partial class UITestScene : Control
 
     private static void AuditItemTooltipPreview(TestWindow window)
     {
-        var info = Globals.ItemInfoList?.Binding.FirstOrDefault(x => x?.ItemType == ItemType.Weapon);
-        if (info == null)
+        var itemInfos = Globals.ItemInfoList?.Binding;
+        var weaponInfo = itemInfos?.FirstOrDefault(x => x?.ItemType == ItemType.Weapon && x.Stats.Values.Count > 0);
+        var socketGemInfo = itemInfos?.FirstOrDefault(x => x?.ItemType == ItemType.SocketGem);
+        var setItemInfo = itemInfos?.FirstOrDefault(x => x?.Set?.SetStats != null && x.Set.SetStats.Count > 0);
+        if (weaponInfo == null || socketGemInfo == null || setItemInfo?.Set == null)
         {
-            GD.Print("[UIItemTooltipPreview] BLOCKED no Weapon ItemInfo");
+            GD.Print("[UIItemTooltipStatPreview] BLOCKED missing weapon, SocketGem or set stats");
             return;
         }
 
         window.Position = new Vector2I(10, 10);
-        string purity = GameScene.GemPurityText(new ClientUserItem(info, 1)
+        string weaponRow = null;
+        foreach (KeyValuePair<Stat, int> pair in weaponInfo.Stats.Values)
         {
-            CurrentDurability = (int)(Globals.MaxGemPurity * 900M),
-        }, true);
-        var dynamicLines = new[]
+            string original = weaponInfo.Stats.GetDisplay(pair.Key);
+            if (original == null) continue;
+            weaponRow = GameScene.LocalizeItemTooltipStat(pair.Key, original, true, weaponInfo.Stats);
+            if (weaponRow != null) break;
+        }
+
+        var gemItem = new ClientUserItem(socketGemInfo, 1);
+        gemItem.AddedStats[Stat.FireAttack] = 3;
+        var gemStats = new Stats(socketGemInfo.Stats);
+        gemStats.Add(gemItem.AddedStats);
+        string gemRow = GameScene.LocalizeItemTooltipStat(Stat.FireAttack, gemStats.GetDisplay(Stat.FireAttack), true, gemStats);
+
+        var setStats = new Stats();
+        foreach (SetInfoStat stat in setItemInfo.Set.SetStats)
+            setStats[stat.Stat] += stat.Amount;
+        var setRows = new List<string>();
+        foreach (KeyValuePair<Stat, int> pair in setStats.Values)
         {
-            GameScene.FormatItemTooltipRevival(TimeSpan.FromSeconds(2), true),
-            GameScene.FormatItemTooltipFragment(Rarity.Elite, 2, true),
-            $"宝石纯度: {purity}",
-            GameScene.LocalizeTooltipStatus("Cannot be traded.", true),
-            GameScene.LocalizeTooltipStatus("Bound Item.", true),
-            GameScene.LocalizeTooltipStatus("Empty Socket", true),
-            $"所需性别: {GameScene.FormatItemTooltipRequiredGender(RequiredGender.Female, true)}",
-            GameScene.FormatItemTooltipRequirement(RequiredType.MaxCompanionLevel, 5, true),
-            GameScene.LocalizeTooltipStatus("Does not contain Level 4 Pages.", true),
-            GameScene.LocalizeTooltipStatus("Item Set:", true),
-            GameScene.LocalizeTooltipStatus("Parts:", true),
+            string original = setStats.GetDisplay(pair.Key);
+            if (original == null) continue;
+            setRows.Add(GameScene.LocalizeItemTooltipStat(pair.Key, original, true, setStats));
+            if (setRows.Count == 3) break;
+        }
+
+        var previewLines = new List<string>
+        {
+            "装备属性:",
+            weaponRow,
+            "宝石属性:",
+            gemRow,
             GameScene.LocalizeTooltipStatus("Set Bonus:", true),
         };
-        string preview = "动态状态示例\n" + string.Join("\n", dynamicLines);
-        bool localized = preview.Contains("复活将在2秒后就绪")
-            && preview.Contains("碎片 (II) x2")
-            && preview.Contains("宝石纯度: 极高")
-            && preview.Contains("无法交易。")
-            && preview.Contains("绑定物品。")
-            && preview.Contains("空插槽")
-            && preview.Contains("所需性别: 女性")
-            && preview.Contains("最高伙伴等级: 5")
-            && preview.Contains("不包含4级书页。")
-            && preview.Contains("套装:")
-            && preview.Contains("部件:")
-            && preview.Contains("套装加成:");
+        previewLines.AddRange(setRows);
+        string preview = string.Join("\n", previewLines);
+        bool localized = weaponRow != null && weaponRow.StartsWith("物理攻击:", StringComparison.Ordinal)
+            && gemRow == "元素攻击: 火焰 +3"
+            && setRows.Any(row => row.StartsWith("攻击速度:", StringComparison.Ordinal))
+            && setRows.Any(row => row.StartsWith("元素攻击:", StringComparison.Ordinal))
+            && setRows.Any(row => row.StartsWith("暴击率:", StringComparison.Ordinal));
         window.AddControl(new DXLabel
         {
             Text = preview,
@@ -731,8 +865,8 @@ public partial class UITestScene : Control
             TextColour = new Color(0.9f, 0.85f, 0.7f),
         });
         GD.Print(localized
-            ? "[UIItemTooltipPreview] PASS dynamic item tooltip status labels"
-            : "[UIItemTooltipPreview] FAIL dynamic item tooltip status labels");
+            ? "[UIItemTooltipStatPreview] PASS equipment, socket gem and set stat labels"
+            : "[UIItemTooltipStatPreview] FAIL equipment, socket gem and set stat labels");
     }
 
     private static void AuditInventoryParity()

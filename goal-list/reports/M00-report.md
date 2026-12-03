@@ -33,3 +33,7 @@
 - [x] 本目标未启动任何客户端或 ServerCore，无需清理本目标运行进程。
 - [x] 未修改数据库、未读取账号凭据、未访问 PC UI 专项账号/客户端。
 - [x] 运行门状态已写入 `PROGRESS.md` 与 `reports/run-log-2026-12-03.md`。
+
+## 六、hx90 迁移预检
+
+`BLOCKED`。本轮已读模块卡与历史证据，核对 .NET 10.0.403、Godot Mono 4.6.3 与本机 EI 资源路径。三份可解析的 `System.db` 哈希与历史一致，`Debug/ServerCore/Database/System.db` 缺失。PC 中文专项工作树 clean，覆盖台账仍进行中，商店出售只有历史证据。本轮只有单点资源快照，未构建或启动 M00 副本，cwd、监听、数据库句柄和三职业注册待实机验证。现场记录见 [运行日志](run-log-2026-12-03.md)。

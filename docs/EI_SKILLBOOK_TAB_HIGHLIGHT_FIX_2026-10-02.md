@@ -72,7 +72,7 @@ Ctrl+E / E 打开技能书（EI legacy UI）左页：8 个分类页签由**红�
 3. `godot-mono --path GodotClient res://Scenes/LegacyHudLayoutLab.tscn -- --legacy-audit` →
    `magic=True`，`tabIdx=[450,452,454,456,458,460,462,464]`，`categoryPositions=True`，`nav=True`。
 4. 真机（本地 ServerCore + `--legacy-ui` 完整登录 TestHero，Ctrl+E 打开技能书）截图：
-   `docs/evidence/ei-skillbook-tabs/skillbook-ingame-after-fix-2026-10-02.png`
+   [docs/evidence/ei-skillbook-tabs/skillbook-ingame-after-fix-2026-10-02.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/evidence/ei-skillbook-tabs/skillbook-ingame-after-fix-2026-10-02.png)
    —— 左页 8 个页签为**红色**；翻页箭头与右下关闭叉均正常绘制。
 5. 四联对照图 `skillbook-tab-highlight-fix-2026-10-02.png`：
    F400 烘焙（蓝）/ F400+控件帧（红）/ 真机修复后（红）。

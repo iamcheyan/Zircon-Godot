@@ -97,16 +97,11 @@ RenderingCore/   Legacy rendering components; reference only
 LibraryEditor/   Library and resource tooling
 BotRunner/       Automated gameplay and testing support
 docs/            Audits, handoffs, and codebase documentation
-screenshots/     Committed evidence from client runs
 ```
 
 ## Screenshots
 
-![Gameplay: companion and combat](screenshots/gameplay_companion_combat.jpg)
-
-![Gameplay: network debug overlay](screenshots/gameplay_network_debug.jpg)
-
-![Gameplay: windowed combat](screenshots/gameplay_windowed_combat.png)
+See the [historical test archive](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/legacy/2026-12-03-source-migration/README.md) for test reports and screenshots.
 
 ## Documentation and research
 

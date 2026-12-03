@@ -32,9 +32,9 @@
 
 ## 图像证据
 
-1. [换装候选列表（本地）](equipment-switch-local.png)：人物页选择空头盔位，A 打开候选，上下选择；需 30 级的头盔在 10 级角色上灰显并标原因，A 不发送请求，B 返回装备页。
+1. [换装候选列表（本地）](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/Tools/trimui-tg5040/evidence/equipment-switch-2026-11-25/equipment-switch-local.png)：人物页选择空头盔位，A 打开候选，上下选择；需 30 级的头盔在 10 级角色上灰显并标原因，A 不发送请求，B 返回装备页。
 
-2. [已穿戴标记与同名备用件（本地）](equipped-markers-local.png)：一件衣服有「已穿」角标，同款备用件无标记；计数区分背包与身上展示项。夹具未连接服务端，卸下入口显示当前无法操作，不是实机卸下通过。
+2. [已穿戴标记与同名备用件（本地）](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/Tools/trimui-tg5040/evidence/equipment-switch-2026-11-25/equipped-markers-local.png)：一件衣服有「已穿」角标，同款备用件无标记；计数区分背包与身上展示项。夹具未连接服务端，卸下入口显示当前无法操作，不是实机卸下通过。
 
 ## 部署前发现
 

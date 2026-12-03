@@ -15,7 +15,7 @@
 | 重复点 / 不可站立格 | — | 0 / 0（`guardaudit`） |
 
 实机截图：比奇县城墙西桥 `(389,329)` 与南门大道 `(456,384)` 均有大刀守卫站岗
-（`docs/screenshots/guards/09_bichon_west_wall_guards_389_329.png`、
+（[docs/screenshots/guards/09_bichon_west_wall_guards_389_329.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/guards/09_bichon_west_wall_guards_389_329.png)、
 `10_bichon_south_gate_guards_456_384.png`）。
 
 ## 1. 根因：两套「原版」守卫表被混淆

@@ -51,7 +51,7 @@
 审核标准：
 
 - 人物、背包、技能、任务、聊天、组队、行会、交易、仓库、设置、公告入口均能打开对应正式窗口。
-- 每个窗口的 `LegacyOpen` 类型、尺寸和可见状态符合 `LEGACY_DIALOG_TEST_REPORT.md`。
+- 每个窗口的 `LegacyOpen` 类型、尺寸和可见状态符合 [LEGACY_DIALOG_TEST_REPORT.md](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/LEGACY_DIALOG_TEST_REPORT.md)。
 - F1-F12、Shift+F1-F12、背包/技能/聊天/设置等快捷键不被 HUD 覆盖。
 - 打开窗口后人物仍能按既定规则移动；只有拿起物品、拆分或丢弃状态按旧版规则锁定移动。
 - 窗口关闭、切换和置顶行为不产生重复实例。

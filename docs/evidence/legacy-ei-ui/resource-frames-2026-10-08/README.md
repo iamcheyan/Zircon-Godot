@@ -4,10 +4,10 @@ These PNGs were selected from temporary decode outputs because the related UI au
 
 | File | Source frame | WIL header size | Offset | Notes |
 |---|---|---:|---:|---|
-| [`Interface1c_F50.png`](Interface1c_F50.png) | `Interface1c.wil` F50 | 640×480 | (-24,-16) | Legacy character-selection background frame. |
-| [`GameInter_F1000.png`](GameInter_F1000.png) | `GameInter.wil` F1000 | 512×512 | (+7,-44) | Store/window-family frame preview; exact business state should be established from the audit's code evidence, not appearance alone. |
-| [`GameInter_F1002.png`](GameInter_F1002.png) | `GameInter.wil` F1002 | 1024×512 | (+7,-44) | Sibling frame retained for visual state comparison; semantics are not inferred here. |
-| [`GameInter_F1003.png`](GameInter_F1003.png) | `GameInter.wil` F1003 | 512×512 | (+7,-44) | Sibling frame retained for visual state comparison; semantics are not inferred here. |
+| [[Interface1c_F50.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/evidence/legacy-ei-ui/resource-frames-2026-10-08/Interface1c_F50.png)](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/evidence/legacy-ei-ui/resource-frames-2026-10-08/Interface1c_F50.png) | `Interface1c.wil` F50 | 640×480 | (-24,-16) | Legacy character-selection background frame. |
+| [[GameInter_F1000.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/evidence/legacy-ei-ui/resource-frames-2026-10-08/GameInter_F1000.png)](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/evidence/legacy-ei-ui/resource-frames-2026-10-08/GameInter_F1000.png) | `GameInter.wil` F1000 | 512×512 | (+7,-44) | Store/window-family frame preview; exact business state should be established from the audit's code evidence, not appearance alone. |
+| [[GameInter_F1002.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/evidence/legacy-ei-ui/resource-frames-2026-10-08/GameInter_F1002.png)](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/evidence/legacy-ei-ui/resource-frames-2026-10-08/GameInter_F1002.png) | `GameInter.wil` F1002 | 1024×512 | (+7,-44) | Sibling frame retained for visual state comparison; semantics are not inferred here. |
+| [[GameInter_F1003.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/evidence/legacy-ei-ui/resource-frames-2026-10-08/GameInter_F1003.png)](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/evidence/legacy-ei-ui/resource-frames-2026-10-08/GameInter_F1003.png) | `GameInter.wil` F1003 | 512×512 | (+7,-44) | Sibling frame retained for visual state comparison; semantics are not inferred here. |
 
 ## Verification and exclusions
 

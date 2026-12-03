@@ -253,7 +253,7 @@ ClassicMagicFixer rebuildspawns <RootDir> <plan.json> <MapDir>  → System.db（
   `Red Moon Guardian=37 / Red Moon Protector=38`，与 Mud3 计划完全一致。
 * 玩家可见证据：比奇县 `Claw Cat=159, Pig=101, Scarecrow=53, Chicken=50, Cow=50, Deer=44, Oma=39,
   Forest Yeti=35, Wolf=32, Carnivorous Plant=19`（与 Mud3 各点位求和一致）——
-  截图 `docs/screenshots/spawn_audit/01_bichon_census.png`（census 聊天行）、
+  截图 [docs/screenshots/spawn_audit/01_bichon_census.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/spawn_audit/01_bichon_census.png)（census 聊天行）、
   `00_bichon_field_spawns.png`（野外按 Mud3 刷出的牛群）。
 
 **归档**：`docs/spawn_audit/spawn_plan.json`（落库计划，269KB）、`mobcensus_raw.txt`（逐图真值）、

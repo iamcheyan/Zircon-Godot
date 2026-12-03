@@ -21,23 +21,23 @@
 
 | 文件 | 阶段 | 内容 |
 | --- | --- | --- |
-| `00-offline-wil-prediction-warrior.png` | — | **离线正向预测**（只用 `wilsdk` 解码 Interface1c + 原版绘制约定合成：F80 + 2 预览槽 + F82 + F81 + 名字框底 + 5 按钮），**不是**原版运行画面、也不是本客户端截图；用于与 `03` 对照 |
-| `01-phase0-list-before-create.png` | stage 0 | 角色列表：背景 F50、洞窟两个槽位、4 个文字钮 |
-| `02-phase1-createchr-video.png` | stage 1 | 点「创建角色」后的 `CreateChr.ogv` 过场 |
-| `03-phase2-create-default-warrior-male-sel.png` | stage 2 | 创建界面初始态：F80 背景、男武（选中、动画中）在 (110,110)、女武（定格首帧）在 (400,160)、F81 石台、名字框、5 个图形钮 |
-| `04-phase2-create-taoist-female-sel.png` | stage 2 | 点女槽 + 点道士钮：锚点变为 (110,120)/(425,118)，帧段 1640-1656 / 1940-1954（女道样本） |
-| `05-phase2-create-wizard-female-sel.png` | stage 2 | 点法师钮：锚点 (110,120)/(420,115)，帧段 1040-1054 / 1340-1356 |
-| `06-phase2-exit-back-to-phase0-list.png` | stage 2 → 0 | 点 ✘（退出人物创建）后回到列表：背景切回 F50、洞窟槽位恢复 |
+| [00-offline-wil-prediction-warrior.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-create-character-2026-09-28/00-offline-wil-prediction-warrior.png) | — | **离线正向预测**（只用 `wilsdk` 解码 Interface1c + 原版绘制约定合成：F80 + 2 预览槽 + F82 + F81 + 名字框底 + 5 按钮），**不是**原版运行画面、也不是本客户端截图；用于与 `03` 对照 |
+| [01-phase0-list-before-create.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-create-character-2026-09-28/01-phase0-list-before-create.png) | stage 0 | 角色列表：背景 F50、洞窟两个槽位、4 个文字钮 |
+| [02-phase1-createchr-video.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-create-character-2026-09-28/02-phase1-createchr-video.png) | stage 1 | 点「创建角色」后的 `CreateChr.ogv` 过场 |
+| [03-phase2-create-default-warrior-male-sel.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-create-character-2026-09-28/03-phase2-create-default-warrior-male-sel.png) | stage 2 | 创建界面初始态：F80 背景、男武（选中、动画中）在 (110,110)、女武（定格首帧）在 (400,160)、F81 石台、名字框、5 个图形钮 |
+| [04-phase2-create-taoist-female-sel.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-create-character-2026-09-28/04-phase2-create-taoist-female-sel.png) | stage 2 | 点女槽 + 点道士钮：锚点变为 (110,120)/(425,118)，帧段 1640-1656 / 1940-1954（女道样本） |
+| [05-phase2-create-wizard-female-sel.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-create-character-2026-09-28/05-phase2-create-wizard-female-sel.png) | stage 2 | 点法师钮：锚点 (110,120)/(420,115)，帧段 1040-1054 / 1340-1356 |
+| [06-phase2-exit-back-to-phase0-list.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-create-character-2026-09-28/06-phase2-exit-back-to-phase0-list.png) | stage 2 → 0 | 点 ✘（退出人物创建）后回到列表：背景切回 F50、洞窟槽位恢复 |
 
 ### 真实往返（隔离服务端副本，端口 7001）
 
 | 文件 | 阶段 | 内容 |
 | --- | --- | --- |
-| `07-create-screen-name-entered.png` | stage 2 | 真实流程进创建界面并在 (288,405) 输入框内键入 `EITest02` |
-| `08-confirm-success-transition-video.png` | stage 3 | 点 ✔ 后服务器回 0x209 → 播 `SelChr.wav` + 重播 `CreateChr.ogv`（原版 0x459216 链） |
-| `09-back-to-list-new-warrior.png` | stage 0 | 过场播完回列表，新角色 **`EITest02` Lv8 战士** 出现在第 2 槽（默认职业武士、性别男） |
-| `10-create-female-taoist.png` | stage 2 | 点女槽（性别=女）+ 点道士钮 → 锚点 (110,120)/(425,118)，帧段 1640-1656 / 1940-1954 |
-| `11-back-to-list-new-taoist.png` | stage 0 | 提交后回列表，新角色 **`EITest03` Lv8 道士**（性别取自被选中的**女**预览槽） |
+| [07-create-screen-name-entered.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-create-character-2026-09-28/07-create-screen-name-entered.png) | stage 2 | 真实流程进创建界面并在 (288,405) 输入框内键入 `EITest02` |
+| [08-confirm-success-transition-video.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-create-character-2026-09-28/08-confirm-success-transition-video.png) | stage 3 | 点 ✔ 后服务器回 0x209 → 播 `SelChr.wav` + 重播 `CreateChr.ogv`（原版 0x459216 链） |
+| [09-back-to-list-new-warrior.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-create-character-2026-09-28/09-back-to-list-new-warrior.png) | stage 0 | 过场播完回列表，新角色 **`EITest02` Lv8 战士** 出现在第 2 槽（默认职业武士、性别男） |
+| [10-create-female-taoist.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-create-character-2026-09-28/10-create-female-taoist.png) | stage 2 | 点女槽（性别=女）+ 点道士钮 → 锚点 (110,120)/(425,118)，帧段 1640-1656 / 1940-1954 |
+| [11-back-to-list-new-taoist.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/ei-create-character-2026-09-28/11-back-to-list-new-taoist.png) | stage 0 | 提交后回列表，新角色 **`EITest03` Lv8 道士**（性别取自被选中的**女**预览槽） |
 
 ## 量化结果（与独立预测逐像素比较）
 

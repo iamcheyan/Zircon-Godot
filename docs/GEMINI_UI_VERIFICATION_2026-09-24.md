@@ -73,7 +73,7 @@ HEAD commit：`48aa688d` — 更新旧版UI审计阻塞清单
 
 ## 参考：EI 原版证据图
 主要来源：`docs/evidence/legacy-ei-ui/`  
-已有截图：`screenshots/01_status_character.png`、`02_inventory.png`、`13_character_panel.png`、`14_magic_panel_chinese.png`、`17_config_chinese.png` 等
+已有截图：[screenshots/01_status_character.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/01_status_character.png)、`02_inventory.png`、`13_character_panel.png`、`14_magic_panel_chinese.png`、`17_config_chinese.png` 等
 
 ---
 
@@ -83,7 +83,7 @@ HEAD commit：`48aa688d` — 更新旧版UI审计阻塞清单
 
 ### V-00 — Q-01 基础 HUD 主界面（baseline）
 
-**截图**：`screenshots/gemini-ui-verify-00-baseline.png`  
+**截图**：[screenshots/gemini-ui-verify-00-baseline.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/gemini-ui-verify-00-baseline.png)
 **截取时间**：2026-09-24 ~15:11（前序会话）  
 **入口**：游戏启动后的默认状态，角色 TestHero 在沙巴克城  
 **参数**：`--legacy-ui --legacy-hud`
@@ -118,7 +118,7 @@ HEAD commit：`48aa688d` — 更新旧版UI审计阻塞清单
 
 ### V-01 — Q-01b HUD 基线复现确认
 
-**截图**：`screenshots/gemini-ui-verify-01-hud-baseline.png`  
+**截图**：[screenshots/gemini-ui-verify-01-hud-baseline.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/gemini-ui-verify-01-hud-baseline.png)
 **截取时间**：2026-09-24 ~15:13（前序会话）  
 **入口**：同 V-00，无操作
 
@@ -134,7 +134,7 @@ HEAD commit：`48aa688d` — 更新旧版UI审计阻塞清单
 
 ### V-02 — Q-02 背包窗口打开尝试（前序会话）
 
-**截图**：`screenshots/gemini-ui-verify-02-inventory.png`  
+**截图**：[screenshots/gemini-ui-verify-02-inventory.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/screenshots/gemini-ui-verify-02-inventory.png)
 **截取时间**：2026-09-24 ~15:14（前序会话）  
 **入口**：前序会话声称点击 HUD InventoryButton，但使用 ydotool（套接字断线）
 

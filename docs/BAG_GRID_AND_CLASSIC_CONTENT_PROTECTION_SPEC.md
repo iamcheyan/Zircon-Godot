@@ -92,8 +92,8 @@
 | **职业纯净度** | 背包内刺客装备全部消失，全为经典三职业装备 | **PASS** |
 
 验收截图存放路径：
-- `docs/screenshots/bag_grid_restored/inventory_restored.png`（背包展开多格排布效果）
-- `docs/screenshots/bag_grid_restored/inventory_scrolled.png`（背包下滚与炼狱属性悬浮）
+- [docs/screenshots/bag_grid_restored/inventory_restored.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/bag_grid_restored/inventory_restored.png)（背包展开多格排布效果）
+- [docs/screenshots/bag_grid_restored/inventory_scrolled.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/bag_grid_restored/inventory_scrolled.png)（背包下滚与炼狱属性悬浮）
 
 ---
 

@@ -172,7 +172,7 @@ sha256sum System.db Debug/ServerCore/Database/System.db \
 - `guardaudit` 重复点预检为 0。
 - `dotnet build Tools/ClassicMagicFixer/ClassicMagicFixer.csproj --no-incremental`：通过。
 - `dotnet build GodotClient/ZirconClient.csproj --no-incremental`：通过。
-- XFCE 实机登录本地测试服成功。比奇 `(454,362)` 画面可见官方大刀守卫和城墙弓箭手；截图 [`07_bichon_guards_after_coordinate_fix.png`](screenshots/guards/07_bichon_guards_after_coordinate_fix.png)。盟重 `(222,124)` 附近可见弓箭手；截图 [`08_mongchon_archer_after_coordinate_fix.png`](screenshots/guards/08_mongchon_archer_after_coordinate_fix.png)。
+- XFCE 实机登录本地测试服成功。比奇 `(454,362)` 画面可见官方大刀守卫和城墙弓箭手；截图 [`07_bichon_guards_after_coordinate_fix.png`](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/guards/07_bichon_guards_after_coordinate_fix.png)。盟重 `(222,124)` 附近可见弓箭手；截图 [`08_mongchon_archer_after_coordinate_fix.png`](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/screenshots/guards/08_mongchon_archer_after_coordinate_fix.png)。
 - Tab 大地图在无输入焦点时可显示/隐藏；聊天输入框聚焦后按 Tab 不会打开大地图。
 
 ## 7. 本次文件关联

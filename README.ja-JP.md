@@ -59,16 +59,11 @@ RenderingCore/   原版レンダリング部品（参照用）
 LibraryEditor/   ライブラリ・リソースツール
 BotRunner/       自動テストとゲームプレイ支援
 docs/            監査、引き継ぎ、コードベース文書
-screenshots/     クライアント実行時の画像
 ```
 
 ## スクリーンショット
 
-![仲間と戦闘](screenshots/gameplay_companion_combat.jpg)
-
-![ネットワークデバッグとゲーム画面](screenshots/gameplay_network_debug.jpg)
-
-![ウィンドウ表示での戦闘](screenshots/gameplay_windowed_combat.png)
+テスト報告と画像は[過去のテスト記録](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/legacy/2026-12-03-source-migration/README.md)を参照してください。
 
 ## 文書と開発ルール
 

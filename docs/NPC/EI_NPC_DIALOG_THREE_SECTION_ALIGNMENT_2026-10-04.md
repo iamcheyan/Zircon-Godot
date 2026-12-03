@@ -80,7 +80,7 @@
   - 无头像商贩及带头像剧情两种场景均通过渲染比对校验。
 
 ### 4.3 渲染验收截图
-1. `.artifacts/npc-f1100-acceptance-2026-09-25/npc-f1100-self-01-open-top.png`：
+1. [.artifacts/npc-f1100-acceptance-2026-09-25/npc-f1100-self-01-open-top.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/npc-f1100-acceptance-2026-09-25/npc-f1100-self-01-open-top.png)：
    - 包含头像的长文本 NPC，中段 F1101 动态平铺，右侧正文左对齐排版整齐，金色选项带下划线。
-2. `.artifacts/npc-f1100-acceptance-2026-09-25/npc-f1100-self-06-no-portrait.png`：
+2. [.artifacts/npc-f1100-acceptance-2026-09-25/npc-f1100-self-06-no-portrait.png](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/.artifacts/npc-f1100-acceptance-2026-09-25/npc-f1100-self-06-no-portrait.png)：
    - 无头像肉铺老板，正文从 `X=20` 起排版，全宽 344px 紧凑自然，消除左侧大块黑斑。

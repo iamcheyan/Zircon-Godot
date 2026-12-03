@@ -7,7 +7,7 @@
 - 仓库：`/home/tetsuya/development/zircon`；分支 `master`；远端 `origin`（iamcheyan/Zircon）。
 - 任务入口总账：`docs/LEGACY_UI_PROGRESS_2026-09-25.md`。
 - 主要事实/证据：`docs/LEGACY_EI_UI_AUDIT_2026-09-23.md` 及其引用的 `Mir3-Research/docs/research/ei-ui-layout/` 研究记录。先查证据和源代码，不要按本任务书里过时的状态标签盲目开工。
-- 可参考但不得覆盖的现有完成记录：`docs/GEMINI_UI_VERIFICATION_2026-09-24.md`、`docs/LEGACY_HUD_ACCEPTANCE_2026-09-24.md`、`docs/LEGACY_UI_PROGRESS_2026-09-25.md` 后续追加章节、审计文档 2026-10-03/04 章节，以及仓库当前提交历史。
+- 可参考但不得覆盖的现有完成记录：`docs/GEMINI_UI_VERIFICATION_2026-09-24.md`、[docs/LEGACY_HUD_ACCEPTANCE_2026-09-24.md](https://github.com/iamcheyan/Zircon-Godot/blob/a4433fc626b148b7db0b080d2d67a8d035b26b91/docs/LEGACY_HUD_ACCEPTANCE_2026-09-24.md)、`docs/LEGACY_UI_PROGRESS_2026-09-25.md` 后续追加章节、审计文档 2026-10-03/04 章节，以及仓库当前提交历史。
 - 用户要求用 WorkBuddy 完成本 goal。沿用 OMP 已配置的 WorkBuddy 路由 `magpie/group/workbuddy`；不要切换付费模型或自行升级 OMP。
 - 本轮启动时工作树有多处用户资产。已知必须原样保留的 dirty 项包括：`GodotClient/Controls/NPCDialog.cs`、`GodotClient/Scripts/GameScene.cs`，以及 `Backup/`、core dump、数据库备份、`Tools/CharPosSetter/`、`Tools/NpcFaceWriter/`、`Tools/npc_faces.py`、`docs/MAP_NAMING_ALIGNMENT_REPORT_2026-10-04.md`、`docs/screenshots/gear/`、`docs/screenshots/guards/positions/` 等。**不要编辑、暂存、删除、重置、覆盖或提交这些文件/目录。**开工第一步以 `git status --short` 重新发现并保护所有 dirty/untracked 内容，不以此清单替代实时检查。
 - 当前有正在运行的 Godot 客户端，禁止杀进程、重启客户端/服务端、抢占测试账号或覆盖其运行产物。先用 `pgrep -af 'godot|ServerCore'` 只读确认；测试若必须重启/登录/操作角色、服务端或数据库，跳过该验证，保留为阻塞，继续其它任务。

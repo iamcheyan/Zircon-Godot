@@ -27,7 +27,7 @@
 | 1 | [M01 账号选角与世界移动](modules/M01-账号选角与世界移动.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞状态](reports/full-playthrough-status-2026-12-03.md) | 2026-12-03 |
 | 1 | [M02 物品装备仓库与掉落](modules/M02-物品装备仓库与掉落.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |
 | 1 | [M03 战斗三职业技能与死亡](modules/M03-战斗三职业技能与死亡.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |
-| 2 | [M04 聊天好友黑名单与邮件](modules/M04-聊天好友黑名单与邮件.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [hx90 三端计划及报告](reports/M04-report.md) | 2026-12-03 |
+| 2 | [M04 聊天好友黑名单与邮件](modules/M04-聊天好友黑名单与邮件.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [hx90 执行报告](reports/M04-report.md) / [公开阻塞报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/qa/zircon-m04-hx90-blocked-r01/reports/zircon/m04-three-client-chat/2026-12-03-hx90-blocked-r01/README.md) | 2026-12-03 |
 | 2 | [M05 组队LFG与协作打怪](modules/M05-组队LFG与协作打怪.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |
 | 2 | [M06 面对面交易与防骗机制](modules/M06-面对面交易与防骗机制.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |
 | 2 | [M07 野外PK攻击模式与红名](modules/M07-野外PK攻击模式与红名.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |

@@ -133,7 +133,7 @@
 
 - 经典资源根存在：`/home/tetsuya/mir2ei/LegacyEI/Data/GameInter.wil/.wix`；本轮只读解码 F0、F50、F200、F201、F250、F350、F400、F600、F602、F700、F705、F750、F751、F800、F850、F900、F1000、F1001、F1050、F1100–1102、F280、F631、F51、F20–31、F263–275 与 Interface1c F0–2/F11–17/F50–58/F80–82/F85–98。F1050 固定韩文 `교환` 已覆盖并通过双客户端实屏验收；F201 只有英文 STATUS，其它上述静态帧未见固定 Hangul。F0 通知框帧无固定文字，F200 角色窗运行画面未见韩文；其它未列资源帧尚未全量扫描。
 - Unicode Hangul 扫描：GodotClient C# 只有已知 HUD 字面量与资源说明注释；`ServerLibrary`、`LibraryCore`、`ServerCore` C# 文本无韩文命中。GodotClient 的 GDScript、scene/resource/project/config 与 JSON/TXT/CSV/Markdown 文本资源，以及 `ClientData` JSON/TXT/CSV 均无韩文命中。该负扫描不覆盖未解码 EI 二进制帧、服务器运行数据库或自由输入。
-- 新增离线经典登录实测：使用全新 XDG 临时目录，未传账号/密码参数且未连接服务器；800×600 登录页 ID/PASSWORD 字段为空，连接/创建账号/修改密码/结束标签为中文、无可辨 Hangul，截图 `LOGIN-classic-800x600-empty.png`。只按住并在按钮外释放各入口，未提交登录、注册、改密或退出。
+- 经典登录实测：使用全新 XDG 临时目录、未传账号/密码且未连服；800×600 登录页 ID/PASSWORD 为空，连接/创建账号/修改密码/结束标签中文、无 Hangul（`LOGIN-classic-800x600-empty.png`）。另向 loopback 隔离服提交一次错误凭据，显示 `登录失败: WrongPassword`；清空两个字段后错误仍可见，截图不含凭据（`LOGIN-wrong-password-800x600.png`）。未进入角色选择/游戏，也未触发外部服务。
 - 已有覆盖前屏幕证据：`screenshots/pc-classic-guild-mail/02-guild-roster-after-login.png`（800×600）。图中 F600 行会窗韩文标题和 8 个按钮可见。OCR 文字框是估值，帧 OCR 个别字符仍须人工核验。
 - 已在 `/tmp/zircon-pc-classic-ui.L4ul50/server` 构建并启动独立 ServerCore，TCP 与人数端口仅绑定 `127.0.0.1:17000` / `127.0.0.1:13000`。服务端使用临时 `Database/System.db`（由 worktree 客户端 System.db 复制）和 `Database/Users.db` 副本，默认备份也落在临时输出目录；地图从只读 `/home/tetsuya/mir2ei/Map` 加载。Web 服务、商城支付开关关闭；邮件主机指向 `127.0.0.1:1`，不使用外部服务。
 - Godot 在 Xvfb `:108` 的完整 800×600 viewport 中运行并进入游戏；资源目录只读，`ClientSettings` 的 `user://` 实际路径隔离在 `/tmp/zircon-pc-classic-ui.L4ul50`。本轮实测 HUD cap12 hover/click、MainPanel 16 个 hitbox 的 mouse-down 状态（按钮外释放，未触发回调）、F750 四开关与两滑杆两端、F800 NO 取消、F850 四个动作 hitbox 和失败反馈、F600 八个按钮的提示/确认/关闭路径、Ctrl+O ChatOptions 与 Save All→F602。所有设置保存只写 XDG 临时文件，行会提示均取消，坐骑命令未改变状态。技能页通过 GM `@level 50`/`@giveSkills TestHero` 仅修改隔离服临时 Users.db；未施放技能、未进行交易。
@@ -150,6 +150,7 @@
 | `screenshots/pc-classic-chinese-ui/F600-guild-before-coverage.png` | 覆盖前、800×600、两成员状态 | 行会标题和 8 个按钮标签；既有联机实测图 |
 | `screenshots/pc-classic-chinese-ui/GUILD-F600-single-member-before-coverage-800x600.png` | 覆盖前、800×600、单成员状态 | 本轮隔离服截图；行会按钮 OCR rect 估值见实例表 |
 | `screenshots/pc-classic-chinese-ui/LOGIN-classic-800x600-empty.png` | 经典登录页、800×600、输入为空 | 连接/创建账号/修改密码/结束为中文，ID/PASSWORD 为英文；无 Hangul，未发送登录请求 |
+| `screenshots/pc-classic-chinese-ui/LOGIN-wrong-password-800x600.png` | loopback 错误凭据拒绝页，清空用户名/密码后、800×600 | `登录失败: WrongPassword`；字段为空；未见 Hangul |
 | `screenshots/pc-classic-chinese-ui/LOGIN-bad-password-status-crop.png` | 手动登录失败、800×600 状态栏裁剪 | `登录失败: BadPassword`，未见韩文。截图仅保留状态栏。 |
 | `screenshots/pc-classic-chinese-ui/PREGAME-SELECT-800x600.png` | 选角页、800×600 | 中文角色详情与入口；未见 Hangul |
 | `screenshots/pc-classic-chinese-ui/PREGAME-SELECT-FULL-800x600.png` | 选角满槽提示、800×600 | 离线双角色预览点击“创建角色”，显示中文两角色上限提示，点击勾号后返回选角。 |

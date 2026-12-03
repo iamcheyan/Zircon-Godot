@@ -22,7 +22,7 @@
 - [M13 静态 UI 审计清单](M13-static-audit-checklist-2026-12-03.md)：只由模块卡拆分，未触碰独立 UI 覆盖任务源码/截图。
 - [M14 NPC 分类分页索引](M14-npc-index-2026-12-03.md)：230 条、16 类；115 条空 `entry_page` 明确留待实机点击验证。
 - [M15 源码公式和抽样方案](M15-formula-sampling-plan-2026-12-03.md)：基于 combat 与 drops 权威文档整理；未进行数值实测。
-- [M16 获取关系及地图候选分类](M16-static-acquisition-map-2026-12-03.md)：完成资料站 97 张未达地图与 MovementInfo 快照关联；当前库物品/技能书至 Drop/NPC/任务的关系图仍待可用 System.db 导出；未证明任何物品可获取。
+- [M16 获取关系及地图候选分类](M16-static-acquisition-map-2026-12-03.md)：完成资料站 97 张未达地图与 MovementInfo 快照关联，并记录客户端名称翻译键候选（[逐项清单](M16-translation-audit-2026-12-03.json)）；当前库物品/技能书至 Drop/NPC/任务的关系图仍待可用 System.db 导出；未证明任何物品可获取。
 - [97 个地图拓扑候选](map-reachability-candidates-2026-12-03.json)：74 个有入/出边未达、12 个无入边、11 个无出边；仅作为待核验候选，不是 BUG 清单。
 
 ## 隔离与数据安全状态

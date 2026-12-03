@@ -1,0 +1,2051 @@
+{
+  "generated": "2026-12-03",
+  "scope": "Static key/display comparison only; does not prove runtime DB or client rendering. Exact string differences are candidates, not bugs.",
+  "summary": {
+    "items": {
+      "whitelist_rows": 371,
+      "keyed_rows": 275,
+      "key_missing": 91,
+      "no_english_key": 0,
+      "display_exact": 239,
+      "display_differs": 36,
+      "overview_cards_excluded": 5
+    },
+    "monsters": {
+      "whitelist_rows": 191,
+      "keyed_rows": 152,
+      "key_missing": 39,
+      "no_english_key": 0,
+      "display_exact": 67,
+      "display_differs": 85,
+      "overview_cards_excluded": 0
+    },
+    "npcs": {
+      "whitelist_rows": 230,
+      "keyed_rows": 229,
+      "key_missing": 0,
+      "no_english_key": 1,
+      "display_exact": 0,
+      "display_differs": 0,
+      "overview_cards_excluded": 0
+    }
+  },
+  "review_rows": [
+    {
+      "family": "items",
+      "whitelist_name": "铁剑",
+      "index": 176,
+      "english_key": "Iron Sword",
+      "translated_zh": "短剑",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "攻杀铁剑",
+      "index": 512,
+      "english_key": "Assault Iron Sword",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "焱火剑",
+      "index": 799,
+      "english_key": "Blazing Sword",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "薄刀",
+      "index": 512,
+      "english_key": "Thin Blade",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "浪雨刀",
+      "index": 539,
+      "english_key": "Wave Rain Scimitar",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "白虎剑",
+      "index": 541,
+      "english_key": "White Tiger Sword",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "破魂",
+      "index": 37,
+      "english_key": "Soul Breaker",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "赤血宝剑",
+      "index": 281,
+      "english_key": "Red Blood Sword",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "八荒",
+      "index": 56,
+      "english_key": "Eight Extremes Blade",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "凌风",
+      "index": 36,
+      "english_key": "Wind Slicer",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "**",
+      "index": 126,
+      "english_key": "Hidden Blade",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "沃玛修罗",
+      "index": 746,
+      "english_key": "Woma Power Axe",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "炸铜炼狱",
+      "index": 742,
+      "english_key": "Forged Great Axe",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "诅咒海魂",
+      "index": 826,
+      "english_key": "Cursed Trident",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "红光偃月",
+      "index": 724,
+      "english_key": "Crimson War Spear",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "沃玛偃月",
+      "index": 748,
+      "english_key": "Woma War Spear",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "诅咒半月",
+      "index": 828,
+      "english_key": "Cursed Scimitar",
+      "translated_zh": "赤血宝剑",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "黑光降魔",
+      "index": 725,
+      "english_key": "Black Light War Blade",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "沃玛降魔",
+      "index": 747,
+      "english_key": "Woma War Blade",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "布衣",
+      "index": 127,
+      "english_key": "Commoner Outfit (M)",
+      "translated_zh": "平民布衣（男）",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "轻型盔甲",
+      "index": 188,
+      "english_key": "Light Armour (M)",
+      "translated_zh": "轻型铠甲（男）",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "特制轻型盔甲",
+      "index": 188,
+      "english_key": "Custom Light Armour",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "魔法长袍",
+      "index": 194,
+      "english_key": "Flame Robe (M)",
+      "translated_zh": "火焰法袍（男）",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "树脂魔法长袍",
+      "index": 194,
+      "english_key": "Resin Magic Robe",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "恶魔长袍",
+      "index": 337,
+      "english_key": "Robe Of Dark Flame (M)",
+      "translated_zh": "暗焰法袍（男）",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "袁灵法衣",
+      "index": 839,
+      "english_key": "Yuanling Robe",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "重盔甲",
+      "index": 192,
+      "english_key": "Medium Armour (M)",
+      "translated_zh": "中型铠甲（男）",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "诺玛重盔甲",
+      "index": 533,
+      "english_key": "Numa Heavy Armour",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "战神盔甲",
+      "index": 335,
+      "english_key": "Iron Plate Armour (M)",
+      "translated_zh": "铁板甲（男）",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "龙鳞战甲",
+      "index": 837,
+      "english_key": "Dragon Scale Armour",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "灵魂战衣",
+      "index": 196,
+      "english_key": "Faith Robe (M)",
+      "translated_zh": "信仰法袍（男）",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "神奇灵魂战衣",
+      "index": 535,
+      "english_key": "Miraculous Soul Robe",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "幽灵战衣",
+      "index": 339,
+      "english_key": "Robe Of Balance (M)",
+      "translated_zh": "平衡法袍（男）",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "天极道衣",
+      "index": 841,
+      "english_key": "Tianji Taoist Robe",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "耐久铁手镯",
+      "index": 161,
+      "english_key": "Durable Iron Bracer",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "避邪手镯",
+      "index": 488,
+      "english_key": "Bracelet Of Evasion",
+      "translated_zh": "闪避手镯",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "波纹手镯",
+      "index": 540,
+      "english_key": "Ripple Bracelet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "灵魂铁手镯",
+      "index": 161,
+      "english_key": "Soul Iron Bracer",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "沃角手镯",
+      "index": 716,
+      "english_key": "Wojiao Bracelet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "武士手镯",
+      "index": 846,
+      "english_key": "Warrior Bracelet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "伏羲手镯",
+      "index": 556,
+      "english_key": "Fuxi Bracelet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "沃毒小手镯",
+      "index": 171,
+      "english_key": "Wodu Small Bracelet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "焰火手镯",
+      "index": 377,
+      "english_key": "Tainted Bracelet",
+      "translated_zh": "火玉手镯",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "月光石手镯",
+      "index": 552,
+      "english_key": "Moonstone Bracelet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "魔令手镯",
+      "index": 603,
+      "english_key": "Magic Order Bracelet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "黑珍珠戒指",
+      "index": 173,
+      "english_key": "Black Pearl Ring",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "不死戒指",
+      "index": 559,
+      "english_key": "Undead Ring",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "龙骨戒指",
+      "index": 627,
+      "english_key": "Dragon Bone Ring",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "沃毒骷髅戒指",
+      "index": 581,
+      "english_key": "Skeleton Ring",
+      "translated_zh": "骷髅戒指",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "白眼珍珠戒指",
+      "index": 173,
+      "english_key": "White Eye Pearl Ring",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "八面太极戒指",
+      "index": 626,
+      "english_key": "Tai Chi Ring",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "黑除魔戒指",
+      "index": 766,
+      "english_key": "Classic 黑除魔戒指",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "神圣铂金戒指",
+      "index": 532,
+      "english_key": "Platinum Ring",
+      "translated_zh": "铂金戒指",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "生铁戒指",
+      "index": 582,
+      "english_key": "Iron Ring",
+      "translated_zh": "铁戒指",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "闪电眼",
+      "index": 558,
+      "english_key": "Lightning Eye Ring",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "天仙之珠",
+      "index": 553,
+      "english_key": "Celestial Pearl",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "暗黑凤凰明珠",
+      "index": 577,
+      "english_key": "Dark Phoenix Pearl",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "松笛",
+      "index": 469,
+      "english_key": "Bamboo Flute",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "凤凰明珠",
+      "index": 122,
+      "english_key": "Phoenix Pearl",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "暗黑竹笛",
+      "index": 578,
+      "english_key": "Dark Bamboo Flute",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "幻影玉珠",
+      "index": 765,
+      "english_key": "Phantom Jade Bead",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "竹笛",
+      "index": 469,
+      "english_key": "Bamboo Flute",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "莲花宝镜",
+      "index": 343,
+      "english_key": "Lotus Mirror",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "天珠项链",
+      "index": 206,
+      "english_key": "Heavenly Bead Necklace",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "躲避项链",
+      "index": 486,
+      "english_key": "Necklace Of Evasion",
+      "translated_zh": "闪避项链",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "荣誉项链",
+      "index": 349,
+      "english_key": "Honor Necklace",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "毁灭项链",
+      "index": 482,
+      "english_key": "Destruction Necklace",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "破坏项链",
+      "index": 482,
+      "english_key": "Rare Pendant Of Destruction",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "风之黑檀项链",
+      "index": 213,
+      "english_key": "Arisu Wind Necklace",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "流星天玉",
+      "index": 400,
+      "english_key": "Meteorite Jade",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "五色项链",
+      "index": 517,
+      "english_key": "Five Element Mirror",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "魔家项链",
+      "index": 631,
+      "english_key": "Mojia Necklace",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "愤怒神钟(火)",
+      "index": 475,
+      "english_key": "Wrath Bell (Fire)",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "愤怒神钟(冰)",
+      "index": 475,
+      "english_key": "Wrath Bell (Ice)",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "愤怒神钟(雷)",
+      "index": 475,
+      "english_key": "Wrath Bell (Thunder)",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "愤怒神钟(风)",
+      "index": 475,
+      "english_key": "Wrath Bell (Wind)",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "生命项链",
+      "index": 181,
+      "english_key": "Life Necklace",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "呼神项链",
+      "index": 389,
+      "english_key": "Spirit Calling Necklace",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "昏暗封印",
+      "index": 344,
+      "english_key": "Dim Seal Necklace",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "金刚魔法戒指",
+      "index": 434,
+      "english_key": "Spirit Band Of Ancient Kingdom",
+      "translated_zh": "金刚精神戒指",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "诺玛勇气",
+      "index": 649,
+      "english_key": "Courage Of Kelsar",
+      "translated_zh": "凯尔萨之勇气",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "诺玛智慧手镯",
+      "index": 1015,
+      "english_key": "Noma Wisdom Bracelet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "诺玛正义手镯",
+      "index": 1016,
+      "english_key": "Noma Justice Bracelet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "诺玛防御手套",
+      "index": 556,
+      "english_key": "Noma Defense Gauntlet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "诺玛魔法手套",
+      "index": 436,
+      "english_key": "Noma Magic Gauntlet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "肉块",
+      "index": 180,
+      "english_key": "Meat",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "金条",
+      "index": 221,
+      "english_key": "Gold Bar",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "金条包",
+      "index": 260,
+      "english_key": "Bundle Of Gold Bars",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "金创药(小)",
+      "index": 133,
+      "english_key": "Healing Potion",
+      "translated_zh": "金创药（小）",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "金创药(中)",
+      "index": 134,
+      "english_key": "Healing Potion (II)",
+      "translated_zh": "金创药（中）",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "金创药(大)",
+      "index": 135,
+      "english_key": "Healing Potion (III)",
+      "translated_zh": "金创药（大）",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "金创药(特)",
+      "index": 136,
+      "english_key": "Healing Potion (IV)",
+      "translated_zh": "强效金创药",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "魔法药(小)",
+      "index": 143,
+      "english_key": "Mana Potion",
+      "translated_zh": "魔法药（小）",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "魔法药(中)",
+      "index": 144,
+      "english_key": "Mana Potion (II)",
+      "translated_zh": "魔法药（中）",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "魔法药(大)",
+      "index": 145,
+      "english_key": "Mana Potion (III)",
+      "translated_zh": "魔法药（大）",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "魔法药(特)",
+      "index": 146,
+      "english_key": "Mana Potion (IV)",
+      "translated_zh": "强效魔法药",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "太阳水(强效)",
+      "index": 154,
+      "english_key": "Rejuvenation Potion (II)",
+      "translated_zh": "强效太阳水",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "刚玉石",
+      "index": 540,
+      "english_key": "Corundum Stone",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "修复油",
+      "index": 297,
+      "english_key": "Oil Of Conservation",
+      "translated_zh": "保养之油",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "体力强效神水",
+      "index": 0,
+      "english_key": "Superior Body Elixir",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "魔法强效神水",
+      "index": 0,
+      "english_key": "Superior Magic Elixir",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "攻击神水",
+      "index": 0,
+      "english_key": "Attack Elixir",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "自然神水",
+      "index": 0,
+      "english_key": "Nature Elixir",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "灵魂神水",
+      "index": 0,
+      "english_key": "Soul Elixir",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "疾风神水",
+      "index": 0,
+      "english_key": "Wind Elixir",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "彩卷",
+      "index": 199,
+      "english_key": "Colour Scroll",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "地牢逃脱卷",
+      "index": 80,
+      "english_key": "Dungeon Escape Scroll",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "行会回城卷",
+      "index": 177,
+      "english_key": "Guild Return Scroll",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "回城卷",
+      "index": 483,
+      "english_key": "Freedom Pass",
+      "translated_zh": "自由通行证",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "灰色药粉",
+      "index": 0,
+      "english_key": "Grey Poison Powder",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "黄色药粉",
+      "index": 0,
+      "english_key": "Yellow Poison Powder",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "护身符(火)",
+      "index": 1351,
+      "english_key": "Talisman Of Fire",
+      "translated_zh": "火焰护身符",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "护身符(冰)",
+      "index": 1353,
+      "english_key": "Talisman Of Ice",
+      "translated_zh": "寒冰护身符",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "护身符(雷)",
+      "index": 1355,
+      "english_key": "Talisman Of Lightning",
+      "translated_zh": "雷电护身符",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "护身符(风)",
+      "index": 1356,
+      "english_key": "Talisman Of Wind Storm",
+      "translated_zh": "风暴护身符",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "神圣护身符",
+      "index": 0,
+      "english_key": "Holy Talisman",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "食人树果实",
+      "index": 242,
+      "english_key": "Carnivorous Plant Fruit",
+      "translated_zh": "食人花果",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "蝎子尾巴",
+      "index": 257,
+      "english_key": "Scorpion Tail",
+      "translated_zh": "蝎尾",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "毒蛇胆汁",
+      "index": 243,
+      "english_key": "Snake Gall",
+      "translated_zh": "蛇胆",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "灵魂",
+      "index": 804,
+      "english_key": "Soul Fragment",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "幸运青铜头盔",
+      "index": 231,
+      "english_key": "Lucky Bronze Helmet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "腐烂道士头盔",
+      "index": 311,
+      "english_key": "Rotten Taoist Helmet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "骷髅头盔",
+      "index": 114,
+      "english_key": "Skull Helmet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "幸运斗笠",
+      "index": 382,
+      "english_key": "Lucky Bamboo Hat",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "祝福道士头盔",
+      "index": 311,
+      "english_key": "Blessed Taoist Helmet",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "火焰戒指",
+      "index": 138,
+      "english_key": "Flame Ring",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "items",
+      "whitelist_name": "防御戒指",
+      "index": 139,
+      "english_key": "Defense Ring",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "蛤蟆",
+      "index": null,
+      "english_key": "Toad",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "多钩猫",
+      "index": null,
+      "english_key": "Claw Cat",
+      "translated_zh": "钉耙猫",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "钉耙猫",
+      "index": null,
+      "english_key": "Raking Cat",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "毒蜘蛛",
+      "index": null,
+      "english_key": "Spitting Spider",
+      "translated_zh": "蜘蛛娃",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "红蛇",
+      "index": null,
+      "english_key": "Red Snake",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "七点白蛇",
+      "index": null,
+      "english_key": "White Snake",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "千年毒蛇",
+      "index": null,
+      "english_key": "White Snake",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "盔甲虫",
+      "index": null,
+      "english_key": "Armored Beetle",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "猎鹰",
+      "index": null,
+      "english_key": "SkyStinger",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "威思而小虫",
+      "index": null,
+      "english_key": "Visceral Worm",
+      "translated_zh": "沙虫",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "沙漠威斯而小虫",
+      "index": null,
+      "english_key": "Desert Visceral Worm",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "多角虫",
+      "index": null,
+      "english_key": "Beetle",
+      "translated_zh": "红甲虫",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "巨型多角虫",
+      "index": null,
+      "english_key": "Spiked Beetle",
+      "translated_zh": "邪恶钳虫",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "山洞蝙蝠",
+      "index": null,
+      "english_key": "Cave Bat",
+      "translated_zh": "角蝇，蝙蝠",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "骷髅战士",
+      "index": null,
+      "english_key": "Skeleton Axeman",
+      "translated_zh": "骷髅斧手",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "骷髅战将",
+      "index": null,
+      "english_key": "Skeleton Warrior",
+      "translated_zh": "腐骨骷髅",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "骷髅精灵",
+      "index": null,
+      "english_key": "Skeleton Lord",
+      "translated_zh": "骷髅战将",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "蜘蛛娃",
+      "index": null,
+      "english_key": "Poisonous Mutant Flea",
+      "translated_zh": "剧毒变异跳蚤",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "胞眼虫",
+      "index": null,
+      "english_key": "Blaster Mutant Flea",
+      "translated_zh": "爆裂变异跳蚤",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "胞眼虫",
+      "index": null,
+      "english_key": "Blue Blaster Mutant Flea",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "多脚虫",
+      "index": null,
+      "english_key": "Mutant Flea",
+      "translated_zh": "变异跳蚤",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "多脚虫",
+      "index": null,
+      "english_key": "Purple Flea",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "红甲虫",
+      "index": null,
+      "english_key": "Terror Spike",
+      "translated_zh": "恐怖尖刺",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "僵尸",
+      "index": null,
+      "english_key": "Voracious Ghost",
+      "translated_zh": "恶灵僵尸",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "烂僵尸",
+      "index": null,
+      "english_key": "Corpse Raising Ghost",
+      "translated_zh": "恶灵尸王",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "老道僵尸",
+      "index": null,
+      "english_key": "Devouring Ghost",
+      "translated_zh": "夜行鬼",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "法老僵尸",
+      "index": null,
+      "english_key": "Ghost Mage",
+      "translated_zh": "绿僵尸",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "魔咒僵尸",
+      "index": null,
+      "english_key": "GhostSorcerer",
+      "translated_zh": "僵尸",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "沙鬼",
+      "index": null,
+      "english_key": "Sand Golem",
+      "translated_zh": "沙魔像",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "沙漠石人",
+      "index": null,
+      "english_key": "Stone Golem",
+      "translated_zh": "诺玛石人",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "沙漠树魔",
+      "index": null,
+      "english_key": "Cursed Cactus",
+      "translated_zh": "诅咒仙人掌",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "沙漠蜥蜴",
+      "index": null,
+      "english_key": "Spined Dark Lizard",
+      "translated_zh": "粪虫",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "夜行鬼",
+      "index": null,
+      "english_key": "Phantom",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "沙漠风魔",
+      "index": null,
+      "english_key": "Windfury Sorceress",
+      "translated_zh": "风怒女巫",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "诺玛",
+      "index": null,
+      "english_key": "Numa Grunt",
+      "translated_zh": "沙人首领",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "诺玛将士",
+      "index": null,
+      "english_key": "Numa Armored Soldier",
+      "translated_zh": "诺玛甲兵",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "诺玛法老",
+      "index": null,
+      "english_key": "Numa Mage",
+      "translated_zh": "诺玛法师",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "大法老",
+      "index": null,
+      "english_key": "Numa Mage",
+      "translated_zh": "诺玛法师",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "月魔蜘蛛",
+      "index": null,
+      "english_key": "Spider Bat",
+      "translated_zh": "蜘蛛蝙蝠",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "独眼蜘蛛",
+      "index": null,
+      "english_key": "Arachnid Gazer",
+      "translated_zh": "幻影蜘蛛",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "天狼蜘蛛",
+      "index": null,
+      "english_key": "Wolf Spider",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "爆裂蜘蛛",
+      "index": null,
+      "english_key": "Larva",
+      "translated_zh": "幼虫",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "黑角蜘蛛",
+      "index": null,
+      "english_key": "Dark Arachnid",
+      "translated_zh": "钢牙蜘蛛",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "花色蜘蛛",
+      "index": null,
+      "english_key": "Venomous Arachnid",
+      "translated_zh": "花吻蜘蛛",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "猿猴战士",
+      "index": null,
+      "english_key": "Monkey",
+      "translated_zh": "震天首将",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "猿猴战将",
+      "index": null,
+      "english_key": "White Monkey",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "魔神怪1",
+      "index": null,
+      "english_key": "Cannibal Fanatic",
+      "translated_zh": "食人狂热者",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "魔神怪2",
+      "index": null,
+      "english_key": "Evil Fanatic",
+      "translated_zh": "邪恶狂热者",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "疯狂魔神盗1",
+      "index": null,
+      "english_key": "Evil Fanatic",
+      "translated_zh": "邪恶狂热者",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "神鬼王",
+      "index": null,
+      "english_key": "Red Moon Protector",
+      "translated_zh": "血金刚",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "劳动蚂蚁",
+      "index": null,
+      "english_key": "Armoured Ant",
+      "translated_zh": "盔甲蚂蚁",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "蚂蚁战士",
+      "index": null,
+      "english_key": "Ant Soldier",
+      "translated_zh": "兵蚁",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "爆毒蚂蚁",
+      "index": null,
+      "english_key": "Ant Needler",
+      "translated_zh": "蚂蚁针刺者",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "蚂蚁将军",
+      "index": null,
+      "english_key": "Armoured Ant",
+      "translated_zh": "盔甲蚂蚁",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "蜈蚣",
+      "index": null,
+      "english_key": "Centipede",
+      "translated_zh": "邪恶蜈蚣",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "沃毒蜈蚣",
+      "index": null,
+      "english_key": "Venom Centipede",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "洞穴蜈蚣",
+      "index": null,
+      "english_key": "Cave Centipede",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "邪恶蜈蚣",
+      "index": null,
+      "english_key": "Evil Centipede",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "钳虫",
+      "index": null,
+      "english_key": "Earwig",
+      "translated_zh": "剪刀虫",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "白眼钳虫",
+      "index": null,
+      "english_key": "White Earwig",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "沃角钳虫",
+      "index": null,
+      "english_key": "Horn Earwig",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "青铜钳虫",
+      "index": null,
+      "english_key": "Bronze Earwig",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "黑色恶蛆",
+      "index": null,
+      "english_key": "Mutant Maggot",
+      "translated_zh": "沃毒黑色恶蛆",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "白月黑色恶蛆",
+      "index": null,
+      "english_key": "White Maggot",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "金刚黑色恶蛆",
+      "index": null,
+      "english_key": "Golden Maggot",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "沃毒黑色恶蛆",
+      "index": null,
+      "english_key": "Venom Maggot",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "邪恶钳虫",
+      "index": null,
+      "english_key": "Iron Lance",
+      "translated_zh": "铁枪",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "触龙神",
+      "index": null,
+      "english_key": "Lord Ji'Nae",
+      "translated_zh": "领主吉奈",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "赤黄猪王",
+      "index": null,
+      "english_key": "Tusk Lord",
+      "translated_zh": "獠牙王",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "怒龙神",
+      "index": null,
+      "english_key": "Dragon Lord",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "角蝇，蝙蝠",
+      "index": null,
+      "english_key": "Wedge Moth Larva",
+      "translated_zh": "楔蛾幼虫",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "粪虫",
+      "index": null,
+      "english_key": "Dung",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "暗黑战士",
+      "index": null,
+      "english_key": "Spined Dark Lizard",
+      "translated_zh": "粪虫",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "沃玛勇士",
+      "index": null,
+      "english_key": "Uma Trident Infidel",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "沃玛战将",
+      "index": null,
+      "english_key": "Uma Mace Infidel",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "沃玛卫士",
+      "index": null,
+      "english_key": "Uma Anguisher",
+      "translated_zh": "沃玛勇士",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "护法天",
+      "index": null,
+      "english_key": "Zuma Guardian",
+      "translated_zh": "祖玛卫士",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "骷髅士兵",
+      "index": null,
+      "english_key": "Bone Soldier",
+      "translated_zh": "骨士兵",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "骷髅武士",
+      "index": null,
+      "english_key": "Bone Captain",
+      "translated_zh": "骨队长",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "潘夜战士",
+      "index": null,
+      "english_key": "Minotaur",
+      "translated_zh": "牛头人",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "潘夜风魔",
+      "index": null,
+      "english_key": "Fury Minotaur",
+      "translated_zh": "狂怒牛头人",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "潘夜云魔",
+      "index": null,
+      "english_key": "Shock Minotaur",
+      "translated_zh": "电击牛头人",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "潘夜火魔",
+      "index": null,
+      "english_key": "Flame Minotaur",
+      "translated_zh": "潘夜牛魔王",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "潘夜冰魔",
+      "index": null,
+      "english_key": "Frost Minotaur",
+      "translated_zh": "冰霜牛头人",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "潘夜牛魔王",
+      "index": null,
+      "english_key": "Emperor Sa'Woo",
+      "translated_zh": "霸王教主",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "触角神魔",
+      "index": null,
+      "english_key": "Mutated Octopus",
+      "translated_zh": "变异章鱼",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "爆毒神魔",
+      "index": null,
+      "english_key": "Corrosive Poison Spitter",
+      "translated_zh": "腐蚀毒液喷吐者",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "海神将领",
+      "index": null,
+      "english_key": "Stomper",
+      "translated_zh": "践踏者",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "犬猴魔",
+      "index": null,
+      "english_key": "Corpse Stalker",
+      "translated_zh": "尸行者",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "神舰守卫",
+      "index": null,
+      "english_key": "Phantom Soldier",
+      "translated_zh": "幽灵士兵",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "轻甲守卫",
+      "index": null,
+      "english_key": "Light Armed Soldier",
+      "translated_zh": "轻装士兵",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "红衣法师",
+      "index": null,
+      "english_key": "Crimson Necromancer",
+      "translated_zh": "深红死灵法师",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "霸王守卫",
+      "index": null,
+      "english_key": "Chaos Knight",
+      "translated_zh": "混沌骑士",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "霸王教主",
+      "index": null,
+      "english_key": "Pachon The Chaos bringer",
+      "translated_zh": "混沌使者帕琼",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "火焰狮子",
+      "index": null,
+      "english_key": "Flame Griffin",
+      "translated_zh": "烈焰狮鹫",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "石像狮子",
+      "index": null,
+      "english_key": "Stone Griffin",
+      "translated_zh": "石狮鹫",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "地牢女神",
+      "index": null,
+      "english_key": "Pink Goddess",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "地牢女神",
+      "index": null,
+      "english_key": "Green Goddess",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "震天首将",
+      "index": null,
+      "english_key": "Jinchon Warlord",
+      "translated_zh": "金村战将",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "震天魔神",
+      "index": null,
+      "english_key": "Jinchon Devil",
+      "translated_zh": "金村恶魔",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "大刀守卫",
+      "index": null,
+      "english_key": "Guard",
+      "translated_zh": "卫士",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "道馆带刀护卫",
+      "index": null,
+      "english_key": "TownGuard",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "白日门森林护卫",
+      "index": null,
+      "english_key": "ForestGuard",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "沙漠卫士",
+      "index": null,
+      "english_key": "SandGuard",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "弓箭手守卫",
+      "index": null,
+      "english_key": "ArcherGuard",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "变异骷髅",
+      "index": null,
+      "english_key": "WhiteBone",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "半兽统领",
+      "index": null,
+      "english_key": "Oma Warlord",
+      "translated_zh": "祖玛战将",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "半兽祭司",
+      "index": null,
+      "english_key": "Oma Mage",
+      "translated_zh": "祖玛法师",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "狂暴深山野猪",
+      "index": null,
+      "english_key": "Wild Boar",
+      "translated_zh": "野猪",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "骷髅斧手",
+      "index": null,
+      "english_key": "Skeleton Axe Man",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "白骨骷髅",
+      "index": null,
+      "english_key": "White Bone",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "幽灵黑骑士",
+      "index": null,
+      "english_key": "Ghost Knight",
+      "translated_zh": "幽灵骑士",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "嗜血食尸鬼",
+      "index": null,
+      "english_key": "Blood Thirsty Ghoul",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "嗜血僵尸",
+      "index": null,
+      "english_key": "Blood Thirsty Zombie",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "尖刺血武装甲虫",
+      "index": null,
+      "english_key": "Bloody Armed Beetle",
+      "translated_zh": "血武装甲虫",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "变异狼人",
+      "index": null,
+      "english_key": "Werewolf",
+      "translated_zh": "狼人",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "苍白狼王「白牙」",
+      "index": null,
+      "english_key": "Whitefang",
+      "translated_zh": "白牙",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "林地猛虎",
+      "index": null,
+      "english_key": "Tiger",
+      "translated_zh": "老虎",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "狂暴野象",
+      "index": null,
+      "english_key": "Wild Elephant",
+      "translated_zh": "野象",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "祖玛神射手",
+      "index": null,
+      "english_key": "Zuma Sharp Shooter",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "祖玛守卫长",
+      "index": null,
+      "english_key": "Zuma Keeper",
+      "translated_zh": "护法天",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "蛮牛狂暴将军",
+      "index": null,
+      "english_key": "Ox Feral General",
+      "translated_zh": "蛮牛野性将军",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "诺玛突击骑兵",
+      "index": null,
+      "english_key": "Numa Cavalry",
+      "translated_zh": "诺玛骑兵",
+      "classification": "translation-display-differs"
+    },
+    {
+      "family": "monsters",
+      "whitelist_name": "诺玛大军阀",
+      "index": null,
+      "english_key": "Numa Warlord",
+      "translated_zh": null,
+      "classification": "translation-key-missing"
+    },
+    {
+      "family": "npcs",
+      "whitelist_name": "古井",
+      "index": 38,
+      "english_key": null,
+      "translated_zh": null,
+      "classification": "no-english-key"
+    }
+  ]
+}

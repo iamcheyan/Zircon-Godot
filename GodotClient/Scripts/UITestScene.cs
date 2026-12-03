@@ -198,6 +198,7 @@ public partial class UITestScene : Control
         if (_uiAudit) AuditItemGridPropagation();
         if (_uiAudit) AuditInventorySaleMode();
         if (_uiAudit) AuditItemTooltipStatLocalization();
+        if (_uiAudit) AuditItemTooltipStatusLocalization();
         if (_uiAudit) AuditItemTooltipPreview(win);
         if (_uiAudit) AuditInventoryParity();
         if (_uiAudit) AuditEquipmentParity();
@@ -556,6 +557,74 @@ public partial class UITestScene : Control
             ? "[UIItemTooltipLocaleAudit] PASS stat/type/training/gem/cooldown labels follow UI language"
             : $"[UIItemTooltipLocaleAudit] FAIL health={health} mana={mana} hp={healthPercent} mp={manaPercent} type={type} gem={gemTypes} training={training} cooldown={cooldown} english={english}");
     }
+    private static void AuditItemTooltipStatusLocalization()
+    {
+        var checks = new[]
+        {
+            ("Revival ready", "复活已就绪"),
+            ("Lowest", "最低"),
+            ("Low", "低"),
+            ("Medium", "中"),
+            ("High", "高"),
+            ("Supreme", "极高"),
+            ("[鼠标中键] 或 [Scroll Lock] 解锁ck.", "[鼠标中键] 或 [滚动锁定] 解锁。"),
+            ("Empty Socket", "空插槽"),
+            ("Cannot be repaired.", "无法修理。"),
+            ("Cannot be sold.", "无法出售。"),
+            ("Cannot be stored.", "无法存放。"),
+            ("Cannot be traded.", "无法交易。"),
+            ("Cannot be dropped.", "无法丢弃。"),
+            ("Cannot be dropped on death.", "死亡时无法掉落。"),
+            ("Bound Item.", "绑定物品。"),
+            ("Does not contain Level 4 Pages.", "不包含4级书页。"),
+            ("Cannot be Refined or Upgraded.", "无法精炼或升级。"),
+            ("Contains high level Pages.", "包含高级书页。"),
+            ("Item Set:", "套装:"),
+            ("Parts:", "部件:"),
+            ("Set Bonus:", "套装加成:"),
+            ("Unknown Type Required", "未知需求类型"),
+        };
+        bool chinese = checks.All(pair => GameScene.LocalizeTooltipStatus(pair.Item1, true) == pair.Item2);
+        bool english = checks.All(pair => GameScene.LocalizeTooltipStatus(pair.Item1, false) == pair.Item1);
+        bool fragments = GameScene.FormatItemTooltipFragment(Rarity.Common, 3, true) == "碎片 x3"
+            && GameScene.FormatItemTooltipFragment(Rarity.Elite, 2, true) == "碎片 (II) x2"
+            && GameScene.FormatItemTooltipFragment(Rarity.Common, 3, false) == "Fragment x3"
+            && GameScene.FormatItemTooltipFragment(Rarity.Elite, 2, false) == "Fragment (II) x2";
+        bool revival = GameScene.FormatItemTooltipRevival(TimeSpan.Zero, true) == "复活已就绪"
+            && GameScene.FormatItemTooltipRevival(TimeSpan.FromSeconds(2), true) == "复活将在2秒后就绪"
+            && GameScene.FormatItemTooltipRevival(TimeSpan.Zero, false) == "Revival ready"
+            && GameScene.FormatItemTooltipRevival(TimeSpan.FromSeconds(2), false).StartsWith("Revival ready in ", StringComparison.Ordinal);
+        bool gender = GameScene.FormatItemTooltipRequiredGender(RequiredGender.Male, true) == "男性"
+            && GameScene.FormatItemTooltipRequiredGender(RequiredGender.Female, true) == "女性"
+            && GameScene.FormatItemTooltipRequiredGender(RequiredGender.Male, false) == "Male";
+        bool requirement = GameScene.FormatItemTooltipRequirement(RequiredType.MaxCompanionLevel, 5, true) == "最高伙伴等级: 5"
+            && GameScene.FormatItemTooltipRequirement(RequiredType.MaxRebirthLevel, 3, true) == "最高转生等级: 3"
+            && GameScene.FormatItemTooltipRequirement(RequiredType.MaxCompanionLevel, 5, false) == "Max 伙伴等级: 5"
+            && GameScene.FormatItemTooltipRequirement((RequiredType)255, 5, true) == "未知需求类型"
+            && GameScene.FormatItemTooltipRequirement((RequiredType)255, 5, false) == "Unknown Type Required";
+        var weaponInfo = Globals.ItemInfoList?.Binding.FirstOrDefault(x => x?.ItemType == ItemType.Weapon);
+        var purityLevels = new[]
+        {
+            (Ratio: 0.1M, Chinese: "最低", English: "Lowest"),
+            (Ratio: 0.3M, Chinese: "低", English: "Low"),
+            (Ratio: 0.5M, Chinese: "中", English: "Medium"),
+            (Ratio: 0.7M, Chinese: "高", English: "High"),
+            (Ratio: 0.9M, Chinese: "极高", English: "Supreme"),
+        };
+        bool gemPurity = weaponInfo != null && Globals.MaxGemPurity > 0
+            && purityLevels.All(level =>
+            {
+                var gem = new ClientUserItem(weaponInfo, 1)
+                {
+                    CurrentDurability = (int)(Globals.MaxGemPurity * 1000M * level.Ratio),
+                };
+                return GameScene.GemPurityText(gem, true) == level.Chinese
+                    && GameScene.GemPurityText(gem, false) == level.English;
+            });
+        GD.Print(chinese && english && fragments && revival && gender && requirement && gemPurity
+            ? "[UIItemTooltipStatusAudit] PASS dynamic status labels follow UI language"
+            : $"[UIItemTooltipStatusAudit] FAIL chinese={chinese} english={english} fragments={fragments} revival={revival} gender={gender} requirement={requirement} purity={gemPurity}");
+    }
     private static bool AuditItemTooltipTrainingLocalization()
     {
         var weaponInfo = Globals.ItemInfoList?.Binding.FirstOrDefault(x => x?.ItemType == ItemType.Weapon);
@@ -631,23 +700,50 @@ public partial class UITestScene : Control
         };
         var ready = new System.Text.StringBuilder();
         GameScene.AppendTrainingInfo(ready, readyWeapon, info, true);
-        string preview = text + training + ready + $"\n宝石类型: {GameScene.GemTypeName(0, true)}";
+        string purity = GameScene.GemPurityText(new ClientUserItem(info, 1)
+        {
+            CurrentDurability = (int)(Globals.MaxGemPurity * 900M),
+        }, true);
+        var dynamicLines = new[]
+        {
+            GameScene.FormatItemTooltipRevival(TimeSpan.FromSeconds(2), true),
+            GameScene.FormatItemTooltipFragment(Rarity.Elite, 2, true),
+            $"宝石纯度: {purity}",
+            GameScene.LocalizeTooltipStatus("Cannot be traded.", true),
+            GameScene.LocalizeTooltipStatus("Bound Item.", true),
+            GameScene.LocalizeTooltipStatus("Empty Socket", true),
+            $"所需性别: {GameScene.FormatItemTooltipRequiredGender(RequiredGender.Female, true)}",
+            GameScene.FormatItemTooltipRequirement(RequiredType.MaxCompanionLevel, 5, true),
+            GameScene.LocalizeTooltipStatus("Does not contain Level 4 Pages.", true),
+            GameScene.LocalizeTooltipStatus("Item Set:", true),
+            GameScene.LocalizeTooltipStatus("Parts:", true),
+            GameScene.LocalizeTooltipStatus("Set Bonus:", true),
+        };
+        string preview = text + training + ready + $"\n宝石类型: {GameScene.GemTypeName(0, true)}\n" + string.Join("\n", dynamicLines);
         bool localized = preview.Contains("类型: 武器")
             && preview.Contains("武器等级: 1")
             && preview.Contains("武器修炼进度:")
             && preview.Contains("可精炼")
-            && preview.Contains("宝石类型: 穿刺");
+            && preview.Contains("宝石类型: 穿刺")
+            && preview.Contains("复活将在2秒后就绪")
+            && preview.Contains("碎片 (II) x2")
+            && preview.Contains("宝石纯度: 极高")
+            && preview.Contains("无法交易。")
+            && preview.Contains("空插槽")
+            && preview.Contains("最高伙伴等级: 5")
+            && preview.Contains("不包含4级书页。")
+            && preview.Contains("套装加成:");
         window.AddControl(new DXLabel
         {
             Text = preview,
-            FontSize = 10,
-            Location = new Vector2I(30, 80),
-            Size = new Vector2I(360, 180),
+            FontSize = 6,
+            Location = new Vector2I(30, 40),
+            Size = new Vector2I(360, 250),
             TextColour = new Color(0.9f, 0.85f, 0.7f),
         });
         GD.Print(localized
-            ? "[UIItemTooltipPreview] PASS training/refine/gem labels"
-            : "[UIItemTooltipPreview] FAIL training/refine/gem labels");
+            ? "[UIItemTooltipPreview] PASS training, gem and dynamic status labels"
+            : "[UIItemTooltipPreview] FAIL training, gem and dynamic status labels");
     }
 
     private static void AuditInventoryParity()

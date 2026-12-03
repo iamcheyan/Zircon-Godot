@@ -6802,7 +6802,7 @@ public partial class GameScene : Control
                     sb.NewLine().Append($"宝石类型: {GemTypeName(item.Info.Shape, Lang.Current is ChineseMessages)}");
                     sb.NewLine();
                     sb.BeginLine(HoverLineColour.Durability);
-                    sb.Text.Append($"纯度: {GemPurityText(item)}");
+                    sb.Text.Append($"纯度: {GemPurityText(item, Lang.Current is ChineseMessages)}");
                     break;
                 default:
                     if (item.Info.StackSize == 1)
@@ -6894,9 +6894,7 @@ public partial class GameScene : Control
                 ? DateTimeOffset.FromUnixTimeMilliseconds((long)ReincarnationPillUntilMs).LocalDateTime
                 : DateTimeOffset.FromUnixTimeMilliseconds((long)ItemReviveUntilMs).LocalDateTime;
             sb.NewLine();
-            sb.Text.Append(Library.Time.Now >= value
-                ? "Revival ready"
-                : $"Revival ready in {Functions.ToString(value - Library.Time.Now, true)}");
+            sb.Text.Append(FormatItemTooltipRevival(value - Library.Time.Now, Lang.Current is ChineseMessages));
         }
 
         // ---- 套装 ----
@@ -6913,7 +6911,7 @@ public partial class GameScene : Control
         if (item.CanFragment())
         {
             sb.NewLine().Append($"碎片费用: {item.FragmentCost():#,##0}");
-            sb.NewLine().Append($"碎片: {(item.Info.Rarity == Rarity.Common ? "Fragment" : "Fragment (II)")} x{item.FragmentCount():#,##0}");
+            sb.NewLine().Append(FormatItemTooltipFragment(item.Info.Rarity, item.FragmentCount(), Lang.Current is ChineseMessages));
         }
 
         if (Library.Time.Now < item.NextReset)
@@ -6922,7 +6920,7 @@ public partial class GameScene : Control
         if ((item.Flags & UserItemFlags.Locked) == UserItemFlags.Locked)
         {
             sb.NewLine().Append("已锁定: 防止误售或误扔");
-            if (applyColours) sb.NewLine().Append("[鼠标中键] 或 [Scroll Lock] 解锁ck.");
+            if (applyColours) sb.NewLine().Append(LocalizeTooltipStatus("[鼠标中键] 或 [Scroll Lock] 解锁ck.", Lang.Current is ChineseMessages));
         }
 
         return FinishHover(sb, applyColours);
@@ -6954,7 +6952,7 @@ public partial class GameScene : Control
         };
     }
 
-    private static string GemPurityText(ClientUserItem item)
+    internal static string GemPurityText(ClientUserItem item, bool useChinese)
     {
         decimal purity = item.CurrentDurability / 1000M;
         decimal max = Math.Max(0, Globals.MaxGemPurity);
@@ -6963,8 +6961,86 @@ public partial class GameScene : Control
             : purity <= max * 0.6M ? "Medium"
             : purity <= max * 0.8M ? "High"
             : "Supreme";
-        return level;
+        return LocalizeTooltipStatus(level, useChinese);
     }
+    internal static string FormatItemTooltipRevival(TimeSpan remaining, bool useChinese)
+    {
+        if (remaining <= TimeSpan.Zero)
+            return LocalizeTooltipStatus("Revival ready", useChinese);
+
+        return useChinese
+            ? $"复活将在{FormatItemTooltipDuration(remaining, true)}后就绪"
+            : $"Revival ready in {Functions.ToString(remaining, true)}";
+    }
+
+    internal static string FormatItemTooltipFragment(Rarity rarity, long count, bool useChinese)
+    {
+        string name = rarity == Rarity.Common ? "Fragment" : "Fragment (II)";
+        if (useChinese) name = rarity == Rarity.Common ? "碎片" : "碎片 (II)";
+        return $"{name} x{count:#,##0}";
+    }
+
+    internal static string LocalizeTooltipStatus(string text, bool useChinese)
+    {
+        if (!useChinese || text == null) return text;
+        return text switch
+        {
+            "Revival ready" => "复活已就绪",
+            "Lowest" => "最低",
+            "Low" => "低",
+            "Medium" => "中",
+            "High" => "高",
+            "Supreme" => "极高",
+            "[鼠标中键] 或 [Scroll Lock] 解锁ck." => "[鼠标中键] 或 [滚动锁定] 解锁。",
+            "Empty Socket" => "空插槽",
+            "Cannot be repaired." => "无法修理。",
+            "Cannot be sold." => "无法出售。",
+            "Cannot be stored." => "无法存放。",
+            "Cannot be traded." => "无法交易。",
+            "Cannot be dropped." => "无法丢弃。",
+            "Cannot be dropped on death." => "死亡时无法掉落。",
+            "Bound Item." => "绑定物品。",
+            "Does not contain Level 4 Pages." => "不包含4级书页。",
+            "Cannot be Refined or Upgraded." => "无法精炼或升级。",
+            "Contains high level Pages." => "包含高级书页。",
+            "Item Set:" => "套装:",
+            "Parts:" => "部件:",
+            "Set Bonus:" => "套装加成:",
+            "Unknown Type Required" => "未知需求类型",
+            _ => text,
+        };
+    }
+
+    internal static string FormatItemTooltipRequiredGender(RequiredGender gender, bool useChinese)
+    {
+        if (!useChinese) return gender.ToString();
+        return gender switch
+        {
+            RequiredGender.Male => "男性",
+            RequiredGender.Female => "女性",
+            RequiredGender.None => "不限",
+            _ => "未知",
+        };
+    }
+
+    internal static string FormatItemTooltipRequirement(RequiredType type, int amount, bool useChinese)
+        => type switch
+        {
+            RequiredType.Level => $"所需等级: {amount}",
+            RequiredType.MaxLevel => $"最大等级: {amount}",
+            RequiredType.AC => $"所需防御: {amount}",
+            RequiredType.MR => $"所需魔抗: {amount}",
+            RequiredType.DC => $"所需攻击: {amount}",
+            RequiredType.MC => $"所需魔法: {amount}",
+            RequiredType.SC => $"所需道术: {amount}",
+            RequiredType.Health => $"所需生命: {amount}",
+            RequiredType.Mana => $"所需魔法值: {amount}",
+            RequiredType.CompanionLevel => $"伙伴等级: {amount}",
+            RequiredType.MaxCompanionLevel => useChinese ? $"最高伙伴等级: {amount}" : $"Max 伙伴等级: {amount}",
+            RequiredType.RebirthLevel => $"转生等级: {amount}",
+            RequiredType.MaxRebirthLevel => useChinese ? $"最高转生等级: {amount}" : $"Max 转生等级: {amount}",
+            _ => LocalizeTooltipStatus("Unknown Type Required", useChinese),
+        };
 
     private static bool IsCurrencyItem(ItemInfo info)
         => Globals.CurrencyInfoList?.Binding.FirstOrDefault(x => x.DropItem == info) != null;
@@ -7146,7 +7222,7 @@ public partial class GameScene : Control
         // 原版需求行：玩家满足为白（0x00FFFFFF），不满足为红（0x000000FF）。
         // 同一段里 0x4317DB 的 `test edi,edi` 就是这个「是否满足」标志。
         if (displayInfo.RequiredGender != RequiredGender.None)
-            sb.NewLine().Append($"所需性别: {displayInfo.RequiredGender}");
+            sb.NewLine().Append($"所需性别: {FormatItemTooltipRequiredGender(displayInfo.RequiredGender, Lang.Current is ChineseMessages)}");
 
         if (displayInfo.RequiredClass != RequiredClass.All)
         {
@@ -7157,25 +7233,9 @@ public partial class GameScene : Control
 
         if (displayInfo.RequiredAmount <= 0) return;
 
-        string text;
+        bool useChinese = Lang.Current is ChineseMessages;
+        string text = FormatItemTooltipRequirement(displayInfo.RequiredType, displayInfo.RequiredAmount, useChinese);
         bool met = RequirementMet(displayInfo, item);
-        switch (displayInfo.RequiredType)
-        {
-            case RequiredType.Level: text = $"所需等级: {displayInfo.RequiredAmount}"; break;
-            case RequiredType.MaxLevel: text = $"最大等级: {displayInfo.RequiredAmount}"; break;
-            case RequiredType.AC: text = $"所需防御: {displayInfo.RequiredAmount}"; break;
-            case RequiredType.MR: text = $"所需魔抗: {displayInfo.RequiredAmount}"; break;
-            case RequiredType.DC: text = $"所需攻击: {displayInfo.RequiredAmount}"; break;
-            case RequiredType.MC: text = $"所需魔法: {displayInfo.RequiredAmount}"; break;
-            case RequiredType.SC: text = $"所需道术: {displayInfo.RequiredAmount}"; break;
-            case RequiredType.Health: text = $"所需生命: {displayInfo.RequiredAmount}"; break;
-            case RequiredType.Mana: text = $"所需魔法值: {displayInfo.RequiredAmount}"; break;
-            case RequiredType.CompanionLevel: text = $"伙伴等级: {displayInfo.RequiredAmount}"; break;
-            case RequiredType.MaxCompanionLevel: text = $"Max 伙伴等级: {displayInfo.RequiredAmount}"; break;
-            case RequiredType.RebirthLevel: text = $"转生等级: {displayInfo.RequiredAmount}"; break;
-            case RequiredType.MaxRebirthLevel: text = $"Max 转生等级: {displayInfo.RequiredAmount}"; break;
-            default: text = "Unknown Type Required"; break;
-        }
         // 未满足的需求行用红（0x000000FF），与原始一致；满足则沿用默认白。
         if (!met) sb.BeginLine(HoverLineColour.RequirementFailed);
         sb.NewLine().Append(text);
@@ -7219,7 +7279,7 @@ public partial class GameScene : Control
             ClientUserItem gemItem = socket.Gem;
             if (gemItem?.Info == null)
             {
-                sb.NewLine().Append("Empty Socket");
+                sb.NewLine().Append(LocalizeTooltipStatus("Empty Socket", Lang.Current is ChineseMessages));
                 continue;
             }
 
@@ -7236,6 +7296,7 @@ public partial class GameScene : Control
 
     private void AppendTradeState(HoverBuilder sb, ClientUserItem item, ItemInfo displayInfo)
     {
+        bool useChinese = Lang.Current is ChineseMessages;
         long sale = item.Price(Math.Max(1, item.Count));
         bool any = false;
 
@@ -7257,7 +7318,7 @@ public partial class GameScene : Control
                 case ItemType.Ring:
                 case ItemType.Shoes:
                 case ItemType.Shield:
-                    sb.NewLine().Append("Cannot be repaired.");
+                    sb.NewLine().Append(LocalizeTooltipStatus("Cannot be repaired.", useChinese));
                     any = true;
                     break;
             }
@@ -7265,44 +7326,44 @@ public partial class GameScene : Control
 
         if (!item.Info.CanSell || (item.Flags & UserItemFlags.Worthless) == UserItemFlags.Worthless)
         {
-            sb.NewLine().Append("Cannot be sold.");
+            sb.NewLine().Append(LocalizeTooltipStatus("Cannot be sold.", useChinese));
             any = true;
         }
         if (!item.Info.CanStore)
         {
-            sb.NewLine().Append("Cannot be stored.");
+            sb.NewLine().Append(LocalizeTooltipStatus("Cannot be stored.", useChinese));
             any = true;
         }
         if (!item.Info.CanTrade || (item.Flags & UserItemFlags.Bound) == UserItemFlags.Bound)
         {
-            sb.NewLine().Append("Cannot be traded.");
+            sb.NewLine().Append(LocalizeTooltipStatus("Cannot be traded.", useChinese));
             any = true;
         }
         if (!item.Info.CanDrop)
         {
-            sb.NewLine().Append("Cannot be dropped.");
+            sb.NewLine().Append(LocalizeTooltipStatus("Cannot be dropped.", useChinese));
             any = true;
         }
         if (!item.Info.CanDeathDrop || (item.Flags & UserItemFlags.Worthless) == UserItemFlags.Worthless || (item.Flags & UserItemFlags.Bound) == UserItemFlags.Bound)
         {
-            sb.NewLine().Append("Cannot be dropped on death.");
+            sb.NewLine().Append(LocalizeTooltipStatus("Cannot be dropped on death.", useChinese));
             any = true;
         }
         if ((item.Flags & UserItemFlags.Bound) == UserItemFlags.Bound)
         {
-            sb.NewLine().Append("Bound Item.");
+            sb.NewLine().Append(LocalizeTooltipStatus("Bound Item.", useChinese));
             any = true;
         }
         if ((item.Flags & UserItemFlags.NonRefinable) == UserItemFlags.NonRefinable)
         {
-            sb.NewLine().Append(item.Info.ItemType == ItemType.Book
+            sb.NewLine().Append(LocalizeTooltipStatus(item.Info.ItemType == ItemType.Book
                 ? "Does not contain Level 4 Pages."
-                : "Cannot be Refined or Upgraded.");
+                : "Cannot be Refined or Upgraded.", useChinese));
             any = true;
         }
         else if (item.Info.ItemType == ItemType.Book)
         {
-            sb.NewLine().Append("Contains high level Pages.");
+            sb.NewLine().Append(LocalizeTooltipStatus("Contains high level Pages.", useChinese));
             any = true;
         }
     }
@@ -7319,9 +7380,9 @@ public partial class GameScene : Control
 
     private void AppendSetInfo(HoverBuilder sb, ClientUserItem item, SetInfo set)
     {
-        sb.NewLine().Append("Item Set:");
+        sb.NewLine().Append(LocalizeTooltipStatus("Item Set:", Lang.Current is ChineseMessages));
         sb.NewLine().Append($"    {set.SetName}");
-        sb.NewLine().Append("Parts:");
+        sb.NewLine().Append(LocalizeTooltipStatus("Parts:", Lang.Current is ChineseMessages));
 
         bool hasFullSet = true;
         var counted = new List<int>();
@@ -7348,7 +7409,7 @@ public partial class GameScene : Control
             sb.NewLine().Append("    " + info.ItemName);
         }
 
-        sb.NewLine().Append("Set Bonus:");
+        sb.NewLine().Append(LocalizeTooltipStatus("Set Bonus:", Lang.Current is ChineseMessages));
 
         foreach (SetInfoStat stat in set.SetStats ?? Enumerable.Empty<SetInfoStat>())
         {

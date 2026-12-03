@@ -5474,11 +5474,12 @@ public partial class GameScene : Control
         {
             if (AutoLoginArgs.LegacyUi)
             {
-                // EI 小地图是固定 128x128 widget，贴 800x600 屏幕右上角
-                // (672,0)-(800,128)（map-ui-resource-evidence.json
-                // viewport.fixed_minimap_widget，primary-static-exact-rect）。
+                // EI 小地图是固定 widget，贴 800x600 屏幕右上角 (672,0)-(800,128)
+                // （map-ui-resource-evidence.json viewport.fixed_minimap_widget，
+                // primary-static-exact-rect）。T 键放大到 256x256 后仍贴右边缘，
+                // 所以定位必须用当前宽度，不能写死 128。
                 _miniMap.ApplyLegacyEiLayout();
-                _miniMap.Location = new Vector2I(Math.Max(0, (int)(vp.X - 128)), 0);
+                _miniMap.Location = new Vector2I(Math.Max(0, (int)(vp.X - _miniMap.Size.X)), 0);
             }
             else
             {

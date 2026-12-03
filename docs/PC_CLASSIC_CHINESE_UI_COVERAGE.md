@@ -87,7 +87,7 @@
 | GROUP-900-001 | 组队窗 F900，左侧按钮 | `GroupDialog` 背景 F900；screen hitbox `(289,320,60,20)` | 생성 | 字面：创建；实际动作：邀请 | 局部字形遮盖后绘制“邀请” | 覆盖后实点 `(319,330)` 打开组队邀请输入区，未提交请求 | `GROUP-F900-after-overlay-actions-crop.png` 无 Hangul；输入态点击结果另已实测；动态成员行含 Hangul 玩家名，不属固定标签 |
 | GROUP-900-002 | 组队窗 F900，中间按钮 | F900；hitbox `(352,320,76,20)` | 추가 | 字面：添加；实际动作：移除成员 | 局部字形遮盖后绘制“移除” | 空队伍时 disabled；覆盖后实点 `(390,330)` 状态无变化 | 同一 crop 中标签明显变暗且无 Hangul；动态成员行不计入固定实例 |
 | GROUP-900-003 | 组队窗 F900，右侧按钮 | F900；hitbox `(431,320,76,20)` | 삭제 | 字面：删除；实际动作：离开队伍 | 局部字形遮盖后绘制“离开队伍” | 预覆盖实点发送 `SendGroupSwitch(false)`；空队伍时无状态变化。覆盖后未重复发送离队操作 | `GROUP-F900-after-overlay-actions-crop.png` 标签中文、无 Hangul；保留原回调，不改变数据 |
-| GROUP-900-004 | 组队窗 F900 权限状态行 | GameInter F900 源字形 `(44,63,60,13)`；`GroupDialog._legacyAllowLabel` 根窗局部 `(41,58,64,16)` | 그룹 허용 | 允许组队（状态显示 `[允许]` / `[拒绝]`） | 仅遮盖 F900 烘焙字；现有动态中文状态控件继续绘制，F920 权限按钮与回调不变 | 权限按钮 root-local `(9,52,28,26)`；1024×768 下切换 `[拒绝]→[允许]→[拒绝]`，未发组队邀请；截图 `GROUP-F900-after-overlay-permission-deny-1024x768.png`、`GROUP-F900-after-overlay-permission-allow-1024x768.png` 无 Hangul/明显修补块 |
+| GROUP-900-004 | 组队窗 F900 权限状态行 | GameInter F900 原字约 `(44,63,60,13)`；遮罩 `(40,55,78,28)`，Gold、扩张 2/纵向 2、采样半径 8；动态状态控件 `(41,58,64,16)` | 그룹 허용 | 允许组队（状态显示 `[允许]` / `[拒绝]`） | 只遮盖 F900 烘焙字；`GroupDialog._legacyAllowLabel` 继续绘制中文状态，F920 hitbox/回调不变 | F920 root-local `(9,52,28,26)`；800×600 与 1024×768 均切换 `[拒绝]→[允许]→[拒绝]`，未发组队邀请；源字金色像素在投影位置复核为 0。截图 `GROUP-F900-after-overlay-permission-deny-800x600.png`、`GROUP-F900-after-overlay-permission-allow-800x600.png`、`GROUP-F900-after-overlay-permission-deny-1024x768.png`、`GROUP-F900-after-overlay-permission-allow-1024x768.png` |
 | TRADE-1050-001 | 交易窗 F1050 确认按钮 | `TradeDialog.ApplyLegacyEiLayout()`；F1050 原文帧坐标 `(382,115,34,18)`，替换区 `(374,114,48,21)` | 교환 | 确认交易 | 局部字形遮盖后绘制中文 | 根窗 hitbox `(359,22,97,22)`；本地双客户端 loopback 请求/接受后打开窗口，未点击确认 | `TRADE-F1050-after-overlay-800x600.png`：实屏“确认交易”可读、无可辨 Hangul；按 Escape 关闭，未放入物品/金币、未确认交易 |
 | NOTICE-602-001 | 公告/系统提示窗标题，F602 普通态 | F602；screen `(129,132,66,17)` 估值；窗根 `(107,110)`、背景偏移 `(-220,-2)` | 공지 수정 | 系统提示 | 局部遮盖后绘制中文 | F606 确认约 `(602,136,40,22)`；X hitbox `(655,126,28,26)`；覆盖后 X 与绿勾 `(623,147)` 均实点关闭 F602，ChatOptions 保持打开 | `NOTICE-F602-after-overlay-800x600.png`：标题“系统提示”无 Hangul；两条打开路径均保留中文动态正文；网络 `@!` 公告通过 `OnChat(S.Chat)` 路由 |
 
@@ -97,7 +97,7 @@
 |---|---|---|---|
 | 背包修理/出售/储存按钮 F263–265、F270–272、F273–275：수리、판매、보관 | 代码注释与 WIL 帧引用 | `InventoryDialog.ApplyLegacyModeArt()` 将这些帧设为 `Index=-1`/隐藏，另画中文“修理/出售/储存” | 当前可见 UI 中未发现这些韩文；待实机检查各模式与 hover/pressed |
 | NPC 修理按钮 F263–265：수리 | `NPCRepairPanel.ApplyLegacyEiLayout()` | 当前切换到 Interface 文字按钮“修理”，帧索引为 -1 | 当前可见 UI 中未发现这些韩文；待实机检查 NPC 修理流程 |
-| 已静态审读的可达窗口底图 | GameInter F201（仅固定英文 STATUS）、F1000、F1100–1102、F705、F751、F280、F631、F51、F20–31；Interface1c F0–2/F50/F80–82；F1050 的“교환”见 TRADE-1050-001 | 角色/装备、NPC 商品/对话、玩家交易、任务详情、设置滑杆、背包滚动、聊天滑杆、药带/技能栏、登录/选角 | WIL 帧像素已逐项审读；除单列的 F1050 韩文与 F201 英文外未见固定 Hangul。对应运行时子状态未全部遍历，其他 EI 帧全量清单仍开放 |
+| 已静态审读的可达窗口底图 | GameInter F201（仅固定英文 STATUS）、F1000、F1100–1102、F705、F751、F280、F631、F51、F20–31、F900（固定 `그룹 허용`，见 GROUP-900-004）；Interface1c F0–2/F50/F80–82；F1050（`교환`，见 TRADE-1050-001） | 角色/装备、NPC 商品/对话、玩家交易、任务详情、设置滑杆、背包滚动、聊天滑杆、药带/技能栏、登录/选角 | WIL 帧像素已逐项审读；固定韩文仅为单列的 F900/F1050，F201 只有英文 STATUS，其它已审读帧未见固定 Hangul。对应运行时子状态未全部遍历，其他 EI 帧全量清单仍开放 |
 | 已静态审读的按钮态候选/尚未审读 | GameInter HUD pressed F81/83/85/91/93/95/97/101/103/105/109/111/113/115/159；聊天 F361/363/365/367/369/371；MagicDialog F410–465；Notice F607；NPC goods F1011/F1013；Interface1c 登录/选角 F0–2/F11–17/F50–58/F80–82/F85–98 | HUD、聊天频道、技能书页签、F602 勾选、NPC 商品、登录及角色创建 | 已解码并视读所列静态帧，未见 Hangul；Interface1c F2 有英文 ID/PASSWORD，F11–17 与 F51–58 是中文按钮字样，F85–98 为无文字图标；F109 有“?”，MagicDialog F421–431 有 F2–F12 英文按键标记；F101/F111 黄色图形与 F456/F457 徽记无可读文字但装饰含义不确定。登录/选角错误及按下态仍未实屏遍历，不计入 49 |
 | 已知隐藏或不可达的帧引用 | GameInter F1014–1017、F169、F921、F722/F724、F52–55、F610/612/614/616/618/622/624；GameStore F4830 等 | 仓库翻页、角色视图、组队权限、任务条、NPC 滚动、行会尺寸辅助、商城 | 代码将控件隐藏/透明，或商城入口因功能禁用不会打开；无当前可见 Hangul 实例，仍保留为可达性边界记录 |
 | 任务背景 F700：QUESTS / DONE QUESTS | F700 原帧视觉候选 | 纯英文固定文字，不是 Hangul | 不计入韩文实例；中文化范围待评估 |
@@ -112,13 +112,13 @@
 | 聊天记录与聊天选项 | HUD cap9 / Ctrl+O / ChatOptions Save All | 频道标签、过滤列表、添加/删除/重置/保存；保存触发公告提示 | 输入、筛选、页签、保存/重载/取消 | 经典桌面 ChatOptions 不再绘制错误复用的 F750 设置图；7 个基线 Hangul 标签因此不再可达，改为无文字深色面板。修正后窗口裁剪截图无 Hangul、控件未移动；Save All `(265,444)` 仍打开 F602 并显示“聊天布局已保存”。R 可打开 LegacyChatDialog；六个频道图标源码绑定中文 hover tooltip、静态帧无 Hangul；鼠标按下对比显示 F366/367 与 F368/369 为金态，其余四对无可辨变化，按钮外释放后输入仍空、未发消息。非经典桌面 1024×768 的 ChatOptions/ConfigDialog 显示现代窗口、无 F750 覆盖；`--legacy-ui --handheld` 下 Config F750 保留原始韩文底图且未叠加中文，符合模式门控。 |
 | 背包、角色、改点、仓库、腰带 | `CreateHud()`、物品格菜单、快捷键、NPC 服务 | 空/满列表、4 模式、装备/属性、存取/翻页、确认框 | 格子、页签/模式、拖放、关闭、确认 | 800×600 实开普通背包和角色窗，未见固定 Hangul；InventoryDialog 将历史韩文 F263–275 设为隐藏帧，NPC 模式改用中文修理/出售/储存按钮。背包服务模式、玩家仓库翻页仍未逐态检查，未选物品或提交动作。CurrencyDialog 的 Ctrl+C 在 LegacyUi 下被 C 键交易请求分支截获，未发现经典 HUD 入口；现代 `--zircon-ui` 下 Ctrl+C 实开“货币”窗，分类为 English、无 Hangul，见 CURRENCY-modern-boundary-1024x768.png |
 | 设置、帮助、退出/注销 | HUD Menu / cap12 / Alt+Q / Alt+X | F750 选项、帮助窗、F800/F950 两种确认 | 四个开关、两滑条、退出/返回/取消 | Config F750 七标签在 800×600 和 1024×768 均可读、无可辨 Hangul 或裁切；两态开关与滑条已实点。F800 问句及按钮均中文、无可辨 Hangul，NO 取消后仍留在游戏；1024×768 也完整显示同一问句与按钮，取消后客户端仍在游戏；800×600 问句下有窄纹理修补带。F950 YES/NO 路径已测，资源本身无 Hangul、按钮为英文 |
-| 技能书、技能栏、任务/追踪/奖励 | HUD cap2/cap8、B/Ctrl+E、任务入口、NPC 任务流 | 学派/空列表/有内容、追踪器、任务详情和奖励 | 页签、技能格、奖励选择、取消 | 800×600 实开 MagicDialog 与 QuestDialog 空状态，未见 Hangul；源码/帧审读确认 F410–465 无 Hangul，F421–431 只含 F2–F12 英文快捷键字样。隔离 loopback 用 `@level 50` 与 `@giveSkills TestHero` 填充技能，八个经典学派逐项切换，固定标题“魔法”、页码无 Hangul；Dark 学派第 2 页显示 2 行，上一页返回 6 行，未施放技能。F400/F700 背景的英文文字不作为韩文候选；QuestDialog 有内容/奖励分支仍待查 |
+| 技能书、技能栏、任务/追踪/奖励 | HUD cap2/cap8、B/Ctrl+E、任务入口、NPC 任务流 | 学派/空列表/有内容、追踪器、任务详情和奖励 | 页签、技能格、奖励选择、取消 | 800×600 实开 MagicDialog 与 QuestDialog 空状态，未见 Hangul；Quest F700 固定英文 `QUESTS` / `DONE QUESTS`，截图 `QUEST-empty-800x600.png`。源码/帧审读确认 F410–465 无 Hangul，F421–431 只含 F2–F12 英文快捷键字样。隔离 loopback 用 `@level 50` 与 `@giveSkills TestHero` 填充技能，八个经典学派逐项切换，固定标题“魔法”、页码无 Hangul；Dark 学派第 2 页显示 2 行，上一页返回 6 行，未施放技能。QuestDialog 有内容/奖励分支仍待查 |
 | 行会、行会成员、公告、组队、LFG | HUD Ctrl+F / Ctrl+G、邀请包、行会/组队响应 | 无行会/成员、会长/普通成员、公告、邀请、滚动、权限 | 邀请/升职/踢出/转让/离开/公告/关闭 | F600 九个常态与八个 pressed 标签已覆盖并实屏验收；八个 hitbox 覆盖后均打开预期提示/确认/关闭，取消路径无数据提交。1024×768 截图中标题和八个标签仍完整可读、无 Hangul；滚动条压住“退出行会”按钮边缘但未遮字。F900 三标签为“邀请/移除/离开队伍”，禁用态移除保持变暗，邀请输入路径可达；动态成员行出现韩文名字，属于变量数据，不计固定标签 |
 | 通讯、好友、邮件、屏蔽 | 逗号打开 `CommunicationDialog`，点击页签切换 | 好友、收件箱、写邮件、屏蔽 | 标签页、发送/领取/删除/确认 | 1024×768 隔离服实测好友页及收件箱、写邮件、屏蔽三个页签，未见固定韩文。未提交写信或名单操作。有内容、附件和错误分支仍待核验。 |
-| NPC 对话、商店、修理、存储、任务、socket/精炼 | NPC 点击 → `NPCDialog` → 页面/服务面板 | 页面切换、物品列表、金额、确认/失败/取消 | 所有 NPC 文字选项、商品/修理/存取/插槽 | 既有 NPC live audit 遍历 230 NPC；本轮在隔离地图点击六面神石打开 NPCDialog，传送选项与“离开”为中文、无 Hangul，Escape 关闭且未选目的地。当前 loopback 地图的 goods/repair/storage/quest/socket/refine 入口和各子页未全部核实；修理历史 Hangul 帧在当前 legacy 代码中隐藏 |
+| NPC 对话、商店、修理、存储、任务、socket/精炼 | NPC 点击 → `NPCDialog` → 页面/服务面板 | 页面切换、物品列表、金额、确认/失败/取消 | 所有 NPC 文字选项、商品/修理/存取/插槽 | 既有 NPC live audit 遍历 230 NPC；六面神石入口和传送选项为中文，未选目的地。#62 啊宋“出售材料”页显示“你要出售什么?”与 `[卖东西]` 面板，未选物品/出售；#214 医神入口和“出售药品”页显示中文，未选物品/出售；今日任务咨询页显示“今天没事情可拜托你了”，未接受/领取任务。固定文字未见 Hangul，服务端 NPC 名均为中文。点击“购买药品”未切换到商品面板，买入列表仍未核实。隔离服 `test@test.com` 的 `Account.Admin=false`，`@move` 无效；修理、存储、socket/精炼状态仍未全部核实，修理历史 Hangul 帧在 legacy 代码中隐藏 |
 | 交易、摆摊/寄售、商城、市场历史 | 快捷键/物品格/功能入口 | 数量选择、价格、确认、成功/拒绝/空列表 | 买卖/赠送/下架/领取 | F1050 请求/接受路径已在隔离双客户端 loopback 打开；“确认交易”实屏无 Hangul，随后 Escape 关闭且未放入物品/金币或确认。物品/金币输入、拒绝/超时/失败态仍未遍历；商城/外部支付入口保持阻断 |
 | 地图、小地图、状态、buff、坐骑、伙伴 | HUD/keybind/服务器事件 | 地图尺寸、状态值、buff 空/满、骑乘状态/伙伴存储 | 切换、关闭、召出/收起、信息标签 | F850 六个常态与四个 pressed 标签覆盖后实屏无 Hangul；四个原 hitbox 均点到，loopback 返回三种 command-not-found、坐骑未变；1024×768 六个标签可读且无裁切，本次只开窗未点动作；其它窗口状态未验 |
-| 大地图与小地图 | `Tab` 开关大地图，返回 HUD 查看小地图 | 沙漠土城地图与坐标 | 回到中心、关闭地图 | 800×600 实测开关大地图，“回到中心”可读，地图名为动态数据，大小地图均未见固定韩文。 |
+| 大地图与小地图 | `Tab` 开关大地图，返回 HUD；`V` 经典显隐；经典小地图右上尺寸按钮 | 沙漠土城地图与坐标、128×128 与 256×256 surface | 回到中心、关闭地图、尺寸切换 | 800×600 实测开关大地图，“回到中心”可读，地图名是动态数据，大小地图均无固定韩文。经典小地图是程序绘制的表面加 1px 灰边框，无烘焙文字：128 态贴右上 (672,0)、边框列 x=671/799、底边 y=127（`MINIMAP-128-800x600.png`）；`V` 连续按键实测可见/隐藏/可见。右上尺寸按钮点击后客户端日志为 `toggle size=(256, 256) loc=(544, 0) area=(0, 0), (256, 256) panel=(256, 256)`，实屏表面扩到 256×256 且仍贴右边缘（`MINIMAP-256-800x600.png`），无文字/Hangul。此前 256 态不可达的原因是 `LayoutChanged → LayoutHud → ApplyLegacyEiLayout` 把尺寸强制复位为 128，已改为保留当前尺寸并用真实宽度定位。键位方面 `T` 在经典模式仍被 `TradeRequest` 绑定提前消费、`B` 本轮未走到 `MapBigWindow` 分支，两者未再改语义 |
 | ↳ 大地图截图 | `Tab` | 800×600 | 回到中心 | [实屏证据](../screenshots/pc-classic-chinese-ui/MAP-bigmap-800x600.png) |
 | 钓鱼、抓马、掉落/道具数量、确认类弹窗 | 游戏事件、NPC、物品格 | 成功/失败/冷却、数量 1/最大、确认/取消 | 投掷/领取/数量按钮/确认 | 尚未逐项运行；涉及持久状态只用一次性数据库 |
 | 计时、幸运、过滤、包裹/礼包、地牢、排行榜 | `CreateHud()`、热键、事件/奖励路径 | 可见/隐藏、空/有条目、滚动、奖励确认 | 开关、页签、奖励/退出 | 构造不代表在经典配置中可达，待逐路核实 |
@@ -186,10 +186,10 @@
 | `screenshots/pc-classic-chinese-ui/GUILD-F600-pressed-006-800x600.png` | 覆盖后、F621 按下态 | 退出行会；pressed 图已变化，未提交离会确认 |
 | `screenshots/pc-classic-chinese-ui/GUILD-F600-pressed-007-800x600.png` | 覆盖后、F623 按下态 | 解散行会；pressed 图已变化，未执行不支持动作 |
 | `screenshots/pc-classic-chinese-ui/GUILD-F600-pressed-008-800x600.png` | 覆盖后、F625 按下态 | 关闭行会窗；pressed 图已变化 |
-| `screenshots/pc-classic-chinese-ui/GROUP-F900-after-overlay-permission-deny-800x600.png` | 覆盖后、800×600、权限拒绝态 | 动态 `[拒绝]` 可读，韩文背景已清除，无明显修补块 |
-| `screenshots/pc-classic-chinese-ui/GROUP-F900-after-overlay-permission-allow-800x600.png` | 覆盖后、800×600、权限允许态 | 动态 `[允许]` 可读，无 Hangul；测试后恢复拒绝状态 |
-| `screenshots/pc-classic-chinese-ui/GROUP-F900-after-overlay-permission-deny-1024x768.png` | 覆盖后、1024×768、权限拒绝态 | `그룹 허용` 已遮盖，动态 `[拒绝]` 可读，无 Hangul/明显修补块 |
-| `screenshots/pc-classic-chinese-ui/GROUP-F900-after-overlay-permission-allow-1024x768.png` | 覆盖后、1024×768、权限允许态 | 动态 `[允许]` 可读，无 Hangul；权限切换后又恢复拒绝 |
+| `screenshots/pc-classic-chinese-ui/GROUP-F900-after-overlay-permission-deny-800x600.png` | 覆盖后、800×600、权限拒绝态 | 动态 `[拒绝]` 可读；源 F900 金色字形投影位置残余 0 像素 |
+| `screenshots/pc-classic-chinese-ui/GROUP-F900-after-overlay-permission-allow-800x600.png` | 覆盖后、800×600、权限允许态 | 动态 `[允许]` 可读；源 F900 金色字形投影位置残余 0 像素；测试后恢复拒绝 |
+| `screenshots/pc-classic-chinese-ui/GROUP-F900-after-overlay-permission-deny-1024x768.png` | 覆盖后、1024×768、权限拒绝态 | 动态 `[拒绝]` 可读；源 `그룹 허용` 金色字形投影位置残余 0 像素 |
+| `screenshots/pc-classic-chinese-ui/GROUP-F900-after-overlay-permission-allow-1024x768.png` | 覆盖后、1024×768、权限允许态 | 动态 `[允许]` 可读；源 F900 金色字形投影位置残余 0 像素；权限测试后恢复拒绝 |
 | `screenshots/pc-classic-chinese-ui/GROUP-F900-after-overlay-actions-crop.png` | 覆盖后、三动作按钮裁剪 | 邀请/移除/离开队伍；中间禁用态变暗；裁剪避开动态 Hangul 玩家名 |
 | `screenshots/pc-classic-chinese-ui/HORSE-F850-after-overlay-normal-800x600.png` | 覆盖后、常态、800×600 | 四个坐骑动作、重量与耐力；无可辨 Hangul |
 | `screenshots/pc-classic-chinese-ui/HORSE-F850-actions-after-overlay-800x600.png` | 覆盖后、四动作点击结果 | loopback command-not-found；坐骑状态未改变 |
@@ -204,10 +204,16 @@
 | `screenshots/pc-classic-chinese-ui/GUILD-F600-after-overlay-1024x768.png` | 覆盖后、1024×768 legacy window | 行会标题与八个中文按钮完整可读、无 Hangul；竖向滚动条压住“退出行会”按钮边缘但未遮字 |
 | `screenshots/pc-classic-chinese-ui/CONFIG-F750-after-overlay-1024x768.png` | 覆盖后、1024×768 legacy window | 七个 F750 中文标签无裁切、无可辨 Hangul；对话框和控件完整位于视口内 |
 | `screenshots/pc-classic-chinese-ui/MAGIC-dark-page2-800x600.png` | MagicDialog、Dark 学派第 2 页、800×600 | 隔离 `@level 50`/`@giveSkills` 数据下显示 2 行、页码 2；固定标题“魔法”，无可辨 Hangul，未施放技能 |
+| `screenshots/pc-classic-chinese-ui/QUEST-empty-800x600.png` | 覆盖后、任务空列表、800×600 | F700 `QUESTS` / `DONE QUESTS` 为英文；无可见 Hangul |
 | `screenshots/pc-classic-chinese-ui/TRADE-F1050-after-overlay-800x600.png` | 覆盖后、双客户端交易请求已接受、未确认交易 | F1050 “确认交易”中文可读，无可辨 Hangul；Escape 安全关闭 |
 | `screenshots/pc-classic-chinese-ui/COMMUNICATION-tabs-1024x768-crops.png` | 1024×768 实屏裁剪 | 收件箱、写邮件、屏蔽页签固定文字为中文。 |
 | `screenshots/pc-classic-chinese-ui/COMMUNICATION-tabs-800x600-crops.png` | 800×600 实屏裁剪 | 好友、收件箱、写邮件、屏蔽四页固定文字为简体中文。 |
 | `screenshots/pc-classic-chinese-ui/NPC-stone-dialog-800x600.png` | 隔离 loopback 可达 NPCDialog，关闭前、800×600 | 六面神石传送对话与“离开”中文，无可辨 Hangul；Escape 关闭，未选择传送目的地 |
+| `screenshots/pc-classic-chinese-ui/NPC-material-seller-entry-800x600.png` | 隔离地图 NPC #62 入口页、800×600 | “出售材料” / “结束”，无固定 Hangul；服务端确认 NPC 为啊宋 |
+| `screenshots/pc-classic-chinese-ui/NPC-material-seller-service-800x600.png` | 同 NPC 出售材料页、800×600 | “你要出售什么?” / “前一步”与 `[卖东西]` 面板；未选物品、未出售 |
+| `screenshots/pc-classic-chinese-ui/NPC-pharmacy-entry-800x600.png` | 隔离 loopback 药房 NPC #214 入口、800×600 | “购买药品/出售药品/对今日的任务进行了解/结束”，无可见 Hangul |
+| `screenshots/pc-classic-chinese-ui/NPC-pharmacy-sell-800x600.png` | 药房 NPC #214 出售态、800×600 | “你要出售什么药品?”与“出售”按钮；未选物品、未提交出售 |
+| `screenshots/pc-classic-chinese-ui/NPC-pharmacy-empty-quest-800x600.png` | 药房 NPC #214 今日任务咨询、800×600 | “今天没事情可拜托你了” / “结束”；未接受或领取任务 |
 | `screenshots/pc-classic-chinese-ui/` | 其余覆盖后截图待补 | 只放每种页面/状态的代表截图；提交前检查不含账号、密码、日志或运行数据库 |
 
 ## 阻塞与后续

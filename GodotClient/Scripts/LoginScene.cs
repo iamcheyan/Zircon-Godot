@@ -853,7 +853,7 @@ public partial class LoginScene : Control
     ///   账号输入  SetRect(+0xF44, 0x80, 0x1B8, 0xE3, 0x1C6) = **(128, 440) - (227, 454)**，99x14
     ///   密码输入  SetRect(+0xF54, 0x146, 0x1B8, 0x1A9, 0x1C6) = **(326, 440) - (425, 454)**，99x14
     ///   按钮（frame/hover_frame，全部取自 Interface1c.wil 文字精灵帧）：
-    ///     连接游戏 F11 @ **(459, 436)**  96x24   —— 原版 label "选择角色 (select character)"
+    ///     登录 F11 @ **(459, 436)**  96x24   —— Interface1c[11] 帧含固定韩文“선택 취소”；经典 PC 改用中文登录标签
     ///     创建账号 F12/F13 @ **(139, 379)**  96x26
     ///     修改密码 F14/F15 @ **(279, 379)**  96x26
     ///     结束     F16/F17 @ **(439, 379)**  48x26
@@ -931,8 +931,13 @@ public partial class LoginScene : Control
             _skinPassword.Size = new Vector2I(99, 14);
         }
 
-        // 4) 四个按钮换成 Interface1c 的文字精灵帧（帧内含文字，故清空 Text）。
+        // 4) EI 登录按钮的 F11 帧含烘焙韩文；经典 PC 改绘中文标签，其余三个按钮仍使用本地化文字帧。
         SkinLegacyLoginButton(_skinLogin, 11, 11, new Vector2I(459, 436), new Vector2I(96, 24));
+        if (AutoLoginArgs.LegacyUi && !AutoLoginArgs.Handheld && _skinLogin != null)
+        {
+            _skinLogin.DrawImage = false;
+            _skinLogin.Text = Lang.LoginDialogLoginButtonLabel;
+        }
         SkinLegacyLoginButton(_skinRegister, 12, 13, new Vector2I(139, 379), new Vector2I(96, 26));
         SkinLegacyLoginButton(_skinChange, 14, 15, new Vector2I(279, 379), new Vector2I(96, 26));
         SkinLegacyLoginButton(_skinExit, 16, 17, new Vector2I(439, 379), new Vector2I(48, 26));

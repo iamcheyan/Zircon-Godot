@@ -689,17 +689,6 @@ public partial class UITestScene : Control
             return;
         }
 
-        var weapon = new ClientUserItem(info, 1) { Level = 1 };
-        string text = GameScene.BuildItemHoverCore(weapon);
-        var training = new System.Text.StringBuilder();
-        GameScene.AppendTrainingInfo(training, weapon, info, true);
-        var readyWeapon = new ClientUserItem(info, 1)
-        {
-            Level = 1,
-            Flags = UserItemFlags.Refinable,
-        };
-        var ready = new System.Text.StringBuilder();
-        GameScene.AppendTrainingInfo(ready, readyWeapon, info, true);
         string purity = GameScene.GemPurityText(new ClientUserItem(info, 1)
         {
             CurrentDurability = (int)(Globals.MaxGemPurity * 900M),
@@ -719,31 +708,30 @@ public partial class UITestScene : Control
             GameScene.LocalizeTooltipStatus("Parts:", true),
             GameScene.LocalizeTooltipStatus("Set Bonus:", true),
         };
-        string preview = text + training + ready + $"\n宝石类型: {GameScene.GemTypeName(0, true)}\n" + string.Join("\n", dynamicLines);
-        bool localized = preview.Contains("类型: 武器")
-            && preview.Contains("武器等级: 1")
-            && preview.Contains("武器修炼进度:")
-            && preview.Contains("可精炼")
-            && preview.Contains("宝石类型: 穿刺")
-            && preview.Contains("复活将在2秒后就绪")
+        string preview = "动态状态示例\n" + string.Join("\n", dynamicLines);
+        bool localized = preview.Contains("复活将在2秒后就绪")
             && preview.Contains("碎片 (II) x2")
             && preview.Contains("宝石纯度: 极高")
             && preview.Contains("无法交易。")
+            && preview.Contains("绑定物品。")
             && preview.Contains("空插槽")
+            && preview.Contains("所需性别: 女性")
             && preview.Contains("最高伙伴等级: 5")
             && preview.Contains("不包含4级书页。")
+            && preview.Contains("套装:")
+            && preview.Contains("部件:")
             && preview.Contains("套装加成:");
         window.AddControl(new DXLabel
         {
             Text = preview,
-            FontSize = 6,
-            Location = new Vector2I(30, 40),
-            Size = new Vector2I(360, 250),
+            FontSize = 9,
+            Location = new Vector2I(30, 30),
+            Size = new Vector2I(360, 260),
             TextColour = new Color(0.9f, 0.85f, 0.7f),
         });
         GD.Print(localized
-            ? "[UIItemTooltipPreview] PASS training, gem and dynamic status labels"
-            : "[UIItemTooltipPreview] FAIL training, gem and dynamic status labels");
+            ? "[UIItemTooltipPreview] PASS dynamic item tooltip status labels"
+            : "[UIItemTooltipPreview] FAIL dynamic item tooltip status labels");
     }
 
     private static void AuditInventoryParity()

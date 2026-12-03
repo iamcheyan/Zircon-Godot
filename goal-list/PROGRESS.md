@@ -5,11 +5,11 @@
 
 ## 总体汇总
 
-- **当前阶段**：阶段 A 低资源准备已部分完成：M13 静态审计清单、M14 全量分页索引、M15 公式采样计划及 M16 地图/名称翻译键静态关联已整理；M16 物品/技能书至 Drop/商店/任务的当前库 join 尚缺当前 System.db 导出，不能算完成。所有 M00–M16 实机用例仍未开始。M00 因并行 PC UI 验收及资源门未通过而 BLOCKED。
+- **当前阶段**：阶段 A 静态准备部分完成；hx90 实机用例尚未开始。M00 因 PC UI 专项未结束、资源门和账号环境变量未齐而 BLOCKED；M04 三端聊天计划及阻塞项见 [M04 报告](reports/M04-report.md)。
 - **测试服配置**：M00 尚未登记可验证的 loopback 服务与可丢弃数据库副本；不得把现有 `Users.db` 作为测试运行库。
 - **测试角色别名**：`QaAlpha`（战男）、`QaBeta`（道女）、`QaGamma`（法男）、`TestHero`（仅 GM 搭台；登录名和凭据从受保护本机变量读取，不记录于看板）
 
-- **hx90 迁移**：本机 M00–M16 实测计数仍为零。已核对 PC 中文专项 `8319f8fa` 的 hx90 普通玩家出售报告。专项覆盖台账仍进行中，M00 另缺第四处 `System.db` 与连续十分钟资源达标证据。见 [运行日志](reports/run-log-2026-12-03.md)。
+- **hx90 迁移**：M00–M16 实测计数仍为零。已核对 PC 中文专项出售报告及 hx90 三端聊天计划 `8342313b`。M04 报告区分缺失的历史 ServerCore System.db 路径与运行时实际使用的隔离 `Database/` 路径；四路径验收仍缺一份文件。PC UI 专项仍进行中且工作树未 clean。见 [M00](reports/M00-report.md)、[M04](reports/M04-report.md) 与[运行日志](reports/run-log-2026-12-03.md)。
 
 ---
 
@@ -27,7 +27,7 @@
 | 1 | [M01 账号选角与世界移动](modules/M01-账号选角与世界移动.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞状态](reports/full-playthrough-status-2026-12-03.md) | 2026-12-03 |
 | 1 | [M02 物品装备仓库与掉落](modules/M02-物品装备仓库与掉落.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |
 | 1 | [M03 战斗三职业技能与死亡](modules/M03-战斗三职业技能与死亡.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |
-| 2 | [M04 聊天好友黑名单与邮件](modules/M04-聊天好友黑名单与邮件.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |
+| 2 | [M04 聊天好友黑名单与邮件](modules/M04-聊天好友黑名单与邮件.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [hx90 三端计划及报告](reports/M04-report.md) | 2026-12-03 |
 | 2 | [M05 组队LFG与协作打怪](modules/M05-组队LFG与协作打怪.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |
 | 2 | [M06 面对面交易与防骗机制](modules/M06-面对面交易与防骗机制.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |
 | 2 | [M07 野外PK攻击模式与红名](modules/M07-野外PK攻击模式与红名.md) | `BLOCKED` | M00 未通过 | 0 | 0 | 0 | 0 | 1 | [Wave 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-03 |

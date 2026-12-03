@@ -36,4 +36,4 @@
 
 ## 六、hx90 迁移预检
 
-`BLOCKED`。已核对 .NET 10.0.403、Godot Mono 4.6.3 与 EI 资源路径。三份可解析的 `System.db` 哈希与历史一致，`Debug/ServerCore/Database/System.db` 缺失。已核对 PC 中文专项 hx90 出售报告 `8319f8fa`：普通玩家出售木剑成功（1→0，金币 5,000→5,025），附实屏及隔离数据证据。20:53 JST 复核该专项分支仍有 4 个未提交文件修改，出售服与 Godot 客户端仍运行，资源门 PSI some avg10 1.09%、load 5.26/5.25/4.45，故专项组尚未结束，不启动第二服。M00 只有单点资源快照，第四处 System.db 缺失；尚未构建或启动副本。cwd、监听、数据库句柄和三职业注册待实机验证。见 [运行日志](run-log-2026-12-03.md)。
+`BLOCKED`。hx90 .NET 10.0.403、Godot Mono 4.6.3 和 EI 资源已确认。三个现存 System.db 源哈希相同；历史路径 `Debug/ServerCore/Database/System.db` 缺失，四路径 M00 基线仍未完整通过。该路径不是 ServerCore 固定运行时依赖：MirDB 运行时从应用程序基目录的 `Database/System.db` 与 `Database/Users.db` 读取；可在开服门放行后从已校验源创建一次性隔离副本，但不得伪报四处一致或写回缺失历史位置。21:41 JST 无游戏服/客户端进程；PC UI 工作树仍有 14 项修改/未跟踪内容，覆盖台账仍进行中。CPU PSI avg10 0.00%，load 1.71/3.65/4.65，可用内存 44,446,264 KiB；连续十分钟资源证据未形成。PlayerA/B/C、GM 环境变量未配置，尚未建立隔离副本或注册账号。M04 hx90 聊天计划与本轮用例状态见 [M04 报告](M04-report.md)。

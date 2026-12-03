@@ -5,6 +5,7 @@ using Godot;
 using Library;
 using Library.SystemModels;
 using ZirconClient.Scripts;
+using ZirconClient.Translations;
 using S = Library.Network.ServerPackets;
 
 namespace ZirconClient.Controls;
@@ -70,6 +71,14 @@ public partial class CharacterDialog : DXWindow
         "LEVEL", "HP", "MP", "经验", "包袱负重", "装备负重", "腕力",
         "准确", "敏捷", "魔法躲避", "毒物躲避", "中毒恢复", "生命恢复", "魔法恢复",
     };
+    private static readonly string[] LegacyChineseAttributeNames =
+    {
+        "等级", "生命", "魔法", "经验", "包袱负重", "装备负重", "腕力",
+        "准确", "敏捷", "魔法躲避", "毒物躲避", "中毒恢复", "生命恢复", "魔法恢复",
+    };
+
+    internal static string GetLegacyAttributeLabel(int index, bool useChinese)
+        => (useChinese ? LegacyChineseAttributeNames : LegacyFirstAttributeNames)[index];
     private bool _legacyEiLayout;
     private DXLabel _disciplineLabel;
     private DXButton _disciplineButton;
@@ -437,7 +446,7 @@ public partial class CharacterDialog : DXWindow
                 Location = new Vector2I(0xFF, y),
                 IsControl = false,
                 Visible = false,
-                Text = LegacyFirstAttributeNames[i],
+                Text = GetLegacyAttributeLabel(i, Lang.Current is ChineseMessages),
             };
             var value = new DXLabel
             {
@@ -548,7 +557,7 @@ public partial class CharacterDialog : DXWindow
         for (int i = 0; i < _legacyAttributeLabels.Count; i++)
         {
             var (label, valueLabel) = _legacyAttributeLabels[i];
-            label.Text = LegacyFirstAttributeNames[i];
+            label.Text = GetLegacyAttributeLabel(i, Lang.Current is ChineseMessages);
             valueLabel.Text = values[i];
             // 原版标签与值是同排连续贴出的（标签后紧跟值），不是左标签/右数值两列。
             // 值紧贴标签实测宽度之后，避免与第二列（x=0x17F）撞在一起。

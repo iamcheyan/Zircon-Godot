@@ -997,9 +997,18 @@ public partial class UITestScene : Control
         });
         bool inspect = dialog.Size == new Vector2(331, 374)
             && dialog.Grid.Length == 17;
-        GD.Print(own && tabs && stats && inspect
+        bool labelsChinese = CharacterDialog.GetLegacyAttributeLabel(0, true) == "等级"
+            && CharacterDialog.GetLegacyAttributeLabel(1, true) == "生命"
+            && CharacterDialog.GetLegacyAttributeLabel(2, true) == "魔法";
+        bool labelsEnglish = CharacterDialog.GetLegacyAttributeLabel(0, false) == "LEVEL"
+            && CharacterDialog.GetLegacyAttributeLabel(1, false) == "HP"
+            && CharacterDialog.GetLegacyAttributeLabel(2, false) == "MP";
+        GD.Print(labelsChinese && labelsEnglish
+            ? "[UICharacterCaptionAudit] PASS F201 captions follow UI language"
+            : $"[UICharacterCaptionAudit] FAIL chinese={labelsChinese} english={labelsEnglish}");
+        GD.Print(own && tabs && stats && inspect && labelsChinese && labelsEnglish
             ? $"[UICharacterAudit] PASS own={details} tabs={tabDetails} stats={statsDetails} inspectSize={dialog.Size}"
-            : $"[UICharacterAudit] FAIL own={own} tabs={tabs}/{tabDetails} stats={stats}/{statsDetails} inspect={inspect} details={details}");
+            : $"[UICharacterAudit] FAIL own={own} tabs={tabs}/{tabDetails} stats={stats}/{statsDetails} inspect={inspect} captions={labelsChinese}/{labelsEnglish} details={details}");
         dialog.QueueFree();
     }
 

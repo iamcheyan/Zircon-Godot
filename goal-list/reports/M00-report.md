@@ -36,4 +36,4 @@
 
 ## 六、hx90 迁移预检
 
-`BLOCKED`。本轮已读模块卡与历史证据，核对 .NET 10.0.403、Godot Mono 4.6.3 与本机 EI 资源路径。三份可解析的 `System.db` 哈希与历史一致，`Debug/ServerCore/Database/System.db` 缺失。PC 中文专项工作树 clean，覆盖台账仍进行中，商店出售只有历史证据。本轮只有单点资源快照，未构建或启动 M00 副本，cwd、监听、数据库句柄和三职业注册待实机验证。现场记录见 [运行日志](run-log-2026-12-03.md)。
+`BLOCKED`。已核对 .NET 10.0.403、Godot Mono 4.6.3 与 EI 资源路径。三份可解析的 `System.db` 哈希与历史一致，`Debug/ServerCore/Database/System.db` 缺失。已核对 PC 中文专项 hx90 出售报告 `8319f8fa`，专项覆盖台账仍进行中。M00 只有单点资源快照，尚未构建或启动副本。cwd、监听、数据库句柄和三职业注册待实机验证。见 [运行日志](run-log-2026-12-03.md)。

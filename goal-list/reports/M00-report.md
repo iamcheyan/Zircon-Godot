@@ -14,7 +14,7 @@
 
 | 用例 ID | 用例名称 | 参与方 | 状态 | 核心观测 | 证据 |
 |---|---|---|---|---|---|
-| `T-00-GATE` | 隔离与资源运行门 | 无 | `BLOCKED` | 最新快照 18:01 JST：load 9.84/11.22/13.49、CPU PSI some avg10 67.78%、可用内存 7.1 GiB；此前快照详见运行日志。UI 专项 ServerCore 仍监听 127.0.0.1:17000/13000，1 个 Godot 与 4 个 Xvfb 仍在；NPC/UI 工作树 HEAD `4f717396` clean 且与 origin 同步，但覆盖台账明确仍进行中（42/49 实屏验证、全量候选未知）。专项进程/端口、CPU/load 及终态门槛均不满足，未启动本目标服务、客户端或账号操作。 | `run-log-2026-12-03.md`；18:01 快照与目标状态已记录 |
+| `T-00-GATE` | 隔离与资源运行门 | 无 | `BLOCKED` | 最新快照 18:33 JST：load 13.65/12.79/11.98、CPU PSI some avg10 79.18%、可用内存 6.4 GiB；此前快照详见运行日志。UI 专项 ServerCore 仍监听 127.0.0.1:17000/13000，2 个 Godot 与 5 个 Xvfb 仍在；NPC/UI 工作树 HEAD `d71f542d` clean 且同步，但其目标仍“进行中，未完成”（42/49 已实屏验证，全量候选未闭合）。进程/端口、CPU/load 与终态门槛均不满足，未启动本目标服务、客户端或账号操作。 | `run-log-2026-12-03.md`；18:33 快照与目标状态已记录 |
 
 已只读核对四份 System.db：`Debug/ServerCore/Database/System.db`、`mir2ei/Data/System.db`、`mir2ei/Database/System.db`、仓库根目录 `System.db` 的 SHA-256 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，文件大小均为 3,404,603 bytes。只读取哈希/文件属性，没有打开数据库、复制或写入。隔离 Server.ini/Users.db/日志目录、实际工作目录/数据库句柄/loopback 监听确认、PC EI 注册三职业普通账号、同图互见与移动同步仍未执行；正式数据库与账号未被本目标写入。
 

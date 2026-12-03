@@ -8,7 +8,7 @@
 
 | Wave | 模块 | 状态 | 五态计数 | 原因/证据 |
 |---|---|---|---|---|
-| 0 | M00 环境与账号基建 | `BLOCKED` | PASS 0 / EXPECTED_REJECT 0 / KNOWN_LIMIT 0 / BUG 0 / BLOCKED 1 | 18:01 JST 复查 UI 专项 ServerCore/Godot、4 个 Xvfb 和端口 17000/13000 仍在；load 9.84、CPU PSI some avg10 67.78%。分支 clean 且与 origin 同步，但覆盖台账仍进行中（42/49 实屏覆盖，全量候选未知）。资源/终态门槛未满足。详见 [M00-report.md](M00-report.md) |
+| 0 | M00 环境与账号基建 | `BLOCKED` | PASS 0 / EXPECTED_REJECT 0 / KNOWN_LIMIT 0 / BUG 0 / BLOCKED 1 | 18:33 JST 复查 UI 专项 ServerCore/Godot、5 个 Xvfb 和端口 17000/13000 仍在；load 13.65、CPU PSI some avg10 79.18%。工作树 clean 且同步，但目标仍进行中（42/49 实屏覆盖，全量候选未闭合）。资源与终态门槛未满足。详见 [M00-report.md](M00-report.md) |
 | 1 | M01–M03 基础玩法 | `BLOCKED` | 尚未执行 | M00 未通过；无游戏客户端、服务端、账号或数据库操作 |
 | 2 | M04–M07 多人交互 | `BLOCKED` | 尚未执行 | M00 未通过；禁止使用未隔离账号/服务 |
 | 3 | M08–M12 社会、经济与生活玩法 | `BLOCKED` | 尚未执行 | M00 未通过；禁止越序 |

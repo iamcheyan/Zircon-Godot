@@ -127,7 +127,7 @@
 | ↳ 大地图截图 | `Tab` | 800×600 | 回到中心 | [实屏证据](../screenshots/pc-classic-chinese-ui/MAP-bigmap-800x600.png) |
 | 钓鱼、抓马、掉落/道具数量、确认类弹窗 | 游戏事件、NPC、物品格 | 成功/失败/冷却、数量 1/最大、确认/取消 | 投掷/领取/数量按钮/确认 | 尚未逐项运行；涉及持久状态只用一次性数据库 |
 | 计时、幸运、过滤、包裹/礼包、地牢、排行榜 | `CreateHud()`、热键、事件/奖励路径 | 可见/隐藏、空/有条目、滚动、奖励确认 | 开关、页签、奖励/退出 | 构造不代表在经典配置中可达，待逐路核实 |
-| 所有动态子对话框 | `WindowManager.Open()` 的控件回调及服务事件 | `ConfirmDialog`、`ItemAmountDialog`、改名/邀请/精炼/奖励等 | 每类 Yes/No、取消/失败路径 | 800×600 背包内 `Shift`+左键可堆叠物品（太阳水 50 个）实开 `ItemAmountDialog`：标题“选择数量”、按钮“确认”、数量 1，无 Hangul（`ITEMAMOUNT-split-800x600.png`）；按 X 取消后未拆分、物品与金币未变。同屏物品提示固定标签为中文（名称/类型/数量/Health/Mana/冷却/售价/说明），其中“类型”取值仍是英文 `Consume` 数据串。`ConfirmDialog` 与改名/邀请/精炼/奖励等其余动态框仍未穷举 |
+| 所有动态子对话框 | `WindowManager.Open()` 的控件回调及服务事件 | `ConfirmDialog`、`ItemAmountDialog`、改名/邀请/精炼/奖励等 | 每类 Yes/No、取消/失败路径 | 800×600 背包内 `Shift`+左键可堆叠物品（太阳水 50 个）实开 `ItemAmountDialog`：标题“选择数量”、按钮“确认”、数量 1，无 Hangul（`ITEMAMOUNT-split-800x600.png`）；按 X 取消后未拆分、物品与金币未变。同屏物品提示固定标签为中文（名称/类型/数量/Health/Mana/冷却/售价/说明），其中“类型”取值仍是英文 `Consume` 数据串。新增 `--stay-select` 选角停留：固定标签“选择角色后点进入游戏/开始游戏/创建角色/删除角色/结束”均中文；点击“删除角色”实开 F950 确认框，正文“删除的角色无法还原，一定时间内不能创建同名角色，还要删除吗？”，按钮 YES/NO（英文、无 Hangul）。点击 NO 后返回选角页，TestHero 仍在；客户端无 `DeleteCharacter` 包（`CHARACTER-select-stay-800x600.png`、`CHARACTER-delete-confirm-800x600.png`、`CHARACTER-delete-cancelled-800x600.png`）。其它改名/邀请/精炼/奖励等动态框仍未穷举 |
 
 ## 运行与环境证据
 
@@ -239,6 +239,9 @@
 | `screenshots/pc-classic-chinese-ui/COMM-mail-deleted-empty-800x600.png` | 删除临时测试信后收件箱、800×600 | 收到 MailDelete 后列表为空；无 Hangul |
 | `screenshots/pc-classic-chinese-ui/COMM-mail-self-send-error-800x600.png` | TestHero 本人给本人写信、服务端自寄拦截、800×600 | “你不能给自己发邮件”；0 金、无附件；邮件记录未创建 |
 | `screenshots/pc-classic-chinese-ui/COMM-mail-invalid-recipient-disabled-800x600.png` | 写邮件页收件人只有 `A`、800×600 | 角色名长度校验禁用发送；点击无动作、无 MailSend 包 |
+| `screenshots/pc-classic-chinese-ui/CHARACTER-select-stay-800x600.png` | `--stay-select` 普通测试账号角色选择页、800×600 | 开始游戏/创建角色/删除角色/结束等固定标签中文；未开始游戏 |
+| `screenshots/pc-classic-chinese-ui/CHARACTER-delete-confirm-800x600.png` | 角色选择页 F950 删除确认框、800×600 | 删除警告中文、YES/NO 英文；未确认 |
+| `screenshots/pc-classic-chinese-ui/CHARACTER-delete-cancelled-800x600.png` | 点击 NO 后返回角色选择页、800×600 | TestHero 仍在；未发 DeleteCharacter 包 |
 | `screenshots/pc-classic-chinese-ui/` | 其余覆盖后截图待补 | 只放每种页面/状态的代表截图；提交前检查不含账号、密码、日志或运行数据库 |
 
 ## 阻塞与后续

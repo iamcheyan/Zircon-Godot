@@ -44,6 +44,7 @@ public partial class UITestScene : Control
     private bool _helpTextAudit;
     private bool _questRewardAudit;
     private bool _milestoneTextAudit;
+    private bool _npcPharmacyGoodsAudit;
     private bool _horseAudit;
     private bool _dungeonAudit;
     private bool _editCharacterAudit;
@@ -88,6 +89,7 @@ public partial class UITestScene : Control
         _helpTextAudit = OS.GetCmdlineUserArgs().Contains("--help-text-audit");
         _questRewardAudit = OS.GetCmdlineUserArgs().Contains("--quest-reward-audit");
         _milestoneTextAudit = OS.GetCmdlineUserArgs().Contains("--milestone-text-audit");
+        _npcPharmacyGoodsAudit = OS.GetCmdlineUserArgs().Contains("--npc-pharmacy-goods-audit");
         _horseAudit = OS.GetCmdlineUserArgs().Contains("--horse-audit");
         _dungeonAudit = OS.GetCmdlineUserArgs().Contains("--dungeon-audit");
         _editCharacterAudit = OS.GetCmdlineUserArgs().Contains("--edit-character-audit");
@@ -135,6 +137,12 @@ public partial class UITestScene : Control
         if (_milestoneTextAudit)
         {
             AuditMilestoneTextLocalization(uiParent);
+            ScreenshotThenWait();
+            return;
+        }
+        if (_npcPharmacyGoodsAudit)
+        {
+            AuditNpcPharmacyGoods(uiParent);
             ScreenshotThenWait();
             return;
         }
@@ -2207,6 +2215,107 @@ public partial class UITestScene : Control
         dialog.ShowMilestone(milestone);
         WindowManager.Open(dialog, previewParent);
         GD.Print($"[UIMilestoneTextAudit] PREVIEW lang={(chinese ? "CHINESE" : "ENGLISH")} milestoneIndex={sample.Index} title={sample.Title} description={sample.Description} task={sample.Task} windowTitle={dialog.Text} claim={Lang.MilestoneUi231Label}");
+    }
+    private void AuditNpcPharmacyGoods(Node previewParent)
+    {
+        Lang.Reload();
+        bool chinese = Lang.Current is ChineseMessages;
+        bool english = Lang.Current is EnglishMessages;
+        if (!chinese && !english)
+        {
+            GD.Print("[UINpcPharmacyAudit] FAIL unsupported-language");
+            return;
+        }
+        if (!ZirconClient.Network.DatabaseLoader.Load())
+        {
+            GD.Print("[UINpcPharmacyAudit] FAIL database-load");
+            return;
+        }
+
+        var npcs = (Globals.NPCInfoList?.Binding ?? Enumerable.Empty<NPCInfo>())
+            .Where(info => info != null)
+            .ToList();
+        var npc = npcs.FirstOrDefault(info => info.Index == 214 && info.NPCName == "医神")
+            ?? npcs.FirstOrDefault(info => info.NPCName == "医神");
+        if (npc == null)
+        {
+            GD.Print($"[UINpcPharmacyAudit] SKIP reason=npc-not-found npcRows={npcs.Count}");
+            return;
+        }
+
+        var pageQueue = new Queue<NPCPage>();
+        var visitedPageIndices = new HashSet<int>();
+        var reachablePages = new List<NPCPage>();
+        void EnqueuePage(NPCPage page)
+        {
+            if (page != null && visitedPageIndices.Add(page.Index)) pageQueue.Enqueue(page);
+        }
+        EnqueuePage(npc.EntryPage);
+        while (pageQueue.Count > 0)
+        {
+            NPCPage page = pageQueue.Dequeue();
+            reachablePages.Add(page);
+            EnqueuePage(page.SuccessPage);
+            foreach (var check in page.Checks?.Where(check => check != null) ?? Enumerable.Empty<NPCCheck>())
+                EnqueuePage(check.FailPage);
+            foreach (var button in page.Buttons?.Where(button => button != null) ?? Enumerable.Empty<NPCButton>())
+                EnqueuePage(button.DestinationPage);
+        }
+
+        var buySellPages = reachablePages.Where(page => page.DialogType == NPCDialogType.BuySell).ToList();
+        var candidates = buySellPages
+            .Select(page => new
+            {
+                Page = page,
+                Goods = (page.Goods?.Where(good => good?.Item != null) ?? Enumerable.Empty<NPCGood>()).ToList(),
+            })
+            .Where(entry => entry.Goods.Count > 0)
+            .OrderBy(entry => entry.Page.Index)
+            .ToList();
+        int missingItems = buySellPages.Sum(page => page.Goods?.Count(good => good?.Item == null) ?? 0);
+        int medicineMenuPages = reachablePages.Count(page =>
+            page.Say?.Contains("购买药品") == true || page.Description?.Contains("购买药品") == true);
+        GD.Print($"[UINpcPharmacyAudit] DATA lang={(chinese ? "CHINESE" : "ENGLISH")} npcIndex={npc.Index} npcName={npc.NPCName} entryPage={npc.EntryPage?.Index ?? -1} reachablePages={reachablePages.Count} medicineMenuPages={medicineMenuPages} buySellPages={buySellPages.Count} goodsPages={candidates.Count} missingItems={missingItems}");
+        if (candidates.Count == 0)
+        {
+            GD.Print("[UINpcPharmacyAudit] SKIP reason=no-reachable-buy-sell-goods");
+            return;
+        }
+
+        var candidate = candidates[0];
+        var currency = candidate.Page.Currency
+            ?? Globals.CurrencyInfoList?.Binding.FirstOrDefault(info => info.Type == CurrencyType.Gold);
+        var panel = new NPCGoodsPanel();
+        panel.ApplyLegacyEiLayout();
+        panel.SetGoods(candidate.Goods, currency);
+        panel.Location = new Vector2I(460, 150);
+        previewParent.AddChild(panel);
+
+        bool legacyLayout = panel.AuditLegacyEiLayout(out string details);
+        var rows = panel.VisibleRows;
+        var visibleGoods = candidate.Goods.Take(5).ToList();
+        bool rowCount = rows.Count == Math.Min(5, candidate.Goods.Count) && panel.GoodCount == candidate.Goods.Count;
+        bool namesMatch = rowCount;
+        bool pricesMatch = rowCount;
+        var displayed = new List<string>();
+        for (int i = 0; i < Math.Min(rows.Count, visibleGoods.Count); i++)
+        {
+            var labels = DescendantControls(rows[i]).OfType<DXLabel>().Select(label => label.Text).ToList();
+            string itemName = visibleGoods[i].Item.Local();
+            string price = $"{visibleGoods[i].CostFor(currency, 1):#,##0}";
+            namesMatch &= labels.Contains(itemName);
+            pricesMatch &= labels.Contains(price);
+            displayed.Add($"{itemName}={price}");
+        }
+        bool itemNamesLocalized = chinese
+            ? visibleGoods.All(good => !HasEnglishOutsidePlaceholders(good.Item.Local()))
+            : visibleGoods.All(good => good.Item.Local() == good.Item.ItemName);
+        bool panelFits = panel.Location.X >= 0 && panel.Location.Y >= 0
+            && panel.Location.X + panel.Size.X <= 800 && panel.Location.Y + panel.Size.Y <= 600;
+        bool valid = legacyLayout && rowCount && namesMatch && pricesMatch && itemNamesLocalized && panelFits;
+        GD.Print(valid
+            ? $"[UINpcPharmacyAudit] PASS lang={(chinese ? "CHINESE" : "ENGLISH")} pageIndex={candidate.Page.Index} goods={candidate.Goods.Count} rows={rows.Count} names=PASS prices=PASS itemNamesLocalized={itemNamesLocalized} layout=PASS values=[{string.Join(" | ", displayed)}] {details}"
+            : $"[UINpcPharmacyAudit] FAIL lang={(chinese ? "CHINESE" : "ENGLISH")} pageIndex={candidate.Page.Index} goods={candidate.Goods.Count} rows={rows.Count} rowCount={rowCount} names={namesMatch} prices={pricesMatch} itemNamesLocalized={itemNamesLocalized} layout={legacyLayout}/{panelFits} values=[{string.Join(" | ", displayed)}] {details}");
     }
 
     private static void AuditHorse()

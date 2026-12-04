@@ -52,3 +52,9 @@ hx90 当前只读核对：`mir2ei/Data/System.db`、`mir2ei/Database/System.db` 
 沿用用户授权的 loopback ServerCore 与 QaDecA/B/C，不重启或新增服务，不读取/写入数据库。ServerCore PID `3752359`，CWD `/home/tetsuya/development/zircon/Debug/ServerCore`，仅监听 `127.0.0.1:7000/3000`；三客户端 PID `3753022/3753307/3753308`，CWD 均为 `GodotClient`，三条 7000 连接已建立。`lsof` 此次未列出 `System.db`/`Users.db` 文件句柄，因此本快照不能确认实际打开的数据路径；未读取数据库内容。
 
 资源门未通过：load `16.75/16.59/16.23`，CPU PSI some avg10 `14.54%`。PC 中文专项工作树 `fix/npc-dialog-layout-20261202` clean 且与 origin 同步，出售报告已核对；相关端口 `17000/13000/17262/13262` 均未监听。未启动第二套服务。现有三端运行态保持可用，但本快照的数据文件路径仍未核实。
+
+## 当前运行态复核（2026-12-05 06:18 JST）
+
+ServerCore PID `3752359`，CWD `/home/tetsuya/development/zircon/Debug/ServerCore`，只监听 `127.0.0.1:7000/3000`；相关 PC UI 端口 `17000/13000/17262/13262` 未监听。客户端 PID `3753022/3753307/3753308`，CWD 均为 `GodotClient`，三条 7000 TCP 连接仍建立。没有重启或新增进程。
+
+在 ServerCore `/proc/3752359/fd` 中未发现 `.db` 文件句柄，故本快照仍不能证明实际打开的数据路径；没有读取数据库内容。load `14.46/14.30/15.37`，CPU PSI some avg10 `11.07%`；不启动第二套服务。

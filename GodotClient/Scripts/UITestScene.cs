@@ -43,6 +43,7 @@ public partial class UITestScene : Control
     private bool _helpAudit;
     private bool _helpTextAudit;
     private bool _questRewardAudit;
+    private bool _milestoneTextAudit;
     private bool _horseAudit;
     private bool _dungeonAudit;
     private bool _editCharacterAudit;
@@ -86,6 +87,7 @@ public partial class UITestScene : Control
         _helpAudit = OS.GetCmdlineUserArgs().Contains("--help-audit");
         _helpTextAudit = OS.GetCmdlineUserArgs().Contains("--help-text-audit");
         _questRewardAudit = OS.GetCmdlineUserArgs().Contains("--quest-reward-audit");
+        _milestoneTextAudit = OS.GetCmdlineUserArgs().Contains("--milestone-text-audit");
         _horseAudit = OS.GetCmdlineUserArgs().Contains("--horse-audit");
         _dungeonAudit = OS.GetCmdlineUserArgs().Contains("--dungeon-audit");
         _editCharacterAudit = OS.GetCmdlineUserArgs().Contains("--edit-character-audit");
@@ -127,6 +129,12 @@ public partial class UITestScene : Control
         if (_questRewardAudit)
         {
             AuditQuestRewardLocalization(uiParent);
+            ScreenshotThenWait();
+            return;
+        }
+        if (_milestoneTextAudit)
+        {
+            AuditMilestoneTextLocalization(uiParent);
             ScreenshotThenWait();
             return;
         }
@@ -2123,6 +2131,82 @@ public partial class UITestScene : Control
         GD.Print(valid
             ? $"[UIQuestRewardAudit] PASS lang={(chinese ? "CHINESE" : "ENGLISH")} questIndex={candidate.Quest.Index} choices={candidate.Choices.Count} title=PASS prompt=PASS buttons=PASS itemNamesLocalized={itemNamesLocalized} bounds=PASS values=[{string.Join(" | ", actualButtons)}]"
             : $"[UIQuestRewardAudit] FAIL lang={(chinese ? "CHINESE" : "ENGLISH")} questIndex={candidate.Quest.Index} choices={candidate.Choices.Count} title={titleMatches} prompt={promptMatches}/{fixedTextLocale} buttons={buttonTextMatches} itemNamesLocalized={itemNamesLocalized} bounds={controlsFit} buttonCount={buttons.Count} values=[{string.Join(" | ", actualButtons)}]");
+    }
+    private void AuditMilestoneTextLocalization(Node previewParent)
+    {
+        Lang.Reload();
+        bool chinese = Lang.Current is ChineseMessages;
+        bool english = Lang.Current is EnglishMessages;
+        if (!chinese && !english)
+        {
+            GD.Print("[UIMilestoneTextAudit] FAIL unsupported-language");
+            return;
+        }
+        if (!ZirconClient.Network.DatabaseLoader.Load())
+        {
+            GD.Print("[UIMilestoneTextAudit] FAIL database-load");
+            return;
+        }
+
+        var milestones = (Globals.MilestoneInfoList?.Binding ?? Enumerable.Empty<MilestoneInfo>())
+            .Where(info => info != null)
+            .OrderBy(info => info.Index)
+            .ToList();
+        var taskRows = milestones.SelectMany(info =>
+                info.Tasks?.Where(task => task != null) ?? Enumerable.Empty<MilestoneInfoTask>())
+            .ToList();
+        var textRows = milestones.SelectMany(info => new[] { info.Title, info.Description, info.Task })
+            .Where(text => !string.IsNullOrWhiteSpace(text))
+            .ToList();
+        var uniqueTexts = textRows.Distinct(StringComparer.Ordinal).OrderBy(text => text, StringComparer.Ordinal).ToList();
+        var englishTexts = uniqueTexts.Where(HasEnglishOutsidePlaceholders).ToList();
+        int existingTranslations = englishTexts.Count(text => LocalizedName.LocalQuestText(text) != text);
+        GD.Print($"[UIMilestoneTextAudit] DATA lang={(chinese ? "CHINESE" : "ENGLISH")} milestones={milestones.Count} tasks={taskRows.Count} textRows={textRows.Count} uniqueTexts={uniqueTexts.Count} englishTexts={englishTexts.Count} existingQuestTextMappings={existingTranslations}");
+        foreach (string source in englishTexts)
+            GD.Print($"[UIMilestoneTextAudit] SOURCE {source} => {LocalizedName.LocalQuestText(source)}");
+
+        var sample = milestones
+            .Where(info => !string.IsNullOrWhiteSpace(info.Title))
+            .OrderByDescending(info => (info.Title?.Length ?? 0) + (info.Description?.Length ?? 0) + (info.Task?.Length ?? 0))
+            .ThenBy(info => info.Index)
+            .FirstOrDefault();
+        if (sample == null)
+        {
+            var shellDialog = new MilestoneDialog { Location = new Vector2I(210, 170) };
+            var claimButtons = DescendantControls(shellDialog).OfType<DXButton>()
+                .Where(button => button.Text == Lang.MilestoneUi231Label).ToList();
+            bool titleMatches = shellDialog.Text == Lang.QuestDialogMilestonesTitleAchievedLabel;
+            bool titleLocale = chinese
+                ? shellDialog.Text == "称号达成"
+                : shellDialog.Text == "Title Achieved";
+            bool controlsFit = shellDialog.Size == new Vector2I(380, 210)
+                && shellDialog.Location.X >= 0 && shellDialog.Location.Y >= 0
+                && shellDialog.Location.X + shellDialog.Size.X <= 800
+                && shellDialog.Location.Y + shellDialog.Size.Y <= 600
+                && claimButtons.Count == 1
+                && claimButtons.All(button => button.Location.X >= 0 && button.Location.Y >= 0
+                    && button.Location.X + button.Size.X <= shellDialog.Size.X
+                    && button.Location.Y + button.Size.Y <= shellDialog.Size.Y);
+            WindowManager.Open(shellDialog, previewParent);
+            bool valid = titleMatches && titleLocale && controlsFit;
+            GD.Print(valid
+                ? $"[UIMilestoneTextAudit] PASS-SHELL lang={(chinese ? "CHINESE" : "ENGLISH")} milestones=0 title=PASS claim=PASS bounds=PASS"
+                : $"[UIMilestoneTextAudit] FAIL-SHELL lang={(chinese ? "CHINESE" : "ENGLISH")} title={titleMatches}/{titleLocale} claimButtons={claimButtons.Count} bounds={controlsFit}");
+            return;
+        }
+
+        var milestone = new ClientUserMilestone
+        {
+            Index = sample.Index,
+            InfoIndex = sample.Index,
+            Info = sample,
+            Active = true,
+            DateEarned = DateTime.UtcNow,
+        };
+        var dialog = new MilestoneDialog { Location = new Vector2I(210, 170) };
+        dialog.ShowMilestone(milestone);
+        WindowManager.Open(dialog, previewParent);
+        GD.Print($"[UIMilestoneTextAudit] PREVIEW lang={(chinese ? "CHINESE" : "ENGLISH")} milestoneIndex={sample.Index} title={sample.Title} description={sample.Description} task={sample.Task} windowTitle={dialog.Text} claim={Lang.MilestoneUi231Label}");
     }
 
     private static void AuditHorse()

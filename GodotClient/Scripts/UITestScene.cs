@@ -2292,30 +2292,51 @@ public partial class UITestScene : Control
         previewParent.AddChild(panel);
 
         bool legacyLayout = panel.AuditLegacyEiLayout(out string details);
-        var rows = panel.VisibleRows;
-        var visibleGoods = candidate.Goods.Take(5).ToList();
-        bool rowCount = rows.Count == Math.Min(5, candidate.Goods.Count) && panel.GoodCount == candidate.Goods.Count;
+        var scrollbar = DescendantControls(panel).OfType<DXVScrollBar>().FirstOrDefault();
+        if (scrollbar == null)
+        {
+            GD.Print("[UINpcPharmacyAudit] FAIL missing-scrollbar");
+            return;
+        }
+        int maxStart = Math.Max(0, candidate.Goods.Count - 5);
+        var pageStarts = new[] { 0, Math.Min(5, maxStart), maxStart }.Distinct().ToList();
+        var seenIndices = new HashSet<int>();
+        var pageResults = new List<string>();
+        bool rowCount = scrollbar != null && panel.GoodCount == candidate.Goods.Count;
         bool namesMatch = rowCount;
         bool pricesMatch = rowCount;
-        var displayed = new List<string>();
-        for (int i = 0; i < Math.Min(rows.Count, visibleGoods.Count); i++)
+        foreach (int start in pageStarts)
         {
-            var labels = DescendantControls(rows[i]).OfType<DXLabel>().Select(label => label.Text).ToList();
-            string itemName = visibleGoods[i].Item.Local();
-            string price = $"{visibleGoods[i].CostFor(currency, 1):#,##0}";
-            namesMatch &= labels.Contains(itemName);
-            pricesMatch &= labels.Contains(price);
-            displayed.Add($"{itemName}={price}");
+            scrollbar.Value = start;
+            int first = panel.FirstVisibleRowIndex;
+            var rows = panel.VisibleRows;
+            var visibleGoods = candidate.Goods.Skip(first).Take(5).ToList();
+            rowCount &= first == start && rows.Count == visibleGoods.Count;
+            for (int i = 0; i < Math.Min(rows.Count, visibleGoods.Count); i++)
+            {
+                int itemIndex = first + i;
+                seenIndices.Add(itemIndex);
+                var labels = DescendantControls(rows[i]).OfType<DXLabel>().Select(label => label.Text).ToList();
+                string itemName = visibleGoods[i].Item.Local();
+                string price = $"{visibleGoods[i].CostFor(currency, 1):#,##0}";
+                namesMatch &= labels.Contains(itemName);
+                pricesMatch &= labels.Contains(price);
+            }
+            pageResults.Add($"{first}:{rows.Count}");
         }
+        bool allGoodsCovered = seenIndices.Count == candidate.Goods.Count
+            && Enumerable.Range(0, candidate.Goods.Count).All(seenIndices.Contains);
         bool itemNamesLocalized = chinese
-            ? visibleGoods.All(good => !HasEnglishOutsidePlaceholders(good.Item.Local()))
-            : visibleGoods.All(good => good.Item.Local() == good.Item.ItemName);
+            ? candidate.Goods.All(good => !HasEnglishOutsidePlaceholders(good.Item.Local()))
+            : candidate.Goods.All(good => good.Item.Local() == good.Item.ItemName);
         bool panelFits = panel.Location.X >= 0 && panel.Location.Y >= 0
             && panel.Location.X + panel.Size.X <= 800 && panel.Location.Y + panel.Size.Y <= 600;
-        bool valid = legacyLayout && rowCount && namesMatch && pricesMatch && itemNamesLocalized && panelFits;
+        bool valid = legacyLayout && rowCount && allGoodsCovered && namesMatch && pricesMatch
+            && itemNamesLocalized && panelFits;
+        var displayed = candidate.Goods.Select(good => $"{good.Item.Local()}={good.CostFor(currency, 1):#,##0}").ToList();
         GD.Print(valid
-            ? $"[UINpcPharmacyAudit] PASS lang={(chinese ? "CHINESE" : "ENGLISH")} pageIndex={candidate.Page.Index} goods={candidate.Goods.Count} rows={rows.Count} names=PASS prices=PASS itemNamesLocalized={itemNamesLocalized} layout=PASS values=[{string.Join(" | ", displayed)}] {details}"
-            : $"[UINpcPharmacyAudit] FAIL lang={(chinese ? "CHINESE" : "ENGLISH")} pageIndex={candidate.Page.Index} goods={candidate.Goods.Count} rows={rows.Count} rowCount={rowCount} names={namesMatch} prices={pricesMatch} itemNamesLocalized={itemNamesLocalized} layout={legacyLayout}/{panelFits} values=[{string.Join(" | ", displayed)}] {details}");
+            ? $"[UINpcPharmacyAudit] PASS lang={(chinese ? "CHINESE" : "ENGLISH")} pageIndex={candidate.Page.Index} goods={candidate.Goods.Count} scrollStarts=[{string.Join(",", pageResults)}] rows=PASS names=PASS prices=PASS allGoods=PASS itemNamesLocalized={itemNamesLocalized} layout=PASS values=[{string.Join(" | ", displayed)}] {details}"
+            : $"[UINpcPharmacyAudit] FAIL lang={(chinese ? "CHINESE" : "ENGLISH")} pageIndex={candidate.Page.Index} goods={candidate.Goods.Count} scrollStarts=[{string.Join(",", pageResults)}] rowCount={rowCount} allGoods={allGoodsCovered} names={namesMatch} prices={pricesMatch} itemNamesLocalized={itemNamesLocalized} layout={legacyLayout}/{panelFits} values=[{string.Join(" | ", displayed)}] {details}");
     }
 
     private static void AuditHorse()

@@ -1,0 +1,23 @@
+# M13 hx90 UI 与交互验收记录
+
+## 当前结果（2026-12-05）
+
+M13 保持 `IN_PROGRESS`。本地进度矩阵为 PASS 13、KNOWN_LIMIT 2、BLOCKED 4；窗口层级/遮挡、滚动穿点、多分辨率、实际音频输出与设置持久化仍未验收。
+
+| 项目 | 结果 | 证据 |
+|---|---|---|
+| 设置开关、BGM/音效状态与 BGM 滑块 | 已测项目 PASS（UI 状态）；实际音频输出及重启持久化未测 | [设置开关 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-04-hx90-r01/README.md)、[音效开关 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r02/README.md)、[BGM 滑块 r04](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r04/README.md) |
+| Q/W 窗口可达与并开 | PASS；源码核对后的 EI/legacy 映射为 Q=背包、W=角色，旧 r01 的按键归因以 r08 更正为准 | [窗口入口 r08](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r08/README.md) |
+| 背包空格不穿透地图 | PASS（单步） | [空格点击 r06](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r06/README.md) |
+| E/P/F/J 主面板可达 | PASS；技能窗条目为空，未据此声称技能功能完成 | [主 HUD 入口 r08](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r08/README.md) |
+| Z 腰带显示/隐藏、技能书 Fire/Ice/Lightning 页签 | PASS | [Z 腰带 r09](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r09/README.md)、[技能页签 r10](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r10/README.md) |
+| legacy 键位与固定行行为 | KNOWN_LIMIT：N=设置、S=坐骑；legacy 腰带位置固定，不支持拖动 | [N/S 键位 r07](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r07/README.md)、[固定行 r11](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r11/README.md) |
+| 帮助内容 | 窗口可达 PASS；内容为空，后续条目检查 BLOCKED | [Help r05](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r05/README.md) |
+
+## 未计入验收的探索
+
+05:50 JST 的窗口层级探索遇到未能隔离的既有面板状态；一次关闭控件定位误触发退出确认，随后点击 `NO` 取消，游戏窗口仍在线。未查看或公开聊天内容；未据此判断 ESC/置顶行为，也未登记 BUG。
+
+## 范围
+
+仅使用 QaDecB 的普通 PC 游戏界面；未改代码、设置、物品或数据库，未重启客户端。后续需单独验证窗口置顶/遮挡、滚动条与穿点、分辨率、音频输出、设置持久化及技能绑定/施放。

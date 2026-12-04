@@ -1,0 +1,22 @@
+# M14 hx90 NPC 与商店验收记录
+
+## 当前结果（2026-12-05）
+
+M14 保持 `IN_PROGRESS`。本轮只操作 QaDecB 普通 UI；全图 NPC 扫描和多数服务类闭环尚未执行。
+
+| 项目 | 结果 | 证据 |
+|---|---|---|
+| 比奇 NPC 对话可达、中文渲染 | PASS；未见韩文残留 | [NPC/商店 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m14-npc/2026-12-05-hx90-r01/README.md) |
+| 购买子页与商品列表 | PASS；木剑、匕首、青铜剑、乌木剑、短剑的中文名称及标价可见 | [NPC/商店 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m14-npc/2026-12-05-hx90-r01/README.md) |
+| 金币不足时购买 | EXPECTED_REJECT；金币 0 时未产生 NPCBuy、未扣款或入包 | [NPC/商店 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m14-npc/2026-12-05-hx90-r01/README.md) |
+| 关闭商店/NPC 对话不穿透 | PASS；关闭前后坐标 `[405,370]` 不变 | [取消不移动 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m14-npc/2026-12-05-hx90-r02/README.md) |
+| QaDec 当前角色出售闭环 | BLOCKED；当前背包没有可售物、金币为 0 | [M02 资源阻塞](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m02-items/2026-12-04-hx90-r01/README.md) |
+| PC 中文客户端独立木剑出售 | PASS（独立专项历史证据，不计入 QaDec 当前角色用例）；木剑 1→0，金币 5,000→5,025 | [独立出售报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/npc-shops/2026-12-03-ordinary-weapon-sale/README.md) |
+
+## 未测项
+
+全量约 230 个 NPC 扫描、各城镇服务类别、购买/出售/修理/仓库/传送等完整交易闭环、远距离交互拦截与多商品价格对账均未完成。独立 PC 中文出售证据不替代 QaDec 当前角色的出售验收。
+
+## 范围
+
+没有使用 GM 命令、没有修改物品/金币或数据库、没有公开原始日志。M14 当前没有确认新 BUG。

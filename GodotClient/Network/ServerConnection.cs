@@ -9,6 +9,7 @@ using Library.Network;
 using G = Library.Network.GeneralPackets;
 using C = Library.Network.ClientPackets;
 using S = Library.Network.ServerPackets;
+using ZirconClient.Scripts;
 
 namespace ZirconClient.Network;
 
@@ -418,7 +419,7 @@ public partial class ServerConnection : BaseConnection
     }
     public void Process(G.GoodVersion p)
     {
-        Enqueue(new C.SelectLanguage { Language = "Chinese" });
+        Enqueue(new C.SelectLanguage { Language = AutoLoginArgs.Language ?? ClientSettings.Language ?? "Chinese" });
         VersionOK?.Invoke(p.SystemDatabaseVersion ?? "", p.DatabaseKey?.Length.ToString() ?? "null");
     }
     public void Process(G.Disconnect p)

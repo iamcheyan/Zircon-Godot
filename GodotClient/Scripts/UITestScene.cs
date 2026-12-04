@@ -42,6 +42,7 @@ public partial class UITestScene : Control
     private bool _currencyAudit;
     private bool _helpAudit;
     private bool _helpTextAudit;
+    private bool _questRewardAudit;
     private bool _horseAudit;
     private bool _dungeonAudit;
     private bool _editCharacterAudit;
@@ -84,6 +85,7 @@ public partial class UITestScene : Control
         _currencyAudit = OS.GetCmdlineUserArgs().Contains("--currency-audit");
         _helpAudit = OS.GetCmdlineUserArgs().Contains("--help-audit");
         _helpTextAudit = OS.GetCmdlineUserArgs().Contains("--help-text-audit");
+        _questRewardAudit = OS.GetCmdlineUserArgs().Contains("--quest-reward-audit");
         _horseAudit = OS.GetCmdlineUserArgs().Contains("--horse-audit");
         _dungeonAudit = OS.GetCmdlineUserArgs().Contains("--dungeon-audit");
         _editCharacterAudit = OS.GetCmdlineUserArgs().Contains("--edit-character-audit");
@@ -119,6 +121,12 @@ public partial class UITestScene : Control
         if (_helpTextAudit)
         {
             AuditHelpTextLocalization(uiParent);
+            ScreenshotThenWait();
+            return;
+        }
+        if (_questRewardAudit)
+        {
+            AuditQuestRewardLocalization(uiParent);
             ScreenshotThenWait();
             return;
         }
@@ -2041,6 +2049,80 @@ public partial class UITestScene : Control
         GD.Print(valid
             ? $"[UIHelpTextAudit] PASS lang={(chinese ? "CHINESE" : "ENGLISH")} helpRows={helps.Count} pages={pageRows} items={itemRows} emptyState=PASS keyH=PASS menuButton=PASS {details}"
             : $"[UIHelpTextAudit] FAIL lang={(chinese ? "CHINESE" : "ENGLISH")} helpRows={helps.Count} pages={pageRows} items={itemRows} emptyState={emptyStateVisible}/{emptyStateLocale} keyH={helpKey} menuButton={menuHelp} layout={layout} {details}");
+    }
+    private void AuditQuestRewardLocalization(Node previewParent)
+    {
+        Lang.Reload();
+        bool chinese = Lang.Current is ChineseMessages;
+        bool english = Lang.Current is EnglishMessages;
+        if (!chinese && !english)
+        {
+            GD.Print("[UIQuestRewardAudit] FAIL unsupported-language");
+            return;
+        }
+        if (!ZirconClient.Network.DatabaseLoader.Load())
+        {
+            GD.Print("[UIQuestRewardAudit] FAIL database-load");
+            return;
+        }
+
+        var quests = (Globals.QuestInfoList?.Binding ?? Enumerable.Empty<QuestInfo>())
+            .Where(quest => quest != null)
+            .OrderBy(quest => quest.Index)
+            .ToList();
+        var rewards = quests.SelectMany(quest =>
+                quest.Rewards?.Where(reward => reward != null) ?? Enumerable.Empty<QuestReward>())
+            .ToList();
+        var regularRewards = rewards.Where(reward => !reward.Choice).ToList();
+        var choiceRewards = rewards.Where(reward => reward.Choice).ToList();
+        var validChoiceRewards = choiceRewards.Where(reward => reward.Item != null).ToList();
+        int missingItems = rewards.Count(reward => reward.Item == null);
+        GD.Print($"[UIQuestRewardAudit] DATA lang={(chinese ? "CHINESE" : "ENGLISH")} quests={quests.Count} rewards={rewards.Count} regular={regularRewards.Count} choice={choiceRewards.Count} validChoice={validChoiceRewards.Count} missingItems={missingItems}");
+
+        var candidate = quests
+            .Select(quest => new
+            {
+                Quest = quest,
+                Choices = (quest.Rewards?.Where(reward => reward?.Choice == true && reward.Item != null)
+                    ?? Enumerable.Empty<QuestReward>()).ToList(),
+            })
+            .Where(entry => entry.Choices.Count > 0)
+            .OrderBy(entry => entry.Choices.Count)
+            .ThenBy(entry => entry.Quest.Index)
+            .FirstOrDefault();
+        if (candidate == null)
+        {
+            GD.Print("[UIQuestRewardAudit] SKIP reason=no-valid-choice-rewards");
+            return;
+        }
+
+        var dialog = new QuestRewardChoiceDialog { Location = new Vector2I(220, 170) };
+        dialog.Open(candidate.Quest, candidate.Choices);
+        WindowManager.Open(dialog, previewParent);
+
+        var controls = DescendantControls(dialog).ToList();
+        var labels = controls.OfType<DXLabel>().Select(label => label.Text).ToList();
+        var buttons = controls.OfType<DXButton>().Where(button => !string.IsNullOrEmpty(button.Text)).ToList();
+        var expectedButtons = candidate.Choices.Select(reward => $"{reward.Item.Local()} x{reward.Amount}").ToList();
+        var actualButtons = buttons.Select(button => button.Text).ToList();
+        bool titleMatches = dialog.Text == Lang.QuestRewardChoiceQuestLabel;
+        bool promptMatches = labels.Contains(Lang.QuestRewardChoiceSelectLabel);
+        bool buttonTextMatches = actualButtons.SequenceEqual(expectedButtons, StringComparer.Ordinal);
+        bool itemNamesLocalized = !chinese || candidate.Choices.All(reward => !HasEnglishOutsidePlaceholders(reward.Item.Local()));
+        bool controlsFit = dialog.Size == new Vector2I(360, 250)
+            && dialog.Location.X >= 0 && dialog.Location.Y >= 0
+            && dialog.Location.X + dialog.Size.X <= 800 && dialog.Location.Y + dialog.Size.Y <= 600
+            && buttons.All(button => button.Location.X >= 0 && button.Location.Y >= 0
+                && button.Location.X + button.Size.X <= dialog.Size.X
+                && button.Location.Y + button.Size.Y <= dialog.Size.Y);
+        bool fixedTextLocale = chinese
+            ? dialog.Text == "选择任务奖励" && Lang.QuestRewardChoiceSelectLabel == "请选择一个奖励："
+            : dialog.Text == "Select Quest Reward" && Lang.QuestRewardChoiceSelectLabel == "Please select a reward:";
+        bool valid = titleMatches && promptMatches && buttonTextMatches && itemNamesLocalized
+            && controlsFit && fixedTextLocale && buttons.Count == candidate.Choices.Count;
+        GD.Print(valid
+            ? $"[UIQuestRewardAudit] PASS lang={(chinese ? "CHINESE" : "ENGLISH")} questIndex={candidate.Quest.Index} choices={candidate.Choices.Count} title=PASS prompt=PASS buttons=PASS itemNamesLocalized={itemNamesLocalized} bounds=PASS values=[{string.Join(" | ", actualButtons)}]"
+            : $"[UIQuestRewardAudit] FAIL lang={(chinese ? "CHINESE" : "ENGLISH")} questIndex={candidate.Quest.Index} choices={candidate.Choices.Count} title={titleMatches} prompt={promptMatches}/{fixedTextLocale} buttons={buttonTextMatches} itemNamesLocalized={itemNamesLocalized} bounds={controlsFit} buttonCount={buttons.Count} values=[{string.Join(" | ", actualButtons)}]");
     }
 
     private static void AuditHorse()

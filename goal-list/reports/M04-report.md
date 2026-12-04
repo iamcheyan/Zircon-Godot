@@ -2,8 +2,8 @@
 
 - 计划依据：`goal-list/reports/M04-three-client-plan-hx90.md`，提交 `8342313b17d17406d3a03627dd8dea1ac8f86c30`
 - 运行环境：hx90；当前 QA 分支 `qa/full-playthrough-prep-20261203`
-- 状态：`BLOCKED`（M00 尚未完成；本记录不把历史 Debian 或 UI 专项记录计作本轮 M04 通过）
-- 角色：计划使用普通账号角色 `QaAlpha` 战士男、`QaBeta` 道士女、`QaGamma` 法师男；本轮尚未创建
+- 状态：`IN_PROGRESS`（2026-12-04 用户授权复用当前 QA 环境；原 2026-12-03 阻塞记录保留为历史，当前结果见文末）。
+- 角色：本轮只操作普通 QA 角色 `QaDecA/B/C`；未使用 GM `TestHero`、其他账号或凭据。
 
 ## 执行顺序
 
@@ -46,7 +46,7 @@ PC UI 工作树已 clean 且同步（HEAD `c4f0c0bf`），但覆盖台账仍标�
 
 PC UI 专项工作树仍有一处未提交登录界面修改，台账仍进行中；当前无其游戏服务器或客户端，也无可复用服务。CPU PSI/load/memory 仅单点达到数值范围，连续十分钟未证明。测试账号配置不可用。无 M00/M04 游戏操作。公开复查：[M00 handoff r05](https://github.com/iamcheyan/mir2ei-test-reports/blob/qa/zircon-m00-build-hx90-r01/reports/zircon/m00-environment/2026-12-03-hx90-handoff-r05/README.md)，归档 SHA `26cd60cab369e3c2c681670fee21eb266db8595a`。
 
-## 用例结果
+## 2026-12-03 原预检用例状态（历史）
 
 | 用例 | 状态 | 结果 |
 |---|---|---|
@@ -56,11 +56,23 @@ PC UI 专项工作树仍有一处未提交登录界面修改，台账仍进行�
 | M04 黑名单、`@blockwhisper` 开关 | `BLOCKED` | 依赖正常客户端联机；未开始 |
 | M04 频道/历史/过滤、好友、邮件 | `BLOCKED` | 依赖三端角色及已放行运行服；未开始 |
 
-## 下一步
+## 2026-12-03 原计划下一步（历史）
 
-等 PC UI 专项结束、其工作树 clean，资源运行门连续十分钟达标后，与该任务完成运行资源交接。核实单一现存隔离服若已可复用且使用空白用户库；否则不得在专项结束前启动第二服。补齐/核对 M00 的四路径基线；若 ServerCore 历史路径副本仍缺失，记录为缺失的基线位置，并在授权的隔离目录中只使用已校验源副本。账号变量可用后按 M00 使用真实界面注册，完成后再进入 M04。
+历史计划要求等待 UI 专项与一次性库条件；该部分由用户在 2026-12-04 明确覆盖，当前续测按已有 QA 运行态执行。当前开放项列于下方。
 
-## 公开归档交接
+## 2026-12-03 历史公开归档交接
 
 - 按用户长期要求和归档仓库 `AGENTS.md`，每个独立阶段（含阻塞、失败、复测）都要单独发布脱敏报告；公开截图逐张目视审核，只放合成测试内容及安全图。
 - 本轮无客户端画面，不公开截图。阻塞审计已发布：[公开报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/qa/zircon-m04-hx90-blocked-r01/reports/zircon/m04-three-client-chat/2026-12-03-hx90-blocked-r01/README.md)，归档分支 commit `928f4bcd2caf18b89963693e1ac8784bc0288680`。
+
+## 当前续测状态（2026-12-05）
+
+| 项目 | 当前结果 | 公开证据 |
+|---|---|---|
+| M00 运行态 | PASS（维持） | [续测 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-04-hx90-r01/README.md) |
+| M04 双向私聊、旁观、好友、原黑名单拦截 | PASS（既有记录） | [基线私聊报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-chat/2026-12-04-hx90-pc-whisper/README.md) |
+| M04 邮件收发 | FAIL | [邮件复测 r03](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-04-hx90-r03/README.md) |
+| M04 黑名单移除/解除后私聊 | 移除 PASS；恢复 BLOCKED | [黑名单复测 r04](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-04-hx90-r04/README.md) |
+| M04 跨地图频道/私聊 | BLOCKED；B 普通步行仍在比奇县 `[405,345]`，异图聊天未开始 | [路线续测 r03](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r03/README.md) |
+
+当前仅使用 QaDecA/B/C；服务与客户端保持运行，未重启或访问/修改数据库。

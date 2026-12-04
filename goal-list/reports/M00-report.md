@@ -3,8 +3,8 @@
 - **执行日期**：2026-12-03
 - **执行环境**：hx90，源码 `2a69faeb27129fc129a6c9724818c88db7227103`；.NET 10.0.403。ServerCore 和 GodotClient 隔离构建通过；未选择/启动游戏服，未启动客户端。
 - **参与角色**：无。未创建普通账号，也未读取或使用任何账号凭据。
-- **本关结论**：`BLOCKED`
-- **五态统计**：`PASS: 0` | `EXPECTED_REJECT: 0` | `KNOWN_LIMIT: 0` | `BUG: 0` | `BLOCKED: 2`
+**本报告原预检结论（2026-12-03）**：`BLOCKED`，历史明细见下文。2026-12-04 当前运行态的 M00 前置结论为 PASS（沿用已建账号与服务，不表示重新注册或重建一次性数据库），详见末节。
+**历史预检五态统计（2026-12-03）**：`PASS: 0` | `EXPECTED_REJECT: 0` | `KNOWN_LIMIT: 0` | `BUG: 0` | `BLOCKED: 2`
 
 ## 一、前置搭建记录
 
@@ -38,3 +38,11 @@ hx90 当前只读核对：`mir2ei/Data/System.db`、`mir2ei/Database/System.db` 
 ## 六、hx90 迁移预检
 
 `BLOCKED`。hx90 .NET 10.0.403、Godot Mono 4.6.3。三个静态 System.db 副本哈希相同；历史 ServerCore 副本缺失，不是固定运行时路径但四路径基线未完成。源码 SHA `2a69faeb27129fc129a6c9724818c88db7227103` 的 ServerCore/GodotClient 隔离构建成功（0/6 warnings，均 0 errors）。23:42 JST PC UI 覆盖台账仍进行中，工作树有一个未提交登录界面修改；当前无服务/客户端可交接。资源门只有一个数值达标样本（PSI 0.38%、load 3.63/2.93/2.53、可用内存 49,233,112 KiB）。凭据不可用；未建库或注册。公开 handoff r05 见 [M04 报告](M04-report.md)。
+
+## 当前运行态复核（2026-12-04 22:54 JST）
+
+按用户最新授权复用 hx90 当前 loopback QA 服务与 QaDecA/B/C；未重启服务/客户端、未另建服务、未操作其他账号。只读核对监听仍为 `127.0.0.1:7000/3000`，ServerCore 工作目录与三客户端工作目录保持既有运行状态，三条客户端连接已建立。详细 PID/CWD 仅留本地运行记录。
+
+**当前 M00 运行态：PASS（维持）**。这表示现有服务、三个 QA 角色及三端入场状态可供后续实测；不表示重做账号注册、空白 Users.db 初始化、隔离构建或 2026-12-03 历史资源门步骤。本轮未打开、读取或写入数据库，也未读取凭据。
+
+公开续测：[M04 当前进度 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-04-hx90-r01/README.md)；实时模块状态见测试报告仓库 `website/roadmap.json`。

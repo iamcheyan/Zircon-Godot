@@ -27,7 +27,7 @@ public enum KeyBindAction
     CurrencyWindow,    // Ctrl+C
     FilterDropWindow,  // Ctrl+F
     FortuneWindow,     // Ctrl+R
-    ItemPickUp,        // Tab
+    ItemPickUp,        // Shift+Tab
     QuestTrackerWindow,// L
     MapMiniWindow,     // V
     MapBigWindow,      // B
@@ -120,7 +120,7 @@ public static class KeyBindManager
         new KeyBindInfo(KeyBindAction.CurrencyWindow, Key.C, control1: true),
         new KeyBindInfo(KeyBindAction.FilterDropWindow, Key.F, control1: true),
         new KeyBindInfo(KeyBindAction.FortuneWindow, Key.W, control1: true),
-        new KeyBindInfo(KeyBindAction.ItemPickUp, Key.Tab),
+        new KeyBindInfo(KeyBindAction.ItemPickUp, Key.Tab, shift1: true),
         new KeyBindInfo(KeyBindAction.QuestTrackerWindow, Key.L),
         new KeyBindInfo(KeyBindAction.MapMiniWindow, Key.V),
         new KeyBindInfo(KeyBindAction.MapBigWindow, Key.B),

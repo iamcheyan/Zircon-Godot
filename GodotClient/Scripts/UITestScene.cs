@@ -41,6 +41,7 @@ public partial class UITestScene : Control
     private bool _consignmentAudit;
     private bool _currencyAudit;
     private bool _helpAudit;
+    private bool _helpTextAudit;
     private bool _horseAudit;
     private bool _dungeonAudit;
     private bool _editCharacterAudit;
@@ -82,6 +83,7 @@ public partial class UITestScene : Control
         _consignmentAudit = OS.GetCmdlineUserArgs().Contains("--consignment-audit");
         _currencyAudit = OS.GetCmdlineUserArgs().Contains("--currency-audit");
         _helpAudit = OS.GetCmdlineUserArgs().Contains("--help-audit");
+        _helpTextAudit = OS.GetCmdlineUserArgs().Contains("--help-text-audit");
         _horseAudit = OS.GetCmdlineUserArgs().Contains("--horse-audit");
         _dungeonAudit = OS.GetCmdlineUserArgs().Contains("--dungeon-audit");
         _editCharacterAudit = OS.GetCmdlineUserArgs().Contains("--edit-character-audit");
@@ -114,6 +116,12 @@ public partial class UITestScene : Control
         };
         AddChild(bg);
         Node uiParent = _uiLayer != null ? (Node)_uiLayer : this;
+        if (_helpTextAudit)
+        {
+            AuditHelpTextLocalization(uiParent);
+            ScreenshotThenWait();
+            return;
+        }
         if (_questTextAudit)
         {
             if (_questAudit) AuditQuest();
@@ -1992,6 +2000,47 @@ public partial class UITestScene : Control
         bool valid = dialog.AuditLayout(out string details);
         GD.Print(valid ? $"[UIHelpAudit] PASS {details}" : $"[UIHelpAudit] FAIL {details}");
         dialog.QueueFree();
+    }
+    private void AuditHelpTextLocalization(Node previewParent)
+    {
+        Lang.Reload();
+        bool chinese = Lang.Current is ChineseMessages;
+        bool english = Lang.Current is EnglishMessages;
+        if (!chinese && !english)
+        {
+            GD.Print("[UIHelpTextAudit] FAIL unsupported-language");
+            return;
+        }
+        if (!ZirconClient.Network.DatabaseLoader.Load())
+        {
+            GD.Print("[UIHelpTextAudit] FAIL database-load");
+            return;
+        }
+
+        var helps = (Globals.HelpInfoList?.Binding ?? Enumerable.Empty<HelpInfo>())
+            .Where(info => info != null).ToList();
+        int pageRows = helps.Sum(info => info.Pages?.Count ?? 0);
+        int itemRows = helps.SelectMany(info => info.Pages ?? Enumerable.Empty<HelpPageInfo>())
+            .Sum(page => page.Items?.Count ?? 0);
+
+        var dialog = new HelpDialog { Location = new Vector2I(40, 80) };
+        bool layout = dialog.AuditLayout(out string details);
+        var labels = DescendantControls(dialog).OfType<DXLabel>().Select(label => label.Text).ToList();
+        bool emptyStateVisible = labels.Contains(Lang.MenuHelpLabel) && labels.Contains(Lang.HelpHelpLabel3);
+        bool emptyStateLocale = chinese
+            ? !HasEnglishOutsidePlaceholders(Lang.MenuHelpLabel) && !HasEnglishOutsidePlaceholders(Lang.HelpHelpLabel3)
+            : Lang.MenuHelpLabel == "Help" && Lang.HelpHelpLabel3 == "No help content is currently available.";
+        bool helpKey = KeyBindManager.KeyBinds.Any(binding =>
+            binding.Action == KeyBindAction.HelpWindow && binding.Key1 == Key.H);
+        var menu = new MenuDialog();
+        bool menuHelp = menu.HelpButton != null;
+        menu.Free();
+        bool valid = helps.Count == 0 && pageRows == 0 && itemRows == 0
+            && layout && emptyStateVisible && emptyStateLocale && helpKey && menuHelp;
+        WindowManager.Open(dialog, previewParent);
+        GD.Print(valid
+            ? $"[UIHelpTextAudit] PASS lang={(chinese ? "CHINESE" : "ENGLISH")} helpRows={helps.Count} pages={pageRows} items={itemRows} emptyState=PASS keyH=PASS menuButton=PASS {details}"
+            : $"[UIHelpTextAudit] FAIL lang={(chinese ? "CHINESE" : "ENGLISH")} helpRows={helps.Count} pages={pageRows} items={itemRows} emptyState={emptyStateVisible}/{emptyStateLocale} keyH={helpKey} menuButton={menuHelp} layout={layout} {details}");
     }
 
     private static void AuditHorse()

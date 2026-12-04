@@ -413,6 +413,7 @@ public partial class NPCDialog : DXWindow
                 .Select(option => $"[{string.Format(Lang.NPCUi357Label, option.ButtonID)}:{option.ButtonID}]"));
             if (fallback.Length > 0) _text.SetContent(raw + "\n\n" + fallback, textWidth, fontSize, _legacyPitch);
         }
+        LogLegacyLinkRects();
         int pageTextHeight = _text.ContentHeight;
 
         // 清理旧的中段行
@@ -663,6 +664,29 @@ public partial class NPCDialog : DXWindow
         _legacyNpcFace.Location = new Vector2I(40, 30);
         if (_legacyNpcFace.GetParent() == null) AddControl(_legacyNpcFace);
         _legacyNpcFace.Visible = true;
+    }
+    /// <summary>
+    /// 诊断为「链接到底在屏幕哪里」：按 ButtonID 汇总字形命中区，换算成**屏幕**矩形打印。
+    /// 选项文本形如 `[出售:2]物品`，链接只覆盖方括号里的锚点，后缀是普通文字；
+    /// 靠肉眼估坐标极易点到后缀而静默无响应。此日志给出可直接点击的中心点。
+    /// </summary>
+    private void LogLegacyLinkRects()
+    {
+        if (_text?.ButtonAreas == null || _text.ButtonAreas.Count == 0) return;
+        var byId = new Dictionary<int, Rect2>();
+        foreach (var (rect, id) in _text.ButtonAreas)
+        {
+            if (id < 0) continue;
+            byId[id] = byId.TryGetValue(id, out var acc) ? acc.Merge(rect) : rect;
+        }
+        var origin = _text.GetGlobalTransformWithCanvas().Origin;
+        foreach (var kv in byId.OrderBy(k => k.Key))
+        {
+            var r = kv.Value;
+            var center = origin + r.Position + r.Size * 0.5f;
+            GD.Print($"[NpcLinkRect] id={kv.Key} local=({r.Position.X:F0},{r.Position.Y:F0}) {r.Size.X:F0}x{r.Size.Y:F0} "
+                + $"screenCenter=({center.X:F0},{center.Y:F0})");
+        }
     }
 
     private static readonly Color[] LegacyFColorPalette =

@@ -46,3 +46,9 @@ hx90 当前只读核对：`mir2ei/Data/System.db`、`mir2ei/Database/System.db` 
 **当前 M00 运行态：PASS（维持）**。这表示现有服务、三个 QA 角色及三端入场状态可供后续实测；不表示重做账号注册、空白 Users.db 初始化、隔离构建或 2026-12-03 历史资源门步骤。本轮未打开、读取或写入数据库，也未读取凭据。
 
 公开续测：[M04 当前进度 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-04-hx90-r01/README.md)；实时模块状态见测试报告仓库 `website/roadmap.json`。
+
+## 当前运行态复核（2026-12-05 05:25 JST）
+
+沿用用户授权的 loopback ServerCore 与 QaDecA/B/C，不重启或新增服务，不读取/写入数据库。ServerCore PID `3752359`，CWD `/home/tetsuya/development/zircon/Debug/ServerCore`，仅监听 `127.0.0.1:7000/3000`；三客户端 PID `3753022/3753307/3753308`，CWD 均为 `GodotClient`，三条 7000 连接已建立。`lsof` 此次未列出 `System.db`/`Users.db` 文件句柄，因此本快照不能确认实际打开的数据路径；未读取数据库内容。
+
+资源门未通过：load `16.75/16.59/16.23`，CPU PSI some avg10 `14.54%`。PC 中文专项工作树 `fix/npc-dialog-layout-20261202` clean 且与 origin 同步，出售报告已核对；相关端口 `17000/13000/17262/13262` 均未监听。未启动第二套服务。现有三端运行态保持可用，但本快照的数据文件路径仍未核实。

@@ -19,6 +19,7 @@
 | 编号 | 严重度 | 模块 | 根因层 | 一句话症状 | 状态 | 发现日期 |
 |---|---|---|---|---|---|---|
 | BUG-001 | P2 | M12 稳定性 | 服务端规则（广播节流） | 主循环每轮无条件 `CalculateLights()` → 浮点 `DayTime` 几乎每轮变化 → 每次 `Broadcast(S.DayChanged)`，全服持续收到昼夜更新 | `OPEN` | 2026-12-05 |
+| BUG-002 | P2 | M04 邮件 | 客户端 UI（闭包生命周期） | 切换通信页后发送回调读取已释放的 `LineEdit`，邮件请求未发出 | `OPEN` | 2026-12-05 |
 
 ---
 
@@ -58,3 +59,14 @@
   - 日志摘要：`client-B.log` 连续出现 `[Net] 入队: DayChanged`；`grep -c DayChanged` = 15838（测量时）。
   - 源码：`ServerLibrary/Envir/SEnvir.cs:1579`（主循环无条件调用 `CalculateLights()`）、`:1950-1991`（浮点插值出 `newLightLevel`）、`:370-380`（`DayTime` setter 变化即 `Broadcast(new S.DayChanged)`）。
 - **修复与复测记录**：待处理。建议按时间边界或量化阈值节流（例如仅在 `TimeOfDay` 变化或光照变化超过 1/64 时广播）。
+
+### BUG-002 [P2] [M04] 写邮件页切换后发送按钮访问已释放输入框
+- **状态**：`OPEN`
+- **所属模块与用例**：`M04 / 邮件发送`（离开写邮件页再返回后发送）
+- **根因层（初判）**：客户端 UI / 事件闭包生命周期
+- **环境与角色**：hx90 loopback `127.0.0.1:7000`，普通角色 `QaDecB`；A/B/C 三端保持在线
+- **复现步骤**：打开通信窗口的“写邮件”页 → 切到收件箱或黑名单页 → 返回“写邮件” → 填入合成测试内容并点击发送。
+- **预期结果**：发送校验正常完成并发送邮件请求。
+- **实际结果**：`CommunicationDialog.IsMailSendValid` 读取已释放的 `Godot.LineEdit` 时抛 `ObjectDisposedException`；客户端 B 的 `MailSend` 入队数仍为 0。
+- **证据路径**：公开脱敏报告 [M04 r06](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r06/README.md)。本机受限日志确认异常类型/调用方法，原始日志未公开。源码：`CommunicationDialog.ShowPage()` 释放页控件但保留 `_sendButton`；`BuildSendPage()` 仅首次绑定处理器并捕获局部 `gold`，页面重建后回调仍引用已释放输入框。
+- **修复与复测记录**：当前未修改客户端源码、未重启现有客户端；待后续修复后按同一路径复测。

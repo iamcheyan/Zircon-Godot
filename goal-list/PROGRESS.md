@@ -5,11 +5,11 @@
 
 ## 总体汇总
 
-- **当前阶段**：阶段 B 实机验收进行中。M00 运行态 PASS；M01 部分通过；M02 资源受阻；M03 有历史击杀/升级证据但本轮目标定位受阻；M04 邮件未送达、跨图未达；M12 发现 BUG-001；M13 设置/主 HUD 窗口/腰带/技能页签通过。
+- **当前阶段**：阶段 B 实机验收进行中。M00 现有服务与三客户端运行态 PASS；M01 部分通过；M02 资源受阻；M03 T-01 普攻、击杀与经验增长本轮 PASS，T-02–T-06 前置未满足；M04 邮件发现 BUG-002，恢复私聊/跨图未达；M12 BUG-001；M13 设置/主 HUD 窗口/腰带/技能页签通过。
 - **测试服配置**：本轮按用户指示复用 hx90 现有 loopback QA 服务与现有角色数据；未重启、未另建服务、未读取/写入数据库。此运行态不是空白一次性 Users.db。
 - **测试角色别名**：本轮只操作 `QaDecA/B/C` 普通 QA 角色；没有使用 GM `TestHero`、其他账号或凭据。
 
-- **hx90 当前状态**：M00 现有服务与三客户端在线 PASS。B 角色日志（跨会话）显示曾击杀鸡并升至 `LEVEL=2 HP=66/66`，证明战斗链路可用，但本轮点击未命中目标（屏幕精灵定位方法学阻塞）。M12 BUG-001：昼夜 `DayChanged` 约 1 次/秒广播，三端各累计约 1.6 万条。M13 已通过：设置开关/滑块、Q-W 窗口、背包空格不穿点、E/P/F/J 窗口、Z 腰带（日志确认）、技能书页签 `Fire→Ice→Lightning`。legacy 键位为设计行为：Q=背包、W=角色、N=设置、S=坐骑、R=聊天记录。
+- **hx90 当前状态**：M00 现有服务与三客户端在线。M03 T-01 本轮击杀鸡 `ObjectID=161`，经验 7.50%→13.83%，HP 65→66；其余技能、AI、死亡用例待前置。M04 邮件 BUG-002：切换通信页后发送回调访问已释放 `LineEdit`，`MailSend=0`；M12 BUG-001：昼夜 `DayChanged` 约 1 次/秒广播，三端各累计约 1.6 万条。M13 已通过：设置开关/滑块、Q-W 窗口、背包空格不穿点、E/P/F/J 窗口、Z 腰带（日志确认）、技能书页签 `Fire→Ice→Lightning`。legacy 键位为设计行为：Q=背包、W=角色、N=设置、S=坐骑、R=聊天记录。
 
 ---
 
@@ -26,8 +26,8 @@
 | 0 | [M00 环境与账号基建](modules/M00-环境与账号基建.md) | `DONE` | 用户授权复用现有 loopback 与 QaDecA/B/C；维持运行态 | 1 | 0 | 0 | 0 | 0 | [M00 运行态续测](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-04-hx90-r01/README.md) | 2026-12-04 |
 | 1 | [M01 账号选角与世界移动](modules/M01-账号选角与世界移动.md) | `IN_PROGRESS` | QaDecB；步行单步通过，跑步/地图入口未通过或未确认 | 1 | 0 | 0 | 0 | 3 | [M01 地图控件 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m01-movement/2026-12-04-hx90-r02/README.md) | 2026-12-04 |
 | 1 | [M02 物品装备仓库与掉落](modules/M02-物品装备仓库与掉落.md) | `BLOCKED` | QaDecB/C 可见物品与金币资源不足 | 0 | 0 | 0 | 0 | 3 | [M02 资源阻塞 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m02-items/2026-12-04-hx90-r01/README.md) | 2026-12-04 |
-| 1 | [M03 战斗三职业技能与死亡](modules/M03-战斗三职业技能与死亡.md) | `BLOCKED` | 比奇镇内无可确认敌对目标；普通路线尚未到野外 | 0 | 0 | 0 | 0 | 3 | [M03 前置阻塞](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m03-combat/2026-12-04-hx90-r01/README.md) | 2026-12-04 |
-| 2 | [M04 聊天好友黑名单与邮件](modules/M04-聊天好友黑名单与邮件.md) | `IN_PROGRESS` | QaDecA/B/C；邮件/恢复私聊/跨图仍未通过 | 6 | 1 | 0 | 0 | 3 | [M04 路线 r03](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r03/README.md) / [M04 报告](reports/M04-report.md) | 2026-12-05 |
+| 1 | [M03 战斗三职业技能与死亡](modules/M03-战斗三职业技能与死亡.md) | `IN_PROGRESS` | QaDecB：T-01 普攻/击杀/经验 PASS；T-02–T-06 技能、道士、AI、死亡前置未满足 | 1 | 0 | 0 | 0 | 5 | [M03 T-01 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m03-combat/2026-12-05-hx90-r02/README.md) / [本地报告](reports/M03-report.md) | 2026-12-05 |
+| 2 | [M04 聊天好友黑名单与邮件](modules/M04-聊天好友黑名单与邮件.md) | `IN_PROGRESS` | QaDecA/B/C；邮件 BUG-002；恢复私聊/跨图仍未通过 | 6 | 1 | 0 | 1 | 2 | [M04 邮件 BUG r06](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r06/README.md) / [路线 r03](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r03/README.md) / [M04 报告](reports/M04-report.md) | 2026-12-05 |
 | 2 | [M05 组队LFG与协作打怪](modules/M05-组队LFG与协作打怪.md) | `TODO` | M00 当前前置已满足；尚未开始 | 0 | 0 | 0 | 0 | 0 | [历史阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-04 |
 | 2 | [M06 面对面交易与防骗机制](modules/M06-面对面交易与防骗机制.md) | `TODO` | M00 当前前置已满足；尚未开始 | 0 | 0 | 0 | 0 | 0 | [历史阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-04 |
 | 2 | [M07 野外PK攻击模式与红名](modules/M07-野外PK攻击模式与红名.md) | `TODO` | M00 当前前置已满足；尚未开始 | 0 | 0 | 0 | 0 | 0 | [历史阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-04 |

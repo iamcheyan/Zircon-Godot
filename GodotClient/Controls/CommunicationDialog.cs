@@ -25,7 +25,7 @@ public partial class CommunicationDialog : DXWindow
     private DXTextArea _detail;
     private DXItemGrid _readGrid;
     private ClientUserItem[] _readMailItems = new ClientUserItem[7];
-    private DXTextInput _recipient, _subject;
+    private DXTextInput _recipient, _subject, _gold;
     private DXTextArea _message;
     private int _page;
     private DXTextInput _friendInput;
@@ -408,6 +408,7 @@ public partial class CommunicationDialog : DXWindow
         _recipient = null;
         _subject = null;
         _message = null;
+        _gold = null;
         if (_friendInput != null)
         {
             _body.RemoveControl(_friendInput);
@@ -786,7 +787,7 @@ public partial class CommunicationDialog : DXWindow
             _body.AddControl(_sendMailCells[i]);
         }
         AddBodyLabel(Lang.TradeDialogGoldLabel, 8, 304, 9, new Color(1f, 0.85f, 0.3f));
-        var gold = new DXTextInput { Text = "0", Location = new Vector2I(86, 303), Size = new Vector2I(122, 18), MaxLength = 10 };
+        var gold = _gold = new DXTextInput { Text = "0", Location = new Vector2I(86, 303), Size = new Vector2I(122, 18), MaxLength = 10 };
         // 原版 SendGoldBox.ValueTextBox.ValueChanged（GoldBox_ValueChanged）：
         // MaxValue=2000000000 钳制 + 边框色（0 原色、合法绿、否则红）。
         gold.TextChanged += _ => UpdateGoldBox(gold);
@@ -796,7 +797,7 @@ public partial class CommunicationDialog : DXWindow
             _sendButton = ActionButton(Lang.CommunicationDialogSendTabSendButtonLabel, new Vector2I(113, 383), 70);
             _sendButton.MouseClick += (o, e) =>
             {
-                if (!_mailSending && IsMailSendValid(gold, out long amount))
+                if (!_mailSending && IsMailSendValid(out long amount))
                 {
                     var links = PrepareMailSend();
                     if (links == null) return;
@@ -807,21 +808,21 @@ public partial class CommunicationDialog : DXWindow
             AddControl(_sendButton);
         }
         _sendButton.Visible = true;
-        UpdateSendState(gold);
+        UpdateSendState();
     }
 
-    private bool IsMailSendValid(DXTextInput gold, out long amount)
+    private bool IsMailSendValid(out long amount)
     {
         amount = 0;
         long available = GameScene.Game?.Currencies.FirstOrDefault(x => x?.Info?.Type == CurrencyType.Gold)?.Amount ?? 0;
         return !_mailSending && _recipient != null && Globals.CharacterReg.IsMatch(_recipient.Text ?? string.Empty)
-            && gold != null && GoldBoxValid(gold.Text ?? string.Empty, available) && long.TryParse(gold.Text, out amount);
+            && _gold != null && GoldBoxValid(_gold.Text ?? string.Empty, available) && long.TryParse(_gold.Text, out amount);
     }
 
-    private void UpdateSendState(DXTextInput gold = null)
+    private void UpdateSendState()
     {
         if (_sendButton == null) return;
-        _sendButton.Enabled = IsMailSendValid(gold, out _);
+        _sendButton.Enabled = IsMailSendValid(out _);
     }
 
     private static readonly Color _inputGreen = new(0.3f, 0.9f, 0.35f);
@@ -865,7 +866,7 @@ public partial class CommunicationDialog : DXWindow
         }
         long available = GameScene.Game?.Currencies.FirstOrDefault(x => x?.Info?.Type == CurrencyType.Gold)?.Amount ?? 0;
         gold.BorderColour = GoldBorderColour(gold.Text, available);
-        UpdateSendState(gold);
+        UpdateSendState();
     }
 
     public bool TryRouteItem(DXItemCell source)

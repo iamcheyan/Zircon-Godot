@@ -62,3 +62,6 @@ ServerCore PID `3752359`，CWD `/home/tetsuya/development/zircon/Debug/ServerCor
 ## 当前运行态复核（2026-12-06 03:39 JST）
 
 三端连接 `127.0.0.1:7000`。B 从 QA worktree 运行修复版，ServerCore 与 A/C 维持原进程。进程文件句柄未显示 `System.db` 或 `Users.db`。三端连通结果维持通过；数据库隔离及任何写状态验收为 `BLOCKED`。后续需用可验证的独立临时目录和可丢弃数据库重新满足运行门。
+## 当前运行态复核（2026-12-06 04:04 JST）
+
+PC 中文专项工作树 `fix/npc-dialog-layout-20261202` clean 且与 origin 同步，专项端口 `17000/13000/17262/13262` 空闲。资源门仍失败：CPU PSI some avg10 `3.24%`，load `6.85/8.18/10.14`，可用内存约 `38 GiB`；门槛要求连续至少 10 分钟、PSI `<20%`、load `≤4`、无其它 QA Godot/ServerCore。当前活动进程为既有 ServerCore 与 A/C，B 已退出；未启动隔离 M00 服务、未读写数据库。

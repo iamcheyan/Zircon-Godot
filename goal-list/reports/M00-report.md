@@ -68,3 +68,6 @@ PC 中文专项工作树 `fix/npc-dialog-layout-20261202` clean 且与 origin �
 ## 当前运行态复核（2026-12-06 04:18 JST）
 
 只读复核：既有 ServerCore 及 A/C 仍在运行并使用 loopback 7000/3000；B 已退出。CPU PSI some avg10 `3.28%`，load `6.58/7.32/8.41`，可用内存约 `38 GiB`。CPU/内存符合，load 高于 `≤4`；隔离数据库路径仍无法由既有进程句柄证明。没有启动隔离服、没有读取/复制/修改数据库。M00 启动门仍 `BLOCKED`。
+## 当前运行态复核（2026-12-06 04:23 JST）
+
+只读采样：CPU PSI some avg10 `3.11%`、load `6.77/7.02/7.97`、MemAvailable 约 `38 GiB`。当前既有 QA ServerCore 与 A/C 进程各自仍活跃；两个 Godot 客户端约占 198.6% 与 193.9% CPU，ServerCore 约 99%。load 高于 `≤4`，且存在其它 QA ServerCore/Godot，不满足隔离启动门。未启动或停止任何游戏进程，未读取/复制/写入数据库；M00–M16 实机剩余项继续阻塞。

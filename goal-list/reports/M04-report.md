@@ -1,12 +1,12 @@
 # M04 hx90 三客户端聊天与社交验收记录
 
-## 当前续测状态（2026-12-05）
+## 当前续测状态（2026-12-06）
 
 | 项目 | 当前结果 | 公开证据 |
 |---|---|---|
 | M00 运行态 | PASS（维持） | [续测 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-04-hx90-r01/README.md) |
 | M04 双向私聊、旁观、好友、原黑名单拦截 | PASS（既有记录） | [基线私聊报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-chat/2026-12-04-hx90-pc-whisper/README.md) |
-| M04 邮件发送 | IN_FIX：页切换后的失效控件闭包已修复并构建通过；实机回归待安全重登 | [运行时缺陷 r06](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r06/README.md) / [修复构建状态 r07](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r07/README.md) |
+| M04 邮件发送 | `IN_FIX`：补丁已构建；B 从 QA worktree 重启并到达现代通信窗口，Send→Blocked→Send 页路径可达；收件人未录入、没有 MailSend 或投递，运行时修复未验 | [B 重启与邮件页回归阻塞 r08](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-06-hx90-r01/README.md) / [运行时缺陷 r06](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r06/README.md) / [修复构建状态 r07](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r07/README.md) |
 | M04 黑名单移除/解除后私聊 | 移除 PASS；恢复 BLOCKED | [黑名单复测 r04](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-04-hx90-r04/README.md) |
 | M04 跨地图频道/私聊 | BLOCKED；普通路线尚未完成，异图聊天未开始 | [路线续测 r03](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r03/README.md) |
 
@@ -14,7 +14,7 @@
 
 `GodotClient/Controls/CommunicationDialog.cs` 现将金币输入框保存在 `_gold` 字段；`ShowPage()` 清除旧引用，发送回调和按钮校验读取当前页面控件。这样重建写邮件页后，常驻发送按钮不再捕获已释放的旧输入框。
 
-`dotnet build GodotClient/ZirconClient.csproj`：成功，0 errors、6 warnings。代码提交 `bc34a7e6e8f14f537070b4249d1be5124e50b825`。QaDecB 仍运行旧进程；当前工具环境没有可安全重登的受保护启动输入，未读取凭据，故未重启 B，也未声称 `MailSend` 修复通过。
+`dotnet build GodotClient/ZirconClient.csproj`：成功，0 errors、6 warnings。代码提交 `bc34a7e6e8f14f537070b4249d1be5124e50b825`。QaDecB 已由受保护 B 槽从 QA worktree 重启，并以现代 UI 打开通信窗口；仅重启 B，ServerCore 与 A/C 保持运行。普通 UI 页路径可达，但收件人输入框未接收到文本，没有执行发送，故 `MailSend` 修复仍未运行时验证。未读取 pass-B 内容；报告未记录账号标识或密码。
 
 没有公开原始客户端日志或截图。服务端与 A/C 没有重启。
 

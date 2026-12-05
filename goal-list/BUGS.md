@@ -21,6 +21,10 @@
 | BUG-001 | P2 | M12 稳定性 | 服务端规则（广播节流） | 主循环每轮无条件 `CalculateLights()` → 浮点 `DayTime` 几乎每轮变化 → 每次 `Broadcast(S.DayChanged)`，全服持续收到昼夜更新 | `OPEN` | 2026-12-05 |
 | BUG-002 | P2 | M04 邮件 | 客户端 UI（闭包生命周期） | 切换通信页后发送回调读取已释放的 `LineEdit`，邮件请求未发出 | `IN_FIX` | 2026-12-05 |
 | BUG-003 | P2 | M16 技能对账 | 数据层（待决） | 非 live System.db 副本中的技能/技能书职业字段与官网道士分类出现候选冲突 | `NEEDS_DB_DECISION` | 2026-12-05 |
+| BUG-004 | P2 | M16 物品对账 | 数据层（待决） | 10 个 source-confirmed 白名单物品索引未出现在非 live ItemInfo 副本；live 等价未核实 | `NEEDS_DB_DECISION` | 2026-12-06 |
+| BUG-005 | P2 | M16 地图刷怪对账 | 数据层（待决） | 两个逐图刷新总量与非 live RespawnInfo 合计相差 21 | `NEEDS_DB_DECISION` | 2026-12-06 |
+| BUG-006 | P2 | M16 怪物对账 | 数据层（待决） | 三个官网怪物条目没有直接 zircon_index；候选映射不完整 | `NEEDS_DB_DECISION` | 2026-12-06 |
+| BUG-007 | P2 | M16 NPC 对账 | 数据层（待决） | 230 个 NPC 索引与地图代码命中；3 个官网坐标与副本 PointRegion 中心不一致 | `NEEDS_DB_DECISION` | 2026-12-06 |
 
 ---
 
@@ -79,6 +83,41 @@
 - **环境与角色**：仅分析非 live 的一次性 `System.db` 副本，版本 `2026.10.18.8`；未访问 live DB、未操作角色。
 - **复现/对账步骤**：把官网技能分类与副本 `MagicInfo.RequiredClass` 对照，再按英文名连接 `ItemInfo` 中的 `Book` 条目。
 - **预期结果**：白名单技能职业、MagicInfo 与对应技能书职业/学习等级关系一致。
-- **实际结果**：官网分类为战/法/道 `13/26/22`，副本 RequiredClass 分布为 `14/27/20`。按英文名精确连接 55 个技能书/MagicInfo 项，其中 1 个职业字段不一致、3 个首级学习等级不同。官网将两个道士条目的 Index 显示为“候选/待复核”，对应副本职业字段不是道士；原始本地 `skills.json` 缺失，无法确认索引归属。
-- **证据路径**：公开脱敏汇总 [M16 r03](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m16-static-review/2026-12-05-hx90-r03/README.md)。原始导出留在受限本机目录，未提交或公开。
-- **修复与决策记录**：未改数据库或代码。需根据原始白名单映射决定是否修正数据；不得将候选映射差异直接当成已确认 BUG。
+- **实际结果**：alignment 有 59 条 source-confirmed、2 条 candidate-only；官网技能职业分布为战/法/道 `13/26/22`，副本 RequiredClass 为 `14/27/20`。按英文名精确连接 55 个 Book/MagicInfo 项，其中 1 个职业字段不一致、3 个首级学习等级不同；另有技能记录的候选归属冲突。上述均来自非 live 副本，不能据此判定 live 数据错误。
+- **证据路径**：本地 JSON 对账汇总见 [M16 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m16-static-review/2026-12-06-hx90-r01/README.md)。原始导出和精确行级决策清单留在受限本机目录，未提交或公开。
+- **修复与决策记录**：未改数据库或代码；需由数据所有者确认职业与索引归属后再决定是否修库。
+### BUG-004 [P2] [M16] source-confirmed 物品映射缺于非 live 副本
+- **状态**：`NEEDS_DB_DECISION`
+- **所属模块与用例**：`M16 / T-01、T-02`（ItemInfo 白名单与获取关系）
+- **根因层（初判）**：System.db 数据层 / 版本等价待确认
+- **环境与角色**：只读非 live `System.db` 副本，版本 `2026.10.18.8`；未读取 live DB、未操作角色。
+- **实际结果**：366 条官网物品有索引、311 个唯一索引，241 个出现在副本 ItemInfo；70 个未命中。47 条 source-confirmed 映射中有 10 条未命中；其余 60 个缺失索引仍是候选/未确认。
+- **证据路径**：[M16 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m16-static-review/2026-12-06-hx90-r01/README.md)。精确名称与索引仅留在本机受限摘要。
+- **修复与决策记录**：未修改数据库；先确认副本与目标数据源的版本等价，再决定是否修库。
+
+### BUG-005 [P2] [M16] 官网逐图刷新计数与副本不一致
+- **状态**：`NEEDS_DB_DECISION`
+- **所属模块与用例**：`M16 / T-01、T-02`（地图与刷怪数据）
+- **根因层（初判）**：官网逐图汇总或 System.db 数据层，待决
+- **环境**：只读非 live `System.db` 副本与用户提供的本地官网 JSON；未读取 live DB。
+- **实际结果**：官网 `totalSpawns` 与副本 RespawnInfo Count 合计均为 70,664；官网逐图 `totalMobCount` 合计 70,685，差额 21，集中在两个地图行。
+- **证据路径**：[M16 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m16-static-review/2026-12-06-hx90-r01/README.md)。逐图明细留在本机受限摘要。
+- **修复与决策记录**：未改数据库；由数据所有者确认逐图来源与汇总口径。
+
+### BUG-006 [P2] [M16] 三个官网怪物条目缺少直接索引
+- **状态**：`NEEDS_DB_DECISION`
+- **所属模块与用例**：`M16 / T-01、T-02`（怪物、刷怪与掉落映射）
+- **根因层（初判）**：官网白名单与 MonsterInfo 身份映射待确认
+- **环境**：只读非 live `System.db` 副本与本地官网 JSON；未读取 live DB。
+- **实际结果**：三个官网怪物条目没有直接 `zircon_index`；一个只有指向现有 MonsterInfo 项的候选映射，另两个没有 alignment 候选，且其英文名未与副本 MonsterName 精确匹配。没有自行指定索引。
+- **证据路径**：[M16 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m16-static-review/2026-12-06-hx90-r01/README.md)。具体别名留在本机受限摘要。
+- **修复与决策记录**：未改数据库；需确认别名及实际 MonsterInfo 身份。
+
+### BUG-007 [P2] [M16] 官网 NPC 坐标与副本区域中心有差异
+- **状态**：`NEEDS_DB_DECISION`
+- **所属模块与用例**：`M16 / T-01`（NPC 索引、地图与位置对账）
+- **根因层（初判）**：官网位置数据与 MapRegion 数据来源/版本待确认
+- **环境**：只读非 live `System.db` 副本与本地官网 JSON；未读取 live DB。
+- **实际结果**：230/230 NPC 索引命中，230/230 地图代码匹配，且没有缺失 Region 引用；227/230 官网坐标与 PointRegion 中心一致，另外 3 条坐标不同。
+- **证据路径**：[M16 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m16-static-review/2026-12-06-hx90-r01/README.md)。精确 NPC ID 与坐标差留在本机受限摘要。
+- **修复与决策记录**：未改数据库；先确认 PointRegion 中心与官网 NPC 位置字段是否表示同一坐标。

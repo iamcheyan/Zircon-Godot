@@ -13,8 +13,8 @@
 | 已从经典 UI 移除 | 7 | ChatOptions 不再拉伸错误复用的 F750 设置图；经典桌面改用无文字面板，7 个无关韩文底图标签不再可达。控件位置/回调未变，Save All→F602 已复测。 |
 | 已改中文、待实机验证 | 0 | 所有已注册的活动标签均有 800×600 实屏检查。 |
 | 当前已知活动项未覆盖 | 0 | 已登记活动界面标签均已覆盖或不再由该背景显示；静态/运行清单仍有未知候选。 |
-| 资源候选、未计入上述 49 | 4+ | F263–275 背包/修理历史韩文帧由代码隐藏。详见[GameInter 全量扫描与补查报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-mail-notfound-errors-2026-12-04/reports/zircon/classic-ui-chinese/2026-12-05-gameinter-hangul-resource-scan-r01/README.md)：9450 帧中 2485 有像素、392 帧 OCR 命中 Hangul。F250 主背景内嵌 `자세히보기`、F280 滑轨内嵌排行表头，当前分别被 `(-114,-94)` 偏移和 `_legacyScrollClip` 裁剪；实屏背包顶部无韩文，改几何有重新暴露风险。高密度候选逐帧/索引补查：F344/F345/F277/F471/F651/F801 无 GodotClient 资源索引赋值；F920 无独立调用，原图案已烘焙到可达 F900 背景，F900 已实屏检查；F921 是 GroupDialog `GameInter` 按下帧但 alpha=0 全透明；F1002 只作装备图片输入映射到特效帧1000，不是 GameInter 帧。高段 1200–2479 的 F1736/F1737/F1741/F1952 无引用，F1400 属 MagicEx5；低段 F486/F491 亦无引用。未闭合项为 363 个低密度 OCR 命中帧（392−29，Hangul <3 字符）及本轮未扫的其它图库，故总资源候选数量仍未封闭。 |
-| 全量清单中的未核实标签 | 未知 | 高密度 `GameInter.Zl` OCR 候选已按代码引用或窗口几何分类：无引用、F250/F280 被裁剪、F921 按下帧 alpha=0。低密度 OCR 命中帧（Hangul <3 字符）仍未逐帧复核，其他图库也未扫，因此总资源候选数量仍未封闭。 |
+| 资源候选、未计入上述 49 | 0 个当前可达未分类 | [经典运行时图库复核 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-mail-notfound-errors-2026-12-04/reports/zircon/classic-ui-chinese/2026-12-05-classic-ui-runtime-resource-scan-r02/README.md)，报告 commit `184da4ae05013daa5c2c7f92285dcf5690659420`。纠正 r01：经典 `MirSkin.GetTexture` 对非空 WIL 帧优先使用 WIL；r01 的 9450/2485/392/29 与 F160/F250/F280 同索引结论只描述现代 ZL 资源。r02 复核 WIL+高索引/空帧 ZL 回退、注册 UI 图库和 StoreItem：F263–275 韩文模式美术隐藏并绘制中文；F615/619 与 F1050 由中文遮罩覆盖；F603/F704、Interface1c F5/F102、GameInter2 F2000 无当前引用；Inventory F5250 无 System.db ItemInfo/CurrencyInfoImage 引用。无新增可达固定 Hangul。 |
+| 全量清单中的未核实标签 | 0（当前 PC UI 图库范围） | 当前注册 UI 资源和实际回退路径均经 OCR 候选、代码引用及图像复核；候选已归类为中文替换/隐藏/透明、无当前引用、数据不可达或非文字图标。非 UI 怪物、地图地面和角色外观图库不计入本项；详见 r02。 |
 
 所有屏幕矩形、按钮 hitbox、常态/悬停/按下/禁用态都需要在目标窗口实际出现时逐项测量。表内标注为“帧坐标”的数字属于 EI WIL 帧坐标，不冒充屏幕矩形。
 
@@ -277,10 +277,10 @@
 
 ## 阻塞与后续
 
-1. 已静态审读表列的可达底图、按钮态与登录/选角 Interface1c 候选，含 F1050 并完成其双客户端运行验收；完整 EI 帧库存及尚未映射的代码引用仍未全量扫描。继续只把运行中确实出现的固定文字追加到实例表；按钮态候选和动态玩家名另行核对，不把变量名计作固定标签。
+1. 已按经典运行时实际解析路径（WIL/WIX 优先，ZL 高索引/空帧回退）复核当前 PC UI 注册图库及 StoreItem；r02 更正先前把整份现代 GameInter.Zl 当作经典源的结论。继续只把运行中确实出现的固定文字追加到实例表；按钮态和动态玩家名不按静态标签计数。非 UI 图库全量库存不属本轮范围。
 2. F750 Config 与 ChatOptions 背景修正已在 800×600 实屏检查；ChatOptions 经典桌面改用无文字面板，原 F750 重复字样不再进入该窗口。Config F750 另在 1024×768 验证无裁切；非经典/handheld 代表性窗口门控已检查，完整窗口矩阵仍待核验。
 3. 1024×768 已复核设置、行会、退出确认、坐骑、组队权限、登录公告与 F900 权限两态；800×600 已实测经典小地图 128/256、NPC 修理/仓库/任务页、普通玩家 NPC 出售、邮件阅读/错误态、F950 中文确认并取消。新增经典 F700/F201 固定与动态标签覆盖并实屏验收。屏幕尺寸按钮能扩到 256×256；经典模式 `B` 键在小地图可见时仍未观察到尺寸切换。交易等其它窗口第二尺寸仍待测。
-4. 剩余未验：交易物品输入（未放物品/未确认交易）、有效但不存在的邮件收件人与附件错误、改名/邀请/精炼/奖励等其它动态框、登录/选角更多错误态、HUD disabled 组合。客户端 `TradeDialog.ShowRequest` 与服务端 `PlayerObject.TradeRequest()` 均无计时器/超时清理，自动超时不是当前实现的可达 UI 状态。邮件正文/阅读/删除、自寄拦截、短收件名禁用态已实测；F950 删除确认已点 NO、未发删除包。socket/精炼与灵兽管理在当前数据库无对应服务页 NPC，属数据不可达，不计入待验。CurrencyDialog 的 Ctrl+C 在经典模式被交易请求语义占用，现代窗口已实测且不计入经典可达范围；外部支付/邮件/商城副作用保持阻断。
+4. 本轮可达固定文本相关的 Quest/Help/奖励/里程碑、交易空窗、NPC 商店/仓库、邮件界面、登录/选角错误态及 HUD disabled 状态均有独立结果归档。余项属行为/视口覆盖：交易物品输入与确认仍不操作物品；不存在收件人的邮件发送测试已 dropped（不运行 SMTP）；1024×768 交易及完整窗口尺寸矩阵仍待测。socket/精炼/灵兽服务在当前 System.db 无对应 NPC 路由，属数据不可达；这些项目不产生当前已知未覆盖固定标签。
 5. 最终运行 Godot 构建、覆盖注册表检查、`git diff --check` 与交付文件白名单审阅。
 6. 已按中文提交约定选择性提交并分批推送，最近一次推送后用 `git ls-remote` 核对；后续覆盖差异继续按此约定提交。
 7. 长期归档按 [mir2ei-test-reports/AGENTS.md](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-pc-classic-2026-12-03/AGENTS.md) 执行：每个独立验收部分（包括 FAIL、BLOCKED、复测）都建立项目/模块/轮次目录，先计划，测后写脱敏报告并逐张审核合成截图；各部分独立提交推送，报告附 URL/SHA。并行归档用独立目录和分支，不覆盖其他任务；不得公开凭据、真实个人资料、原始日志或数据库。
@@ -295,4 +295,4 @@
 - 物品提示 ItemType 中文化 r01：[报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-item-type-localization-2026-12-04/reports/zircon/classic-ui-chinese/2026-12-04-item-type-localization-r01/README.md)，计划 commit `e0d54eeb3c12b8926fbbb1b8d658e28af273536d`，报告与截图 commit `11e687df51fc759e46370817cc61d9b4ebffa8aa`。归档分支 HEAD 为 `11e687df51fc759e46370817cc61d9b4ebffa8aa`。
 - 物品提示训练、精炼与宝石类别 r01：[报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/zircon-tooltip-training-gem-2026-12-04/reports/zircon/classic-ui-chinese/2026-12-04-tooltip-training-gem-localization-r01/README.md)，计划 commit `44ea18b5ce920503cbc665accd935612c4e5ff93`，报告与截图 commit `992eaca08aa2163583640fc3cf27544e3acd9395`。归档分支 HEAD 为 `992eaca08aa2163583640fc3cf27544e3acd9395`。
 
-目前登记 49 个实例。42 个已覆盖并通过 800×600 实屏检查，7 个通过纠正 ChatOptions 背景移除。其余候选资源和界面状态仍待核验，尚未达到全量验收条件。
+目前登记 49 个实例。42 个已覆盖并通过 800×600 实屏检查，7 个通过纠正 ChatOptions 背景移除。运行时资源 r02 纠正 WIL/ZL 来源并分类当前 PC UI 回退候选；已知活动固定标签未覆盖数为 0。全窗口尺寸矩阵与非 UI 资源库存仍作为独立后续事项。

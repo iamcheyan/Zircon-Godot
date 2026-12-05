@@ -58,3 +58,7 @@ hx90 当前只读核对：`mir2ei/Data/System.db`、`mir2ei/Database/System.db` 
 ServerCore PID `3752359`，CWD `/home/tetsuya/development/zircon/Debug/ServerCore`，只监听 `127.0.0.1:7000/3000`；相关 PC UI 端口 `17000/13000/17262/13262` 未监听。客户端 PID `3753022/3753307/3753308`，CWD 均为 `GodotClient`，三条 7000 TCP 连接仍建立。没有重启或新增进程。
 
 在 ServerCore `/proc/3752359/fd` 中未发现 `.db` 文件句柄，故本快照仍不能证明实际打开的数据路径；没有读取数据库内容。load `14.46/14.30/15.37`，CPU PSI some avg10 `11.07%`；不启动第二套服务。
+
+## 当前运行态复核（2026-12-06 03:39 JST）
+
+三端连接 `127.0.0.1:7000`。B 从 QA worktree 运行修复版，ServerCore 与 A/C 维持原进程。进程文件句柄未显示 `System.db` 或 `Users.db`。现有连通性证据保留，数据库隔离门 `BLOCKED`。后续写状态用例需要可验证的独立临时运行目录及可丢弃数据库。

@@ -9,7 +9,7 @@
 - **测试服配置**：本轮按用户指示复用 hx90 现有 loopback QA 服务与现有角色数据；未重启、未另建服务、未读取/写入数据库。此运行态不是空白一次性 Users.db。
 - **测试角色别名**：本轮只操作 `QaDecA/B/C` 普通 QA 角色；没有使用 GM `TestHero`、其他账号或凭据。
 
-- **hx90 当前状态**：ServerCore 与 A/C 保持运行；B 运行修复后的 QA worktree 客户端并连接 loopback。M04 邮件页切换路径已到 Send→Blocked→Send，但鼠标输入未填入收件人字段，没有 MailSend 请求，BUG-002 仍 `IN_FIX`；黑名单恢复、跨图用例未通过。M12 BUG-001。M16 只读副本与本地 JSON 对账得到 5 类 `NEEDS_DB_DECISION`；未读 live DB，15 件获取样本及 T-03/T-04 未做。
+- **hx90 当前状态**：ServerCore 与 A/C 保持运行；B 运行修复后的 QA worktree 客户端并连接 loopback。M04 邮件页切换路径已到 Send→Blocked→Send，但鼠标输入未填入收件人字段，没有 MailSend 请求，BUG-002 仍 `IN_FIX`；本轮重新核验仍无法从进程 FD 证明实际数据库路径，因此暂停邮件发送、黑名单写入和跨图状态用例。M12 BUG-001。M16 只读副本与本地 JSON 对账得到 5 类 `NEEDS_DB_DECISION`；未读 live DB，15 件获取样本及 T-03/T-04 未做。
 
 ---
 
@@ -27,7 +27,7 @@
 | 1 | [M01 账号选角与世界移动](modules/M01-账号选角与世界移动.md) | `IN_PROGRESS` | QaDecB；步行单步通过，跑步/地图入口未通过或未确认 | 1 | 0 | 0 | 0 | 3 | [M01 地图控件 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m01-movement/2026-12-04-hx90-r02/README.md) | 2026-12-04 |
 | 1 | [M02 物品装备仓库与掉落](modules/M02-物品装备仓库与掉落.md) | `BLOCKED` | QaDecB/C 可见物品与金币资源不足 | 0 | 0 | 0 | 0 | 3 | [M02 资源阻塞 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m02-items/2026-12-04-hx90-r01/README.md) | 2026-12-04 |
 | 1 | [M03 战斗三职业技能与死亡](modules/M03-战斗三职业技能与死亡.md) | `IN_PROGRESS` | QaDecB：T-01 普攻/击杀/经验 PASS；T-02–T-06 技能、道士、AI、死亡前置未满足 | 1 | 0 | 0 | 0 | 5 | [M03 T-01 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m03-combat/2026-12-05-hx90-r02/README.md) / [本地报告](reports/M03-report.md) | 2026-12-05 |
-| 2 | [M04 聊天好友黑名单与邮件](modules/M04-聊天好友黑名单与邮件.md) | `IN_PROGRESS` | QaDecA/B/C；BUG-002 修复构建通过，B 已由 QA worktree 重启；Send→Blocked→Send 页路径可达，但收件人字段未录入、没有 MailSend；黑名单恢复/跨图仍未通过 | 6 | 1 | 0 | 1 | 2 | [B 重启与邮件页回归阻塞 r08](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-06-hx90-r01/README.md) / [修复构建状态 r07](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r07/README.md) / [M04 报告](reports/M04-report.md) | 2026-12-06 |
+| 2 | [M04 聊天好友黑名单与邮件](modules/M04-聊天好友黑名单与邮件.md) | `IN_PROGRESS` | QaDecA/B/C；BUG-002 修复构建通过，B 已由 QA worktree 重启；Send→Blocked→Send 页路径可达但收件人未录入、没有 MailSend；当前 DB 实际打开路径未由进程句柄证明，邮件/黑名单/跨图写状态用例暂停 | 6 | 1 | 0 | 1 | 3 | [B 重启与邮件页回归阻塞 r08](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-06-hx90-r01/README.md) / [本地 M04 报告](reports/M04-report.md) | 2026-12-06 |
 | 2 | [M05 组队LFG与协作打怪](modules/M05-组队LFG与协作打怪.md) | `BLOCKED` | T-01 预检未辨认出可用队伍邀请控件；Alt+P 状态未确认；无邀请或成员变化 | 0 | 0 | 0 | 0 | 1 | [M05 预检 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m05-party/2026-12-05-hx90-r01/README.md) / [本地报告](reports/M05-report.md) | 2026-12-05 |
 | 2 | [M06 面对面交易与防骗机制](modules/M06-面对面交易与防骗机制.md) | `TODO` | M00 当前前置已满足；尚未开始 | 0 | 0 | 0 | 0 | 0 | [历史阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-04 |
 | 2 | [M07 野外PK攻击模式与红名](modules/M07-野外PK攻击模式与红名.md) | `TODO` | M00 当前前置已满足；尚未开始 | 0 | 0 | 0 | 0 | 0 | [历史阻塞登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-04 |

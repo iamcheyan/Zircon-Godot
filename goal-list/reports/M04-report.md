@@ -17,6 +17,9 @@
 `dotnet build GodotClient/ZirconClient.csproj`：成功，0 errors、6 warnings。代码提交 `bc34a7e6e8f14f537070b4249d1be5124e50b825`。QaDecB 已由受保护 B 槽从 QA worktree 重启，并以现代 UI 打开通信窗口；仅重启 B，ServerCore 与 A/C 保持运行。普通 UI 页路径可达，但收件人输入框未接收到文本，没有执行发送，故 `MailSend` 修复仍未运行时验证。未读取 pass-B 内容；报告未记录账号标识或密码。
 
 没有公开原始客户端日志或截图。服务端与 A/C 没有重启。
+## 本轮阻塞补充（2026-12-06 03:39 JST）
+
+ServerCore 与三个客户端的 CWD、loopback 监听和 7000 连接已复核。`/proc/<pid>/fd` 未显示 `System.db` 或 `Users.db` 文件句柄，实际数据库路径仍无法证明。根据 QA 运行隔离要求，不能在当前运行态继续执行会写入角色状态的邮件、黑名单或跨图用例。M04 继续保持 `IN_PROGRESS`，没有新增 PASS 或 BUG。
 
 ## 历史记录
 

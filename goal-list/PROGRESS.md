@@ -5,7 +5,7 @@
 
 ## 总体汇总
 
-- **当前阶段**：阶段 B 实机验收进行中。M00 现有服务与三客户端运行态 PASS；M01 部分通过；M02 资源受阻；M03 T-01 普攻、击杀与经验增长本轮 PASS；M04 BUG-002 代码已构建，B 已从 QA worktree 重启并能打开现代邮件页，但收件人字段未成功录入、未发邮件，仍待可用的 UI 输入路径；M12 BUG-001；M13 设置/主 HUD 窗口/腰带/技能页签通过；M14 NPC 中文对话及商店列表通过；M16 本地 JSON 精确 join 部分完成，BUG-003–BUG-007 待数据决策，实机与 live 等价未验。
+- **当前阶段**：阶段 B 实机验收进行中。M00 现有三端 loopback 连通子项 PASS，但实际数据库路径/可丢弃副本未证实，隔离门 BLOCKED；M01 部分通过；M02 资源受阻；M03 T-01 普攻、击杀与经验增长本轮 PASS；M04 BUG-002 代码已构建，B 已从 QA worktree 重启并能打开现代邮件页，但收件人字段未成功录入、未发邮件；M12 BUG-001；M13 设置/主 HUD 窗口/腰带/技能页签通过；M14 NPC 中文对话及商店列表通过；M16 本地 JSON 精确 join 部分完成，BUG-003–BUG-007 待数据决策，实机与 live 等价未验。
 - **测试服配置**：本轮按用户指示复用 hx90 现有 loopback QA 服务与现有角色数据；未重启、未另建服务、未读取/写入数据库。此运行态不是空白一次性 Users.db。
 - **测试角色别名**：本轮只操作 `QaDecA/B/C` 普通 QA 角色；没有使用 GM `TestHero`、其他账号或凭据。
 
@@ -23,7 +23,7 @@
 
 | Wave | 模块 | 状态 | 负责人 / 会话 | PASS | EXPECTED_REJECT | KNOWN_LIMIT | BUG | BLOCKED | 报告链接 | 更新日期 |
 |---|---|---|---|---:|---:|---:|---:|---:|---|---|
-| 0 | [M00 环境与账号基建](modules/M00-环境与账号基建.md) | `DONE` | 用户授权复用现有 loopback 与 QaDecA/B/C；维持运行态 | 1 | 0 | 0 | 0 | 0 | [M00 运行态续测](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-04-hx90-r01/README.md) | 2026-12-04 |
+| 0 | [M00 环境与账号基建](modules/M00-环境与账号基建.md) | `IN_PROGRESS` | 三端连通通过，数据库隔离门 BLOCKED | 1 | 0 | 0 | 0 | 1 | [M00 报告](reports/M00-report.md) | 2026-12-06 |
 | 1 | [M01 账号选角与世界移动](modules/M01-账号选角与世界移动.md) | `IN_PROGRESS` | QaDecB；步行单步通过，跑步/地图入口未通过或未确认 | 1 | 0 | 0 | 0 | 3 | [M01 地图控件 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m01-movement/2026-12-04-hx90-r02/README.md) | 2026-12-04 |
 | 1 | [M02 物品装备仓库与掉落](modules/M02-物品装备仓库与掉落.md) | `BLOCKED` | QaDecB/C 可见物品与金币资源不足 | 0 | 0 | 0 | 0 | 3 | [M02 资源阻塞 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m02-items/2026-12-04-hx90-r01/README.md) | 2026-12-04 |
 | 1 | [M03 战斗三职业技能与死亡](modules/M03-战斗三职业技能与死亡.md) | `IN_PROGRESS` | QaDecB：T-01 普攻/击杀/经验 PASS；T-02–T-06 技能、道士、AI、死亡前置未满足 | 1 | 0 | 0 | 0 | 5 | [M03 T-01 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m03-combat/2026-12-05-hx90-r02/README.md) / [本地报告](reports/M03-report.md) | 2026-12-05 |

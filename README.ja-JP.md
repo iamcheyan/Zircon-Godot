@@ -76,6 +76,7 @@ screenshots/     クライアント実行時の画像
 - [`docs/codebase/`](docs/codebase/)：プロトコル、マップ、戦闘、モンスター、アイテム、基盤資料
 - [`docs/notes/`](docs/notes/)：設計判断と検証記録
 - [`docs/REMOTE_SERVER_AND_CLIENT_SETUP.md`](docs/REMOTE_SERVER_AND_CLIENT_SETUP.md)：リモート構築手順
+- [`docs/CLIENT_DEVELOPMENT_AND_RESOURCE_SETUP.md`](docs/CLIENT_DEVELOPMENT_AND_RESOURCE_SETUP.md)：クライアントの共有、ビルド、エクスポート、リソース準備
 - [Mir3-Research](../Mir3-Research)：原版解析、リソースデコード、マップ監査、Web 研究ツール
 
 ログイン、ゲーム開始、マップ、描画、リソース変換、インデックス規約に関わる変更は、コンパイルだけでなく実際の動作検証を行います。コミットメッセージは既存の中国語形式に合わせます。

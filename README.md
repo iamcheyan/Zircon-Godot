@@ -114,6 +114,7 @@ screenshots/     Committed evidence from client runs
 - [`docs/codebase/`](docs/codebase/) — protocol, map, combat, monster, item, and infrastructure notes
 - [`docs/notes/`](docs/notes/) — architecture decisions and validation records
 - [`docs/REMOTE_SERVER_AND_CLIENT_SETUP.md`](docs/REMOTE_SERVER_AND_CLIENT_SETUP.md) — remote deployment notes
+- [`docs/CLIENT_DEVELOPMENT_AND_RESOURCE_SETUP.md`](docs/CLIENT_DEVELOPMENT_AND_RESOURCE_SETUP.md) — sharing, building, exporting, and preparing client resources
 - [`docs/MAGIC_FULL_AUDIT.md`](docs/MAGIC_FULL_AUDIT.md) — magic and effect audit
 - [`docs/UPSTREAM_SYNC_POLICY.md`](docs/UPSTREAM_SYNC_POLICY.md) — upstream review and selective-porting policy
 - [Mir3-Research](../Mir3-Research) — original-client reverse engineering, resource decoding, map audits, and Web research tools

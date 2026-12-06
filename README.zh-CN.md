@@ -76,6 +76,7 @@ screenshots/     客户端运行截图
 - [`docs/codebase/`](docs/codebase/)：协议、地图、战斗、怪物、物品和基础设施文档
 - [`docs/notes/`](docs/notes/)：架构决策和验证记录
 - [`docs/REMOTE_SERVER_AND_CLIENT_SETUP.md`](docs/REMOTE_SERVER_AND_CLIENT_SETUP.md)：远程部署说明
+- [`docs/CLIENT_DEVELOPMENT_AND_RESOURCE_SETUP.md`](docs/CLIENT_DEVELOPMENT_AND_RESOURCE_SETUP.md)：客户端分享、编译、导出和资源准备
 - [Mir3-Research](../Mir3-Research)：原版客户端逆向、资源解码、地图审计和 Web 研究工具
 
 登录、进游戏、地图、渲染、资源转换或索引约定相关改动，必须做行为验证，不能只看编译结果。提交信息遵循仓库现有中文风格。

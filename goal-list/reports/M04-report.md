@@ -24,3 +24,10 @@ ServerCore 与三个客户端的 CWD、loopback 监听和 7000 连接已复核�
 ## 历史记录
 
 2026-12-03 的运行门、交接及早期 M04 结果保留于[上一版完整记录](https://github.com/iamcheyan/Zircon-Godot/blob/c4bfcff985988b7567324b5fabe22397edf0ac75/goal-list/reports/M04-report.md)；各轮执行摘要见[本地运行日志](run-log-2026-12-03.md)。
+## hx90 同实例续测（2026-12-06 16:06 JST）
+
+补齐 QA worktree 的客户端资源链接后，三端地图场景正常渲染。QaDecA 通过普通聊天输入框发送附近频道消息 `QA_CHAT_1606`；QaDecA 自己和 QaDecC 截图均显示带发送者的消息，QaDecB 截图未显示该消息。该结果证明至少 A/C 的正常聊天发送/接收路径可见；B 的未显示尚需结合站位、频道过滤和私聊专门用例判断，不能作为私聊失败结论。未使用 GM 命令，未人工修改数据库。
+## hx90 私聊续测（2026-12-06 16:07 JST）
+
+QaDecA 通过普通聊天输入框向 `QaDecB` 发送 `QA_PM_1606`。QaDecA 与 QaDecB 截图均显示该消息及发送方标识；QaDecC 截图未显示该消息，作为未收件对照。A/B 双端私聊发送与接收取得直接画面证据，C 未收到符合私聊可见范围。
+QaDecB 随后向 `QaDecA` 回发 `QA_PM_REPLY_1606`。QaDecA 与 QaDecB 均显示回发文本及发送方标识，QaDecC 未显示。A↔B 双向私聊取得直接画面证据，C 的未接收对照保持成立。

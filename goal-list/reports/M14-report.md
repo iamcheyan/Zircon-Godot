@@ -20,3 +20,6 @@ M14 保持 `IN_PROGRESS`。本轮只操作 QaDecB 普通 UI；全图 NPC 扫描�
 ## 范围
 
 没有使用 GM 命令、没有修改物品/金币或数据库、没有公开原始日志。M14 当前没有确认新 BUG。
+## hx90 普通 NPC 对话续测（2026-12-06）
+
+QaDecA 在比奇城通过普通点击打开 NPC 对话。客户端日志记录 `NPCLegacy call object=51 throttled=False`、`NPCResponse`；截图确认对话窗口有非空文本、多个选项和结束控件。点击一个选项后日志记录 `button id=1` 与新的 `NPCResponse`，画面进入鞋类子页，列出草鞋、皮靴、五彩鞋及“前一步”。本轮未购买或修改物品/金币，未使用 GM。

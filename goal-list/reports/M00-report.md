@@ -78,6 +78,6 @@ PC 中文专项工作树 `fix/npc-dialog-layout-20261202` clean 且与 origin �
 
 用户授权后正常退出 QaDecC、QaDecA，并停止专用 QA ServerCore；7000/3000 释放。连续 10 分钟资源门通过：10 次采样均为 CPU PSI some avg10 `0.00%`、load `1.27–1.68`、可用内存约 `40 GiB`、QA 进程/专属端口为 0。
 
-随后只启动同一套 QA ServerCore（CWD `Debug/ServerCore`，loopback 7000/3000）和普通 QaDecB，再启动 QaDecA/C；三条客户端 TCP 连接均建立。B 端截图确认进入游戏世界。A/C 窗口为黑/空白表面，不能确认同图画面或角色可见；三端日志只有网络包和音频 dummy-driver 警告，没有异常或崩溃。M00 隔离服务启动与 B 入场子项通过；T-05 三端同屏/移动同步 `BLOCKED`，不将历史三端证据计入本轮。
+随后只启动同一套 QA ServerCore（CWD `Debug/ServerCore`，loopback 7000/3000）和普通 QaDecB，再启动 QaDecA/C；三条客户端 TCP 连接均建立。首次抓取时 A/C 窗口未成为前台而显示黑/空白；逐一 raise/focus 后 A/C 均显示游戏世界且可见另一角色，B 也显示游戏世界。此前黑/空白是窗口呈现状态，不是客户端崩溃。当前已确认三端可见性子项恢复；移动同步尚未执行，不能把 T-05 全部标为通过。
 
-本轮未写入数据库、未执行 GM 命令；继续使用同一套 QA 数据和单一 ServerCore。
+M00 当前结论：隔离服务启动、三端连接和逐一 raise/focus 后的游戏世界可见性通过；三端移动同步尚未测试。后续 M04 及其他状态变更用例仍需按普通 UI 复核。

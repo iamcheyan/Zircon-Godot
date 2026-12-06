@@ -27,4 +27,7 @@ T-02 的 15 件普通玩家获取样本、T-03 怪物渲染/卡墙、T-04 传送
 对用户提供的 JSON 根目录执行独立只读计数与 SHA-256 前缀复核：`items.json` 371 条（其中 366 条有 `zircon_index`），`skills.json` 61 条且职业分布战士/法师/道士为 13/26/22，`monsters.json` 191 条（188 条有索引、43 条 `totalSpawnCount=0`、3 条无索引），`missions.json` 24 条，`npcs.json` 230 条。alignment 实体复核包含 627 张地图记录及 respawn/store 等关系文件。
 
 本轮未在输入目录找到非 live `System.db` 文件，未读取 live `Debug/ServerCore/Database`；因此上述是资料站/静态输入基线复核，不新增当前数据库对账、可获取性、怪物实机或地图连通结论。
+## hx90 静态地图连通审计复核（2026-12-06）
+
+使用仓库实际路径 `tools/audit/maps_connections_audit.py`，显式读取用户资料站 wiki JSON、既有只读导出 workspace 和 `/home/tetsuya/mir2ei/Map`；脚本为纯离线 `.map` 解析，不联网、不读写 System.db。输出计数：磁盘地图 627；MovementInfo 1,039 条、2,078 个端点；端点可站 2,075、不可站 3；有序地图边 553，反向边 500，单向边 53；只进不出地图 34、只出不进地图 13。文件完整性为 588 张 14-byte stride、39 张 13-byte 变体、6 张与资料站尺寸不同。该结果是静态拓扑候选，不替代当前 live 数据等价或实机穿门；T-04 保持未验收。
 公开汇总：[M16 本地 JSON 精确对账 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m16-static-review/2026-12-06-hx90-r01/README.md)。

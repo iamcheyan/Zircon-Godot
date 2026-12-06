@@ -22,4 +22,9 @@ M16 `IN_PROGRESS`。使用用户提供的本地 `mir3-website/data` JSON，与�
 
 T-02 的 15 件普通玩家获取样本、T-03 怪物渲染/卡墙、T-04 传送连通实机检查仍未完成；副本与 live DB 等价未核实。没有修改数据库。
 
+## hx90 静态输入复核（2026-12-06）
+
+对用户提供的 JSON 根目录执行独立只读计数与 SHA-256 前缀复核：`items.json` 371 条（其中 366 条有 `zircon_index`），`skills.json` 61 条且职业分布战士/法师/道士为 13/26/22，`monsters.json` 191 条（188 条有索引、43 条 `totalSpawnCount=0`、3 条无索引），`missions.json` 24 条，`npcs.json` 230 条。alignment 实体复核包含 627 张地图记录及 respawn/store 等关系文件。
+
+本轮未在输入目录找到非 live `System.db` 文件，未读取 live `Debug/ServerCore/Database`；因此上述是资料站/静态输入基线复核，不新增当前数据库对账、可获取性、怪物实机或地图连通结论。
 公开汇总：[M16 本地 JSON 精确对账 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m16-static-review/2026-12-06-hx90-r01/README.md)。

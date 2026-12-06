@@ -5,11 +5,11 @@
 
 ## 总体汇总
 
-- **当前阶段**：阶段 B 实机验收进行中。M00 隔离服务启动与 B 入场通过；A/C 黑/空白，三端同屏/移动同步 BLOCKED。M01 部分通过；M02 资源受阻；M03 T-01 历史结果保留但本轮 B 未执行；M04 邮件发送未验证；M12 BUG-001；M13/M14 保留已审实测结果；M16 非 live 副本精确对账与 BUG-003–BUG-007 待决。
-- **测试服配置**：本轮按用户指示复用 hx90 现有 loopback QA 服务与现有角色数据；未重启、未另建服务、未读取/写入数据库。此运行态不是空白一次性 Users.db。
+- **当前阶段**：M00 单实例恢复与三端画面已确认；数据库隔离和移动同步未验收。M04 邮件发送未验证，BUG-002 保持 `IN_FIX`；M16 非 live 对账与数据决策项保持原状。
+- **测试服配置**：按授权停机后恢复同一套专用 loopback QA 服务和现有角色数据，未另建服务或替换数据库。该实例不等于一次性隔离副本。
 - **测试角色别名**：本轮只操作 `QaDecA/B/C` 普通 QA 角色；没有使用 GM `TestHero`、其他账号或凭据。
 
-- **hx90 当前状态**：09:12 JST 所有者控制的既有 ServerCore 与 A/C 仍在线，load `11.68/11.91/11.20`，M00 隔离门继续 BLOCKED。未停止既有进程、未启动隔离服或访问数据库；剩余 M00–M16 实机验收等待停机窗口。
+- **hx90 当前状态**：单一 ServerCore 监听 loopback 7000/3000，A/B/C 已连接。未见数据库文件句柄，实际数据路径未证实。普通移动尝试只取得未按角色归属区分的累计事件数，不能证明同步；后续写状态验收暂停。
 
 ---
 
@@ -23,7 +23,7 @@
 
 | Wave | 模块 | 状态 | 负责人 / 会话 | PASS | EXPECTED_REJECT | KNOWN_LIMIT | BUG | BLOCKED | 报告链接 | 更新日期 |
 |---|---|---|---|---:|---:|---:|---:|---:|---|---|
-| 0 | [M00 环境与账号基建](modules/M00-环境与账号基建.md) | `IN_PROGRESS` | 隔离 ServerCore 与三客户端连接/可见性通过；逐一 raise/focus 后均为游戏世界；移动同步未测 | 3 | 0 | 0 | 0 | 1 | [M00 启动门复核 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m00-environment/2026-12-06-hx90-r01/README.md) / [本地 M00 报告](reports/M00-report.md) | 2026-12-06 |
+| 0 | [M00 环境与账号基建](modules/M00-环境与账号基建.md) | `IN_PROGRESS` | 单实例恢复、三端连通及画面已确认；数据库隔离受阻，移动同步证据不足 | 3 | 0 | 0 | 0 | 1 | [M00 启动门复核 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m00-environment/2026-12-06-hx90-r01/README.md) / [本地 M00 报告](reports/M00-report.md) | 2026-12-06 |
 | 1 | [M01 账号选角与世界移动](modules/M01-账号选角与世界移动.md) | `IN_PROGRESS` | 保留 QaDecB 历史步行证据；当前 B 已退出，跑步/地图入口未验收 | 1 | 0 | 0 | 0 | 3 | [M01 地图控件 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m01-movement/2026-12-04-hx90-r02/README.md) | 2026-12-06 |
 | 1 | [M02 物品装备仓库与掉落](modules/M02-物品装备仓库与掉落.md) | `BLOCKED` | QaDecB/C 可见物品与金币资源不足 | 0 | 0 | 0 | 0 | 3 | [M02 资源阻塞 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m02-items/2026-12-04-hx90-r01/README.md) | 2026-12-04 |
 | 1 | [M03 战斗三职业技能与死亡](modules/M03-战斗三职业技能与死亡.md) | `IN_PROGRESS` | 保留 QaDecB T-01 普攻/击杀/经验历史 PASS；当前 B 已退出，T-02–T-06 未验收 | 1 | 0 | 0 | 0 | 5 | [M03 T-01 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m03-combat/2026-12-05-hx90-r02/README.md) / [本地报告](reports/M03-report.md) | 2026-12-06 |

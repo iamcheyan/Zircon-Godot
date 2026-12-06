@@ -134,9 +134,11 @@ dotnet build ServerCore/ServerCore.csproj
 启动 Godot 客户端连接一个已经运行的兼容服务端：
 
 ```bash
-MIR3_EI_ROOT="$HOME/mir2ei" \
-ZIRCON_UI_DATA_PATH="$HOME/mir2ei/Data" \
-ZIRCON_MAP_DATA="$HOME/mir2ei/Map" \
+export MIR3_EI_ROOT="$HOME/mir2ei"
+export ZIRCON_UI_DATA_PATH="$MIR3_EI_ROOT/Data"
+export ZIRCON_MAP_DATA="$MIR3_EI_ROOT/Map"
+export ZIRCON_DEV_USER="从本地安全配置读取"
+export ZIRCON_DEV_PASSWORD="从本地安全配置读取"
 godot-mono --path GodotClient -- \
   --server 127.0.0.1 --port 7000 \
   --user "$ZIRCON_DEV_USER" \

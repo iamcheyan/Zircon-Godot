@@ -36,6 +36,7 @@ hx90 当前只读核对：`mir2ei/Data/System.db`、`mir2ei/Database/System.db` 
 - [x] 运行门状态已写入 `PROGRESS.md` 与 `reports/run-log-2026-12-03.md`。
 
 ## 六、hx90 迁移预检
+> **当前结论优先**：上文第 1–5 节是 2026-12-03 历史隔离搭建记录；以下 hx90 章节是后续授权复用同一 QA 实例的增量证据。当前结论为：三端普通登录、地图资源修复后的首帧与部分移动事件已确认；活动 ServerCore 实际数据库路径未由文件句柄核实，三端完整移动同步未通过，M00 整体仍为 `IN_PROGRESS`，写状态下游继续受隔离门约束。
 
 `BLOCKED`。hx90 .NET 10.0.403、Godot Mono 4.6.3。三个静态 System.db 副本哈希相同；历史 ServerCore 副本缺失，不是固定运行时路径但四路径基线未完成。源码 SHA `2a69faeb27129fc129a6c9724818c88db7227103` 的 ServerCore/GodotClient 隔离构建成功（0/6 warnings，均 0 errors）。23:42 JST PC UI 覆盖台账仍进行中，工作树有一个未提交登录界面修改；当前无服务/客户端可交接。资源门只有一个数值达标样本（PSI 0.38%、load 3.63/2.93/2.53、可用内存 49,233,112 KiB）。凭据不可用；未建库或注册。公开 handoff r05 见 [M04 报告](M04-report.md)。
 

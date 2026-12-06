@@ -26,3 +26,8 @@ QaDecA 普通 legacy UI 中，Q/W 窗口可再次打开；一次 ESC 可关闭�
 ## 范围
 
 仅使用 QaDecB 的普通 PC 游戏界面；未改代码、设置、物品或数据库，未重启客户端。后续需单独验证窗口置顶/遮挡、滚动条与穿点、分辨率、音频输出、设置持久化及技能绑定/施放。
+## hx90 设置持久化命中边界（2026-12-06）
+
+QaDecA 通过普通 legacy UI 打开设置窗口。`ConfigDialog` 源码显示音效开关变更会调用 `ClientSettings.Save()`，配置文件路径为 `user://Zircon.ini`，本机对应文件的 `LegacyEffectSoundEnabled` 初始值为 `true`。本轮按截图与源码坐标多次点击音效关闭控件，配置值始终保持 `true`，说明当前窗口缩放/坐标下没有可靠命中该控件；未产生设置变更，也未执行伪持久化结论。实际音频输出与重启持久化继续 BLOCKED，不登记 BUG。
+
+证据：`/tmp/qa-r12-a-config-before.png`、`/tmp/qa-r12-a-config-toggled.png`、`/tmp/qa-r12-a-config-off.png`、`/tmp/qa-r12-a-config-off2.png`；ServerCore `3843342`、QaDecA `3843930`，均已正常退出。

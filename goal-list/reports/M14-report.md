@@ -23,3 +23,8 @@ M14 保持 `IN_PROGRESS`。本轮只操作 QaDecB 普通 UI；全图 NPC 扫描�
 ## hx90 普通 NPC 对话续测（2026-12-06）
 
 QaDecA 在比奇城通过普通点击打开 NPC 对话。客户端日志记录 `NPCLegacy call object=51 throttled=False`、`NPCResponse`；截图确认对话窗口有非空文本、多个选项和结束控件。点击一个选项后日志记录 `button id=1` 与新的 `NPCResponse`，画面进入鞋类子页，列出草鞋、皮靴、五彩鞋及“前一步”。本轮未购买或修改物品/金币，未使用 GM。
+## hx90 六面神石/传送服务入口预检（2026-12-06）
+
+QaDecA 在比奇地图通过普通鼠标点击向资料坐标 `(498,465)` 的六面神石方向步行，客户端产生多次 `DataObjectLocation`/`ObjectMove`。本轮未收到六面神石 `ObjectNPC` 对象，也未产生 `NPCLegacy`、`NPCCall` 或 `NPCResponse`，因此没有打开传送服务页面、没有扣金币、没有切图。六面神石传送、取消不移动、金币不足拒绝和其他城镇服务仍未验收；未使用 GM、未修改数据库或资产，未登记 BUG。
+
+证据：`/tmp/qa-r16-a-before-npc.png`、`/tmp/qa-r16-a-near-service.png`、客户端 `client-A.log`、ServerCore `/tmp/zircon-hx90-qa-server-20261206-r16.log`。

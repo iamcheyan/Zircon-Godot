@@ -41,3 +41,8 @@ QaDecA 通过普通 legacy UI 打开设置窗口。`ConfigDialog` 源码显示�
 同一 loopback ServerCore 与 QaDecA 普通账号进入比奇县后，将窗口调整为 `1920×1080`。地图世界仍可见，日志报告 viewport `1280×720`、首帧绘制 `600` 格，`missingLibraries=0`、`missingTextures=0`、`emptyImageEntries=0`；但直接截图显示底部 HUD 在边缘裁切。按 `Q` 打开背包后，直接截图确认背包顶部越出可见画面，窗口被裁切。该子项记为 `BLOCKED`/分辨率布局限制，不能由地图资源正常推导为通过。
 
 证据：`/tmp/qa-r18-a-1920x1080.png`、`/tmp/qa-r18-a-1920x1080-q.png`；ServerCore `1282920`、QaDecA `1283444`，均已退出，7000/3000 已释放。
+## hx90 窗口层级与逐层 ESC（2026-12-07）
+
+QaDecA 普通 legacy UI 在默认逻辑视口中按 `Q` 打开背包，再按 `W` 打开角色/装备面板。直接截图确认两个面板同时可见、并排且互不重叠，地图世界仍可见。第一次 `Escape` 后只剩一个面板；第二次 `Escape` 后两个面板均关闭，地图与底部 HUD 仍可见。该轮确认双窗布局与逐层 ESC 关闭行为；未据此判断系统级置顶、滚动穿点、音频或设置持久化。
+
+证据：`/tmp/qa-r19-a-base.png`、`/tmp/qa-r19-a-q.png`、`/tmp/qa-r19-a-qw.png`、`/tmp/qa-r19-a-after-esc1.png`、`/tmp/qa-r19-a-after-esc2.png`；ServerCore `1316047`、QaDecA `1316788`，均已退出，7000/3000 已释放。

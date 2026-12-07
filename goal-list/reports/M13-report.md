@@ -141,3 +141,10 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 复用普通 QaDecA，正常登录后按 `O` 打开设置窗。运行态日志显示 `ConfigDialog` 位于 legacy 布局；源码 `ApplyLegacyEiLayout()` 将现代 `_page` 与五个页签隐藏，只显示原版 F750 音频/阴影选项。因此普通 `O` 设置窗没有可见“快捷键设置”按钮，无法进入 `KeyBindDialog`，也没有修改或写入按键配置。现代 `ConfigDialog.BuildUiPage()` 与 `KeyBindDialog` 的源码入口不能替代 legacy 实机证据，按键绑定入口记 `BLOCKED`。
 
 证据：`/tmp/qa-r52-a-config.png`、`/tmp/qa-r52-a-keybind-open2.png`、`/home/tetsuya/.local/state/zircon-hx90-qa/client-A.log`（`LegacyWindowLoc ... cfg=ConfigDialog@(276, 113)`）；`GodotClient/Controls/ConfigDialog.cs:148-178`、`:498-508`。ServerCore PID `2038042`、QaDecA PID `2039149`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 legacy 角色窗属性/装备视图往返（2026-12-08）
+
+复用普通 QaDecA，按 `Q` 打开角色窗。初始 F200 属性视图显示角色纸娃娃与属性文本；点击角色窗右下视图切换按钮后，截图显示 F201 扩展装备视图，角色/状态/装备与包袱区域展开，客户端日志记录 `switch view=equipment root=(520,328) background=F201`。再次点击同一按钮返回 F200，日志记录 `switch view=attribute root=(244,328) background=F200`。该 legacy 两态往返记 `PASS`。
+
+当前 legacy 仍隐藏 CharacterDialog 现代主页签与七个 stat 页签；Discipline、Fame、Hermit 没有可点击运行态入口，完整 T-03 全页签验收继续 `BLOCKED`。
+
+证据：`/tmp/qa-r53-a-character-q.png`、`/tmp/qa-r53-a-character-toggle2.png`、`/tmp/qa-r53-a-character-attribute-return.png`、客户端 `client-A.log`；ServerCore `2096947`、QaDecA `2097736`，7000/3000 已释放；监督器报告两进程退出码 143。

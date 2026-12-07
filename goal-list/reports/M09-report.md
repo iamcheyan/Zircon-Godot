@@ -13,3 +13,10 @@ M09 保持 `BLOCKED`。客户端存在 GuildDialog 的创建、成员、仓库�
 - `GodotClient/Controls/GuildDialog.cs`：创建、仓库、行会战与城堡操作控件。
 - 目标卡前置：M00、M04、M07；当前均未形成完整通过门。
 - 本轮只做源码与目标卡边界核对，没有启动服务或客户端，没有修改数据库。
+## hx90 legacy 裸 F 行会窗口入口（2026-12-08）
+
+QaDecA 普通 legacy UI 裸按 `F` 后，截图显示「行会」窗口及「帮派/行会」页签、创建/管理/成员/仓库控件；再次按 `F` 后窗口关闭，世界/HUD 恢复。入口打开/关闭子项 PASS；未点击任何创建、管理、成员、仓库、行会战或城堡操作，未发送这些功能请求，不能据此判定成员关系或权限流程通过。
+
+M09 模块继续 `BLOCKED`：M00/M04/M07、资金与成员前置尚未满足；创建/拒绝、邀请与权限、仓库持久化、同行会免伤、行会战和攻城仍未验收。
+
+证据：`/tmp/qa-r65-a-guild-before.png`、`/tmp/qa-r65-a-guild-open.png`、`/tmp/qa-r65-a-guild-closed.png`；`GodotClient/Scripts/GameScene.cs:11993-11996`；ServerCore `2457631`、QaDecA `2458755`，7000/3000 已释放；监督器报告两进程退出码 143。

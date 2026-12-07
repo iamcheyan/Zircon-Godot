@@ -173,3 +173,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 普通 QaDecA 复用 Q 角色窗并尝试进入 F201 扩展装备视图后悬停装备槽。实际运行日志始终只有 F200 `switch view=attribute`，右侧包袱窗口遮住角色窗视图切换按钮；多次点击未产生 `switch view=equipment`，因此未取得已穿戴装备槽的 Tooltip 名称/属性证据。右侧包袱物品路径未重复计入，装备 Tooltip 子项记 `BLOCKED`。
 
 证据：`/tmp/qa-r58-a-equipment.png`、`/tmp/qa-r58-a-equipment-tooltip.png`、`/tmp/qa-r58-a-equipment-correct.png`、`/tmp/qa-r58-a-after-toggle.png`、`/tmp/qa-r58-a-f201-view.png`、`/tmp/qa-r58-a-toggle-attempt.png`、`/tmp/qa-r58-a-f201-raised.png`；客户端 `client-A.log`；ServerCore `2237510`、QaDecA `2237876`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 聊天输入焦点拦截全局快捷键（2026-12-08）
+
+普通 QaDecA 按 Enter 打开聊天输入框，输入 `QW EBP`。截图显示文字完整出现在聊天输入区域；期间没有背包、角色、技能或腰带窗口打开，日志只有正常 `ObjectMove`，没有快捷键窗口或功能请求。按 Escape 取消输入后，截图确认聊天输入关闭、世界与 HUD 恢复，未发送聊天消息。聊天焦点拦截 `Q/W/E/B/P` 全局快捷键子项记 `PASS`。
+
+证据：`/tmp/qa-r60-a-chat-open.png`、`/tmp/qa-r60-a-chat-keys.png`、`/tmp/qa-r60-a-chat-after-escape.png`、客户端 `client-A.log`；`GodotClient/Controls/ChatTextBox.cs:183-198`；ServerCore `2316179`、QaDecA `2316480`，7000/3000 已释放；监督器报告两进程退出码 143。

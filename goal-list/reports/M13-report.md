@@ -61,3 +61,8 @@ QaDecA 在比奇县先打开背包；截图确认背包网格有空格且地图�
 QaDecA 普通 legacy UI 按 `N` 后直接截图确认设置/配置窗口打开，地图/HUD 仍可见。随后关闭窗口按裸 `S`；截图显示一个库存样式窗口，但其外观不足以独立证明坐骑窗，运行日志也没有专用窗口切换记录。源码 `GameScene.cs` 明确 legacy 裸 `S` 分支调用 `ToggleHorseWindow()`，因此本轮只复核 N=设置、S=坐骑的 legacy 映射约定；不把坐骑功能、坐骑状态或该截图外观记为通过，固定 legacy 腰带位置仍为 KNOWN_LIMIT。
 
 证据：`/tmp/qa-r28-a-n.png`、`/tmp/qa-r28-a-s.png`、客户端 `client-A.log`、`GodotClient/Scripts/GameScene.cs:11967-11973`；ServerCore `1518634`、QaDecA `1519627`，7000/3000 已释放。
+## hx90 背包空格点击穿点复测（2026-12-08）
+
+重复上一轮流程：打开背包，截取点击前画面；对目视空格执行一次单击，再截取点击后画面。背包前后均保持打开，临时并排对照图确认角色像素位置没有变化；客户端日志虽持续出现 `ObjectMove`，但没有点击前后独立玩家坐标，不能把事件归因于空格点击。本轮未复现穿点，结论保持 `BLOCKED`/疑似现象，不登记 BUG。
+
+证据：`/tmp/qa-r30-a-open-q.png`、`/tmp/qa-r30-a-after-click.png`、`/tmp/qa-r30-a-click-compare.png`；ServerCore `1564898`、QaDecA `1565946`，7000/3000 已释放。

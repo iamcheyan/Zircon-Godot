@@ -193,3 +193,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 普通 QaDecA 在 legacy UI 按裸 `B` 两次；源码分支 `GameScene.cs:11982-11989` 直接切换 `_magicBar.Visible`，运行日志同时出现 `MagicLegacy` Fire school refresh。三张前后截图及底部 HUD 裁剪拼图中，原有 1–6 技能行位置和外观无可辨认变化，也未出现技能书覆盖层；像素差异来自动态世界/HUD，不能证明技能条显隐。裸 B 技能条显隐记 `BLOCKED`，不判 BUG，独立于 Ctrl+E 与 HUD 鼠标入口子项记录。
 
 证据：`/tmp/qa-r64-a-b-before.png`、`/tmp/qa-r64-a-b-on.png`、`/tmp/qa-r64-a-b-off.png`、`/tmp/qa-r64-b-montage.png`；`GodotClient/Scripts/GameScene.cs:11982-11989`；ServerCore `2433472`、QaDecA `2434575`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 legacy F10 HUD 显隐未形成输入闭环（2026-12-08）
+
+普通 QaDecA legacy UI 前后按 `F10` 两次，并以窗口目标方式重试一次；前后截图中世界、底部 HUD、小地图、聊天和技能行均无可辨认变化，客户端日志没有 `[Game] HUD 界面: 已隐藏/已恢复显示`。源码 `GameScene.cs:11855-11865` 明确 F10 在非掌机路径调用 `ToggleHudVisibility()`，但本轮运行态未触发该日志或可见状态变化。F10 HUD 显隐记 `BLOCKED`，不把源码入口当 PASS。
+
+证据：`/tmp/qa-r66-a-f10-before.png`、`/tmp/qa-r66-a-f10-hidden.png`、`/tmp/qa-r66-a-f10-restored.png`、`/tmp/qa-r66-a-f10-targeted.png`；`GodotClient/Scripts/GameScene.cs:469-475,11855-11865`；ServerCore `2478952`、QaDecA `2479515`，7000/3000 已释放；监督器报告两进程退出码 143。

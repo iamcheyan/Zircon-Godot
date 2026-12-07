@@ -96,3 +96,8 @@ QaDecA 普通 legacy UI 按 `H` 打开帮助窗口。直接截图确认窗口可
 QaDecA 普通 legacy UI 下截取 B 前、第一次 B、第二次 B 三张截图。三张画面均显示底部技能快捷条可见且技能槽为空；客户端日志没有技能条切换事件。该轮没有取得隐藏/恢复的直接证据，不记为 PASS，也不把技能施放功能与快捷条入口混同；M03 的技能前置阻塞保持独立。
 
 证据：`/tmp/qa-r33-a-before-b.png`、`/tmp/qa-r33-a-after-b1.png`、`/tmp/qa-r33-a-after-b2.png`、客户端 `client-A.log`；ServerCore `1628411`、QaDecA `1629237`，7000/3000 已释放。
+## hx90 设置开关重启持久化未证实（2026-12-08）
+
+QaDecA 普通 legacy UI 按 `N` 打开配置窗。按截图定位点击阴影透明效果 ON 后，控件截图显示 ON，但 `user://Zircon.ini` 的 `LegacyShadowBlendEnabled` 仍为 `false`。完整退出并重启客户端后再次打开配置窗，截图仍显示 ON，而 INI 仍为 `false`。UI 与配置文件证据互相矛盾，无法确认有效状态及持久化结果；记为 `BLOCKED`，不登记已确认 BUG，也不把源码中的 `Save()` 调用当作持久化通过。
+
+证据：`/tmp/qa-r44-a-config-before-toggle.png`、`/tmp/qa-r44-a-config-after-toggle.png`、`/tmp/qa-r44-a-config-shadow-on.png`、`/tmp/qa-r44-a-before-restart.png`、`/tmp/qa-r44-a-config-after-restart.png`；`Zircon.ini` 在点击后及重启后均为 `LegacyShadowBlendEnabled=false`。ServerCore `1829649`；QaDecA 首轮 `1831500`、重启 `1840665`，7000/3000 已释放。

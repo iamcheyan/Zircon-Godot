@@ -31,3 +31,8 @@ QaDecA 普通 legacy UI 中，Q/W 窗口可再次打开；一次 ESC 可关闭�
 QaDecA 通过普通 legacy UI 打开设置窗口。`ConfigDialog` 源码显示音效开关变更会调用 `ClientSettings.Save()`，配置文件路径为 `user://Zircon.ini`，本机对应文件的 `LegacyEffectSoundEnabled` 初始值为 `true`。本轮按截图与源码坐标多次点击音效关闭控件，配置值始终保持 `true`，说明当前窗口缩放/坐标下没有可靠命中该控件；未产生设置变更，也未执行伪持久化结论。实际音频输出与重启持久化继续 BLOCKED，不登记 BUG。
 
 证据：`/tmp/qa-r12-a-config-before.png`、`/tmp/qa-r12-a-config-toggled.png`、`/tmp/qa-r12-a-config-off.png`、`/tmp/qa-r12-a-config-off2.png`；ServerCore `3843342`、QaDecA `3843930`，均已正常退出。
+## hx90 1280×720 分辨率子项（2026-12-07）
+
+同一 loopback ServerCore 与 QaDecA 普通账号进入比奇县后，将客户端窗口调整为 `1280×720`。直接截图确认地图世界与底部 HUD 可见，无黑屏/空白；按 `Q` 打开背包后，直接截图确认背包完整位于 1280×720 画面内，没有飞出或裁切。客户端日志仍报告 logical viewport `800×600`、MapView 首帧绘制 `480` 格、`missingLibraries=0`、`missingTextures=0`、`emptyImageEntries=0`。本轮仅确认 720p 显示与 Q 窗口布局，不据此通过音频、设置持久化、窗口层级或滚动穿点。
+
+证据：`/tmp/qa-r17-a-800x600.png`、`/tmp/qa-r17-a-1280x720.png`、`/tmp/qa-r17-a-1280x720-q.png`；ServerCore `1260311`、QaDecA `1261862`，均已正常退出。

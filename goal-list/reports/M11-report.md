@@ -21,3 +21,10 @@ QaDecA 普通 legacy UI 裸按 `J` 后打开左侧任务日志，截图可见 `Q
 M11 模块继续 `BLOCKED`：任务接取/推进/提交/放弃重接、追踪器、里程碑领奖、NPC 进阶、宝箱/礼包和真实运势仍未验收。
 
 证据：`/tmp/qa-r67-a-quest-before.png`、`/tmp/qa-r67-a-quest-open.png`、`/tmp/qa-r67-a-quest-closed.png`；`GodotClient/Scripts/GameScene.cs:2335-2337`、`KeyBindManager.cs:133`；ServerCore `2501038`、QaDecA `2501737`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 legacy 裸 L 任务追踪器入口（2026-12-08）
+
+QaDecA 普通 legacy UI 裸按 `L` 后打开底部中央任务追踪器面板，面板为空、未显示任务目标；再次按 `L` 后追踪器关闭，世界/HUD 保持可见。追踪器入口打开/关闭子项 PASS；未选择、接取、推进、提交、领奖或修改任务状态。
+
+M11 模块继续 `BLOCKED`：追踪内容更新、任务流程、里程碑领奖、NPC 进阶、宝箱/礼包和真实运势仍未验收。
+
+证据：`/tmp/qa-r68-a-tracker-before.png`、`/tmp/qa-r68-a-tracker-open.png`、`/tmp/qa-r68-a-tracker-closed.png`；`GodotClient/Controls/KeyBindManager.cs:124`、`GameScene.cs:2280-2282`；ServerCore `2518406`、QaDecA `2519134`，7000/3000 已释放；监督器报告两进程退出码 143。

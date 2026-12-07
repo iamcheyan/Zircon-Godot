@@ -126,3 +126,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 复用普通 QaDecA 的聊天选项窗口，按源码相对坐标在截图确认的窗口位置点击“保存所有”。窗口保持打开，聊天区出现“聊天布局已保存”，客户端日志新增 `receive type=Announcement textLength=7`。保存按钮行为记 `PASS`；关闭、重新加载、重置所有仍未验收。
 
 证据：`/tmp/qa-r49-a-chat-before-save.png`、`/tmp/qa-r49-a-chat-after-save2.png`、客户端 `client-A.log`；ServerCore `1917748`、QaDecA `1918530`，7000/3000 已释放。
+## hx90 Ctrl+O 重载与关闭复核（2026-12-08）
+
+复用普通 QaDecA 的聊天选项窗口，按源码相对坐标点击“重新加载”。窗口保持打开，截图与日志没有可见确认或布局变化，重载结果未充分验收。随后点击窗口右上角关闭 X，截图确认聊天选项窗口消失，世界与 HUD 完整恢复，关闭行为记 `PASS`。
+
+证据：`/tmp/qa-r50-a-chat-before-reload.png`、`/tmp/qa-r50-a-chat-after-reload.png`、`/tmp/qa-r50-a-chat-after-close.png`；ServerCore `1936640`、QaDecA `1938026`，7000/3000 已释放。

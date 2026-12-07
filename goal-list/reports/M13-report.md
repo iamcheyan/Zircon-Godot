@@ -46,3 +46,8 @@ QaDecA 通过普通 legacy UI 打开设置窗口。`ConfigDialog` 源码显示�
 QaDecA 普通 legacy UI 在默认逻辑视口中按 `Q` 打开背包，再按 `W` 打开角色/装备面板。直接截图确认两个面板同时可见、并排且互不重叠，地图世界仍可见。第一次 `Escape` 后只剩一个面板；第二次 `Escape` 后两个面板均关闭，地图与底部 HUD 仍可见。该轮确认双窗布局与逐层 ESC 关闭行为；未据此判断系统级置顶、滚动穿点、音频或设置持久化。
 
 证据：`/tmp/qa-r19-a-base.png`、`/tmp/qa-r19-a-q.png`、`/tmp/qa-r19-a-qw.png`、`/tmp/qa-r19-a-after-esc1.png`、`/tmp/qa-r19-a-after-esc2.png`；ServerCore `1316047`、QaDecA `1316788`，均已退出，7000/3000 已释放。
+## hx90 背包空格点击穿透预检（2026-12-07）
+
+QaDecA 在比奇县先打开背包；截图确认背包网格有空格且地图仍可见。对截图中一个目视空格执行单击后，背包仍保持打开，但后续直接截图显示角色从中心区域移到了窗口下方的空地，表现为疑似点击穿透。客户端日志在该会话含有 `ObjectMove`，但前后事件不足以把移动唯一归因于此点击；未重复验证，故记为 `BLOCKED`/疑似现象，不登记已确认 BUG。关闭背包后的独立短走对照未执行。
+
+证据：`/tmp/qa-r20-a-before-q.png`、`/tmp/qa-r20-a-open-q.png`、`/tmp/qa-r20-a-after-empty-click.png`；ServerCore `1334834`、QaDecA `1335711`，7000/3000 已释放。退出时日志显示 Alt+Q 被可见的背包窗口早退拦截，监督进程随后退出但未回报退出码，因此不将退出方式记为正常完成。

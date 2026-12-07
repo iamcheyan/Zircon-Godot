@@ -27,3 +27,8 @@ QaDecA 普通 UI 选中鸡 `ObjectID=189` 后连续普通攻击。日志记录�
 QaDecA 普通 legacy UI 按 `E` 打开技能书。客户端日志记录 `S.StartGame: Magics=0, 前3个Set1=[]`、`加载已有技能 0 个; 已绑定: 0`，火系页 `entries=0`；直接截图确认技能书可见但没有已学技能条目，地图/HUD 仍可见。技能书保持打开时按 `F1`，直接截图和日志均未出现技能施放、技能特效或 `ObjectSpell`。该轮为 T-02/T-03 的前置阻塞证据：普通 UI 入口可达，但当前角色没有可学习/可绑定技能，不能进行施放、熟练度或蓝耗拒绝验收。
 
 证据：`/tmp/qa-r22-a-magic.png`、`/tmp/qa-r22-a-f1.png`、客户端 `client-A.log`（`Magics=0`、`Set1=[]`、`已有技能 0 个/已绑定 0 个`）；ServerCore `1382400`、QaDecA `1383137`，7000/3000 已释放。仅使用普通账号，未使用 GM，未读写数据库。
+## hx90 QaDecA 比奇安全区 AI 观察边界（2026-12-08）
+
+QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪、牛、卫士的生成/首帧事件，没有 `ObjectAttack`、受击、伤害、死亡或 `GainedExperience`；直接截图显示世界与 HUD 正常，无可见战斗/伤害状态。该结果仅记录安全区静止观察未发生主动攻击，不能外推野外怪物 AI、Buff 或仇恨逻辑，T-05 仍未验收。
+
+证据：`/tmp/qa-r29-a-safezone-wait.png`、客户端 `client-A.log`；ServerCore `1540344`、QaDecA `1542175`，7000/3000 已释放。仅使用普通账号，未使用 GM，未读写数据库。

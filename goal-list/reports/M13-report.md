@@ -148,3 +148,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 当前 legacy 仍隐藏 CharacterDialog 现代主页签与七个 stat 页签；Discipline、Fame、Hermit 没有可点击运行态入口，完整 T-03 全页签验收继续 `BLOCKED`。
 
 证据：`/tmp/qa-r53-a-character-q.png`、`/tmp/qa-r53-a-character-toggle2.png`、`/tmp/qa-r53-a-character-attribute-return.png`、客户端 `client-A.log`；ServerCore `2096947`、QaDecA `2097736`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 背包木剑 Tooltip 内容与边界（2026-12-08）
+
+普通 QaDecA 打开 legacy 背包，将鼠标悬停在现有木剑图标上（未点击/移动物品）。截图显示 Tooltip 包含“木剑”、武器类型、耐久 `4/4`、重量 `5`、攻击 `2–5` 等信息，提示框完整位于 1400×900 画面内；Tooltip 内容与本次屏幕边界子项记 `PASS`。悬停前后日志仍有 `ObjectMove`，无法排除正常角色同步，故不据此判定背包区域地图穿点。
+
+证据：`/tmp/qa-r54-a-inventory.png`、`/tmp/qa-r54-a-tooltip-item1.png`、客户端 `client-A.log`；ServerCore `2134312`、QaDecA `2134889`，7000/3000 已释放；监督器报告两进程退出码 143。

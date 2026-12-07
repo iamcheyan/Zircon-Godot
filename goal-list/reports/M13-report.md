@@ -71,3 +71,8 @@ QaDecA 普通 legacy UI 按 `N` 后直接截图确认设置/配置窗口打开�
 QaDecA 普通 legacy UI 打开 Q 背包与 W 角色/装备面板后，直接截图确认两窗并排、不重叠，地图世界可见。点击窗口外地图区域后再次截图，两个面板仍可见、位置未改变，地图与底部 HUD 仍可见。该轮确认窗口在地图点击后的遮挡/层级保持；不把它扩展为物品格穿点、音频或设置持久化结论。
 
 证据：`/tmp/qa-r31-a-qw-before-mapclick.png`、`/tmp/qa-r31-a-qw-after-mapclick.png`；ServerCore `1588664`、QaDecA `1589657`，7000/3000 已释放。
+## hx90 H 帮助窗口内容边界（2026-12-08）
+
+QaDecA 普通 legacy UI 按 `H` 打开帮助窗口。直接截图确认窗口可达，地图与 HUD 仍可见；主内容区域基本为空，只看到标题/框架，没有有意义的帮助正文。该轮记录帮助入口 PASS、内容检查 BLOCKED，不把窗口存在误记为帮助内容完成。
+
+证据：`/tmp/qa-r32-a-help.png`、客户端 `client-A.log`、`GodotClient/Controls/HelpDialog.cs`；ServerCore `1607254`、QaDecA `1608059`，7000/3000 已释放。

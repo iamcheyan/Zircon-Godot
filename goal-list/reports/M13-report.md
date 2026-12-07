@@ -66,3 +66,8 @@ QaDecA 普通 legacy UI 按 `N` 后直接截图确认设置/配置窗口打开�
 重复上一轮流程：打开背包，截取点击前画面；对目视空格执行一次单击，再截取点击后画面。背包前后均保持打开，临时并排对照图确认角色像素位置没有变化；客户端日志虽持续出现 `ObjectMove`，但没有点击前后独立玩家坐标，不能把事件归因于空格点击。本轮未复现穿点，结论保持 `BLOCKED`/疑似现象，不登记 BUG。
 
 证据：`/tmp/qa-r30-a-open-q.png`、`/tmp/qa-r30-a-after-click.png`、`/tmp/qa-r30-a-click-compare.png`；ServerCore `1564898`、QaDecA `1565946`，7000/3000 已释放。
+## hx90 Q/W 窗口地图点击遮挡复测（2026-12-08）
+
+QaDecA 普通 legacy UI 打开 Q 背包与 W 角色/装备面板后，直接截图确认两窗并排、不重叠，地图世界可见。点击窗口外地图区域后再次截图，两个面板仍可见、位置未改变，地图与底部 HUD 仍可见。该轮确认窗口在地图点击后的遮挡/层级保持；不把它扩展为物品格穿点、音频或设置持久化结论。
+
+证据：`/tmp/qa-r31-a-qw-before-mapclick.png`、`/tmp/qa-r31-a-qw-after-mapclick.png`；ServerCore `1588664`、QaDecA `1589657`，7000/3000 已释放。

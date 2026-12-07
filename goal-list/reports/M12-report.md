@@ -14,3 +14,8 @@ M12 保持 `IN_PROGRESS`，本轮补充两个明确的前端边界：
 - `GodotClient/Scripts/GameScene.cs`：`DungeonEnabled = false`，仅在该条件为真时切换 `_dungeonFinderDialog`。
 - `GodotClient/Controls/DungeonFinderDialog.cs`：现代窗口实现存在，但不代表 legacy 入口可达。
 - 本轮仅做源码与目标卡边界核对，没有启动服务或客户端，不新增运行态结论。
+## hx90 伴侣入口复核（2026-12-08）
+
+QaDecA 普通账号正常进入比奇县后按 legacy `U`。直接截图确认世界与 HUD 保持可见，但没有伴侣窗口、标题或空状态内容；客户端日志也没有伴侣窗口切换事件。源码中的 `CompanionDialog` 与 `U` 键绑定不能替代当前 legacy 实机入口。未使用 GM、未点击隐藏入口、未改变数据库状态；伴侣领养、召唤、包裹、过滤和重登持久化保持 `BLOCKED`。
+
+证据：`/tmp/qa-r36-a-before-u.png`、`/tmp/qa-r36-a-after-u.png`；ServerCore `1704976`、QaDecA `1706081`，7000/3000 已释放。监督进程停止时无退出码，仅记录端口释放。

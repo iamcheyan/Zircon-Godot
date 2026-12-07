@@ -188,3 +188,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 普通 QaDecA 点击 legacy HUD 右上技能入口（源码 `SkillEntryButton` 相对 MainPanel `(252,2)`，屏幕约 `(1185,22)`）。正确命中后客户端日志出现 `MagicLegacy` Fire school refresh，但前后截图拼图未显示独立新增技能条，也未打开技能书覆盖层；底部原有 1–6 腰带行无可辨认变化。HUD 鼠标技能入口子项记 `BLOCKED`，不把日志刷新当作视觉 PASS。
 
 证据：`/tmp/qa-r62-a-hud-before.png`、`/tmp/qa-r62-a-hud-skill-correct.png`、`/tmp/qa-r62-hud-skill-montage.png`；`GodotClient/Controls/MainPanel.cs:167-178`、`GameScene.cs:5004-5018`；ServerCore `2371834`、QaDecA `2372644`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 legacy 裸 B 技能条显隐未取得可见变化（2026-12-08）
+
+普通 QaDecA 在 legacy UI 按裸 `B` 两次；源码分支 `GameScene.cs:11982-11989` 直接切换 `_magicBar.Visible`，运行日志同时出现 `MagicLegacy` Fire school refresh。三张前后截图及底部 HUD 裁剪拼图中，原有 1–6 技能行位置和外观无可辨认变化，也未出现技能书覆盖层；像素差异来自动态世界/HUD，不能证明技能条显隐。裸 B 技能条显隐记 `BLOCKED`，不判 BUG，独立于 Ctrl+E 与 HUD 鼠标入口子项记录。
+
+证据：`/tmp/qa-r64-a-b-before.png`、`/tmp/qa-r64-a-b-on.png`、`/tmp/qa-r64-a-b-off.png`、`/tmp/qa-r64-b-montage.png`；`GodotClient/Scripts/GameScene.cs:11982-11989`；ServerCore `2433472`、QaDecA `2434575`，7000/3000 已释放；监督器报告两进程退出码 143。

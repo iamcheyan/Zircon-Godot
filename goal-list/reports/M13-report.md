@@ -116,3 +116,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+F` 可打开掉落过滤窗口，世界与 HUD
 QaDecA 普通 legacy UI 按 `Ctrl+O` 可打开聊天选项窗口。截图确认标题、聊天窗口列表、透明/频道选项、添加、保存所有、重新加载、重置所有等控件可见，世界与底部 HUD 保持可见。窗口内保存/重载按钮未点击；关闭复测使用的 `xdotool` `escape` 键名无效，未取得关闭证据。记录为入口 `PASS`、核心按钮闭环与关闭 `BLOCKED`。
 
 证据：`/tmp/qa-r47-a-chat-options-open.png`、`/tmp/qa-r47-a-chat-options-esc.png`、客户端 `client-A.log`；ServerCore `1885472`、QaDecA `1886525`，7000/3000 已释放。
+## hx90 Ctrl+C 货币窗口入口边界（2026-12-08）
+
+QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世界与 HUD，没有货币窗口标题、余额字段或专用关闭控件；客户端日志也没有 Currency 窗口事件。记录货币窗口入口 `BLOCKED`，未执行资产操作。
+
+证据：`/tmp/qa-r48-a-currency-open.png`、客户端 `client-A.log`；ServerCore `1901392`、QaDecA `1902165`，7000/3000 已释放。

@@ -38,3 +38,8 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 同一比奇县场景中，客户端日志确认店员 `ObjectID=39 Cell=(470,424)`。QaDecA 对截图中的店员位置及相邻位置各执行一次普通点击；两次直接截图均显示地图/HUD 保持可见，没有 NPC 对话或商店窗口，客户端日志没有 `NPCLegacy`、`NPCResponse` 或 `NPCBuy`。由于精灵命中区域与点击坐标可能存在误差，本轮只记为当前普通 UI 路径未触发 `BLOCKED`，不判定店员脚本缺陷，也未进行购买或金币操作。
 
 证据：`/tmp/qa-r24-a-base.png`、`/tmp/qa-r24-a-shopkeeper.png`、`/tmp/qa-r24-a-shopkeeper-near.png`、客户端 `client-A.log`；ServerCore `1428973`、QaDecA `1430145`，7000/3000 已释放。
+## hx90 图书管理员点击映射阻塞（2026-12-08）
+
+本轮日志再次确认图书管理员为 `ObjectID=47 Cell=(473,428)`，怡美为 `ObjectID=40 Cell=(480,407)`。按截图中图书管理员的视觉位置点击后，实际日志再次产生 `NPCLegacy call object=40` 与 `NPCResponse`，未产生 `ObjectID=47` 请求；截图因此仍是怡美对话。该结果只证明当前截图坐标到 NPC 精灵的映射无法可靠命中图书管理员，未新增 NPC 对话 PASS，也不判定服务脚本缺陷。
+
+证据：`/tmp/qa-r25-a-base.png`、`/tmp/qa-r25-a-librarian.png`、客户端 `client-A.log`；ServerCore `1453158`、QaDecA `1453892`，7000/3000 已释放。

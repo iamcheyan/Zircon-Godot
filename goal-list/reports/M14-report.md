@@ -48,3 +48,8 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 独立读取 `MapView.CellToScreen` 与对象基线公式后复算：初始视口 `1400×900`、中心 `(477,410)`、范围 `(16,16)` 时，图书管理员 cell `(473,428)` 的对象基线约为 `(484,1008)`，位于画面下方；怡美 cell `(480,407)` 的对象基线约为 `(820,336)`，对应此前反复误点的位置。普通地图点击尝试将角色向南移动后未取得独立的新玩家坐标/中心变化，无法证明目标已进入视口；本轮不再盲点，不新增 PASS。该结果将图书管理员项维持为目标不可达/点击映射 `BLOCKED`，不判脚本缺陷。
 
 证据：`/tmp/qa-r34-a-base.png`、`/tmp/qa-r34-a-moved-south.png`、`GodotClient/Scripts/MapView.cs`、`MapObjectNode.cs`；ServerCore `1657291`、QaDecA `1658717`，7000/3000 已释放。
+## hx90 比奇啊康修理入口未命中（2026-12-08）
+
+静态 NPC 索引显示比奇 `啊康` `ObjectID=13`、Cell `(402,356)` 提供武器买卖、普通修理和特殊修理；本轮复用普通 QaDecA 正常进入比奇后，当前对象列表只有店员 `39`、图书管理员 `47`、慧媛 `51`、怡美 `40`，未出现 `ObjectID=13`。截图中可见的铁匠外观点击一次未产生 `NPCLegacy`、`NPCResponse` 或修理窗口，未重复盲点。啊康修理页与修理动作保持 `BLOCKED`，不判定脚本缺陷。
+
+证据：`/tmp/qa-r59-a-world.png`、`/tmp/qa-r59-a-blacksmith-click.png`、客户端 `client-A.log`；ServerCore `2277821`、QaDecA `2278563`，7000/3000 已释放；监督器报告两进程退出码 143。

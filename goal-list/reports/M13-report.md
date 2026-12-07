@@ -178,3 +178,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 普通 QaDecA 按 Enter 打开聊天输入框，输入 `QW EBP`。截图显示文字完整出现在聊天输入区域；期间没有背包、角色、技能或腰带窗口打开，日志只有正常 `ObjectMove`，没有快捷键窗口或功能请求。按 Escape 取消输入后，截图确认聊天输入关闭、世界与 HUD 恢复，未发送聊天消息。聊天焦点拦截 `Q/W/E/B/P` 全局快捷键子项记 `PASS`。
 
 证据：`/tmp/qa-r60-a-chat-open.png`、`/tmp/qa-r60-a-chat-keys.png`、`/tmp/qa-r60-a-chat-after-escape.png`、客户端 `client-A.log`；`GodotClient/Controls/ChatTextBox.cs:183-198`；ServerCore `2316179`、QaDecA `2316480`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 legacy Ctrl+E 技能条路径矛盾（2026-12-08）
+
+源码默认绑定将 `Ctrl+E` 指向 `MagicBarWindow`，legacy 运行态按 `Ctrl+E` 两次后，拼图显示第一次打开技能书覆盖层、第二次关闭；底部原有 1–6 腰带行未变化，没有独立 12 槽技能条出现。该运行态与源码绑定/legacy 技能条预期不一致，技能条显示/隐藏子项记 `BLOCKED`，不判定 BUG。
+
+证据：`/tmp/qa-r61-a-magicbar-before.png`、`/tmp/qa-r61-a-magicbar-on.png`、`/tmp/qa-r61-a-magicbar-off.png`、`/tmp/qa-r61-magicbar-montage.png`；`GodotClient/Controls/KeyBindManager.cs:110-118`、`GodotClient/Scripts/GameScene.cs:2325-2326`；ServerCore `2341759`、QaDecA `2342475`，7000/3000 已释放；监督器报告两进程退出码 143。

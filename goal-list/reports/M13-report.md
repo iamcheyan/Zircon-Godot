@@ -131,3 +131,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 复用普通 QaDecA 的聊天选项窗口，按源码相对坐标点击“重新加载”。窗口保持打开，截图与日志没有可见确认或布局变化，重载结果未充分验收。随后点击窗口右上角关闭 X，截图确认聊天选项窗口消失，世界与 HUD 完整恢复，关闭行为记 `PASS`。
 
 证据：`/tmp/qa-r50-a-chat-before-reload.png`、`/tmp/qa-r50-a-chat-after-reload.png`、`/tmp/qa-r50-a-chat-after-close.png`；ServerCore `1936640`、QaDecA `1938026`，7000/3000 已释放。
+## hx90 Ctrl+O 重置所有未证实（2026-12-08）
+
+复用普通 QaDecA 的聊天选项窗口，按源码相对坐标点击“重置所有”。截图中窗口保持打开，左侧聊天页签列表没有可辨认变化，也没有确认消息或日志；源码预期 `ResetChatTabs()` 应清空并重建单一主聊天，但本轮未取得该运行态结果，记 `BLOCKED`。
+
+证据：`/tmp/qa-r51-a-chat-before-reset.png`、`/tmp/qa-r51-a-chat-after-reset.png`、`GodotClient/Controls/ChatLogPanel.cs:301-320`；ServerCore `1956314`、QaDecA `1957135`，7000/3000 已释放。

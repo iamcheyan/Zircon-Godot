@@ -76,3 +76,8 @@ QaDecA 普通 legacy UI 打开 Q 背包与 W 角色/装备面板后，直接截�
 QaDecA 普通 legacy UI 按 `H` 打开帮助窗口。直接截图确认窗口可达，地图与 HUD 仍可见；主内容区域基本为空，只看到标题/框架，没有有意义的帮助正文。该轮记录帮助入口 PASS、内容检查 BLOCKED，不把窗口存在误记为帮助内容完成。
 
 证据：`/tmp/qa-r32-a-help.png`、客户端 `client-A.log`、`GodotClient/Controls/HelpDialog.cs`；ServerCore `1607254`、QaDecA `1608059`，7000/3000 已释放。
+## hx90 B 技能条切换未证实（2026-12-08）
+
+QaDecA 普通 legacy UI 下截取 B 前、第一次 B、第二次 B 三张截图。三张画面均显示底部技能快捷条可见且技能槽为空；客户端日志没有技能条切换事件。该轮没有取得隐藏/恢复的直接证据，不记为 PASS，也不把技能施放功能与快捷条入口混同；M03 的技能前置阻塞保持独立。
+
+证据：`/tmp/qa-r33-a-before-b.png`、`/tmp/qa-r33-a-after-b1.png`、`/tmp/qa-r33-a-after-b2.png`、客户端 `client-A.log`；ServerCore `1628411`、QaDecA `1629237`，7000/3000 已释放。

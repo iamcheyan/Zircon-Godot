@@ -111,3 +111,8 @@ QaDecA 普通 legacy UI 按 `N` 打开配置窗。按截图定位点击阴影透
 QaDecA 普通 legacy UI 按 `Ctrl+F` 可打开掉落过滤窗口，世界与 HUD 仍可见。窗口包含过滤字段与保存区域，但本轮直接输入 `Chicken` 后截图未显示可辨认文字，点击保存后窗口仍保持打开；日志无 `SetDropFilters` 或过滤保存事件。记录为入口 `PASS`、字段/保存闭环 `BLOCKED`，未声称过滤生效或持久化。
 
 证据：`/tmp/qa-r46-a-filter-open.png`、`/tmp/qa-r46-a-filter-filled.png`、`/tmp/qa-r46-a-filter-saved.png`；ServerCore `1867088`、QaDecA `1868149`，7000/3000 已释放。
+## hx90 Ctrl+O 聊天选项窗口边界（2026-12-08）
+
+QaDecA 普通 legacy UI 按 `Ctrl+O` 可打开聊天选项窗口。截图确认标题、聊天窗口列表、透明/频道选项、添加、保存所有、重新加载、重置所有等控件可见，世界与底部 HUD 保持可见。窗口内保存/重载按钮未点击；关闭复测使用的 `xdotool` `escape` 键名无效，未取得关闭证据。记录为入口 `PASS`、核心按钮闭环与关闭 `BLOCKED`。
+
+证据：`/tmp/qa-r47-a-chat-options-open.png`、`/tmp/qa-r47-a-chat-options-esc.png`、客户端 `client-A.log`；ServerCore `1885472`、QaDecA `1886525`，7000/3000 已释放。

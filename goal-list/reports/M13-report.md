@@ -36,3 +36,8 @@ QaDecA 通过普通 legacy UI 打开设置窗口。`ConfigDialog` 源码显示�
 同一 loopback ServerCore 与 QaDecA 普通账号进入比奇县后，将客户端窗口调整为 `1280×720`。直接截图确认地图世界与底部 HUD 可见，无黑屏/空白；按 `Q` 打开背包后，直接截图确认背包完整位于 1280×720 画面内，没有飞出或裁切。客户端日志仍报告 logical viewport `800×600`、MapView 首帧绘制 `480` 格、`missingLibraries=0`、`missingTextures=0`、`emptyImageEntries=0`。本轮仅确认 720p 显示与 Q 窗口布局，不据此通过音频、设置持久化、窗口层级或滚动穿点。
 
 证据：`/tmp/qa-r17-a-800x600.png`、`/tmp/qa-r17-a-1280x720.png`、`/tmp/qa-r17-a-1280x720-q.png`；ServerCore `1260311`、QaDecA `1261862`，均已正常退出。
+## hx90 1920×1080 分辨率限制（2026-12-07）
+
+同一 loopback ServerCore 与 QaDecA 普通账号进入比奇县后，将窗口调整为 `1920×1080`。地图世界仍可见，日志报告 viewport `1280×720`、首帧绘制 `600` 格，`missingLibraries=0`、`missingTextures=0`、`emptyImageEntries=0`；但直接截图显示底部 HUD 在边缘裁切。按 `Q` 打开背包后，直接截图确认背包顶部越出可见画面，窗口被裁切。该子项记为 `BLOCKED`/分辨率布局限制，不能由地图资源正常推导为通过。
+
+证据：`/tmp/qa-r18-a-1920x1080.png`、`/tmp/qa-r18-a-1920x1080-q.png`；ServerCore `1282920`、QaDecA `1283444`，均已退出，7000/3000 已释放。

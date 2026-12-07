@@ -51,3 +51,8 @@ QaDecA 普通 legacy UI 在默认逻辑视口中按 `Q` 打开背包，再按 `W
 QaDecA 在比奇县先打开背包；截图确认背包网格有空格且地图仍可见。对截图中一个目视空格执行单击后，背包仍保持打开，但后续直接截图显示角色从中心区域移到了窗口下方的空地，表现为疑似点击穿透。客户端日志在该会话含有 `ObjectMove`，但前后事件不足以把移动唯一归因于此点击；未重复验证，故记为 `BLOCKED`/疑似现象，不登记已确认 BUG。关闭背包后的独立短走对照未执行。
 
 证据：`/tmp/qa-r20-a-before-q.png`、`/tmp/qa-r20-a-open-q.png`、`/tmp/qa-r20-a-after-empty-click.png`；ServerCore `1334834`、QaDecA `1335711`，7000/3000 已释放。退出时日志显示 Alt+Q 被可见的背包窗口早退拦截，监督进程随后退出但未回报退出码，因此不将退出方式记为正常完成。
+## hx90 音效开关坐标复测（2026-12-07）
+
+源码确认 `ConfigDialog` legacy 音效开关相对坐标为 `(148,116)`，本轮根据运行日志窗口位置 `ConfigDialog@(276,113)` 点击约 `(459,241)`。点击前后截图中控件视觉状态均无法证明发生变化；本机 `user://Zircon.ini` 的 `LegacyEffectSoundEnabled` 点击前后仍为 `true`，客户端日志没有对应保存或音效开关变更记录。该轮记为 `BLOCKED`：未取得设置持久化或实际音频变化的直接证据，不登记 BUG。
+
+证据：`/tmp/qa-r21-a-config-before.png`、`/tmp/qa-r21-a-config-after.png`、`/home/tetsuya/.local/share/godot/app_userdata/ZirconClient/Zircon.ini`；源码坐标见 `GodotClient/Controls/ConfigDialog.cs`；ServerCore `1354349`、QaDecA `1355307`，7000/3000 已释放。停止命令尝试使用 `xdotool key escape`，该键名被 xdotool 拒绝；随后监督进程退出但未回报退出码。

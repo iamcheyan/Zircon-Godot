@@ -158,3 +158,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 普通 QaDecA 打开 legacy 背包。拖动前日志位置为 `inv=InventoryDialog@(518,0)`，截图显示窗口顶部被屏幕裁切；只在 `[包袱]` 标题带拖动热区按住并移至画面中央，拖动后截图显示窗口约 `x=512–934, y=125–611`，标题栏完整可见且未出 1400×900 边界。未点击物品或改变资产，背包标题栏拖动与屏幕内约束记 `PASS`。
 
 证据：`/tmp/qa-r55-a-inventory-before-drag.png`、`/tmp/qa-r55-a-inventory-after-drag.png`、`/home/tetsuya/.local/state/zircon-hx90-qa/client-A.log`；`GodotClient/Controls/DXWindow.cs:377-404`；ServerCore `2155046`、QaDecA `2155930`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 Q/W 窗口遮挡后点击置顶（2026-12-08）
+
+普通 QaDecA 同时打开 Q 背包与 W 角色窗。先将背包标题带拖到角色窗上方，截图确认重叠区域由背包显示在前景、角色窗部分位于后方；再点击仍露出的角色窗顶部拖动带，截图确认角色窗回到前景，背包仍保持打开。该轮验证 `BringToFront` 的普通鼠标路径，未点击物品格或改变资产，窗口置顶子项记 `PASS`。
+
+证据：`/tmp/qa-r56-a-qw.png`、`/tmp/qa-r56-a-inventory-over-character.png`、`/tmp/qa-r56-a-character-raised.png`；`GodotClient/Controls/WindowManager.cs:71-100`、`GodotClient/Controls/DXWindow.cs:346-405`；ServerCore `2178299`、QaDecA `2179024`，7000/3000 已释放；监督器报告两进程退出码 143。

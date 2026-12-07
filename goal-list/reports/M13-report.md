@@ -46,6 +46,11 @@ QaDecA 通过普通 legacy UI 打开设置窗口。`ConfigDialog` 源码显示�
 同一 loopback ServerCore 与 QaDecA 普通账号进入比奇县后，将窗口调整为 `1600×900`。运行日志仍报告 logical viewport `1400×900`、首帧绘制 `620` 格、`missingLibraries=0`、`missingTextures=0`、`emptyImageEntries=0`；直接截图显示世界/建筑和底部 HUD 在边缘裁切。按 `Q` 打开背包后，截图确认背包顶部越出画面。该子项记为 `BLOCKED`/分辨率布局限制，不能由资源缺失计数为 0 推导为通过。
 
 证据：`/tmp/qa-r35-a-1600x900.png`、`/tmp/qa-r35-a-1600x900-q.png`；ServerCore `1684887`、QaDecA `1686045`，7000/3000 已释放。
+## hx90 2K 窗口分辨率边界（2026-12-08）
+
+同一 loopback ServerCore 与 QaDecA 普通账号进入比奇县后，将窗口调整为 `2560×1440`。窗口几何确认为 `2560×1440`，但客户端日志仍报告 logical viewport `1400×900`、首帧绘制 `620` 格、`missingLibraries=0`、`missingTextures=0`、`emptyImageEntries=0`；独立 `file`/`identify` 核对两张截图实际均为 `1400×900`。Q 背包截图中顶部贴住逻辑画面上边缘。该子项记为 `BLOCKED`：未获得原生 2K 渲染，布局限制仍存在。
+
+证据：`/tmp/qa-r40-a-2560x1440.png`、`/tmp/qa-r40-a-2560x1440-q.png`；ServerCore `1763859`、QaDecA `1764544`，7000/3000 已释放。
 ## hx90 窗口层级与逐层 ESC（2026-12-07）
 
 QaDecA 普通 legacy UI 在默认逻辑视口中按 `Q` 打开背包，再按 `W` 打开角色/装备面板。直接截图确认两个面板同时可见、并排且互不重叠，地图世界仍可见。第一次 `Escape` 后只剩一个面板；第二次 `Escape` 后两个面板均关闭，地图与底部 HUD 仍可见。该轮确认双窗布局与逐层 ESC 关闭行为；未据此判断系统级置顶、滚动穿点、音频或设置持久化。

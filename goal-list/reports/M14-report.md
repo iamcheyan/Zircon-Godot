@@ -43,3 +43,8 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 本轮日志再次确认图书管理员为 `ObjectID=47 Cell=(473,428)`，怡美为 `ObjectID=40 Cell=(480,407)`。按截图中图书管理员的视觉位置点击后，实际日志再次产生 `NPCLegacy call object=40` 与 `NPCResponse`，未产生 `ObjectID=47` 请求；截图因此仍是怡美对话。该结果只证明当前截图坐标到 NPC 精灵的映射无法可靠命中图书管理员，未新增 NPC 对话 PASS，也不判定服务脚本缺陷。
 
 证据：`/tmp/qa-r25-a-base.png`、`/tmp/qa-r25-a-librarian.png`、客户端 `client-A.log`；ServerCore `1453158`、QaDecA `1453892`，7000/3000 已释放。
+## hx90 图书管理员精确几何复核（2026-12-08）
+
+独立读取 `MapView.CellToScreen` 与对象基线公式后复算：初始视口 `1400×900`、中心 `(477,410)`、范围 `(16,16)` 时，图书管理员 cell `(473,428)` 的对象基线约为 `(484,1008)`，位于画面下方；怡美 cell `(480,407)` 的对象基线约为 `(820,336)`，对应此前反复误点的位置。普通地图点击尝试将角色向南移动后未取得独立的新玩家坐标/中心变化，无法证明目标已进入视口；本轮不再盲点，不新增 PASS。该结果将图书管理员项维持为目标不可达/点击映射 `BLOCKED`，不判脚本缺陷。
+
+证据：`/tmp/qa-r34-a-base.png`、`/tmp/qa-r34-a-moved-south.png`、`GodotClient/Scripts/MapView.cs`、`MapObjectNode.cs`；ServerCore `1657291`、QaDecA `1658717`，7000/3000 已释放。

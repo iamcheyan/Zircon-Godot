@@ -163,3 +163,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 普通 QaDecA 同时打开 Q 背包与 W 角色窗。先将背包标题带拖到角色窗上方，截图确认重叠区域由背包显示在前景、角色窗部分位于后方；再点击仍露出的角色窗顶部拖动带，截图确认角色窗回到前景，背包仍保持打开。该轮验证 `BringToFront` 的普通鼠标路径，未点击物品格或改变资产，窗口置顶子项记 `PASS`。
 
 证据：`/tmp/qa-r56-a-qw.png`、`/tmp/qa-r56-a-inventory-over-character.png`、`/tmp/qa-r56-a-character-raised.png`；`GodotClient/Controls/WindowManager.cs:71-100`、`GodotClient/Controls/DXWindow.cs:346-405`；ServerCore `2178299`、QaDecA `2179024`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 legacy 背包滚轮翻页未证实（2026-12-08）
+
+普通 QaDecA 打开 legacy 背包，在网格空白区和右侧锁链热区分别发送滚轮事件。背包始终保持打开，独立拼图对照显示物品网格与锁链滑块没有可辨认位移；差异主要是鼠标/高亮反馈。客户端未给出滚动值日志，源码虽保留至少 30 行并绑定滚轮转发，但本轮未取得运行态翻页证据，滚动条/鼠标滚轮子项记 `BLOCKED`，不判定 BUG。
+
+证据：`/tmp/qa-r57-a-scroll-before.png`、`/tmp/qa-r57-a-scroll-after-grid.png`、`/tmp/qa-r57-a-scroll-after-chain.png`、`/tmp/qa-r57-scroll-montage.png`；ServerCore `2198034`、QaDecA `2198940`，7000/3000 已释放；监督器报告两进程退出码 143。

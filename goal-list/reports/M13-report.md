@@ -136,3 +136,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 复用普通 QaDecA 的聊天选项窗口，按源码相对坐标点击“重置所有”。截图中窗口保持打开，左侧聊天页签列表没有可辨认变化，也没有确认消息或日志；源码预期 `ResetChatTabs()` 应清空并重建单一主聊天，但本轮未取得该运行态结果，记 `BLOCKED`。
 
 证据：`/tmp/qa-r51-a-chat-before-reset.png`、`/tmp/qa-r51-a-chat-after-reset.png`、`GodotClient/Controls/ChatLogPanel.cs:301-320`；ServerCore `1956314`、QaDecA `1957135`，7000/3000 已释放。
+## hx90 legacy 设置窗快捷键入口阻塞（2026-12-08）
+
+复用普通 QaDecA，正常登录后按 `O` 打开设置窗。运行态日志显示 `ConfigDialog` 位于 legacy 布局；源码 `ApplyLegacyEiLayout()` 将现代 `_page` 与五个页签隐藏，只显示原版 F750 音频/阴影选项。因此普通 `O` 设置窗没有可见“快捷键设置”按钮，无法进入 `KeyBindDialog`，也没有修改或写入按键配置。现代 `ConfigDialog.BuildUiPage()` 与 `KeyBindDialog` 的源码入口不能替代 legacy 实机证据，按键绑定入口记 `BLOCKED`。
+
+证据：`/tmp/qa-r52-a-config.png`、`/tmp/qa-r52-a-keybind-open2.png`、`/home/tetsuya/.local/state/zircon-hx90-qa/client-A.log`（`LegacyWindowLoc ... cfg=ConfigDialog@(276, 113)`）；`GodotClient/Controls/ConfigDialog.cs:148-178`、`:498-508`。ServerCore PID `2038042`、QaDecA PID `2039149`，7000/3000 已释放；监督器报告两进程退出码 143。

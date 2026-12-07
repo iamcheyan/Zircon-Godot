@@ -106,3 +106,8 @@ QaDecA 普通 legacy UI 按 `N` 打开配置窗。按截图定位点击阴影透
 按目标卡使用 `ZIRCON_UI_SCALE=2` 与 `--window=2560x1440` 启动 QaDecA。客户端日志明确 `[UiScaler] force=2`，但实际 viewport 仍为 `1400×900`，窗口几何也为 `1400×900`；截图文件均为 `1400×900`。Q 背包被放大并锚定在右上，顶部和右侧边缘裁切；Tab 大地图可读，但被放大背包遮挡上方区域。该缩放子项记为 `BLOCKED`，未把倍率生效误记为布局通过。
 
 证据：`/tmp/qa-r45-a-scale2-2560x1440-q.png`、`/tmp/qa-r45-a-scale2-2560x1440-q-tab.png`；日志 `client-A.log` 含 `force=2`、`viewport=(1400,900)`、`LegacyHud location=(0,317)`；ServerCore `1852254`、QaDecA `1852849`，7000/3000 已释放。
+## hx90 Ctrl+F 掉落过滤窗口边界（2026-12-08）
+
+QaDecA 普通 legacy UI 按 `Ctrl+F` 可打开掉落过滤窗口，世界与 HUD 仍可见。窗口包含过滤字段与保存区域，但本轮直接输入 `Chicken` 后截图未显示可辨认文字，点击保存后窗口仍保持打开；日志无 `SetDropFilters` 或过滤保存事件。记录为入口 `PASS`、字段/保存闭环 `BLOCKED`，未声称过滤生效或持久化。
+
+证据：`/tmp/qa-r46-a-filter-open.png`、`/tmp/qa-r46-a-filter-filled.png`、`/tmp/qa-r46-a-filter-saved.png`；ServerCore `1867088`、QaDecA `1868149`，7000/3000 已释放。

@@ -24,3 +24,8 @@ QaDecA 普通账号正常进入比奇县后按 legacy `U`。直接截图确认�
 QaDecA 普通账号在比奇县、无坐骑状态下按 `M`。截图确认角色仍步行、没有坐骑窗口或骑乘状态，世界/HUD 无明显变化；客户端日志收到 `MountFailed`。记录为无坐骑时的 `EXPECTED_REJECT`，只验证拒绝路径；未使用 GM/搭台或改变数据库。坐骑获取、上马/下马、速度/外观同步、禁骑区域与重登持久化仍未验收。
 
 证据：`/tmp/qa-r43-a-before-m.png`、`/tmp/qa-r43-a-after-m.png`、客户端 `client-A.log`；ServerCore `1807456`、QaDecA `1808070`，7000/3000 已释放。监督进程停止时无退出码。
+## hx90 钓鱼普通 UI 入口边界（2026-12-08）
+
+只读交叉核对客户端入口：默认 `KeyBindManager` 没有 Fishing/Mining/Tame 键位；`GameScene.StartFishing()` 仅在 `GameScene.cs` 定义，无生产态调用方；`FishingDialog` 只提供收竿/取消发送路径，`FishingCast` 服务端协议存在，但当前 legacy 普通 UI 未找到可达的抛竿入口。该项记为 `KNOWN_LIMIT`（运行态未执行），未打开隐藏窗口、未发送协议或操作数据库。矿锄、钓点、资源条件和双端产物持久化仍未验收。
+
+依据：`GodotClient/Controls/KeyBindManager.cs` 默认键位表；`GodotClient/Scripts/GameScene.cs` 的 `StartFishing()` 定义与客户端内唯一调用方搜索结果；`GodotClient/Controls/FishingDialog.cs` 收竿/取消入口；`ServerLibrary/Envir/SConnection.cs` 的 `C.FishingCast` 处理。

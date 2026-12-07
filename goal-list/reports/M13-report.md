@@ -183,3 +183,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 源码默认绑定将 `Ctrl+E` 指向 `MagicBarWindow`，legacy 运行态按 `Ctrl+E` 两次后，拼图显示第一次打开技能书覆盖层、第二次关闭；底部原有 1–6 腰带行未变化，没有独立 12 槽技能条出现。该运行态与源码绑定/legacy 技能条预期不一致，技能条显示/隐藏子项记 `BLOCKED`，不判定 BUG。
 
 证据：`/tmp/qa-r61-a-magicbar-before.png`、`/tmp/qa-r61-a-magicbar-on.png`、`/tmp/qa-r61-a-magicbar-off.png`、`/tmp/qa-r61-magicbar-montage.png`；`GodotClient/Controls/KeyBindManager.cs:110-118`、`GodotClient/Scripts/GameScene.cs:2325-2326`；ServerCore `2341759`、QaDecA `2342475`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 legacy HUD 技能入口未取得可见技能条（2026-12-08）
+
+普通 QaDecA 点击 legacy HUD 右上技能入口（源码 `SkillEntryButton` 相对 MainPanel `(252,2)`，屏幕约 `(1185,22)`）。正确命中后客户端日志出现 `MagicLegacy` Fire school refresh，但前后截图拼图未显示独立新增技能条，也未打开技能书覆盖层；底部原有 1–6 腰带行无可辨认变化。HUD 鼠标技能入口子项记 `BLOCKED`，不把日志刷新当作视觉 PASS。
+
+证据：`/tmp/qa-r62-a-hud-before.png`、`/tmp/qa-r62-a-hud-skill-correct.png`、`/tmp/qa-r62-hud-skill-montage.png`；`GodotClient/Controls/MainPanel.cs:167-178`、`GameScene.cs:5004-5018`；ServerCore `2371834`、QaDecA `2372644`，7000/3000 已释放；监督器报告两进程退出码 143。

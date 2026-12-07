@@ -14,3 +14,10 @@ QaDecA 在 legacy 普通客户端按目标卡记录的 `Ctrl+W`。截图显示�
 - 截图：`/tmp/qa-r14-a-fortune.png`。
 - 客户端日志：`/home/tetsuya/.local/state/zircon-hx90-qa/client-A.log`；未出现 `FortuneCheck`。
 - 服务端日志：`/tmp/zircon-hx90-qa-server-20261206-r14.log`。
+## hx90 legacy 裸 J 任务日志入口（2026-12-08）
+
+QaDecA 普通 legacy UI 裸按 `J` 后打开左侧任务日志，截图可见 `QUESTS`/`DONE QUESTS` 页签，任务列表为空；再次按 `J` 后窗口关闭、世界与 HUD 恢复。任务日志入口打开/关闭子项 PASS；未选择任务、接取、推进、提交、放弃、领奖或修改任务状态。
+
+M11 模块继续 `BLOCKED`：任务接取/推进/提交/放弃重接、追踪器、里程碑领奖、NPC 进阶、宝箱/礼包和真实运势仍未验收。
+
+证据：`/tmp/qa-r67-a-quest-before.png`、`/tmp/qa-r67-a-quest-open.png`、`/tmp/qa-r67-a-quest-closed.png`；`GodotClient/Scripts/GameScene.cs:2335-2337`、`KeyBindManager.cs:133`；ServerCore `2501038`、QaDecA `2501737`，7000/3000 已释放；监督器报告两进程退出码 143。

@@ -101,3 +101,8 @@ QaDecA 普通 legacy UI 下截取 B 前、第一次 B、第二次 B 三张截图
 QaDecA 普通 legacy UI 按 `N` 打开配置窗。按截图定位点击阴影透明效果 ON 后，控件截图显示 ON，但 `user://Zircon.ini` 的 `LegacyShadowBlendEnabled` 仍为 `false`。完整退出并重启客户端后再次打开配置窗，截图仍显示 ON，而 INI 仍为 `false`。UI 与配置文件证据互相矛盾，无法确认有效状态及持久化结果；记为 `BLOCKED`，不登记已确认 BUG，也不把源码中的 `Save()` 调用当作持久化通过。
 
 证据：`/tmp/qa-r44-a-config-before-toggle.png`、`/tmp/qa-r44-a-config-after-toggle.png`、`/tmp/qa-r44-a-config-shadow-on.png`、`/tmp/qa-r44-a-before-restart.png`、`/tmp/qa-r44-a-config-after-restart.png`；`Zircon.ini` 在点击后及重启后均为 `LegacyShadowBlendEnabled=false`。ServerCore `1829649`；QaDecA 首轮 `1831500`、重启 `1840665`，7000/3000 已释放。
+## hx90 ZIRCON_UI_SCALE=2 高分屏边界（2026-12-08）
+
+按目标卡使用 `ZIRCON_UI_SCALE=2` 与 `--window=2560x1440` 启动 QaDecA。客户端日志明确 `[UiScaler] force=2`，但实际 viewport 仍为 `1400×900`，窗口几何也为 `1400×900`；截图文件均为 `1400×900`。Q 背包被放大并锚定在右上，顶部和右侧边缘裁切；Tab 大地图可读，但被放大背包遮挡上方区域。该缩放子项记为 `BLOCKED`，未把倍率生效误记为布局通过。
+
+证据：`/tmp/qa-r45-a-scale2-2560x1440-q.png`、`/tmp/qa-r45-a-scale2-2560x1440-q-tab.png`；日志 `client-A.log` 含 `force=2`、`viewport=(1400,900)`、`LegacyHud location=(0,317)`；ServerCore `1852254`、QaDecA `1852849`，7000/3000 已释放。

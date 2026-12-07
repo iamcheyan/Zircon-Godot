@@ -153,3 +153,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 普通 QaDecA 打开 legacy 背包，将鼠标悬停在现有木剑图标上（未点击/移动物品）。截图显示 Tooltip 包含“木剑”、武器类型、耐久 `4/4`、重量 `5`、攻击 `2–5` 等信息，提示框完整位于 1400×900 画面内；Tooltip 内容与本次屏幕边界子项记 `PASS`。悬停前后日志仍有 `ObjectMove`，无法排除正常角色同步，故不据此判定背包区域地图穿点。
 
 证据：`/tmp/qa-r54-a-inventory.png`、`/tmp/qa-r54-a-tooltip-item1.png`、客户端 `client-A.log`；ServerCore `2134312`、QaDecA `2134889`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 legacy 背包标题栏拖动与屏幕边界（2026-12-08）
+
+普通 QaDecA 打开 legacy 背包。拖动前日志位置为 `inv=InventoryDialog@(518,0)`，截图显示窗口顶部被屏幕裁切；只在 `[包袱]` 标题带拖动热区按住并移至画面中央，拖动后截图显示窗口约 `x=512–934, y=125–611`，标题栏完整可见且未出 1400×900 边界。未点击物品或改变资产，背包标题栏拖动与屏幕内约束记 `PASS`。
+
+证据：`/tmp/qa-r55-a-inventory-before-drag.png`、`/tmp/qa-r55-a-inventory-after-drag.png`、`/home/tetsuya/.local/state/zircon-hx90-qa/client-A.log`；`GodotClient/Controls/DXWindow.cs:377-404`；ServerCore `2155046`、QaDecA `2155930`，7000/3000 已释放；监督器报告两进程退出码 143。

@@ -56,3 +56,8 @@ QaDecA 在比奇县先打开背包；截图确认背包网格有空格且地图�
 源码确认 `ConfigDialog` legacy 音效开关相对坐标为 `(148,116)`，本轮根据运行日志窗口位置 `ConfigDialog@(276,113)` 点击约 `(459,241)`。点击前后截图中控件视觉状态均无法证明发生变化；本机 `user://Zircon.ini` 的 `LegacyEffectSoundEnabled` 点击前后仍为 `true`，客户端日志没有对应保存或音效开关变更记录。该轮记为 `BLOCKED`：未取得设置持久化或实际音频变化的直接证据，不登记 BUG。
 
 证据：`/tmp/qa-r21-a-config-before.png`、`/tmp/qa-r21-a-config-after.png`、`/home/tetsuya/.local/share/godot/app_userdata/ZirconClient/Zircon.ini`；源码坐标见 `GodotClient/Controls/ConfigDialog.cs`；ServerCore `1354349`、QaDecA `1355307`，7000/3000 已释放。停止命令尝试使用 `xdotool key escape`，该键名被 xdotool 拒绝；随后监督进程退出但未回报退出码。
+## hx90 N/S legacy 键位复核（2026-12-08）
+
+QaDecA 普通 legacy UI 按 `N` 后直接截图确认设置/配置窗口打开，地图/HUD 仍可见。随后关闭窗口按裸 `S`；截图显示一个库存样式窗口，但其外观不足以独立证明坐骑窗，运行日志也没有专用窗口切换记录。源码 `GameScene.cs` 明确 legacy 裸 `S` 分支调用 `ToggleHorseWindow()`，因此本轮只复核 N=设置、S=坐骑的 legacy 映射约定；不把坐骑功能、坐骑状态或该截图外观记为通过，固定 legacy 腰带位置仍为 KNOWN_LIMIT。
+
+证据：`/tmp/qa-r28-a-n.png`、`/tmp/qa-r28-a-s.png`、客户端 `client-A.log`、`GodotClient/Scripts/GameScene.cs:11967-11973`；ServerCore `1518634`、QaDecA `1519627`，7000/3000 已释放。

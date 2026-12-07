@@ -28,3 +28,8 @@ QaDecA 在比奇城通过普通点击打开 NPC 对话。客户端日志记录 `
 QaDecA 在比奇地图通过普通鼠标点击向资料坐标 `(498,465)` 的六面神石方向步行，客户端产生多次 `DataObjectLocation`/`ObjectMove`。本轮未收到六面神石 `ObjectNPC` 对象，也未产生 `NPCLegacy`、`NPCCall` 或 `NPCResponse`，因此没有打开传送服务页面、没有扣金币、没有切图。六面神石传送、取消不移动、金币不足拒绝和其他城镇服务仍未验收；未使用 GM、未修改数据库或资产，未登记 BUG。
 
 证据：`/tmp/qa-r16-a-before-npc.png`、`/tmp/qa-r16-a-near-service.png`、客户端 `client-A.log`、ServerCore `/tmp/zircon-hx90-qa-server-20261206-r16.log`。
+## hx90 怡美普通对话续测（2026-12-08）
+
+QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40`（日志同时列出店员 `39`、图书管理员 `47`、慧媛 `51`）。日志记录 `NPCLegacy call object=40 throttled=False` 与 `NPCResponse`；直接截图确认 NPC 窗口打开，含非空内容和多个选项，地图仍可见。点击第一项后窗口仍保持原选项列表，未出现新的 `NPCResponse` 或可见页面变化，因此仅将怡美对话入口记为 PASS，选项脚本链保持未验收。未购买、未修改物品/金币，未使用 GM。
+
+证据：`/tmp/qa-r23-a-npc-base.png`、`/tmp/qa-r23-a-librarian.png`、`/tmp/qa-r23-a-ima-option.png`、客户端 `client-A.log`；ServerCore `1405941`、QaDecA `1406568`，7000/3000 已释放。实际命中对象以日志为准，`/tmp/qa-r23-a-librarian.png` 文件名不代表图书管理员已命中。

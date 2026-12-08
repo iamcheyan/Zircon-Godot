@@ -34,3 +34,10 @@ QaDecA 普通账号在比奇县、无坐骑状态下按 `M`。截图确认角色
 QaDecA 普通 legacy UI 裸按 `A` 后打开「自动药水」配置窗口，截图可见 HP/MP 配置行、调节控件和关闭按钮；再次按 `A` 后窗口关闭、世界/HUD 恢复。入口打开/关闭子项 PASS；未点击药品选择或启用控件，未改变 HP/MP、物品或数据库状态。自动使用、阈值生效和资源消耗仍未验收。
 
 证据：`/tmp/qa-r74-a-auto-potion-before.png`、`/tmp/qa-r74-a-auto-potion-open.png`、`/tmp/qa-r74-a-auto-potion-closed.png`；`GodotClient/Scripts/GameScene.cs:2303-2305`；ServerCore `2657825`、QaDecA `2658891`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 legacy S/Ctrl+S Horse 窗口入口与关闭（2026-12-08）
+
+QaDecA 普通 legacy UI 裸按 `S` 后打开标题为 Horse（马）的窗口；截图可见空物品格、上马/下马/隐藏/召回按钮及负重/耐力栏。再次按 `S` 后窗口关闭、世界/HUD 恢复。随后 `Ctrl+S` 也打开同类 Horse 窗口，再按 `Ctrl+S` 关闭。入口打开/关闭子项 PASS；没有点击任何坐骑动作按钮，未发送上马/下马请求或改变角色状态。
+
+M12 坐骑正向流程仍未验收：获取坐骑、上马/下马结果、速度/外观同步、禁骑区域与重登持久化均保持未测；此前无坐骑 `M` 的 `MountFailed` 仍仅代表 EXPECTED_REJECT。
+
+证据：`/tmp/qa-r76-a-horse-before.png`、`/tmp/qa-r76-a-horse-s-open.png`、`/tmp/qa-r76-a-horse-s-closed.png`、`/tmp/qa-r76-a-horse-ctrls-open.png`、`/tmp/qa-r76-a-horse-ctrls-closed.png`；`GodotClient/Scripts/GameScene.cs:2435-2440,11969-11979`；ServerCore `2796091`、QaDecA `2798911`，7000/3000 已释放；监督器报告两进程退出码 143。

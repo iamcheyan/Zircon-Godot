@@ -79,3 +79,10 @@ QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使�
 结论：M01 T-04 的大地图焦点测试本轮无效；B 未形成可见打开/日志证据，后续世界攻击证明点击未命中可确认的大地图覆盖层。该轮不新增 PASS、EXPECTED_REJECT 或 BUG，不把截图/日志缺失归因为按键实现缺陷；地图输入目标/焦点确认仍 BLOCKED。ServerCore 和客户端已停止，17000/17001 及其它目标端口均释放。
 
 证据：`/tmp/qa-isolated-m01-map-b-before.png`、`/tmp/qa-isolated-m01-map-b-open.png`、`/tmp/qa-isolated-m01-map-b-click.png`、`/tmp/qa-isolated-m01-map-b-click-later.png`、`/tmp/qa-isolated-m01-map-b-closed.png`、`client-m01-map-b-live-A.log`、`server-m01-map-b-live.log`。
+## hx90 GodotClient BigMapAudit 焦点边界巡检（2026-12-09）
+
+为区分 legacy 运行时分支与静态默认键位，使用同一隔离副本、普通 QaDecA 和 GodotClient 内置 `--bigmap-audit --bigmap-audit-out /tmp/qa-m01-bigmap-audit-r1`。该审计走 `GameScene._Input(InputEventKey)` 入口，自动记录并截图五个场景：无输入焦点按 Tab 开关、聊天输入框空焦点按 Tab、非空输入时 Tab 被输入框保留、Escape 取消输入后 Tab 恢复。客户端日志输出 `[BigMapAudit] PASS failures=0`；六张截图均为 800×600 PNG，日志同时记录地图首帧资源缺失为 0。
+
+结论：新增一个窄范围 `PASS`：Godot legacy 运行时的 Tab 大地图开关与聊天焦点边界巡检通过。该审计使用内置输入注入和自动截图，不等同于普通鼠标点击地图导航、地图标记点击、B 键路径或完整 T-04 通过；M01 仍 `IN_PROGRESS`，其它跑步、过图、卷轴、位置持久化和多端同步状态不变。该轮 System.db hash 前后保持 `511595c3…dda865`；Users.db 从启动前 `ef03f67d…767422` 变为结束后 `de0fcd4d…8850bd`，属于一次性副本运行时写入，未触碰 live 数据。ServerCore/客户端和目标端口已停止释放。
+
+证据：`/tmp/qa-m01-bigmap-audit-r1/s1_tab_open.png`、`s2_tab_close.png`、`s3a_chat_focused.png`、`s3b_tab_open_with_chat_focus.png`、`s4_tab_blocked_while_typing.png`、`s5_tab_after_escape.png`、`client-m01-bigmap-audit-live-A.log`、`server-m01-bigmap-audit-live.log`；源码 `GodotClient/Scripts/GameScene.BigMapAudit.cs`、`GodotClient/Scripts/GameScene.cs:2267-2278`。

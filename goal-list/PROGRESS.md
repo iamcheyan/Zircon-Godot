@@ -9,7 +9,7 @@
 - **测试服配置**：按授权停机后恢复同一套专用 loopback QA 服务和现有角色数据，未另建服务或替换数据库。QA worktree `Debug/Client` 已补为指向 `/home/tetsuya/mir2ei` 的资源符号链接；该实例不等于一次性隔离副本。
 - **测试角色别名**：本轮只操作 `QaDecA/B/C` 普通 QA 角色；没有使用 GM `TestHero`、其他账号或凭据。
 
-- **hx90 当前状态**：ServerCore PID `3225463` 监听 loopback 7000/3000；A/B/C PID `3261137/3261139/3261141` 均连接 7000，地图 `0` 首帧绘制和贴图缺失诊断通过。QaDecA 两次单步移动在 A/C 有事件证据，B 未同步可见；M04/M01–M16 写状态验收仍未完成。
+- **hx90 当前状态**：最新 QA 轮次已停止；ServerCore 与 QaDecA 监督服务均 exited，7000/3000 当前无监听，无 QA Godot/ServerCore 残留。最近一次运行仅使用普通 QaDecA 和单一 loopback ServerCore；M04/M01–M16 仍有报告中明确的未验收项。
 
 ---
 

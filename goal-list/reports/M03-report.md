@@ -47,3 +47,10 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 同一校准坐标普攻击杀轮的客户端日志还记录猪 `ObjectID=179` 发起 `PigAttack`/`ObjectAttack`；QaDecA 随后收到 `ObjectStruck`、`HealthChanged` 与 `DataObjectHealthMana`，生命值从 `52/52` 降至 `50/52`。这证明普通 PvE 交战中怪物反击和玩家受伤回包可达，但没有覆盖野外待机仇恨、不同地图 AI、Buff 或死亡复活；T-05 仍未验收，不新增 PASS 或 BUG。
 
 证据：`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m03-corrected.log`（`PigAttack`、`HealthChanged`、HP `50/52`）。
+## hx90 专用隔离副本死亡前置复测未达成（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 使用普通 QaDecA 启动唯一 loopback ServerCore。客户端日志列出猪 `ObjectID=151 Cell=(303,310)`，玩家进入位置为 `(311,297)`；按 `MapView.CellToScreen` 规则核对目标后，尝试仅用普通方向键走近猪。截图仍显示 HUD 坐标 `[311,297]`，客户端没有玩家移动回包，日志仅出现周期性 `DataObjectLocation`/`ObjectMove` 与 `ObjectTurn`，没有 `C.Attack`、`ObjectAttack`、`HealthChanged`、`ObjectDied`、`Dead` 或 `ObjectRevive`。
+
+本轮没有发动攻击、没有让角色死亡，也没有调用回城复活；因此不新增死亡/复活 PASS、EXPECTED_REJECT 或 BUG。既有猪反击与玩家 HP `52→50` 仍只证明交战反击边界，M03 T-05/T-06 继续未验收。未使用 GM、未刷怪、未修改资产或数据库。
+
+证据：`/tmp/qa-isolated-m03-death-live-before.png`、`/tmp/qa-isolated-m03-death-live-near-pig.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m03-death-live-A.log`、`server-m03-death-live.log`；停止后 7000/3000/17000/17001 均无监听，无 QA Godot/ServerCore 残留。

@@ -72,3 +72,10 @@ QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使�
 结论：本轮证据无效，不新增 PASS/KNOWN_LIMIT/BUG；M01 T-04 继续 `部分通过`，大地图点击焦点隔离保持 `BLOCKED/未证实`。后续若复测，必须按源码真值使用 `B` 打开，并同时记录窗口焦点、点击前后角色坐标和可归因移动请求。隔离 System.db/Users.db 前后 hash 不变，ServerCore/客户端与 17000/17001 均清理。
 
 证据：`/tmp/qa-isolated-m01-focus-live-before.png`、`/tmp/qa-isolated-m01-focus-live-map-open.png`、`/tmp/qa-isolated-m01-focus-live-map-click.png`、`client-m01-focus-live-A.log`、`server-m01-focus-live.log`；源码 `Client/Envir/CEnvir.cs:680-687,749-752`。
+## hx90 专用隔离副本 T-04 按源码 B 键复测未打开大地图（2026-12-09）
+
+为消除前轮 Tab/源码冲突，在同一一次性副本中以普通 QaDecA 按当前源码默认大地图键 `B`。基线截图黑屏；按 B 后截图仍黑，客户端日志没有 `[BigMap]` 打开事件。随后按预定覆盖层中心坐标单击，因大地图实际未打开，该输入落入游戏世界，客户端开始重复发送 `C.Attack`，服务端返回 `ObjectAttack`/`ObjectStruck`/`HealthChanged`；客户端派生日志显示 HP 从 52 降至 29。发现后立即停止，没有继续攻击或采取任何恢复/补偿操作。隔离 Users.db 磁盘 hash 前后相同，未见持久化变化。
+
+结论：M01 T-04 的大地图焦点测试本轮无效；B 未形成可见打开/日志证据，后续世界攻击证明点击未命中可确认的大地图覆盖层。该轮不新增 PASS、EXPECTED_REJECT 或 BUG，不把截图/日志缺失归因为按键实现缺陷；地图输入目标/焦点确认仍 BLOCKED。ServerCore 和客户端已停止，17000/17001 及其它目标端口均释放。
+
+证据：`/tmp/qa-isolated-m01-map-b-before.png`、`/tmp/qa-isolated-m01-map-b-open.png`、`/tmp/qa-isolated-m01-map-b-click.png`、`/tmp/qa-isolated-m01-map-b-click-later.png`、`/tmp/qa-isolated-m01-map-b-closed.png`、`client-m01-map-b-live-A.log`、`server-m01-map-b-live.log`。

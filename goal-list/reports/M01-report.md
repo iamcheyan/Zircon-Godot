@@ -8,7 +8,7 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 |---|---|---|
 | T-01 登录/选角正向 | 部分通过 | 隔离副本 QaDecA 登录、StartGame、地图首帧；错误密码 `BadPassword` 与重复名 `AlreadyExists` 均取得 `EXPECTED_REJECT`；普通 QaDecB 临时角色已通过 UI 确认删除并显示成功 |
 | T-02 走路/跑步/自动跑/负重 | 部分通过 | 方向键一步移动与反向恢复 PASS；D 自动跑和右键跑步均未形成可证明移动请求，日志有 `canRun=False` |
-| T-03 地图门过图 | BLOCKED | 普通步行未取得地图切换日志 |
+| T-03 地图门过图 | BLOCKED | 普通步行已取得连续 `UserLocation` 回包，但从 `(322,319)` 到宫殿入口数据中心 `(186,198)` 的 261 步 BFS 键盘路线仍只有初始 `MapView` 加载，最终仍为同一室外场景；未取得门/NPC 事件或第二地图加载 |
 | T-04 小地图/大地图/焦点 | 部分通过 | V/Tab 按键边界已记录；视觉与焦点互斥仍不完整 |
 | T-05 六面神石/卷轴 | BLOCKED | 未取得普通玩家传送或卷轴消耗闭环 |
 | T-06 小退选角与重登 | **PASS（隔离副本协议与世界恢复）** | `GameLogout` 回选人重登成功；Alt+Q 完整退出（客户端退出码 0）后重启，QaDecA 再次 `StartGame=Success` 并可见世界。重登坐标约 `[458,339]`、`[458,389]`，不宣称精确位置持久化 |
@@ -60,3 +60,8 @@ QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使�
 普通账号 QaDecB 登录同一一次性副本，在选角页通过普通“删除角色”按钮打开确认框；确认框明确提示角色不可恢复及同名限制，等待后 YES 启用。点击 YES 后客户端日志记录 `DeleteCharacter`，服务端日志记录 `[Character Deleted] Character: QaDecB`；客户端角色数从 1 变为 0，选角页截图显示“删除成功”，QaDecB 不再显示，没有进入世界。结论：T-01 临时角色删除 `PASS`，不判 BUG；本轮只写隔离副本，客户端、ServerCore 与 17000/17001 已停止/释放。
 
 证据：`/tmp/qa-isolated-m01-delete-before.png`、`/tmp/qa-isolated-m01-delete-confirm.png`、`/tmp/qa-isolated-m01-delete-confirm-enabled.png`、`/tmp/qa-isolated-m01-delete-after.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-delete.log`、`/tmp/zircon-m00-isolated.VguFtc/server-m01-delete.log`。
+## hx90 专用隔离副本 T-03 宫殿入口普通步行复测（2026-12-08）
+
+使用普通 QaDecA 与临时客户端数据库根连接唯一 loopback ServerCore。非 live `MapRegion/MovementInfo` 确认地图 0 的 `Palace Entrance` 中心为 `(186,198)`，独立按 `.map` 可行走判据从实际进入位置 `(322,319)` 计算 261 步四方向路线；随后仅使用原生方向键逐步行走，每步间隔约 650ms。客户端日志产生大量 `UserLocation` 回包，证明普通移动有效，但全程只有初始 `MapView` 加载 `0`，没有 `NPCLegacy`、门事件或第二次地图加载；结束截图仍是同一室外场景。T-03 继续 `BLOCKED`，不判 BUG；本轮客户端、ServerCore 与 17000/17001 已停止/释放。
+
+证据：`/tmp/qa-isolated-m01-portal-before.png`、`/tmp/qa-isolated-m01-portal-after-walk.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-portal.log`；路线依据 `/tmp/portal-path.txt`，地图连接数据来自 `/tmp/m16-isolated-probe.4sutSZ/MapRegion.json` 与 `MovementInfo.json`。

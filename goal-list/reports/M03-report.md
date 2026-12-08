@@ -37,3 +37,8 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 在 `/tmp/zircon-m00-isolated.VguFtc` 同一可丢弃副本与唯一 loopback ServerCore 上，QaDecA 普通角色登录后首帧显示三只鸡（对象日志 `ObjectID=154/187/156`，其中一只 cell=`(463,397)`）。按独立截图定位的鸡精灵屏幕点 `(642,349)` 点击一次；5 秒观察没有 `Combat`、`C.Attack`、`ObjectAttack`、`GainedExperience` 或 `ChickenDie`，也没有可证明的目标选择日志。该轮只证明当前隔离角色/点击位置未形成攻击请求，不新增 T-01 PASS，不判客户端或服务器 BUG；未使用 GM、未刷怪、未修改数据库。
 
 证据：`/tmp/qa-isolated-m03-combat-before.png`、`/tmp/qa-isolated-m03-combat-after.png`；`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-combat.log`；ServerCore 临时端口 17000/17001 已释放。
+## hx90 专用隔离副本正确坐标普攻击杀闭环（2026-12-08）
+
+重新按 `MapView.CellToScreen` 独立核对对象基线后，使用目标猪 `ObjectID=179` 的正确可见屏幕坐标执行一次普通左键。QaDecA 日志记录 `[Combat] 选中目标: 猪 ObjectID=179`、连续 `C.Attack` 和 `ObjectAttack/CombatTime`；随后收到 `ObjectStruck`、`HealthChanged`、`ObjectDied`、`GainedExperience`，播放 `PigStruck`/`PigDie`，经验显示由 `0.00%` 增长到 `17.25%`。该轮在真正隔离临时副本上形成 T-01 普攻、受击、击杀、经验闭环，计入一个独立 PASS；不扩展到技能学习/施放、道士召唤、野外 AI 或死亡复活。
+
+证据：`/tmp/qa-isolated-m03-corrected-before.png`、`/tmp/qa-isolated-m03-corrected-after.png`；`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m03-corrected.log`；ServerCore 127.0.0.1:17000/17001 已释放。仅使用 QaDecA 普通账号，未使用 GM、未刷怪、未修改数据库。

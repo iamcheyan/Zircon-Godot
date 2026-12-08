@@ -46,3 +46,8 @@ M12 坐骑正向流程仍未验收：获取坐骑、上马/下马结果、速度
 QaDecA 普通账号在专用隔离副本中按 `S` 打开 Horse 窗口，按源码相对坐标 `(28,244)` 点击“上马”。截图确认角色仍步行、窗口仍打开且物品格为空；客户端收到系统聊天回执，截图可读 `Command @上马 does not exist.`，服务端没有 `MountFailed` 或坐骑状态更新。按钮实际命中并发送了聊天命令，但当前服务端命令表没有该命令；该 UI 子项记 `KNOWN_LIMIT`，不把它计为无坐骑 `EXPECTED_REJECT`。此前裸 `M` 的 `MountFailed` 反向证据保持有效。
 
 证据：`/tmp/qa-isolated-m12-mount-reject-r1-open.png`、`/tmp/qa-isolated-m12-mount-reject-r1-after-mount.png`、`client-m12-mount-reject-r1.log`；HorseDialog 源码 `GodotClient/Controls/HorseDialog.cs:44-87`；ServerCore/client 已停止，17000/17001 已释放。
+## hx90 legacy 空自动药水槽启用状态往返（2026-12-08）
+
+QaDecA 普通账号在专用隔离副本按 `A` 打开自动药水窗口。第一行物品槽为空、HP/MP 均为 0；按源码布局点击第一行“启用”后截图确认 checkbox 从空框变为勾选，再次点击恢复为空框。客户端没有物品使用、库存变化或错误状态，角色/世界保持正常；该子项只记空槽启用控件的普通 UI toggle `PASS`，不把空槽配置扩展为自动喝药、阈值生效或资源消耗通过。
+
+证据：`/tmp/qa-isolated-m12-autopotion-empty-r1-open.png`、`/tmp/qa-isolated-m12-autopotion-empty-r1-enabled.png`、`/tmp/qa-isolated-m12-autopotion-empty-r1-disabled.png`、`client-m12-autopotion-empty-r1.log`；`AutoPotionDialog.cs:118-126,178-190`；ServerCore/client 已停止，17000/17001 已释放。

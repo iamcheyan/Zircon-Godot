@@ -42,3 +42,8 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 重新按 `MapView.CellToScreen` 独立核对对象基线后，使用目标猪 `ObjectID=179` 的正确可见屏幕坐标执行一次普通左键。QaDecA 日志记录 `[Combat] 选中目标: 猪 ObjectID=179`、连续 `C.Attack` 和 `ObjectAttack/CombatTime`；随后收到 `ObjectStruck`、`HealthChanged`、`ObjectDied`、`GainedExperience`，播放 `PigStruck`/`PigDie`，经验显示由 `0.00%` 增长到 `17.25%`。该轮在真正隔离临时副本上形成 T-01 普攻、受击、击杀、经验闭环，计入一个独立 PASS；不扩展到技能学习/施放、道士召唤、野外 AI 或死亡复活。
 
 证据：`/tmp/qa-isolated-m03-corrected-before.png`、`/tmp/qa-isolated-m03-corrected-after.png`；`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m03-corrected.log`；ServerCore 127.0.0.1:17000/17001 已释放。仅使用 QaDecA 普通账号，未使用 GM、未刷怪、未修改数据库。
+## hx90 专用隔离副本怪物反击边界（2026-12-08）
+
+同一校准坐标普攻击杀轮的客户端日志还记录猪 `ObjectID=179` 发起 `PigAttack`/`ObjectAttack`；QaDecA 随后收到 `ObjectStruck`、`HealthChanged` 与 `DataObjectHealthMana`，生命值从 `52/52` 降至 `50/52`。这证明普通 PvE 交战中怪物反击和玩家受伤回包可达，但没有覆盖野外待机仇恨、不同地图 AI、Buff 或死亡复活；T-05 仍未验收，不新增 PASS 或 BUG。
+
+证据：`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m03-corrected.log`（`PigAttack`、`HealthChanged`、HP `50/52`）。

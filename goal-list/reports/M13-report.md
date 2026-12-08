@@ -121,16 +121,15 @@ QaDecA 普通 legacy UI 按 `N` 打开配置窗。按截图定位点击阴影透
 按目标卡使用 `ZIRCON_UI_SCALE=2` 与 `--window=2560x1440` 启动 QaDecA。客户端日志明确 `[UiScaler] force=2`，但实际 viewport 仍为 `1400×900`，窗口几何也为 `1400×900`；截图文件均为 `1400×900`。Q 背包被放大并锚定在右上，顶部和右侧边缘裁切；Tab 大地图可读，但被放大背包遮挡上方区域。该缩放子项记为 `BLOCKED`，未把倍率生效误记为布局通过。
 
 证据：`/tmp/qa-r45-a-scale2-2560x1440-q.png`、`/tmp/qa-r45-a-scale2-2560x1440-q-tab.png`；日志 `client-A.log` 含 `force=2`、`viewport=(1400,900)`、`LegacyHud location=(0,317)`；ServerCore `1852254`、QaDecA `1852849`，7000/3000 已释放。
-## hx90 Ctrl+F 掉落过滤窗口边界（2026-12-08）
+## hx90 Ctrl+F legacy 入口复核（2026-12-08）
 
-QaDecA 普通 legacy UI 按 `Ctrl+F` 可打开掉落过滤窗口，世界与 HUD 仍可见。窗口包含过滤字段与保存区域，但本轮直接输入 `Chicken` 后截图未显示可辨认文字，点击保存后窗口仍保持打开；日志无 `SetDropFilters` 或过滤保存事件。记录为入口 `PASS`、字段/保存闭环 `BLOCKED`，未声称过滤生效或持久化。
+普通 QaDecA 在独立隔离副本中按 `Ctrl+F`，前景直接出现行会管理窗口“문파”，可见公告、成员和行会操作区域；没有掉落过滤字段、过滤保存按钮或 `SetDropFilters` 运行日志。该结果与此前“覆盖层辨认为行会”的边界一致：当前 legacy 快捷键被行会入口占用，掉落过滤保存闭环仍 `BLOCKED`，不判 BUG；客户端、ServerCore 与 17000/17001 已停止/释放。
 
-证据：`/tmp/qa-r46-a-filter-open.png`、`/tmp/qa-r46-a-filter-filled.png`、`/tmp/qa-r46-a-filter-saved.png`；ServerCore `1867088`、QaDecA `1868149`，7000/3000 已释放。
+证据：`/tmp/qa-isolated-m13-filter-r2-open.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-filter-r2.log`。
+
 ## hx90 Ctrl+O 聊天选项窗口边界（2026-12-08）
 
-QaDecA 普通 legacy UI 按 `Ctrl+O` 可打开聊天选项窗口。截图确认标题、聊天窗口列表、透明/频道选项、添加、保存所有、重新加载、重置所有等控件可见，世界与 HUD 保持可见。保存所有、重新加载和关闭已取得后续独立实机证据；重置所有仍未闭环。记录为入口及已验证按钮 `PASS`，重置所有保持 `BLOCKED`。
-
-证据：`/tmp/qa-r47-a-chat-options-open.png`、`/tmp/qa-r47-a-chat-options-esc.png`、客户端 `client-A.log`；ServerCore `1885472`、QaDecA `1886525`，7000/3000 已释放。
+QaDecA 普通 legacy UI 按 `Ctrl+O` 可打开聊天选项窗口。截图确认标题、聊天窗口列表、透明/频道选项、添加、保存所有、重新加载、重置所有等控件可见，世界与 HUD 保持可见。保存所有、重新加载、重置所有和关闭已取得后续独立实机证据，均记 `PASS`。
 ## hx90 Ctrl+C 货币窗口入口边界（2026-12-08）
 
 QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世界与 HUD，没有货币窗口标题、余额字段或专用关闭控件；客户端日志也没有 Currency 窗口事件。记录货币窗口入口 `BLOCKED`，未执行资产操作。

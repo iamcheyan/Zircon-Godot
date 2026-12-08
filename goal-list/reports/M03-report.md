@@ -54,3 +54,8 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 本轮没有发动攻击、没有让角色死亡，也没有调用回城复活；因此不新增死亡/复活 PASS、EXPECTED_REJECT 或 BUG。既有猪反击与玩家 HP `52→50` 仍只证明交战反击边界，M03 T-05/T-06 继续未验收。未使用 GM、未刷怪、未修改资产或数据库。
 
 证据：`/tmp/qa-isolated-m03-death-live-before.png`、`/tmp/qa-isolated-m03-death-live-near-pig.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m03-death-live-A.log`、`server-m03-death-live.log`；停止后 7000/3000/17000/17001 均无监听，无 QA Godot/ServerCore 残留。
+## hx90 专用隔离副本普通攻击死亡前置复测仍未形成战斗事件（2026-12-09）
+
+在独立 `Xvfb :106` 上启动唯一 loopback ServerCore 与普通 QaDecA。客户端显示玩家 `(311,297)`、猪 `ObjectID=294 Cell=(294,285)`、HP `52/52`。独立截图确认猪在视口下方可见；第一次误将根屏幕坐标传给窗口相对点击，第二次修正为窗口相对 `(195,391)` 后再次普通左键。两次观察各 8 秒，客户端/服务端均无 `C.Attack`、`ObjectAttack`、`ObjectStruck`、`HealthChanged`、`ObjectDied`、`ObjectRevive` 或经验事件。
+
+本轮没有发动攻击、没有死亡/复活，也没有写资产或数据库；System.db 保持 `511595c3…dda865`，Users.db 为一次性隔离登录写入（结束 `8f866d3f…c34ee67`）。ServerCore、客户端、Xvfb 和 17000/17001 已清理。第一次坐标误用不作为产品结论；第二次修正后仍未形成可归因战斗，M03 死亡/复活继续 BLOCKED，不新增 PASS/EXPECTED_REJECT/BUG。证据：`/tmp/qa-m03-death-retry-before2.png`、`/tmp/qa-m03-death-retry-corrected.png`、`client-m03-death-retry.log`、`server-m03-death-retry.log`。

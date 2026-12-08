@@ -41,3 +41,8 @@ QaDecA 普通 legacy UI 裸按 `S` 后打开标题为 Horse（马）的窗口；
 M12 坐骑正向流程仍未验收：获取坐骑、上马/下马结果、速度/外观同步、禁骑区域与重登持久化均保持未测；此前无坐骑 `M` 的 `MountFailed` 仍仅代表 EXPECTED_REJECT。
 
 证据：`/tmp/qa-r76-a-horse-before.png`、`/tmp/qa-r76-a-horse-s-open.png`、`/tmp/qa-r76-a-horse-s-closed.png`、`/tmp/qa-r76-a-horse-ctrls-open.png`、`/tmp/qa-r76-a-horse-ctrls-closed.png`；`GodotClient/Scripts/GameScene.cs:2435-2440,11969-11979`；ServerCore `2796091`、QaDecA `2798911`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 legacy Horse 上马按钮接线边界（2026-12-08）
+
+QaDecA 普通账号在专用隔离副本中按 `S` 打开 Horse 窗口，按源码相对坐标 `(28,244)` 点击“上马”。截图确认角色仍步行、窗口仍打开且物品格为空；客户端收到系统聊天回执，截图可读 `Command @上马 does not exist.`，服务端没有 `MountFailed` 或坐骑状态更新。按钮实际命中并发送了聊天命令，但当前服务端命令表没有该命令；该 UI 子项记 `KNOWN_LIMIT`，不把它计为无坐骑 `EXPECTED_REJECT`。此前裸 `M` 的 `MountFailed` 反向证据保持有效。
+
+证据：`/tmp/qa-isolated-m12-mount-reject-r1-open.png`、`/tmp/qa-isolated-m12-mount-reject-r1-after-mount.png`、`client-m12-mount-reject-r1.log`；HorseDialog 源码 `GodotClient/Controls/HorseDialog.cs:44-87`；ServerCore/client 已停止，17000/17001 已释放。

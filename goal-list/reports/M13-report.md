@@ -248,3 +248,6 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置窗口，环绕音行初始 OFF；按源码相对坐标 `(148,190)` 点击 ON 后，截图显示 ON，但独立 `Zircon.ini` 的 `LegacyAmbienceEnabled` 点击前后都为 `false`。完整停止并使用同一临时用户目录重启客户端，再打开设置窗口，环绕音恢复 OFF。源码该行只更新 `_legacyAmbienceVisualState`，没有调用 `ClientSettings.Save()`；结论为 UI 可切换但不持久化，记 `KNOWN_LIMIT`，不计 PASS。实际音频输出仍未测。
 
 证据：`/tmp/qa-isolated-m13-ambience-r1-before.png`、`/tmp/qa-isolated-m13-ambience-r1-after-click.png`、`/tmp/qa-isolated-m13-ambience-r1-restart-open.png`；`/tmp/zircon-m00-isolated.VguFtc/client-data-m13-ambience-r1/godot/app_userdata/ZirconClient/Zircon.ini`（点击前后及重启后均 `LegacyAmbienceEnabled=false`）；`client-m13-ambience-r1.log`、`client-m13-ambience-r1-restart.log`；源码 `GodotClient/Controls/ConfigDialog.cs:201-206`；两轮 ServerCore/client 均停止，loopback 端口释放。
+## hx90 legacy 背包明确空槽点击未观察到地图穿透（2026-12-09）
+
+专用隔离副本中使用普通 QaDecA 打开 legacy 背包；截图确认窗口约 `(516,0)–(799,324)`，选择窗口内明确空槽中心 `(712,218)` 单击一次。点击后背包仍保持打开，空槽显示高亮，HUD 地图坐标仍为 `[311,297]`，角色没有可见位置变化。客户端日志末尾只有周期性 `DataObjectLocation`/`ObjectMove` 同批事件，不能将其归因到该单击；因此本轮只记录“该明确空槽未观察到穿透”，不扩展为整个背包或所有窗口区域 PASS。

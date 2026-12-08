@@ -210,9 +210,9 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 证据：`/tmp/qa-r64-a-b-before.png`、`/tmp/qa-r64-a-b-on.png`、`/tmp/qa-r64-a-b-off.png`、`/tmp/qa-r64-b-montage.png`；`GodotClient/Scripts/GameScene.cs:11982-11989`；ServerCore `2433472`、QaDecA `2434575`，7000/3000 已释放；监督器报告两进程退出码 143。
 ## hx90 legacy F10 HUD 显隐未形成输入闭环（2026-12-08）
 
-普通 QaDecA legacy UI 前后按 `F10` 两次，并以窗口目标方式重试一次；前后截图中世界、底部 HUD、小地图、聊天和技能行均无可辨认变化，客户端日志没有 `[Game] HUD 界面: 已隐藏/已恢复显示`。源码 `GameScene.cs:11855-11865` 明确 F10 在非掌机路径调用 `ToggleHudVisibility()`，但本轮运行态未触发该日志或可见状态变化。F10 HUD 显隐记 `BLOCKED`，不把源码入口当 PASS。
+普通 QaDecA legacy UI 在确认窗口获得焦点后再次按 `F10` 两次；三张直接截图仍显示底部 HUD、聊天和 1–6 技能行，客户端日志没有 `[Game] HUD 界面: 已隐藏/已恢复显示`，仅出现“地面物品名称: 隐藏”，说明运行态未进入 `ToggleHudVisibility()`。F10 HUD 显隐继续 `BLOCKED`，不把源码入口当 PASS。
 
-证据：`/tmp/qa-r66-a-f10-before.png`、`/tmp/qa-r66-a-f10-hidden.png`、`/tmp/qa-r66-a-f10-restored.png`、`/tmp/qa-r66-a-f10-targeted.png`；`GodotClient/Scripts/GameScene.cs:469-475,11855-11865`；ServerCore `2478952`、QaDecA `2479515`，7000/3000 已释放；监督器报告两进程退出码 143。
+证据：`/tmp/qa-isolated-m13-f10-r3-before.png`、`/tmp/qa-isolated-m13-f10-r3-hidden.png`、`/tmp/qa-isolated-m13-f10-r3-restored.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-f10-r3.log`；`GameScene.cs:469-475,11855-11865`；ServerCore/client 已停止，17000/17001 已释放。另有一轮因 Godot 路径拼写错误在客户端启动前超时，未作为功能证据。
 ## hx90 实际音频输出采样受 PipeWire 节点阻塞（2026-12-08）
 
 本轮先检查宿主音频采样条件：`pipewire.service`、`pipewire-pulse.service`、`wireplumber.service` 均为 active，pipewire/pipewire-pulse/wireplumber 进程及用户 socket 存在；但 `pactl info` 返回 `Connection failure: Connection refused`，`pw-cli` 返回 `failed to connect: Host is down`，且无法列出 sink/source。没有可用音频节点，不能把实际输出静音归因客户端；M13 实际音频输出继续记 `KNOWN_LIMIT`，未启动无效客户端轮次，不登记 BUG。

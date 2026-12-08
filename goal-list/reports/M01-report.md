@@ -1,0 +1,22 @@
+# M01 hx90 账号、选角与世界移动验收记录
+
+## 当前结果（2026-12-08）
+
+M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小退选角与重登协议闭环；方向键一步移动及反向恢复等既有证据保留。自动跑、正常跑步、地图门、卷轴、六面神石、地图焦点隔离和完整位置持久化仍未完成。
+
+| 用例 | 结果 | 证据 |
+|---|---|---|
+| T-01 登录/选角正向 | 部分通过 | 隔离副本 QaDecA 登录、StartGame、地图首帧；错误密码、重名拒绝和临时角色删除未测 |
+| T-02 走路/跑步/自动跑/负重 | 部分通过 | 方向键一步移动与反向恢复 PASS；D 自动跑和右键跑步均未形成可证明移动请求，日志有 `canRun=False` |
+| T-03 地图门过图 | BLOCKED | 普通步行未取得地图切换日志 |
+| T-04 小地图/大地图/焦点 | 部分通过 | V/Tab 按键边界已记录；视觉与焦点互斥仍不完整 |
+| T-05 六面神石/卷轴 | BLOCKED | 未取得普通玩家传送或卷轴消耗闭环 |
+| T-06 小退选角与重登 | **PASS（隔离副本协议与世界恢复）** | `GameLogout` 后回选人；首次 `StartGame=Delayed` 后客户端自动重试成功；QaDecA 再次进入比奇县，稳定截图显示 `[458,339]` |
+
+## hx90 专用隔离副本 T-06（2026-12-08）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore `127.0.0.1:17000/17001` 上，仅使用普通账号 QaDecA。进入世界后按 `Alt+X` 打开注销确认框；按键确认未触发，随后依据 `LogoutConfirmDialog` 的已读布局，在实际 800×600 窗口点击计算出的 YES 中心 `(293,286)`。客户端日志记录 `GameLogout`，回到人物选择后自动再次发送 `StartGame`；第一次返回 `Delayed`（冷却中），3 秒后重试返回 `Success`，再次进入 `QaDecA`、地图 1。
+
+登出前确认框截图显示比奇县约 `[458,393]`；重登稳定截图显示比奇县 `[458,339]`。坐标差异未被解释为精确位置持久化通过，但日志和画面证明未掉档、未卡登录、同一角色可回选并重新进入世界。该轮计入 T-06 的协议/世界恢复 PASS；未执行第二次 Alt+Q 进程重启，因此不扩展为完整两次重启后的持久化 PASS。
+
+证据：`/tmp/qa-isolated-m01-logout-before.png`、`/tmp/qa-isolated-m01-logout-confirm.png`、`/tmp/qa-isolated-m01-logout-after-yes.png`、`/tmp/qa-isolated-m01-logout-after-settle.png`；`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-logout.log`。服务与客户端已停止，17000/17001 已释放。未使用 GM、未执行管理命令、未修改源码或 live 数据库。

@@ -37,3 +37,8 @@ QaDecA 通过普通通信窗口填写 QaDecB 收件人、主题和纯文本正�
 ## hx90 好友添加路径复测（2026-12-06）
 
 QaDecA/B 通过同一普通 QA ServerCore 打开通信窗口。源码确认好友页“添加好友”按钮第一次点击应创建输入控件、第二次点击应发送 FriendAdd；本轮通过屏幕点击和本机 OCR 未能可靠证明输入控件取得焦点，输入 `QaDecB` 后客户端未出现 `FriendAdd` 包，服务端也没有好友响应。好友添加、好友状态持久化及黑名单路径本轮保持 BLOCKED，不能据此登记功能 BUG。
+## hx90 legacy 邮箱/写邮件窗口入口（2026-12-08）
+
+QaDecA 普通 legacy UI 按 `,` 打开「通信」窗口，再按 `,` 关闭并恢复世界/HUD。裸按 `.` 打开同一窗口的「写邮件」页，可见收件人、主题、正文、附件和发送控件；再次按 `.` 关闭并恢复世界/HUD。两个入口开关子项 PASS。未进入收件箱页签、未填写字段、未点击发送；邮件收取、发送与投递状态不在本轮结论内。
+
+证据：`/tmp/qa-r78-a-mail-before.png`、`/tmp/qa-r78-a-mailbox-open.png`、`/tmp/qa-r78-a-mailbox-closed.png`、`/tmp/qa-r78-a-mailsend-open.png`、`/tmp/qa-r78-a-mailsend-closed.png`；`GodotClient/Controls/KeyBindManager.cs:130-131`、`GameScene.cs:2391-2397`。ServerCore `2848537`、QaDecA `2853322`；仅 loopback `127.0.0.1:7000/3000`，结束后端口已释放，无 QA 客户端残留。

@@ -1,14 +1,25 @@
 # M07 hx90 野外 PK、攻击模式与红名验收记录
 
-## 当前结果（2026-12-06）
+## 当前结果（2026-12-09）
 
-M07 本轮只做安全区 T-01 前置预检，整体保持 `BLOCKED`。
+M07 本轮完成五种攻击模式 UI/服务端回显复核，并完成安全区 T-01 的普通移动前置复测；整体保持 `BLOCKED`。
 
-QaDecA/B 使用同一 loopback ServerCore、普通角色进入比奇县。A 的攻击模式切换快捷键 `Ctrl+H` 成功产生 `ChangeAttackMode` 入队；本轮随后把模式循环回初始状态，避免留下设置副作用。
+QaDecA/C 普通账号在同一专用隔离 ServerCore、同一比奇县地图 0 内持续连接。两端进入坐标为 A `(311,297)`、C `(456,400)`。C 只用普通方向键左/上移动：连续连接轮次从 `(456,400)` 到 `(400,345)`，客户端持续收到 `ObjectMove`；随后再发送 80 组同方向按键，坐标仍为 `(400,345)`，表明普通路径在当前地形或动态阻挡处停止。未发送玩家攻击，没有伤害、灰名、红名或 PK 值结果。
 
-A 初始位置为比奇县 `(477,410)`，B 初始位置为 `(405,370)`，两者不相邻。B 通过普通方向键移动产生多次 `ObjectMove`，但客户端日志没有可独立确认的最终坐标，无法证明已进入相邻且互相朝向的有效玩家攻击位置。没有发送有效玩家攻击，没有伤害、灰名、红名或 PK 值结论。
+因此安全区禁 PK、五种攻击模式下实际伤害/拒绝、灰名/红名、守卫追杀、死亡掉落与 PK 值衰减均未验收。移动证据证明普通输入和同服位置变化有效，但未满足相距约 1 格的攻击前置；未使用 GM，未修改数据库，未登记 BUG。
 
-因此安全区禁 PK、五种攻击模式矩阵、灰名/红名、守卫追杀、死亡掉落与 PK 值衰减均未验收；未使用 GM，未修改数据库，未登记 BUG。
+## 运行边界
+
+- ServerCore 与 QaDecA/C 均运行在 `/tmp/zircon-m00-isolated.VguFtc` 专用隔离副本，ServerCore 仅监听 127.0.0.1:17000/17001。
+- 连续连接轮次同时保持两个普通客户端在线；结束后 7000/3000/17000/17001 均无监听，无 QA Godot/ServerCore 残留。
+- 运行日志和截图均来自本轮普通 UI/方向键操作；未使用 GM、协议注入或数据库改造。
+## hx90 安全区普通移动前置复测（2026-12-09）
+
+本轮先后进行了 r4/r5/r6 的单轮方向键复测，以及一轮不重启 ServerCore 的连续连接复测。r4 中 A `(311,297)→(320,305)`、C `(456,400)→(436,380)`；r5 中 A 保持 `(311,297)`、C `(456,400)→(416,360)`。r6 因每轮重启服务，角色重新回到初始坐标，截图确认 C 仍只能从 `(456,400)` 到 `(416,360)`，不作为跨重启持久化移动证据。
+
+连续连接轮次保持 QaDecA/C 和同一 ServerCore 在线：C 先发送 80 组左/上方向键到 `(400,345)`，再发送 80 组同方向按键后仍为 `(400,345)`；A 始终为 `(311,297)`。该轮日志有大量 `ObjectMove`，说明普通方向键请求被处理，但 C 在地形或动态阻挡处无法继续靠近。两点差值为 `(89,48)`，Chebyshev 距离 89，未达到近身攻击前置；没有切换攻击模式、选中玩家或发动攻击。
+
+证据：`/tmp/qa-isolated-m07-safe-r4-A-before.png`、`/tmp/qa-isolated-m07-safe-r4-A-after20.png`、`/tmp/qa-isolated-m07-safe-r4-C-before.png`、`/tmp/qa-isolated-m07-safe-r4-C-after20.png`、`/tmp/qa-isolated-m07-safe-r5-C-before.png`、`/tmp/qa-isolated-m07-safe-r5-C-after40.png`、`/tmp/qa-isolated-m07-safe-r6-C-before.png`、`/tmp/qa-isolated-m07-safe-r6-C-after40.png`、`/tmp/qa-isolated-m07-safe-live-A-start.png`、`/tmp/qa-isolated-m07-safe-live-C-start.png`、`/tmp/qa-isolated-m07-safe-live-A-after80.png`、`/tmp/qa-isolated-m07-safe-live-C-after80.png`、`/tmp/qa-isolated-m07-safe-live-A-after160.png`、`/tmp/qa-isolated-m07-safe-live-C-after160.png`；日志 `client-m07-safe-live-A.log`、`client-m07-safe-live-C.log`、`server-m07-safe-live.log`。
 
 ## 运行边界
 

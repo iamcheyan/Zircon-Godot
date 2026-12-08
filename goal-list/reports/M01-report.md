@@ -6,7 +6,7 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 
 | 用例 | 结果 | 证据 |
 |---|---|---|
-| T-01 登录/选角正向 | 部分通过 | 隔离副本 QaDecA 登录、StartGame、地图首帧；错误密码、重名拒绝和临时角色删除未测 |
+| T-01 登录/选角正向 | 部分通过 | 隔离副本 QaDecA 登录、StartGame、地图首帧；错误密码已取得 `EXPECTED_REJECT`（登录页显示 `登录失败: BadPassword`）；重名拒绝和临时角色删除未测 |
 | T-02 走路/跑步/自动跑/负重 | 部分通过 | 方向键一步移动与反向恢复 PASS；D 自动跑和右键跑步均未形成可证明移动请求，日志有 `canRun=False` |
 | T-03 地图门过图 | BLOCKED | 普通步行未取得地图切换日志 |
 | T-04 小地图/大地图/焦点 | 部分通过 | V/Tab 按键边界已记录；视觉与焦点互斥仍不完整 |
@@ -45,3 +45,8 @@ QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使�
 随后打开聊天输入并输入未提交的非空文本，按 `Tab` 后截图仍显示聊天输入内容，完整地图没有打开；证明非空聊天输入焦点优先于地图快捷键。未发送聊天内容、未移动角色、未写数据库。
 
 本轮补强了按键和焦点边界证据，但小地图内容/尺寸视觉仍受截图缩放限制，T-04 继续按矩阵的 `部分通过` 处理，不新增 PASS。证据：`/tmp/qa-isolated-m01-focus-before.png`、`/tmp/qa-isolated-m01-focus-v-hidden.png`、`/tmp/qa-isolated-m01-focus-v-visible.png`、`/tmp/qa-isolated-m01-focus-t-large.png`、`/tmp/qa-isolated-m01-focus-t-normal.png`、`/tmp/qa-isolated-m01-focus-tab-final-open.png`、`/tmp/qa-isolated-m01-focus-tab-final-closed.png`、`/tmp/qa-isolated-m01-focus-chat-tab.png`；日志 `/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-map-focus.log`。本轮结束时客户端、ServerCore、17000/17001 均停止/释放。
+## hx90 专用隔离副本 T-01 错误密码拒绝（2026-12-08）
+
+使用同一临时客户端数据库根与 loopback ServerCore，仅提交 QaDecA 的故意错误密码。客户端真实窗口标题为 `ZirconClient (DEBUG)`，截图 `/tmp/qa-isolated-m01-badpass-login.png` 显示仍在登录界面，顶部明确显示 `登录失败: BadPassword`；没有进入选角或世界。服务端返回 Login 拒绝包，临时 `Users.db` SHA-256 复测保持 `53b1e1bf517088002778159998ecdc0eb4806e1e3eff3ae2c795f87ef225fe0e`。结论：T-01 错误密码为 `EXPECTED_REJECT`，不判 BUG；本轮客户端、ServerCore 与 17000/17001 已停止/释放。
+
+证据：`/tmp/qa-isolated-m01-badpass-login.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-badpass.log`、`/tmp/zircon-m00-isolated.VguFtc/server-m01-badpass.log`。

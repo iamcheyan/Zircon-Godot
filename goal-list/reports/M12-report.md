@@ -56,3 +56,10 @@ QaDecA 普通账号在专用隔离副本按 `A` 打开自动药水窗口。第�
 QaDecA 普通账号在专用隔离副本按 `A` 打开自动药水窗口，第一行物品槽为空、启用状态为关闭、HP 阈值为 0。按源码位置点击 HP `+` 一次，截图显示 `HP:100`；点击 `-` 一次后截图显示 `HP:0`，空槽仍未启用。期间没有药品使用、库存变化或错误日志。阈值控件普通 UI 调节/复位子项记 `PASS`；不据此声称服务端持久化、自动喝药、阈值触发或资源消耗通过。
 
 证据：`/tmp/qa-isolated-m12-autopotion-threshold-r1-before.png`、`/tmp/qa-isolated-m12-autopotion-threshold-r1-plus.png`、`/tmp/qa-isolated-m12-autopotion-threshold-r1-restored.png`、`client-m12-autopotion-threshold-r1.log`；`AutoPotionDialog.cs:173-175,214-249`；ServerCore/client 已停止，17000/17001 已释放。
+## hx90 专用隔离副本现代 UI 伴侣入口复测（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore 上，以普通 QaDecA 启动现代客户端 `--zircon-ui`。服务端确认 `Admin=False`、`StartGame` 成功，客户端进入地图 1、位置 `(311,297)`。按普通快捷键 `U` 后截图仍为世界/HUD，没有伙伴窗口、标题或空状态内容；客户端日志没有伴侣窗口切换或伴侣协议事件。
+
+源码确认 `GameScene.CompanionEnabled = false`；`OpenCompanionDialog()` 和 `KeyBindAction.CompanionWindow` 分支均在该开关关闭时直接返回。因此本轮新增 `KNOWN_LIMIT`：当前构建的现代普通 UI 伴侣入口被功能开关关闭。未打开隐藏窗口，未发送领养、召唤、存取、过滤或释放请求，未改变数据库；伴侣正向流程、包裹、过滤和重登持久化继续 `BLOCKED`，不判 BUG。System.db hash 保持 `511595c3…dda865`；Users.db 结束为 `402ddd9a…08bcc`，属于一次性隔离副本登录写入。ServerCore/客户端和 17000/17001 已停止。
+
+证据：`/tmp/qa-m12-companion-u-modern.png`、`client-m12-companion-live-A.log`、`server-m12-companion-live.log`；源码 `GodotClient/Scripts/GameScene.cs:26-27,690-696,2382-2383`、`GodotClient/Controls/KeyBindManager.cs:35`。

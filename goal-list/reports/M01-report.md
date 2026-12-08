@@ -65,3 +65,10 @@ QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使�
 使用普通 QaDecA 与临时客户端数据库根连接唯一 loopback ServerCore。非 live `MapRegion/MovementInfo` 确认地图 0 的 `Palace Entrance` 中心为 `(186,198)`，独立按 `.map` 可行走判据从实际进入位置 `(322,319)` 计算 261 步四方向路线；随后仅使用原生方向键逐步行走，每步间隔约 650ms。客户端日志产生大量 `UserLocation` 回包，证明普通移动有效，但全程只有初始 `MapView` 加载 `0`，没有 `NPCLegacy`、门事件或第二次地图加载；结束截图仍是同一室外场景。T-03 继续 `BLOCKED`，不判 BUG；本轮客户端、ServerCore 与 17000/17001 已停止/释放。
 
 证据：`/tmp/qa-isolated-m01-portal-before.png`、`/tmp/qa-isolated-m01-portal-after-walk.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-portal.log`；路线依据 `/tmp/portal-path.txt`，地图连接数据来自 `/tmp/m16-isolated-probe.4sutSZ/MapRegion.json` 与 `MovementInfo.json`。
+## hx90 专用隔离副本 T-04 大地图快捷键冲突复测（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore 上以普通 QaDecA 进行 Tab 与大地图覆盖层复测。当前源码 `Client/Envir/CEnvir.cs` 明确将 `MapBigWindow` 绑定为 `B`，将 `ItemPickUp` 绑定为 `Tab`；因此本轮按 Tab 后出现的 `[BigMap] Tab -> 打开大地图` 日志和地图截图与源码快捷键真值冲突，不能确认这是目标大地图快捷键路径。覆盖层中心点击后截图恢复世界/HUD，但窗口打开路径、焦点和点击归因无法独立确认；日志中的 `DataObjectLocation/ObjectMove` 也只有周期性对象更新。
+
+结论：本轮证据无效，不新增 PASS/KNOWN_LIMIT/BUG；M01 T-04 继续 `部分通过`，大地图点击焦点隔离保持 `BLOCKED/未证实`。后续若复测，必须按源码真值使用 `B` 打开，并同时记录窗口焦点、点击前后角色坐标和可归因移动请求。隔离 System.db/Users.db 前后 hash 不变，ServerCore/客户端与 17000/17001 均清理。
+
+证据：`/tmp/qa-isolated-m01-focus-live-before.png`、`/tmp/qa-isolated-m01-focus-live-map-open.png`、`/tmp/qa-isolated-m01-focus-live-map-click.png`、`client-m01-focus-live-A.log`、`server-m01-focus-live.log`；源码 `Client/Envir/CEnvir.cs:680-687,749-752`。

@@ -29,3 +29,10 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 普通方向键输入先经过真实窗口焦点校准；单步输入产生脚步音效和玩家位置变化。随后从约 `(440,383)` 按独立 `.map` 解析生成四方向普通步行路径，走向 `0 / Sabuk Wall Entrance` 区域中心约 `(98,324)`，路径 453 步，目标格可站且 BFS 可达。终点截图约显示 `[330,326]`、仍在比奇县城墙附近。客户端日志全程只有初始 `加载地图: MapIndex=1 -> 0 (Bichon Town)` 与一次 `[MapView] 加载 0: 800x800`，没有 `0→3` 的第二次地图加载、切图或新地图首帧。
 
 结论：普通移动链路通过，但本轮没有取得普通玩家踩门过图闭环；T-03 继续 `BLOCKED`，不判客户端或服务端 BUG。证据：`/tmp/qa-isolated-m01-map-before.png`、`/tmp/qa-isolated-m01-map-sabuk-after.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-map.log`。本轮结束时客户端、ServerCore、17000/17001 均停止/释放。
+## hx90 专用隔离副本 T-03 道馆门普通输入复测（2026-12-08）
+
+依据当前隔离副本 `MovementInfo`/`MapRegion`，选择实际客户端地图 `0.map` 的道馆门源区域：四个可站源格 `(206,52)`、`(207,51)`、`(208,50)`、`(209,49)`，对应 `0 / 0 / To Taoist Temple Gate -> 1 / 1 / From Bichon Landing`。本轮客户端从临时 `client-root/Data/System.db` 加载副本，服务端 CWD 为 `/tmp/zircon-m00-isolated.VguFtc`，仅监听 `127.0.0.1:17000/17001`，两份 `System.db` SHA-256 一致。
+
+QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使用原生左键鼠标行走，鼠标保持道馆门方向并持续 300 秒；角色实际移动到截图可见约 `[322,319]` 后停止，客户端记录脚步音效及 `DataObjectLocation/ObjectMove`，但没有继续抵达四格门区域。随后显式焦点校准后发送单个 `Up`，截图仍为 `[322,319]`，未产生新的脚步或玩家位置变化。全程客户端只有初始一次 `[MapView] 加载 0: 800x800`，没有 `0→1` 的第二次地图加载或新地图首帧。
+
+结论：已证明本轮普通鼠标输入实际移动过角色，但动态阻挡/寻路未能把角色可靠带到道馆门源区域；没有普通玩家过图闭环，不判 BUG，T-03 继续 `BLOCKED`。证据：`/tmp/qa-isolated-m01-taoist-current.png`、`/tmp/qa-isolated-m01-taoist-west15.png`、`/tmp/qa-isolated-m01-taoist-single-up.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-taoist.log`。本轮结束时客户端、ServerCore、17000/17001 均停止/释放。

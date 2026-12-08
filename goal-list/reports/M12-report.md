@@ -2,7 +2,7 @@
 
 ## 当前结果（2026-12-08）
 
-M12 保持 `IN_PROGRESS`。本地进度矩阵为 PASS 2、EXPECTED_REJECT 1、KNOWN_LIMIT 3、BUG 1、BLOCKED 3。
+M12 保持 `IN_PROGRESS`。本地进度矩阵为 PASS 3、EXPECTED_REJECT 1、KNOWN_LIMIT 3、BUG 1、BLOCKED 3。
 
 - **T-04 Dungeon Finder**：客户端 `DungeonEnabled = false`；组队窗口、HUD 和 legacy 默认键位均没有可用的 Dungeon Finder 入口。现代 `DungeonFinderDialog` 类存在，但入口条件被关闭，不能作为当前 legacy 普通 UI 可达证据。未打开隐藏窗口、未发送 `JoinInstance`，副本列表、实例计时和退出回主世界未验收。
 - **T-05 Crafting**：客户端源码没有 `CraftingDialog`、`CraftingStart` UI 发送入口或 Crafting 控件；服务端仍保留 Crafting 状态、协议处理和 `PlayerObject.Crafting`。按目标卡记录为前端尚未移植的 `KNOWN_LIMIT`，不登记现有 UI BUG。

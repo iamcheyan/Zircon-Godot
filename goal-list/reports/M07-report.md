@@ -20,3 +20,8 @@ A 初始位置为比奇县 `(477,410)`，B 初始位置为 `(405,370)`，两者�
 QaDecA 普通账号在专用隔离副本进入比奇县后，连续五次按 `Ctrl+H`。每次均产生 `ChangeAttackMode` 出站及服务端回显；系统聊天依次显示 `Attack: Group`、`Attack: Guild`、`Attack: War, Red, Brown`、`Attack: All`、`Attack: Peaceful`。首张截图未见此前模式提示，第五次回到和平模式，恢复初始状态。五种模式轮换及 UI/回显子项记 `PASS`；没有攻击玩家或怪物，不能据此声称伤害、队伍/行会过滤、灰红名或 PK 行为矩阵通过，M07 仍 `BLOCKED`。
 
 证据：`/tmp/qa-isolated-m07-mode-cycle-r1-before.png`、`/tmp/qa-isolated-m07-mode-cycle-r1-step1.png` 至 `step5.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m07-mode-cycle-r1.log`；`LibraryCore/Enum.cs:20-30`；ServerCore/client 已停止，17000/17001 已释放。
+## hx90 安全区双端攻击距离前置复核（2026-12-09）
+
+专用隔离副本同时登录 QaDecA 与 QaDecC 普通账号，客户端日志确认两者均加载比奇县地图 0，进入坐标分别为 `(311,297)` 与 `(456,400)`，Chebyshev 距离 145 格。两端均在安全区地图，但未进行长距离移动、未建立近身攻击目标，也未发送玩家攻击；角色状态和攻击模式保持初始值。该轮只确认安全区攻击矩阵的双端距离前置仍未满足，不新增行为 PASS/EXPECTED_REJECT，M07 保持 BLOCKED。
+
+证据：`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m07-safe-A-r2.log`、`client-m07-safe-C-r2.log`、`server-m07-safe-pk-r2.log`；两客户端与 ServerCore 已停止，17000/17001 已释放。

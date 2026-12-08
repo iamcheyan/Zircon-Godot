@@ -59,3 +59,10 @@ QaDecA 普通 legacy UI 按 `Ctrl+F` 后出现覆盖层，但截图文字识别�
 本轮按键期间 X server 报 `XGetInputFocus returned the focused window of 1`，且窗口管理器拒绝激活窗口，因此不能证明逗号进入客户端输入分发；不把本轮记为好友功能失败、PASS、EXPECTED_REJECT 或 BUG。未执行第二次添加点击，未改变好友/黑名单状态。System.db hash 保持 `511595c3…dda865`；Users.db 结束为 `c3209ed4…4ecfc0`，属于一次性隔离副本登录写入。ServerCore、两客户端和 17000/17001 已停止。
 
 结论：现代 UI 好友添加入口仍未验收，M04 好友、黑名单、跨图及状态持久化继续阻塞。证据：`/tmp/qa-m04-friend-modern-open.png`、`client-m04-friend-live-A.log`、`client-m04-friend-live-B.log`、`server-m04-friend-live.log`。
+## hx90 独立 Xvfb 现代好友窗口复测（2026-12-09）
+
+在独立 `Xvfb :104` 会话中重新运行同一 loopback ServerCore 与 QaDecA/B 普通客户端，排除了物理 X server 的焦点异常。A 按通信绑定的逗号键后，截图直接显示现代“通信”窗口和“好友”页；正确点击“添加好友”按钮后，截图显示好友名输入框，证明窗口入口和第一步控件创建可达。
+
+随后尝试在输入框填写 `QaDecB` 并提交，但截图显示文本未进入目标输入框，操作落入自动药水/其它覆盖窗口；A/B/ServerCore 日志没有 `FriendAdd`、`FriendUpdate` 或好友系统提示。未改变好友或黑名单状态，未登记好友添加 PASS、EXPECTED_REJECT 或 BUG。System.db hash 保持 `511595c3…dda865`；Users.db 为隔离副本登录写入，结束为 `e78bebd2…9e14deb8`。ServerCore、A/B、Xvfb 和 17000/17001 均已停止。
+
+结论：现代通信/好友窗口入口与添加控件创建记为窄范围直接证据；好友名输入、提交、好友状态持久化仍 BLOCKED，M04 总计不变。证据：`/tmp/qa-m04-friend-x-open.png`、`/tmp/qa-m04-friend-x-add-correct.png`、`/tmp/qa-m04-friend-x-typed2.png`、`client-m04-friend-x-A.log`、`client-m04-friend-x-B.log`、`server-m04-friend-xvfb.log`。

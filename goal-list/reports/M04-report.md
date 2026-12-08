@@ -52,3 +52,10 @@ QaDecA 通信窗打开后，首个尝试点位未改变页签；按截图估算�
 QaDecA 普通 legacy UI 按 `Ctrl+F` 后出现覆盖层，但截图文字识别两次均将标题辨认为「行会」，无法确认是屏蔽页或掉落过滤窗口；客户端日志没有 `FilterDrop`、`BlockList` 或对应窗口切换记录。再次按 `Ctrl+F` 后覆盖层消失，世界/HUD 恢复。未点击覆盖层控件、未添加/删除屏蔽对象；屏蔽入口仍 BLOCKED，不判键位或功能 BUG。
 
 证据：`/tmp/qa-r81-a-block-before.png`、`/tmp/qa-r81-a-block-open.png`、`/tmp/qa-r81-a-block-closed.png`；`GodotClient/Controls/KeyBindManager.cs:121,132`、`GodotClient/Scripts/GameScene.cs:2310-2313,2331-2334`。ServerCore `2966339`、QaDecA `2966474`；结束后端口释放，无 QA 客户端残留。
+## hx90 现代 UI 好友入口复测未形成可归因事件（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore 上同时登录普通 QaDecA 与 QaDecB；客户端日志确认两端 `StartGame=Success`，位置分别为 `(311,297)` 与 `(456,397)`。向 QaDecA 发送通信窗口绑定的普通逗号键，截图仍为世界/HUD，没有通信窗口、好友页或添加按钮；A/B 客户端日志只有登录阶段 `MailList`，没有 `FriendAdd`，服务端也没有好友响应。
+
+本轮按键期间 X server 报 `XGetInputFocus returned the focused window of 1`，且窗口管理器拒绝激活窗口，因此不能证明逗号进入客户端输入分发；不把本轮记为好友功能失败、PASS、EXPECTED_REJECT 或 BUG。未执行第二次添加点击，未改变好友/黑名单状态。System.db hash 保持 `511595c3…dda865`；Users.db 结束为 `c3209ed4…4ecfc0`，属于一次性隔离副本登录写入。ServerCore、两客户端和 17000/17001 已停止。
+
+结论：现代 UI 好友添加入口仍未验收，M04 好友、黑名单、跨图及状态持久化继续阻塞。证据：`/tmp/qa-m04-friend-modern-open.png`、`client-m04-friend-live-A.log`、`client-m04-friend-live-B.log`、`server-m04-friend-live.log`。

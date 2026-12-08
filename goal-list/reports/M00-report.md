@@ -109,3 +109,8 @@ M01 T-06 复测补充：QaDecA 基线为 `比奇县 [477,410]`；正常 Alt+X �
 ## hx90 活动 ServerCore 数据路径只读复核（2026-12-08）
 
 启动既有 ServerCore `1753974`，未启动客户端、未登录、未操作数据库。进程命令行为指定 .NET 10 `dotnet ServerCore.dll`，CWD 为 `/home/tetsuya/development/zircon/Debug/ServerCore`，仅监听 `127.0.0.1:7000` 与 `127.0.0.1:3000`。`/proc/1753974/fd` 未显示 `System.db`/`Users.db` 文件句柄，ServerCore 启动日志也没有数据库路径提示；因此本次不能证实实际数据库路径或隔离性。按规则 M00 隔离门继续 `BLOCKED`，未将“句柄列表未显示”解释为未加载数据库。服务随后停止，端口释放；监督器未回报退出码。
+## hx90 M00 隔离门终态复核（2026-12-08 13:03 JST）
+
+本轮只读审计确认：现有 QA 启动器把客户端工作树设为 `/home/tetsuya/development/zircon/.artifacts/qa-goal-run-20261203`，既有 ServerCore 的运行 CWD 是 `/home/tetsuya/development/zircon/Debug/ServerCore`；该服务使用既有运行目录，不能证明服务端可写数据库、客户端可写目录和日志均位于本轮专用临时副本。此前活动 ServerCore 的 `/proc/<pid>/fd` 与启动日志也未暴露 `System.db`/`Users.db` 路径。依据总则第 3.1 条，本轮不再启动该既有服务做写状态实机验收，不读取、复制、替换或修改 live 数据库；M00 隔离门保持 `BLOCKED`，M01–M16 剩余写状态用例保持未验收。
+
+本轮未启动 ServerCore/客户端；7000/3000 无监听，无 QA 进程残留。

@@ -218,3 +218,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 本轮先检查宿主音频采样条件：`pipewire.service`、`pipewire-pulse.service`、`wireplumber.service` 均为 active，pipewire/pipewire-pulse/wireplumber 进程及用户 socket 存在；但 `pactl info` 返回 `Connection failure: Connection refused`，`pw-cli` 返回 `failed to connect: Host is down`，且无法列出 sink/source。没有可用音频节点，不能把实际输出静音归因客户端；M13 实际音频输出继续记 `KNOWN_LIMIT`，未启动无效客户端轮次，不登记 BUG。
 
 证据：本机 `pactl info`、`pw-cli info 0`、`systemctl --user is-active pipewire.service pipewire-pulse.service wireplumber.service`；工具不一致已通过 `report_issue` 记录。
+## hx90 legacy 阴影混合设置持久化闭环（2026-12-08）
+
+QaDecA 普通 legacy UI 按 `N` 打开设置窗口，在专用临时 `XDG_DATA_HOME` 中确认 `Zircon.ini` 的 `LegacyShadowBlendEnabled=false`。依据运行窗口几何和源码相对坐标 `(148,217)` 点击阴影混合 ON 控件后，独立配置立即变为 `true`；关闭并完整重启普通客户端后再次打开设置窗口，配置仍为 `true`，截图中 ON 状态高亮。设置变更、落盘和重启恢复均有直接证据，该阴影混合持久化子项记 `PASS`。实际音频输出与其它设置项不由此推定。
+
+证据：`/tmp/qa-isolated-m13-persist-r1-open.png`、`/tmp/qa-isolated-m13-persist-r1-after-click.png`、`/tmp/qa-isolated-m13-persist-r1-restart-open.png`；`/tmp/zircon-m00-isolated.VguFtc/client-data-m13-persist-r1/godot/app_userdata/ZirconClient/Zircon.ini`（前后值 false→true，重启后 true）；`client-m13-persist-r1.log`、`client-m13-persist-r1-restart.log`；ServerCore/client 两轮均停止，loopback 端口释放。

@@ -47,3 +47,8 @@ QaDecA 普通 legacy UI 按 `,` 打开「通信」窗口，再按 `,` 关闭并�
 QaDecA 通信窗打开后，首个尝试点位未改变页签；按截图估算的「收件箱」中心再次点击后，截图显示地图 NPC 商店菜单而非收件箱，随后以 Escape 关闭。客户端日志仅有登录时 `MailList` 入队，没有 `MailOpened`、`MailDelete` 或 `MailGetItem`。收件箱页签未验收；未打开邮件、领取附件或删除，不判功能 BUG。此次事件说明点击坐标未可靠命中窗口控件，后续需先解决 legacy UI 屏幕坐标映射证据再测。
 
 证据：`/tmp/qa-r80-a-mail-friends.png`、`/tmp/qa-r80-a-mail-inbox-correct.png`、`/tmp/qa-r80-a-after-escape.png`；`GodotClient/Controls/CommunicationDialog.cs:65-75,234-245`。ServerCore `2891909`、QaDecA `2892023`；结束后端口已释放，无 QA 客户端残留。
+## hx90 legacy Ctrl+F 屏蔽页入口未证实（2026-12-08）
+
+QaDecA 普通 legacy UI 按 `Ctrl+F` 后出现覆盖层，但截图文字识别两次均将标题辨认为「行会」，无法确认是屏蔽页或掉落过滤窗口；客户端日志没有 `FilterDrop`、`BlockList` 或对应窗口切换记录。再次按 `Ctrl+F` 后覆盖层消失，世界/HUD 恢复。未点击覆盖层控件、未添加/删除屏蔽对象；屏蔽入口仍 BLOCKED，不判键位或功能 BUG。
+
+证据：`/tmp/qa-r81-a-block-before.png`、`/tmp/qa-r81-a-block-open.png`、`/tmp/qa-r81-a-block-closed.png`；`GodotClient/Controls/KeyBindManager.cs:121,132`、`GodotClient/Scripts/GameScene.cs:2310-2313,2331-2334`。ServerCore `2966339`、QaDecA `2966474`；结束后端口释放，无 QA 客户端残留。

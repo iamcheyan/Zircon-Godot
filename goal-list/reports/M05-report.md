@@ -13,3 +13,10 @@ T-01 的邀请接受/拒绝、T-02 组队频道与指令、T-03 血条同步/辅
 ## 范围
 
 仅使用 QaDecA/B/C 普通客户端和当前 loopback 服务；未新增服务或重启客户端，未使用 GM，未读取或修改数据库。聊天内容未被读取或公开。
+## hx90 专用隔离副本现代 UI 组队邀请入口复测未形成可归因事件（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore 上同时登录普通 QaDecA 与 QaDecB；客户端日志确认初始位置分别为 `(311,297)` 与 `(456,397)`，均 `StartGame=Success`。向 QaDecA 发送普通组队键 `P`，随后尝试一次现代 HUD 组队按钮点击；两次截图仍为世界/HUD，没有组队窗口、输入框或邀请弹窗，客户端/服务端日志没有 `GroupInvite`、`GroupRequest` 或组队回执。启动阶段已有 `GroupLFG` 查询入队，不是本轮邀请证据。
+
+X server 在物理输入期间报告焦点异常，因此不能证明 `P` 或 HUD 点击进入游戏输入分发；不把本轮记为邀请失败、PASS、EXPECTED_REJECT 或 BUG。System.db hash 保持 `511595c3…dda865`；Users.db 结束为 `c3209ed4…4ecfc0`，属于一次性隔离副本登录写入，资产/成员关系未改变。ServerCore、两客户端和 17000/17001 已停止。
+
+结论：M05 增补了现代普通输入不可归因边界；邀请发送/接受/拒绝、成员变化、频道、LFG、踢人/退队继续 `BLOCKED`。证据：`/tmp/qa-m05-party-open-a.png`、`/tmp/qa-m05-party-click-a.png`、`client-m05-party-live-A.log`、`client-m05-party-live-B.log`、`server-m05-party-live.log`。

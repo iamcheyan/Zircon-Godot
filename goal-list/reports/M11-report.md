@@ -33,3 +33,10 @@ M11 模块继续 `BLOCKED`：追踪内容更新、任务流程、里程碑领奖
 普通 QaDecA legacy UI 裸按 `J` 打开空任务窗；按源码 legacy 下方翻页热区 `(290,89)` 对应屏幕 `(304,103)` 点击一次。前后截图仍只有 `QUESTS`/`DONE QUESTS` 空页，没有可辨认页面、标签或内容变化；客户端日志没有 `SendQuest`、`Milestone` 或奖励请求。未点击上方跟踪/接受热区，未改变任务状态。任务窗翻页/里程碑入口记 `BLOCKED`，不判 BUG。
 
 证据：`/tmp/qa-r77-a-quest-open.png`、`/tmp/qa-r77-a-quest-page-correct.png`；`GodotClient/Controls/QuestDialog.cs:191-261`；ServerCore `2817377`、QaDecA `2817791`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 专用隔离副本现代 UI 运势窗口入口复测（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore 上，以普通 QaDecA 启动现代客户端 `--zircon-ui`。服务端确认 `Admin=False`、`StartGame` 成功，客户端进入地图 1、位置 `(311,297)`。当前 `KeyBindManager` 实际绑定 `FortuneWindow` 为 `Ctrl+W`；按 `Ctrl+R` 未打开窗口，只有登录阶段已有 `FortuneUpdate`，不把目标卡旧快捷键文字当作实现证据。随后按实际绑定 `Ctrl+W`，截图出现与 `FortuneCheckerDialog` 布局一致的运势查询窗口：物品筛选、搜索控件、可见物品结果行及每行“查询”按钮。
+
+本轮未点击任何行内“查询”按钮，也未确认消耗运势检测器；客户端/服务端日志没有 `FortuneCheck`。因此新增窄范围 `PASS`：普通现代 UI 运势窗口入口和本地物品搜索列表可达；真实运势查询、物品消耗、`FortuneUpdate` 业务回执和任务/NPC 进阶链继续 `BLOCKED`，不判 BUG。System.db hash 保持 `511595c3…dda865`；Users.db 结束为 `402ddd9a…08bcc`，属于一次性隔离副本登录写入，未触碰 live 数据。ServerCore/客户端和 17000/17001 已停止。
+
+证据：`/tmp/qa-m11-fortune-ctrl-r.png`、`/tmp/qa-m11-fortune-ctrl-w-modern.png`、`client-m11-fortune-live-A.log`、`server-m11-fortune-live.log`；源码 `GodotClient/Controls/KeyBindManager.cs:122`、`GodotClient/Controls/FortuneCheckerDialog.cs:31-95,185-190`。

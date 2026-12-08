@@ -11,7 +11,7 @@ M14 保持 `IN_PROGRESS`。本轮只操作 QaDecB 普通 UI；全图 NPC 扫描�
 | 金币不足时购买 | EXPECTED_REJECT；金币 0 时未产生 NPCBuy、未扣款或入包 | [NPC/商店 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m14-npc/2026-12-05-hx90-r01/README.md) |
 | 关闭商店/NPC 对话不穿透 | PASS；关闭前后坐标 `[405,370]` 不变 | [取消不移动 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m14-npc/2026-12-05-hx90-r02/README.md) |
 | QaDec 当前角色出售闭环 | BLOCKED；当前背包没有可售物、金币为 0 | [M02 资源阻塞](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m02-items/2026-12-04-hx90-r01/README.md) |
-| PC 中文客户端独立木剑出售 | PASS（独立专项历史证据，不计入 QaDec 当前角色用例）；木剑 1→0，金币 5,000→5,025 | [独立出售报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/npc-shops/2026-12-03-ordinary-weapon-sale/README.md) |
+| PC 中文客户端独立木剑出售 | PASS（独立 HX90 专项证据，不计入 QaDec 当前角色用例）；普通 Admin=False，木剑 1→0，金币 5,000→5,025 | [出售复测 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/npc-shops/2026-12-03-ordinary-weapon-sale-r02/README.md)（公开归档 `c0d465e890f6`） |
 
 ## 未测项
 

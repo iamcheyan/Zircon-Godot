@@ -65,3 +65,8 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 客户端日志同时记录 `MapView` 首帧绘制 480 格、缺失贴图计数为 0，但实机截图 `/tmp/qa-isolated-m14-npc-live-before.png` 捕获为黑屏，无法从视觉上独立确认玩家、NPC 或对话窗。未盲点、未发动攻击、未购买、未修改资产或数据库；本轮不把服务端静态 NPC 列表当作实机 PASS，不判定服务端脚本 BUG。M14 普通 NPC 脚本链、全图扫描和服务闭环继续 `IN_PROGRESS`。
 
 证据：`/tmp/qa-isolated-m14-npc-live-before.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m14-npc-live-A.log`、`/tmp/zircon-m00-isolated.VguFtc/server-m14-npc-live.log`；停止后 7000/3000/17000/17001 均无监听，无 QA Godot/ServerCore 残留。
+## hx90 专用隔离副本 NPC 视野复测仍无 ObjectNPC（2026-12-09）
+
+在独立 `Xvfb :107` 上启动唯一 loopback ServerCore 与普通 QaDecA。客户端进入地图 1 后收到猪/牛等 `ObjectMonster`，玩家位置为 `(311,297)`；服务端当前地图 1 的 NPC 静态坐标约为 `(363,176)` 至 `(403,214)`，超出初始视野。随后仅用普通方向键向 NPC 区域移动，客户端产生 `DataObjectLocation`/`ObjectMove`，但整个运行期间仍没有 `ObjectNPC`/`OnObjectNPC`、`NPCLegacy`、`NPCResponse` 或 `NPCBuy`。截图保持世界/HUD，没有对话窗口；未购买、未修理、未修改资产或数据库。
+
+本轮只证明当前隔离地图的 NPC 对象未进入客户端可点击链路，不能把服务端静态 NPC 列表当作实机入口 PASS；M14 统计不变，NPC 脚本链、全图扫描和服务闭环继续 `IN_PROGRESS`。System.db 保持 `511595c3…dda865`；Users.db 结束为隔离登录写入 `770fb901…592c3bd`。ServerCore、客户端、Xvfb 和 17000/17001 已停止。证据：`/tmp/qa-m14-npc-retry-moved.png`、`client-m14-npc-retry.log`、`server-m14-npc-retry.log`。

@@ -2,7 +2,7 @@
 
 ## 当前结果（2026-12-08）
 
-M12 保持 `IN_PROGRESS`。本地进度矩阵为 PASS 3、EXPECTED_REJECT 1、KNOWN_LIMIT 3、BUG 1、BLOCKED 3。
+M12 保持 `IN_PROGRESS`。本地进度矩阵为 PASS 4、EXPECTED_REJECT 1、KNOWN_LIMIT 3、BUG 1、BLOCKED 3。
 
 - **T-04 Dungeon Finder**：客户端 `DungeonEnabled = false`；组队窗口、HUD 和 legacy 默认键位均没有可用的 Dungeon Finder 入口。现代 `DungeonFinderDialog` 类存在，但入口条件被关闭，不能作为当前 legacy 普通 UI 可达证据。未打开隐藏窗口、未发送 `JoinInstance`，副本列表、实例计时和退出回主世界未验收。
 - **T-05 Crafting**：客户端源码没有 `CraftingDialog`、`CraftingStart` UI 发送入口或 Crafting 控件；服务端仍保留 Crafting 状态、协议处理和 `PlayerObject.Crafting`。按目标卡记录为前端尚未移植的 `KNOWN_LIMIT`，不登记现有 UI BUG。
@@ -51,3 +51,8 @@ QaDecA 普通账号在专用隔离副本中按 `S` 打开 Horse 窗口，按源�
 QaDecA 普通账号在专用隔离副本按 `A` 打开自动药水窗口。第一行物品槽为空、HP/MP 均为 0；按源码布局点击第一行“启用”后截图确认 checkbox 从空框变为勾选，再次点击恢复为空框。客户端没有物品使用、库存变化或错误状态，角色/世界保持正常；该子项只记空槽启用控件的普通 UI toggle `PASS`，不把空槽配置扩展为自动喝药、阈值生效或资源消耗通过。
 
 证据：`/tmp/qa-isolated-m12-autopotion-empty-r1-open.png`、`/tmp/qa-isolated-m12-autopotion-empty-r1-enabled.png`、`/tmp/qa-isolated-m12-autopotion-empty-r1-disabled.png`、`client-m12-autopotion-empty-r1.log`；`AutoPotionDialog.cs:118-126,178-190`；ServerCore/client 已停止，17000/17001 已释放。
+## hx90 legacy 空自动药水槽 HP 阈值 UI 调节与复位（2026-12-08）
+
+QaDecA 普通账号在专用隔离副本按 `A` 打开自动药水窗口，第一行物品槽为空、启用状态为关闭、HP 阈值为 0。按源码位置点击 HP `+` 一次，截图显示 `HP:100`；点击 `-` 一次后截图显示 `HP:0`，空槽仍未启用。期间没有药品使用、库存变化或错误日志。阈值控件普通 UI 调节/复位子项记 `PASS`；不据此声称服务端持久化、自动喝药、阈值触发或资源消耗通过。
+
+证据：`/tmp/qa-isolated-m12-autopotion-threshold-r1-before.png`、`/tmp/qa-isolated-m12-autopotion-threshold-r1-plus.png`、`/tmp/qa-isolated-m12-autopotion-threshold-r1-restored.png`、`client-m12-autopotion-threshold-r1.log`；`AutoPotionDialog.cs:173-175,214-249`；ServerCore/client 已停止，17000/17001 已释放。

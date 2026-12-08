@@ -2,7 +2,7 @@
 
 ## 当前结果（2026-12-08）
 
-M13 保持 `IN_PROGRESS`。本地进度矩阵为 PASS 31、KNOWN_LIMIT 3、BLOCKED 23；实际音频输出受宿主 PipeWire 节点阻塞，窗口层级/遮挡、滚动穿点、多分辨率、设置持久化与多项 legacy 技能/聊天路径仍未验收。
+M13 保持 `IN_PROGRESS`。本地进度矩阵为 PASS 36、KNOWN_LIMIT 4、BLOCKED 18；BGM、效果音、阴影混合三类开关和两条 legacy 音量滑块均已取得 UI 落盘与重启恢复证据，实际音频输出受宿主 PipeWire 节点阻塞，窗口层级/遮挡、滚动穿点、多分辨率与多项 legacy 技能/聊天路径仍未验收。
 
 | 项目 | 结果 | 证据 |
 |---|---|---|

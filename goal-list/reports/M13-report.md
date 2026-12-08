@@ -128,7 +128,7 @@ QaDecA 普通 legacy UI 按 `Ctrl+F` 可打开掉落过滤窗口，世界与 HUD
 证据：`/tmp/qa-r46-a-filter-open.png`、`/tmp/qa-r46-a-filter-filled.png`、`/tmp/qa-r46-a-filter-saved.png`；ServerCore `1867088`、QaDecA `1868149`，7000/3000 已释放。
 ## hx90 Ctrl+O 聊天选项窗口边界（2026-12-08）
 
-QaDecA 普通 legacy UI 按 `Ctrl+O` 可打开聊天选项窗口。截图确认标题、聊天窗口列表、透明/频道选项、添加、保存所有、重新加载、重置所有等控件可见，世界与底部 HUD 保持可见。窗口内保存/重载按钮未点击；关闭复测使用的 `xdotool` `escape` 键名无效，未取得关闭证据。记录为入口 `PASS`、核心按钮闭环与关闭 `BLOCKED`。
+QaDecA 普通 legacy UI 按 `Ctrl+O` 可打开聊天选项窗口。截图确认标题、聊天窗口列表、透明/频道选项、添加、保存所有、重新加载、重置所有等控件可见，世界与 HUD 保持可见。保存所有、重新加载和关闭已取得后续独立实机证据；重置所有仍未闭环。记录为入口及已验证按钮 `PASS`，重置所有保持 `BLOCKED`。
 
 证据：`/tmp/qa-r47-a-chat-options-open.png`、`/tmp/qa-r47-a-chat-options-esc.png`、客户端 `client-A.log`；ServerCore `1885472`、QaDecA `1886525`，7000/3000 已释放。
 ## hx90 Ctrl+C 货币窗口入口边界（2026-12-08）
@@ -138,19 +138,20 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 证据：`/tmp/qa-r48-a-currency-open.png`、客户端 `client-A.log`；ServerCore `1901392`、QaDecA `1902165`，7000/3000 已释放。
 ## hx90 Ctrl+O 保存所有按钮通过（2026-12-08）
 
-复用普通 QaDecA 的聊天选项窗口，按源码相对坐标在截图确认的窗口位置点击“保存所有”。窗口保持打开，聊天区出现“聊天布局已保存”，客户端日志新增 `receive type=Announcement textLength=7`。保存按钮行为记 `PASS`；关闭、重新加载、重置所有仍未验收。
+复用普通 QaDecA 的聊天选项窗口，按源码相对坐标点击“保存所有”。窗口保持打开，聊天区出现“聊天布局已保存”，独立临时 `XDG_DATA_HOME` 下生成 `godot/app_userdata/ZirconClient/chat_tabs.cfg`；保存按钮行为记 `PASS`。
 
 证据：`/tmp/qa-r49-a-chat-before-save.png`、`/tmp/qa-r49-a-chat-after-save2.png`、客户端 `client-A.log`；ServerCore `1917748`、QaDecA `1918530`，7000/3000 已释放。
-## hx90 Ctrl+O 重载与关闭复核（2026-12-08）
+## hx90 Ctrl+O 重载按钮状态恢复闭环（2026-12-08）
 
-复用普通 QaDecA 的聊天选项窗口，按源码相对坐标点击“重新加载”。窗口保持打开，截图与日志没有可见确认或布局变化，重载结果未充分验收。随后点击窗口右上角关闭 X，截图确认聊天选项窗口消失，世界与 HUD 完整恢复，关闭行为记 `PASS`。
+在独立临时 `XDG_DATA_HOME` 中使用普通 QaDecA 打开 `Ctrl+O` 聊天选项窗口，新增第二页签并将当前页签命名为 `ReloadTab`，点击“保存所有”后确认 `chat_tabs.cfg` 写入两个页签。随后点击“删除页签”，截图确认列表只剩“聊天 3”；再点击“重新加载”，截图确认 `ReloadTab` 与“聊天 3”均恢复，名称框回到 `ReloadTab`。这证明按钮不仅保持窗口可见，而且从用户配置重新构建页签和名称状态，记 `PASS`。关闭窗口后世界/HUD 恢复；本轮客户端、ServerCore 与 17000/17001 已停止/释放。
 
-证据：`/tmp/qa-r50-a-chat-before-reload.png`、`/tmp/qa-r50-a-chat-after-reload.png`、`/tmp/qa-r50-a-chat-after-close.png`；ServerCore `1936640`、QaDecA `1938026`，7000/3000 已释放。
+证据：`/tmp/qa-isolated-m13-chat-options-open.png`、`/tmp/qa-isolated-m13-chat-options-added.png`、`/tmp/qa-isolated-m13-chat-options-saved.png`、`/tmp/qa-isolated-m13-chat-options-after-notice-close.png`、`/tmp/qa-isolated-m13-chat-options-tab-deleted.png`、`/tmp/qa-isolated-m13-chat-options-after-reload.png`、`/tmp/qa-isolated-m13-chat-options-closed.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-chat-reload.log`、`/tmp/zircon-m00-isolated.VguFtc/client-data-m13-chat-reload/godot/app_userdata/ZirconClient/chat_tabs.cfg`。
+
 ## hx90 Ctrl+O 重置所有未证实（2026-12-08）
 
-复用普通 QaDecA 的聊天选项窗口，按源码相对坐标点击“重置所有”。截图中窗口保持打开，左侧聊天页签列表没有可辨认变化，也没有确认消息或日志；源码预期 `ResetChatTabs()` 应清空并重建单一主聊天，但本轮未取得该运行态结果，记 `BLOCKED`。
+普通 QaDecA 复用聊天选项窗口，按源码相对坐标点击“重置所有”。截图中窗口保持打开，左侧聊天页签列表没有可辨认变化，也没有确认消息或日志；源码预期 `ResetChatTabs()` 应清空并重建单一主聊天，但本轮未取得该运行态结果，记 `BLOCKED`。
 
-证据：`/tmp/qa-r51-a-chat-before-reset.png`、`/tmp/qa-r51-a-chat-after-reset.png`、`GodotClient/Controls/ChatLogPanel.cs:301-320`；ServerCore `1956314`、QaDecA `1957135`，7000/3000 已释放。
+证据：`/tmp/qa-r51-a-chat-before-reset.png`、`/tmp/qa-r51-a-chat-after-reset.png`、`GodotClient/Controls/ChatLogPanel.cs:301-320`；ServerCore `1956314`、QaDecA `1957135`。
 ## hx90 legacy 设置窗快捷键入口阻塞（2026-12-08）
 
 复用普通 QaDecA，正常登录后按 `O` 打开设置窗。运行态日志显示 `ConfigDialog` 位于 legacy 布局；源码 `ApplyLegacyEiLayout()` 将现代 `_page` 与五个页签隐藏，只显示原版 F750 音频/阴影选项。因此普通 `O` 设置窗没有可见“快捷键设置”按钮，无法进入 `KeyBindDialog`，也没有修改或写入按键配置。现代 `ConfigDialog.BuildUiPage()` 与 `KeyBindDialog` 的源码入口不能替代 legacy 实机证据，按键绑定入口记 `BLOCKED`。

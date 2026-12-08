@@ -18,3 +18,12 @@ legacy 模式下，裸 `N` 与 HUD 菜单入口进入设置窗口；既有 `R` �
 ## 后续用例
 
 T-01 求婚/拒绝/接受与婚戒、T-02 外观编辑、T-03 排行榜和 Inspect、T-04 观战、T-05 师徒均待可辨认入口与前置条件后再测。
+## hx90 专用隔离副本现代 UI 排行榜入口复测（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore 上，以普通 QaDecA 启动客户端并显式使用 `--zircon-ui`。服务端日志确认 `Admin: False`、`StartGame` 成功，客户端进入地图 1、位置 `(311,297)`。按当前源码普通快捷键 `R` 后，截图出现独立「排行榜」窗口，包含「全部职业」、在线筛选、等级排行列表、搜索框、「搜索」和「观察」控件及滚动条；窗口入口记窄范围 `PASS`。排行列表为空，未把空列表解释为服务端排行功能失败。
+
+随后尝试通过正常鼠标路径在搜索框输入 `QaDecA` 并点击搜索。宿主窗口缩放/焦点使屏幕坐标无法可靠命中；截图未能确认输入文本，客户端与服务端日志均没有可归因的 `RankSearch`、`Rankings` 或 `Inspect` 事件，误点后打开了魔法窗口。故搜索、职业/在线筛选、排行数据回执和 Inspect 继续 `BLOCKED`，不判 BUG。未点击观察、婚姻、外观、师徒或其它写状态控件。
+
+结论：M10 新增一个普通玩家「排行榜窗口快捷键入口」窄范围 `PASS`；M10 总体仍 `BLOCKED`。System.db hash 保持 `511595c3…dda865`；Users.db 结束 hash 为 `7d5778c3…5b9fa`，属于一次性隔离副本登录运行时写入，未触碰 live 数据。ServerCore/客户端和 17000/17001 已停止。
+
+证据：`/tmp/qa-m10-ranking-before.png`、`/tmp/qa-m10-ranking-menu-key-n.png`、`/tmp/qa-m10-ranking-key-r.png`、`/tmp/qa-m10-ranking-search.png`、`client-m10-ranking-live-A.log`、`server-m10-ranking-live.log`；源码 `GodotClient/Controls/KeyBindManager.cs:127`、`GodotClient/Controls/RankingDialog.cs:99-143`。

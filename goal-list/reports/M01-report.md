@@ -22,3 +22,10 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 完整协议验证：小退回选角、同连接重登、完整进程退出、重新启动并重登均成功，未掉档或卡登录；两次重登坐标分别约 `[458,339]` 与 `[458,389]`，不同于退出前 `[458,393]`，因此不宣称精确位置持久化。M01 T-06 计为协议/世界恢复 PASS；其余 M01 用例状态不变。
 
 证据：`/tmp/qa-isolated-m01-logout-before.png`、`/tmp/qa-isolated-m01-logout-confirm.png`、`/tmp/qa-isolated-m01-logout-after-settle.png`、`/tmp/qa-isolated-m01-altq-before.png`、`/tmp/qa-isolated-m01-altq-confirm.png`、`/tmp/qa-isolated-m01-altq-restart-after.png`；日志 `client-m01-logout.log`、`client-m01-altq.log`、`client-m01-altq-restart.log`。本轮末 ServerCore、客户端和 17000/17001 均停止/释放。
+## hx90 专用隔离副本 T-03 地图门普通步行（2026-12-08）
+
+本轮修正了静态候选与实际客户端地图的索引差异：登录包日志显示 `MapIndex=1 -> 0 (Bichon Town)`，客户端实际加载 `/tmp/zircon-m00-isolated.VguFtc/Map/0.map`，不是此前静态筛选的 `1.map`。客户端数据库明确从临时根 `/tmp/zircon-m00-isolated.VguFtc/client-root/Data/` 加载，服务端 CWD 为 `/tmp/zircon-m00-isolated.VguFtc`，仅监听 `127.0.0.1:17000/17001`；两边 `System.db` SHA-256 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`。
+
+普通方向键输入先经过真实窗口焦点校准；单步输入产生脚步音效和玩家位置变化。随后从约 `(440,383)` 按独立 `.map` 解析生成四方向普通步行路径，走向 `0 / Sabuk Wall Entrance` 区域中心约 `(98,324)`，路径 453 步，目标格可站且 BFS 可达。终点截图约显示 `[330,326]`、仍在比奇县城墙附近。客户端日志全程只有初始 `加载地图: MapIndex=1 -> 0 (Bichon Town)` 与一次 `[MapView] 加载 0: 800x800`，没有 `0→3` 的第二次地图加载、切图或新地图首帧。
+
+结论：普通移动链路通过，但本轮没有取得普通玩家踩门过图闭环；T-03 继续 `BLOCKED`，不判客户端或服务端 BUG。证据：`/tmp/qa-isolated-m01-map-before.png`、`/tmp/qa-isolated-m01-map-sabuk-after.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-map.log`。本轮结束时客户端、ServerCore、17000/17001 均停止/释放。

@@ -58,3 +58,10 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 在专用隔离副本中启动 QaDecA 时请求窗口分辨率 `1400×900`，但实际 X 窗口几何仍为 `800×600`。截图读取器将左侧可见 NPC 估为 `(35,137)`；点击该屏幕点后后图确认命中的是一头牛，客户端出现普通 `C.Attack/ObjectAttack/ObjectStruck/HealthChanged`，没有 `NPCLegacy/NPCCall/NPCResponse/NPCBuy`。本轮不构成 NPC 入口证据，也不判 NPC 功能 BUG；记为截图与实际窗口坐标映射未证实，M14 保持未验收。点击只在可丢弃隔离副本中触发普通战斗，未使用 GM、未操作 NPC/商店或改数据库；端口已释放。
 
 证据：`/tmp/qa-isolated-m14-npc-before.png`、`/tmp/qa-isolated-m14-npc-after.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m14-npc.log`；实际窗口几何 `800×600`。
+## hx90 专用隔离副本 NPC 对象下发未形成实机链路（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，使用普通 QaDecA 登录比奇县。服务端启动日志静态列出比奇 19 个 NPC（含店员、怡美、图书管理员和六面神石），但客户端从进入世界到停止期间没有收到或记录任何 `ObjectNPC`，只有玩家数据、`BuffChanged`、Ping/PingResponse；因此没有可供普通点击的 NPC 对象，也没有 `NPCLegacy`、`NPCResponse`、`NPCBuy` 或服务端 NPC 操作结果。
+
+客户端日志同时记录 `MapView` 首帧绘制 480 格、缺失贴图计数为 0，但实机截图 `/tmp/qa-isolated-m14-npc-live-before.png` 捕获为黑屏，无法从视觉上独立确认玩家、NPC 或对话窗。未盲点、未发动攻击、未购买、未修改资产或数据库；本轮不把服务端静态 NPC 列表当作实机 PASS，不判定服务端脚本 BUG。M14 普通 NPC 脚本链、全图扫描和服务闭环继续 `IN_PROGRESS`。
+
+证据：`/tmp/qa-isolated-m14-npc-live-before.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m14-npc-live-A.log`、`/tmp/zircon-m00-isolated.VguFtc/server-m14-npc-live.log`；停止后 7000/3000/17000/17001 均无监听，无 QA Godot/ServerCore 残留。

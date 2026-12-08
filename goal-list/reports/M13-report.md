@@ -263,3 +263,10 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 结论：新增窄范围 `PASS`：16 个 HUD 入口均有 handler，审计过程新增灰块为 0；窗口响应矩阵仍部分 BLOCKED，不能把自动 summary 的灰块 PASS 扩大为全入口可用 PASS。未确认退出/注销，不改变物品、金币或角色状态。System.db hash 前后保持 `511595c3…dda865`；Users.db 从审计前 `de0fcd4d…8850bd` 变为 `3bbe84a5…f17fe7`，属于一次性副本运行时写入，未触碰 live 数据。用于完整性探针的本机 sqlite3 返回 `file is not a database`，本轮不宣称 Users.db 完整性通过。ServerCore/客户端与目标端口已停止。
 
 证据：`/tmp/qa-m13-hud-audit-r1/results.jsonl`、`/tmp/qa-m13-hud-audit-r1/hud_*.png`、`client-m13-hud-audit-live-A.log`、`server-m13-hud-audit-live.log`、`GodotClient/Scripts/GameScene.HudUiAudit.cs`。
+## hx90 GodotClient HUD 窗口控件审计（2026-12-09）
+
+在同一专用临时副本和唯一 loopback ServerCore 上以普通 QaDecA 运行 `--hud-ui-audit --hud-ui-audit-phase windows`。审计枚举并打开 32 个窗口，逐个重开窗口后通过真实 `DXControl._GuiInput → MouseClick` 命中 123 个窗口内控件；结果 `[HudUi] SUMMARY clicks=155 gray_blocks=0 PASS`，`results.jsonl` 记录 32 个 window 行和 123 个 click 行，新增灰块为 0。32 个窗口中 31 个在 800×600 逻辑视口内；`big_map` 矩形为 `(0,0,818,620)`，记高分辨率/逻辑视口裁切边界。
+
+123 次点击中 50 次记录 `no_visible_effect`，涉及空文本按钮、切换控件、需要业务数据的窗口控件和 legacy 控件；该字段只表示截图签名未变化，不能单独判定死按钮或 BUG。其余点击产生画面变化或打开其它窗口。窗口审计本身不执行退出/注销/删除等危险动作；退出日志出现 Godot `CanvasItem`、纹理、字体和 `ObjectDB` 资源泄漏，记运行时清理边界，不把退出码 0 扩大为资源生命周期 PASS。
+
+结论：新增窄范围 `PASS`：32 个窗口均可枚举/尝试打开，123 个安全控件命中路径执行且无灰块；窗口内部可用性仍部分 BLOCKED，`no_visible_effect` 和大地图越界需逐项普通 UI 复核。System.db hash 保持 `511595c3…dda865`；Users.db 保持前轮 `3bbe84a5…f17fe7`，本轮未新增数据库变化。证据：`/tmp/qa-m13-hud-windows-r1/results.jsonl`、`/tmp/qa-m13-hud-windows-r1/win_*.png`、`/tmp/qa-m13-hud-windows-r1/*_b*.png`、`client-m13-hud-windows-live-A.log`、`server-m13-hud-windows-live.log`；ServerCore/客户端已停止且目标端口释放。

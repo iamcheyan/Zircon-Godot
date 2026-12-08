@@ -6,7 +6,7 @@ M13 保持 `IN_PROGRESS`。本地进度矩阵为 PASS 31、KNOWN_LIMIT 3、BLOCK
 
 | 项目 | 结果 | 证据 |
 |---|---|---|
-| 设置开关、BGM/音效状态与 BGM 滑块 | 已测项目 PASS（UI 状态）；实际音频输出及重启持久化未测 | [设置开关 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-04-hx90-r01/README.md)、[音效开关 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r02/README.md)、[BGM 滑块 r04](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r04/README.md) |
+| 设置开关、BGM/音效状态与 BGM/音效音量滑块 | BGM、效果音、阴影混合三类开关及两条 legacy 音量滑块均已取得 UI 落盘与重启恢复 PASS；实际音频输出仍未测 | [设置开关 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-04-hx90-r01/README.md)、[音效开关 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r02/README.md)、[BGM 滑块 r04](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r04/README.md) |
 | Q/W 窗口可达与并开 | PASS；源码核对后的 EI/legacy 映射为 Q=背包、W=角色，旧 r01 的按键归因以 r08 更正为准 | [窗口入口 r08](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r08/README.md) |
 | 背包空格不穿透地图 | PASS（单步） | [空格点击 r06](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r06/README.md) |
 | E/P/F/J 主面板可达 | PASS；技能窗条目为空，未据此声称技能功能完成 | [主 HUD 入口 r08](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m13-ui/2026-12-05-hx90-r08/README.md) |
@@ -238,3 +238,8 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置窗口，BGM 音量滑块初始 `LegacyBgmLevel=0`，拇指位于轨道右侧。按源码滑块位置 `(34,96)` 将拇指拖到约本地 x=90 后，独立 `Zircon.ini` 写入 `LegacyBgmLevel=-71`，截图显示拇指移动到轨道左侧；完整停止并使用同一临时用户目录重启客户端，再打开设置窗口，文件仍为 `-71`，截图显示滑块保持左侧低音量位置。BGM 音量 UI、落盘和重启恢复记 `PASS`；宿主没有可用 PipeWire sink，因此不把实际声音输出计入通过。
 
 证据：`/tmp/qa-isolated-m13-bgm-slider-r2-before.png`、`/tmp/qa-isolated-m13-bgm-slider-r2-after-click.png`、`/tmp/qa-isolated-m13-bgm-slider-r2-restart-open.png`；`/tmp/zircon-m00-isolated.VguFtc/client-data-m13-bgm-slider-r2/godot/app_userdata/ZirconClient/Zircon.ini`（`LegacyBgmLevel=0→-71`，重启后 `-71`）；`client-m13-bgm-slider-r2.log`、`client-m13-bgm-slider-r2-restart.log`；两轮 ServerCore/client 均停止，loopback 端口释放。
+## hx90 legacy 效果音音量滑块持久化闭环（2026-12-08）
+
+QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置窗口，效果音音量滑块初始 `LegacyEffectSoundLevel=0`，拇指位于轨道右侧。按源码滑块位置 `(34,170)` 将拇指拖到约本地 x=90 后，独立 `Zircon.ini` 写入 `LegacyEffectSoundLevel=-71`，截图显示拇指移动到轨道左侧；完整停止并使用同一临时用户目录重启客户端，再打开设置窗口，文件仍为 `-71`，截图显示滑块保持左侧低音量位置。效果音音量 UI、落盘和重启恢复记 `PASS`；宿主没有可用 PipeWire sink，因此不把实际声音输出计入通过。
+
+证据：`/tmp/qa-isolated-m13-sfx-slider-r1-before.png`、`/tmp/qa-isolated-m13-sfx-slider-r1-after-click.png`、`/tmp/qa-isolated-m13-sfx-slider-r1-restart-open.png`；`/tmp/zircon-m00-isolated.VguFtc/client-data-m13-sfx-slider-r1/godot/app_userdata/ZirconClient/Zircon.ini`（`LegacyEffectSoundLevel=0→-71`，重启后 `-71`）；`client-m13-sfx-slider-r1.log`、`client-m13-sfx-slider-r1-restart.log`；两轮 ServerCore/client 均停止，loopback 端口释放。

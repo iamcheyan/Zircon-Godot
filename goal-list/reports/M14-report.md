@@ -53,3 +53,8 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 静态 NPC 索引显示比奇 `啊康` `ObjectID=13`、Cell `(402,356)` 提供武器买卖、普通修理和特殊修理；本轮复用普通 QaDecA 正常进入比奇后，当前对象列表只有店员 `39`、图书管理员 `47`、慧媛 `51`、怡美 `40`，未出现 `ObjectID=13`。截图中可见的铁匠外观点击一次未产生 `NPCLegacy`、`NPCResponse` 或修理窗口，未重复盲点。啊康修理页与修理动作保持 `BLOCKED`，不判定脚本缺陷。
 
 证据：`/tmp/qa-r59-a-world.png`、`/tmp/qa-r59-a-blacksmith-click.png`、客户端 `client-A.log`；ServerCore `2277821`、QaDecA `2278563`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 专用隔离副本 NPC 点击坐标未对齐（2026-12-08）
+
+在专用隔离副本中启动 QaDecA 时请求窗口分辨率 `1400×900`，但实际 X 窗口几何仍为 `800×600`。截图读取器将左侧可见 NPC 估为 `(35,137)`；点击该屏幕点后后图确认命中的是一头牛，客户端出现普通 `C.Attack/ObjectAttack/ObjectStruck/HealthChanged`，没有 `NPCLegacy/NPCCall/NPCResponse/NPCBuy`。本轮不构成 NPC 入口证据，也不判 NPC 功能 BUG；记为截图与实际窗口坐标映射未证实，M14 保持未验收。点击只在可丢弃隔离副本中触发普通战斗，未使用 GM、未操作 NPC/商店或改数据库；端口已释放。
+
+证据：`/tmp/qa-isolated-m14-npc-before.png`、`/tmp/qa-isolated-m14-npc-after.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m14-npc.log`；实际窗口几何 `800×600`。

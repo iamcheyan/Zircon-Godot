@@ -6,7 +6,7 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 
 | 用例 | 结果 | 证据 |
 |---|---|---|
-| T-01 登录/选角正向 | 部分通过 | 隔离副本 QaDecA 登录、StartGame、地图首帧；错误密码已取得 `EXPECTED_REJECT`（登录页显示 `登录失败: BadPassword`）；重名拒绝和临时角色删除未测 |
+| T-01 登录/选角正向 | 部分通过 | 隔离副本 QaDecA 登录、StartGame、地图首帧；错误密码 `BadPassword` 与重复名 `AlreadyExists` 均取得 `EXPECTED_REJECT`；临时角色删除未测 |
 | T-02 走路/跑步/自动跑/负重 | 部分通过 | 方向键一步移动与反向恢复 PASS；D 自动跑和右键跑步均未形成可证明移动请求，日志有 `canRun=False` |
 | T-03 地图门过图 | BLOCKED | 普通步行未取得地图切换日志 |
 | T-04 小地图/大地图/焦点 | 部分通过 | V/Tab 按键边界已记录；视觉与焦点互斥仍不完整 |
@@ -50,3 +50,8 @@ QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使�
 使用同一临时客户端数据库根与 loopback ServerCore，仅提交 QaDecA 的故意错误密码。客户端真实窗口标题为 `ZirconClient (DEBUG)`，截图 `/tmp/qa-isolated-m01-badpass-login.png` 显示仍在登录界面，顶部明确显示 `登录失败: BadPassword`；没有进入选角或世界。服务端返回 Login 拒绝包，临时 `Users.db` SHA-256 复测保持 `53b1e1bf517088002778159998ecdc0eb4806e1e3eff3ae2c795f87ef225fe0e`。结论：T-01 错误密码为 `EXPECTED_REJECT`，不判 BUG；本轮客户端、ServerCore 与 17000/17001 已停止/释放。
 
 证据：`/tmp/qa-isolated-m01-badpass-login.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-badpass.log`、`/tmp/zircon-m00-isolated.VguFtc/server-m01-badpass.log`。
+## hx90 专用隔离副本 T-01 重名拒绝（2026-12-08）
+
+普通账号 QaDecB 登录隔离副本后以 `--stay-select --legacy-create` 停在角色创建页，通过原生输入框填入已由 QaDecA 占用的名字 `QaDecA`，在创建页确认。客户端日志记录 `NewCharacter` 与 `建角色失败: AlreadyExists`；错误对话框截图 `/tmp/qa-isolated-m01-duplicate-direct-result.png` 显示“此角色名已经存在”，角色创建页仍打开，没有进入世界。临时 `Users.db` 轮次结束 SHA-256 为 `061bcd24cd3d889d424c116a7fa847fef6c62536d38924ffda1d64e9ba8aa02f`；该轮包含普通登录，不以哈希差异作为创建请求写入结论。T-01 重名记 `EXPECTED_REJECT`，不判 BUG；本轮客户端、ServerCore 与 17000/17001 已停止/释放。
+
+证据：`/tmp/qa-isolated-m01-duplicate-direct-before.png`、`/tmp/qa-isolated-m01-duplicate-direct-typed.png`、`/tmp/qa-isolated-m01-duplicate-direct-result.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-duplicate-direct.log`、`/tmp/zircon-m00-isolated.VguFtc/server-m01-duplicate-direct.log`。

@@ -28,3 +28,8 @@ QaDecA 普通 legacy UI 裸按 `L` 后打开底部中央任务追踪器面板，
 M11 模块继续 `BLOCKED`：追踪内容更新、任务流程、里程碑领奖、NPC 进阶、宝箱/礼包和真实运势仍未验收。
 
 证据：`/tmp/qa-r68-a-tracker-before.png`、`/tmp/qa-r68-a-tracker-open.png`、`/tmp/qa-r68-a-tracker-closed.png`；`GodotClient/Controls/KeyBindManager.cs:124`、`GameScene.cs:2280-2282`；ServerCore `2518406`、QaDecA `2519134`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 legacy 任务窗翻页热区未取得页面变化（2026-12-08）
+
+普通 QaDecA legacy UI 裸按 `J` 打开空任务窗；按源码 legacy 下方翻页热区 `(290,89)` 对应屏幕 `(304,103)` 点击一次。前后截图仍只有 `QUESTS`/`DONE QUESTS` 空页，没有可辨认页面、标签或内容变化；客户端日志没有 `SendQuest`、`Milestone` 或奖励请求。未点击上方跟踪/接受热区，未改变任务状态。任务窗翻页/里程碑入口记 `BLOCKED`，不判 BUG。
+
+证据：`/tmp/qa-r77-a-quest-open.png`、`/tmp/qa-r77-a-quest-page-correct.png`；`GodotClient/Controls/QuestDialog.cs:191-261`；ServerCore `2817377`、QaDecA `2817791`，7000/3000 已释放；监督器报告两进程退出码 143。

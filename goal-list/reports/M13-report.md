@@ -2,7 +2,7 @@
 
 ## 当前结果（2026-12-05）
 
-M13 保持 `IN_PROGRESS`。本地进度矩阵为 PASS 28、KNOWN_LIMIT 3、BLOCKED 26；实际音频输出受宿主 PipeWire 节点阻塞，窗口层级/遮挡、滚动穿点、多分辨率、设置持久化与多项 legacy 技能/聊天路径仍未验收。
+M13 保持 `IN_PROGRESS`。本地进度矩阵为 PASS 30、KNOWN_LIMIT 3、BLOCKED 24；实际音频输出受宿主 PipeWire 节点阻塞，窗口层级/遮挡、滚动穿点、多分辨率、设置持久化与多项 legacy 技能/聊天路径仍未验收。
 
 | 项目 | 结果 | 证据 |
 |---|---|---|
@@ -147,11 +147,11 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 
 证据：`/tmp/qa-isolated-m13-chat-options-open.png`、`/tmp/qa-isolated-m13-chat-options-added.png`、`/tmp/qa-isolated-m13-chat-options-saved.png`、`/tmp/qa-isolated-m13-chat-options-after-notice-close.png`、`/tmp/qa-isolated-m13-chat-options-tab-deleted.png`、`/tmp/qa-isolated-m13-chat-options-after-reload.png`、`/tmp/qa-isolated-m13-chat-options-closed.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-chat-reload.log`、`/tmp/zircon-m00-isolated.VguFtc/client-data-m13-chat-reload/godot/app_userdata/ZirconClient/chat_tabs.cfg`。
 
-## hx90 Ctrl+O 重置所有未证实（2026-12-08）
+## hx90 Ctrl+O 重置所有状态恢复闭环（2026-12-08）
 
-普通 QaDecA 复用聊天选项窗口，按源码相对坐标点击“重置所有”。截图中窗口保持打开，左侧聊天页签列表没有可辨认变化，也没有确认消息或日志；源码预期 `ResetChatTabs()` 应清空并重建单一主聊天，但本轮未取得该运行态结果，记 `BLOCKED`。
+在独立临时 `XDG_DATA_HOME` 中使用普通 QaDecA 打开 `Ctrl+O` 聊天选项窗口，先确认列表包含“主聊天”和“聊天 3”两个页签。点击“重置所有”后截图确认只剩“主聊天”，没有错误提示；独立用户目录中 `chat_tabs.cfg` 被清除。关闭窗口后世界/HUD恢复。该按钮使页签状态回到单一默认值并清除持久化配置，记 `PASS`；本轮客户端、ServerCore 与 17000/17001 已停止/释放。
 
-证据：`/tmp/qa-r51-a-chat-before-reset.png`、`/tmp/qa-r51-a-chat-after-reset.png`、`GodotClient/Controls/ChatLogPanel.cs:301-320`；ServerCore `1956314`、QaDecA `1957135`。
+证据：`/tmp/qa-isolated-m13-chat-reset-open.png`、`/tmp/qa-isolated-m13-chat-reset-added.png`、`/tmp/qa-isolated-m13-chat-reset-after.png`、`/tmp/qa-isolated-m13-chat-reset-closed.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-chat-reset.log`；独立临时目录 `/tmp/zircon-m00-isolated.VguFtc/client-data-m13-chat-reset/godot/app_userdata/ZirconClient/`。
 ## hx90 legacy 设置窗快捷键入口阻塞（2026-12-08）
 
 复用普通 QaDecA，正常登录后按 `O` 打开设置窗。运行态日志显示 `ConfigDialog` 位于 legacy 布局；源码 `ApplyLegacyEiLayout()` 将现代 `_page` 与五个页签隐藏，只显示原版 F750 音频/阴影选项。因此普通 `O` 设置窗没有可见“快捷键设置”按钮，无法进入 `KeyBindDialog`，也没有修改或写入按键配置。现代 `ConfigDialog.BuildUiPage()` 与 `KeyBindDialog` 的源码入口不能替代 legacy 实机证据，按键绑定入口记 `BLOCKED`。

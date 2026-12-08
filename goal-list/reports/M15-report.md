@@ -1,8 +1,8 @@
 # M15 hx90 属性、战斗公式与掉率审计记录
 
-## 当前结果（2026-12-08）
+## 当前结果（2026-12-09）
 
-M15 `IN_PROGRESS`。本轮完成当前源码与已跟踪配置/文本的只读交叉审计；未启动 ServerCore、Godot 客户端或 QA 服务，未读取或写入数据库，未进行战斗、经验、掉落或事件实测。静态 `PASS` 仅表示源码链路闭合，不代表运行时数值通过。
+M15 `IN_PROGRESS`。本地静态源码审计之外，新增专用隔离副本 QaDecA Level 1 legacy 角色/装备页可见性复核；运行日志提供一组服务端派生属性，截图仅辨认 AC/DC。未从一次性 System.db 独立提取 BaseStat 对账，也未覆盖三职业、多等级、装备/Buff、战斗、经验、掉率或事件；这些运行时项目继续未验收。静态 `PASS` 仅表示源码链路闭合，不代表运行时数值通过。
 
 | 范围 | 静态结论 | 仍需运行时证据 |
 |---|---|---|
@@ -27,3 +27,8 @@ M15 `IN_PROGRESS`。本轮完成当前源码与已跟踪配置/文本的只读�
 M00 隔离登录和普通鸡攻击未闭环的证据不能替代 M15 的公式采样。T-01 三职业面板/负重、T-02 装备与套装/Buff、T-03 物理/魔法/道术/元素和药水耐久、T-04 经验与组队、T-05 四档掉率、T-06 活跃事件均未完成实机验收。M15 不判 BUG，也不将源码路径计入实机 PASS。
 
 静态审计来源：`/home/tetsuya/development/zircon/.artifacts/m15-static-review-20261208/goal-list/reports/M15-static-review-2026-12-08.md`。该 artifact 只读检查源码，未启动服务或客户端，未访问生产环境。
+## hx90 QaDecA 单角色属性面板运行态可见性边界（2026-12-09）
+
+在专用隔离副本使用普通 QaDecA 登录，按 `W` 打开 legacy 角色/装备页。客户端日志记录 Level 1、HP `52/52`、MP `17/17`、经验 `0.00%`、包袱负重 `11/51`、装备负重 `0/16`、准确 `+5%`、敏捷 `+15%`；直接截图只能辨认 AC `0–0` 与 DC `1–1`，其余数值字段在当前 legacy 页面不可见。该轮证明角色页入口可达并取得一组服务端派生数据，但没有从隔离 `System.db` 提取对应 BaseStat 定义作独立逐项对账，也没有三职业/多等级样本；M15 T-01 仍 `BLOCKED`，不计公式或属性数值 PASS。
+
+证据：`/tmp/qa-isolated-m15-stats-r1-character.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m15-stats-r1.log`；隔离客户端资源根 `/tmp/zircon-m00-isolated.VguFtc/client-root/Data/`；ServerCore/client 已停止，17000/17001 已释放。

@@ -36,3 +36,12 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使用原生左键鼠标行走，鼠标保持道馆门方向并持续 300 秒；角色实际移动到截图可见约 `[322,319]` 后停止，客户端记录脚步音效及 `DataObjectLocation/ObjectMove`，但没有继续抵达四格门区域。随后显式焦点校准后发送单个 `Up`，截图仍为 `[322,319]`，未产生新的脚步或玩家位置变化。全程客户端只有初始一次 `[MapView] 加载 0: 800x800`，没有 `0→1` 的第二次地图加载或新地图首帧。
 
 结论：已证明本轮普通鼠标输入实际移动过角色，但动态阻挡/寻路未能把角色可靠带到道馆门源区域；没有普通玩家过图闭环，不判 BUG，T-03 继续 `BLOCKED`。证据：`/tmp/qa-isolated-m01-taoist-current.png`、`/tmp/qa-isolated-m01-taoist-west15.png`、`/tmp/qa-isolated-m01-taoist-single-up.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-taoist.log`。本轮结束时客户端、ServerCore、17000/17001 均停止/释放。
+## hx90 专用隔离副本 T-04 地图视觉与聊天焦点复测（2026-12-08）
+
+在临时客户端数据库根 `/tmp/zircon-m00-isolated.VguFtc/client-root/Data/` 与 loopback ServerCore 上使用 QaDecA 普通账号。客户端日志确认 `System.db` 从临时根加载，服务端仅监听 `127.0.0.1:17000/17001`。
+
+实机顺序为基线、`V`、`V`、`T`、`T`、`Tab`、`Tab`。截图显示：`V` 隐藏/显示右上角 legacy 小地图；显示时小地图约 128×128。`T` 在 legacy 小地图可见时切换其 surface 尺寸，源码对应 128↔256；随后再次按 `T` 恢复。`Tab` 打开明显区别于世界画面的完整地图覆盖层，再按 `Tab` 关闭，日志分别记录 `[BigMap] Tab -> 打开大地图` 与 `关闭大地图`。
+
+随后打开聊天输入并输入未提交的非空文本，按 `Tab` 后截图仍显示聊天输入内容，完整地图没有打开；证明非空聊天输入焦点优先于地图快捷键。未发送聊天内容、未移动角色、未写数据库。
+
+本轮补强了按键和焦点边界证据，但小地图内容/尺寸视觉仍受截图缩放限制，T-04 继续按矩阵的 `部分通过` 处理，不新增 PASS。证据：`/tmp/qa-isolated-m01-focus-before.png`、`/tmp/qa-isolated-m01-focus-v-hidden.png`、`/tmp/qa-isolated-m01-focus-v-visible.png`、`/tmp/qa-isolated-m01-focus-t-large.png`、`/tmp/qa-isolated-m01-focus-t-normal.png`、`/tmp/qa-isolated-m01-focus-tab-final-open.png`、`/tmp/qa-isolated-m01-focus-tab-final-closed.png`、`/tmp/qa-isolated-m01-focus-chat-tab.png`；日志 `/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-map-focus.log`。本轮结束时客户端、ServerCore、17000/17001 均停止/释放。

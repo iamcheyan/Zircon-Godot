@@ -101,6 +101,11 @@ QaDecA 普通 legacy UI 按 `H` 打开帮助窗口。直接截图确认窗口可
 普通 QaDecA legacy UI 按 `R` 打开聊天窗口；窗口仅有一条欢迎公告。随后发送 `PageUp`、`PageDown`，聊天窗口保持可见，前后截图没有新增消息或可辨认滚动位移，也未出现错误日志。聊天翻页子项记 `BLOCKED`，不把窗口入口 PASS 扩大为翻页通过。
 
 证据：`/tmp/qa-r70-a-chat-open.png`、`/tmp/qa-r70-a-chat-paged.png`；`GodotClient/Scripts/GameScene.cs:11869-11886`；ServerCore `2559366`、QaDecA `2560653`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 legacy 裸 K 聊天模式未取得可见切换（2026-12-08）
+
+普通 QaDecA legacy UI 打开聊天后，输入框有焦点时按 `K` 只留下字符 `k`，未触发全局模式切换；Escape 释放焦点后再按 `K` 两次，客户端出现两条 `Chat` 出站及两条 `Hint` 回执，但截图没有频道标签、模式指示或可辨认提示文本。源码 `ChangeChatMode` 仅调用 `ChatTextBox.CycleMode()`，legacy HUD 隐藏频道按钮；聊天模式子项记 `BLOCKED`，不把内部事件当作可见 PASS。
+
+证据：`/tmp/qa-r75-a-chatmode-open.png`、`/tmp/qa-r75-a-chatmode-k1.png`、`/tmp/qa-r75-a-chatmode-k2.png`、`/tmp/qa-r75-a-chatmode-closed.png`、`/tmp/qa-r75-a-chatmode-global-k1.png`、`/tmp/qa-r75-a-chatmode-global-k2.png`；`GodotClient/Scripts/GameScene.cs:2363-2365`、`ChatTextBox.cs:133-137,183-198`；ServerCore `2675518`、QaDecA `2679374`，7000/3000 已释放；监督器报告两进程退出码 143。
 ## hx90 B 技能条切换未证实（2026-12-08）
 
 QaDecA 普通 legacy UI 下截取 B 前、第一次 B、第二次 B 三张截图。三张画面均显示底部技能快捷条可见且技能槽为空；客户端日志没有技能条切换事件。该轮没有取得隐藏/恢复的直接证据，不记为 PASS，也不把技能施放功能与快捷条入口混同；M03 的技能前置阻塞保持独立。

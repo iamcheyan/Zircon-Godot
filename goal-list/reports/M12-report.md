@@ -29,3 +29,8 @@ QaDecA 普通账号在比奇县、无坐骑状态下按 `M`。截图确认角色
 只读交叉核对客户端入口：默认 `KeyBindManager` 没有 Fishing/Mining/Tame 键位；`GameScene.StartFishing()` 仅在 `GameScene.cs` 定义，无生产态调用方；`FishingDialog` 只提供收竿/取消发送路径，`FishingCast` 服务端协议存在，但当前 legacy 普通 UI 未找到可达的抛竿入口。该项记为 `KNOWN_LIMIT`（运行态未执行），未打开隐藏窗口、未发送协议或操作数据库。矿锄、钓点、资源条件和双端产物持久化仍未验收。
 
 依据：`GodotClient/Controls/KeyBindManager.cs` 默认键位表；`GodotClient/Scripts/GameScene.cs` 的 `StartFishing()` 定义与客户端内唯一调用方搜索结果；`GodotClient/Controls/FishingDialog.cs` 收竿/取消入口；`ServerLibrary/Envir/SConnection.cs` 的 `C.FishingCast` 处理。
+## hx90 legacy 裸 A 自动药水窗口入口（2026-12-08）
+
+QaDecA 普通 legacy UI 裸按 `A` 后打开「自动药水」配置窗口，截图可见 HP/MP 配置行、调节控件和关闭按钮；再次按 `A` 后窗口关闭、世界/HUD 恢复。入口打开/关闭子项 PASS；未点击药品选择或启用控件，未改变 HP/MP、物品或数据库状态。自动使用、阈值生效和资源消耗仍未验收。
+
+证据：`/tmp/qa-r74-a-auto-potion-before.png`、`/tmp/qa-r74-a-auto-potion-open.png`、`/tmp/qa-r74-a-auto-potion-closed.png`；`GodotClient/Scripts/GameScene.cs:2303-2305`；ServerCore `2657825`、QaDecA `2658891`，7000/3000 已释放；监督器报告两进程退出码 143。

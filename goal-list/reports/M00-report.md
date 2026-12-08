@@ -142,3 +142,8 @@ PC 中文专项工作树 `/home/tetsuya/development/zircon/.artifacts/npc-dialog
 该用例按模块卡预期记为 `EXPECTED_REJECT`：普通账号无法通过该命令提升等级。表现是命令对普通客户端不可用，不能据此推断服务端权限错误。未使用 GM、协议注入或数据库改造；隔离 `System.db`/`Users.db` 前后 hash 分别保持 `511595c3…dda865`/`ef03f67d…767422`，结束后 7000/3000/13000/17000/17001/17262/13262 均无监听且无 QA/PC 专项残留进程。
 
 证据：`/tmp/qa-isolated-m00-level-before.png`、`/tmp/qa-isolated-m00-level-after.png`、`client-m00-level-live-A.log`、`server-m00-level-live.log`。
+## 三套独立 Xvfb 输入与截图隔离复核（2026-12-09）
+
+按 M00 T-03 通过独立 `:101`、`:102`、`:103` DISPLAY 启动三个 Xvfb，均配置 `1280x720x24`。每个 DISPLAY 分别生成根窗口 PNG，`file` 读取均为 `PNG image data, 1280 x 720`；每个 DISPLAY 再启动独立 xterm，通过该 DISPLAY 的 `xdotool` 写入唯一文本 `M00_DISPLAY_101_INPUT`、`M00_DISPLAY_102_INPUT`、`M00_DISPLAY_103_INPUT`，三个文本分别写入对应文件，没有串台。使用 `import` 验证截图；宿主缺少 `xdpyinfo`，不影响已由 X11 根窗口截图尺寸和独立输入文件直接证明的结果。
+
+结论：M00 T-03 三开虚拟桌面、截图和键盘输入隔离 `PASS`。测试结束后 Xvfb/xterm 已清理；7000/3000/13000/17000/17001/17262/13262 均无监听，无 ServerCore/GodotClient 残留。证据：`/tmp/qa-m00-display-101.png`、`/tmp/qa-m00-display-102.png`、`/tmp/qa-m00-display-103.png`、`/tmp/qa-m00-input-101.txt`、`/tmp/qa-m00-input-102.txt`、`/tmp/qa-m00-input-103.txt`。

@@ -7,7 +7,7 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 | 用例 | 结果 | 证据 |
 |---|---|---|
 | T-01 登录/选角正向 | 部分通过 | 隔离副本 QaDecA 登录、StartGame、地图首帧；错误密码 `BadPassword` 与重复名 `AlreadyExists` 均取得 `EXPECTED_REJECT`；普通 QaDecB 临时角色已通过 UI 确认删除并显示成功 |
-| T-02 走路/跑步/自动跑/负重 | 部分通过 | 方向键一步移动与反向恢复 PASS；D 自动跑和右键跑步均未形成可证明移动请求，日志有 `canRun=False` |
+| T-02 走路/跑步/自动跑/负重 | 部分通过 | 方向键一步移动与反向恢复 PASS；专用隔离实机右键短按/长按产生普通 `ObjectMove`，但客户端没有 `distance=2` 或 `running` 运行日志，且出现 `RunDebug BLOCKED canRun=False`；legacy 裸 `D` 被 `GameScene.cs:11948-11955` 优先映射到任务窗并返回，未进入现代 `AutoRunToggle` 分支，自动跑保持未验收；负重反向规则未执行 |
 | T-03 地图门过图 | BLOCKED | 普通步行已取得连续 `UserLocation` 回包，但从 `(322,319)` 到宫殿入口数据中心 `(186,198)` 的 261 步 BFS 键盘路线仍只有初始 `MapView` 加载，最终仍为同一室外场景；未取得门/NPC 事件或第二地图加载 |
 | T-04 小地图/大地图/焦点 | 部分通过 | V/Tab 按键边界已记录；视觉与焦点互斥仍不完整 |
 | T-05 六面神石/卷轴 | BLOCKED | 未取得普通玩家传送或卷轴消耗闭环 |

@@ -11,12 +11,14 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 | T-03 地图门过图 | BLOCKED | 普通步行未取得地图切换日志 |
 | T-04 小地图/大地图/焦点 | 部分通过 | V/Tab 按键边界已记录；视觉与焦点互斥仍不完整 |
 | T-05 六面神石/卷轴 | BLOCKED | 未取得普通玩家传送或卷轴消耗闭环 |
-| T-06 小退选角与重登 | **PASS（隔离副本协议与世界恢复）** | `GameLogout` 后回选人；首次 `StartGame=Delayed` 后客户端自动重试成功；QaDecA 再次进入比奇县，稳定截图显示 `[458,339]` |
+| T-06 小退选角与重登 | **PASS（隔离副本协议与世界恢复）** | `GameLogout` 回选人重登成功；Alt+Q 完整退出（客户端退出码 0）后重启，QaDecA 再次 `StartGame=Success` 并可见世界。重登坐标约 `[458,339]`、`[458,389]`，不宣称精确位置持久化 |
 
 ## hx90 专用隔离副本 T-06（2026-12-08）
 
 在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore `127.0.0.1:17000/17001` 上，仅使用普通账号 QaDecA。进入世界后按 `Alt+X` 打开注销确认框；按键确认未触发，随后依据 `LogoutConfirmDialog` 的已读布局，在实际 800×600 窗口点击计算出的 YES 中心 `(293,286)`。客户端日志记录 `GameLogout`，回到人物选择后自动再次发送 `StartGame`；第一次返回 `Delayed`（冷却中），3 秒后重试返回 `Success`，再次进入 `QaDecA`、地图 1。
 
-登出前确认框截图显示比奇县约 `[458,393]`；重登稳定截图显示比奇县 `[458,339]`。坐标差异未被解释为精确位置持久化通过，但日志和画面证明未掉档、未卡登录、同一角色可回选并重新进入世界。该轮计入 T-06 的协议/世界恢复 PASS；未执行第二次 Alt+Q 进程重启，因此不扩展为完整两次重启后的持久化 PASS。
+登出前确认框截图显示比奇县约 `[458,393]`；同连接小退重登稳定截图显示 `[458,339]`。随后按 `Alt+Q` 打开 F800 退出确认框，依据 `ExitGameDialog` 已读的窗口布局，在实际 800×600 窗口点击计算得到的 YES 中心 `(408,286)`；监督器报告客户端退出码 `0`。使用同一普通账号和受保护启动方式重新启动 GodotClient，日志再次记录登录角色数 `1`、`StartGame=Success` 和 `进入游戏! 玩家: QaDecA, 位置: (458,399)`，稳定截图再次显示比奇县与可见角色，坐标约 `[458,389]`。
 
-证据：`/tmp/qa-isolated-m01-logout-before.png`、`/tmp/qa-isolated-m01-logout-confirm.png`、`/tmp/qa-isolated-m01-logout-after-yes.png`、`/tmp/qa-isolated-m01-logout-after-settle.png`；`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-logout.log`。服务与客户端已停止，17000/17001 已释放。未使用 GM、未执行管理命令、未修改源码或 live 数据库。
+完整协议验证：小退回选角、同连接重登、完整进程退出、重新启动并重登均成功，未掉档或卡登录；两次重登坐标分别约 `[458,339]` 与 `[458,389]`，不同于退出前 `[458,393]`，因此不宣称精确位置持久化。M01 T-06 计为协议/世界恢复 PASS；其余 M01 用例状态不变。
+
+证据：`/tmp/qa-isolated-m01-logout-before.png`、`/tmp/qa-isolated-m01-logout-confirm.png`、`/tmp/qa-isolated-m01-logout-after-settle.png`、`/tmp/qa-isolated-m01-altq-before.png`、`/tmp/qa-isolated-m01-altq-confirm.png`、`/tmp/qa-isolated-m01-altq-restart-after.png`；日志 `client-m01-logout.log`、`client-m01-altq.log`、`client-m01-altq-restart.log`。本轮末 ServerCore、客户端和 17000/17001 均停止/释放。

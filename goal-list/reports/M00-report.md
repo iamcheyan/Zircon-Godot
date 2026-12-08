@@ -114,3 +114,10 @@ M01 T-06 复测补充：QaDecA 基线为 `比奇县 [477,410]`；正常 Alt+X �
 本轮只读审计确认：现有 QA 启动器把客户端工作树设为 `/home/tetsuya/development/zircon/.artifacts/qa-goal-run-20261203`，既有 ServerCore 的运行 CWD 是 `/home/tetsuya/development/zircon/Debug/ServerCore`；该服务使用既有运行目录，不能证明服务端可写数据库、客户端可写目录和日志均位于本轮专用临时副本。此前活动 ServerCore 的 `/proc/<pid>/fd` 与启动日志也未暴露 `System.db`/`Users.db` 路径。依据总则第 3.1 条，本轮不再启动该既有服务做写状态实机验收，不读取、复制、替换或修改 live 数据库；M00 隔离门保持 `BLOCKED`，M01–M16 剩余写状态用例保持未验收。
 
 本轮未启动 ServerCore/客户端；7000/3000 无监听，无 QA 进程残留。
+## hx90 专用临时副本隔离运行与三端复核（2026-12-08 13:17–13:29 JST）
+
+找到并只读核对 `tg5040-deploy-20261123/device-backup/Database/` 的成对副本：`System.db` SHA-256 `511595c3…dda865`、`Users.db` SHA-256 `56ba2fa9…b5fd5d`；`host-db.sha256` 明确记录它们是主机数据库备份，`device-db.sha256` 对应掌机部署路径。以该备份为唯一数据库输入，在 `/tmp/zircon-m00-isolated.VguFtc` 建立专用运行目录；服务运行文件来自当前 ServerCore 输出，未使用 canonical `Debug/ServerCore/Database` 文件。ServerCore 配置为 `127.0.0.1:17000/17001`，实际 dotnet 子进程 CWD、命令行、监听和加载 DLL 均指向该临时目录；三端客户端使用独立临时 `XDG_DATA_HOME` 和日志目录。未读取、复制、修改或覆盖 live 数据库。
+
+QaDecA 在该副本上登录并完成 `StartGame`，地图首帧绘制 510 格，`missingLibraries=0`、`missingTextures=0`、`emptyImageEntries=0`；一次 `Up` 后一次 `Down` 的画面证据显示一步移动及回到原位附近。随后在同一唯一 ServerCore 上连接 QaDecA/B/C；三端均完成登录和地图首帧，分离截图均可见三个角色精灵。A 执行一次 `Up` 时，A/B/C 客户端 `ObjectMove` 计数分别增加 1（A 5→6、B 7→8、C 7→8），证明隔离服广播链路工作；截图没有姓名标签，不能把每个精灵与角色名逐一绑定，因此完整身份级移动同步仍未闭环。
+
+本轮结束后唯一隔离 ServerCore、三客户端及 17000/17001 均停止/释放；保留脱敏截图和临时日志作为本轮证据。M00 隔离门基础条件记 `PASS`，三端完整移动同步保持未验收。

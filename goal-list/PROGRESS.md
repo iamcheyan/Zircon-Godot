@@ -5,11 +5,10 @@
 
 ## 总体汇总
 
-- **当前阶段**：M00 资源与客户端路径子项、三端普通登录、地图首帧及部分移动事件已有直接证据；M00 数据库隔离门仍 `BLOCKED`。现有 QA 实例使用既有 `Debug/ServerCore` 运行目录，不能证明一次性数据库副本和可写目录隔离；因此本轮停止继续写状态实机验收。M04/M01–M16 剩余未验收项按各报告边界保留。
-- **测试服配置**：本轮不复用既有 QA ServerCore 做写状态验收；既有实例使用 `Debug/ServerCore` 和现有角色数据，不等于一次性隔离副本。M00 隔离门未通过前不启动新的实机写状态轮次。
+- **当前阶段**：M00 已在专用临时数据库副本上完成隔离启动证明、普通登录和地图首帧；三端同一隔离服广播链路也有直接计数证据，但角色名不可从截图/日志绑定，完整移动同步仍未验收。M01 单客户端一步移动/反向恢复在同一隔离副本上复核通过；建筑过图、跑步/自动跑、卷轴等仍未验收。
+- **测试服配置**：最近一轮使用 `/tmp/zircon-m00-isolated.VguFtc` 专用运行目录，数据库来自掌机部署备份，ServerCore 仅监听 `127.0.0.1:17000/17001`；结束后服务、客户端和端口均释放。以后写状态用例必须继续使用同类专用副本，不复用 `Debug/ServerCore`。
 - **测试角色别名**：本轮只操作 `QaDecA/B/C` 普通 QA 角色；没有使用 GM `TestHero`、其他账号或凭据。
-
-- **hx90 当前状态**：最新 QA 轮次已停止；ServerCore 与 QaDecA 监督服务均 exited，7000/3000 当前无监听，无 QA Godot/ServerCore 残留。最近一次运行仅使用普通 QaDecA 和单一 loopback ServerCore；M04/M01–M16 仍有报告中明确的未验收项。
+- **hx90 当前状态**：最新隔离 QA 轮次已停止；17000/17001 无监听，无 QA Godot/ServerCore 残留。7000/3000 也无监听。M00 基础隔离/启动子项已通过，M04/M01–M16 仍有报告中明确的未验收项。
 
 ---
 
@@ -23,8 +22,8 @@
 
 | Wave | 模块 | 状态 | 负责人 / 会话 | PASS | EXPECTED_REJECT | KNOWN_LIMIT | BUG | BLOCKED | 报告链接 | 更新日期 |
 |---|---|---|---|---:|---:|---:|---:|---:|---|---|
-| 0 | [M00 环境与账号基建](modules/M00-环境与账号基建.md) | `IN_PROGRESS` | 单实例停启、三端连通与地图首帧已确认；活动 ServerCore CWD/loopback 已核对，但日志与 FD 未证实实际 DB 路径，数据库隔离门 BLOCKED；三端移动同步证据不足 | 3 | 0 | 0 | 0 | 1 | [M00 启动门复核 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m00-environment/2026-12-06-hx90-r01/README.md) / [本地 M00 报告](reports/M00-report.md) | 2026-12-08 |
-- **M01** | `IN_PROGRESS` | 地图首帧正常；QaDecA 左键短走与本轮方向键一步移动/反向恢复均有截图及 `ObjectMove` 证据，Tab 大地图打开/关闭及地图内容通过，V 小地图开关通过；大地图保持打开时 Q 成功叠加背包且大地图/HUD 仍可见，快捷键互斥 PASS。大地图覆盖层内鼠标点击后窗口关闭且日志继续出现 `ObjectMove`，鼠标焦点互斥未取得通过证据，记为 BLOCKED。裸 B 未出现大地图覆盖层或 BigMap 日志；当前 legacy 裸 B 实际切换技能条，不能作为小地图放大。裸 T 两次后小地图日志和截图仍为 128×128，未取得 256×256 surface，尺寸切换 BLOCKED。裸 D 直接打开任务窗而非自动跑；右键跑步受 `canRun=False` 阻塞。建筑入口未过图，卷轴、自动跑/跑步、多端同步仍未验收 | 10 | 0 | 0 | 0 | 4 | [M01 地图控件 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m01-movement/2026-12-04-hx90-r02) / [本地历史登记](reports/M01-M16-blocked-2026-12-03.md) | 2026-12-08 |
+| 0 | [M00 环境与账号基建](modules/M00-环境与账号基建.md) | `IN_PROGRESS` | 专用临时副本 `/tmp/zircon-m00-isolated.VguFtc` 已证明：数据库来自掌机部署备份，ServerCore CWD/命令行/FD/监听均在临时目录，QaDecA/B/C 普通登录与地图首帧通过；A Up 后 A/B/C ObjectMove 计数各增 1，但无姓名标签绑定，完整三端移动同步仍 BLOCKED。既有 `Debug/ServerCore` 运行态不再用于写状态验收 | 4 | 0 | 0 | 0 | 1 | [本地 M00 报告](reports/M00-report.md) | 2026-12-08 |
+- **M01** | `IN_PROGRESS` | 专用隔离副本中 QaDecA `Up`/`Down` 一步移动与反向恢复有直接截图；既有 Tab 大地图、V 小地图及 Q 叠加证据保留。三端广播链路见 M00，但角色身份未绑定；建筑过图、卷轴、自动跑/跑步、多端完整同步仍未验收 | 11 | 0 | 0 | 0 | 4 | [本地 M01/M16 阻塞登记](reports/M01-M16-blocked-2026-12-03.md) / [M00 隔离报告](reports/M00-report.md) | 2026-12-08 |
 | 1 | [M02 物品装备仓库与掉落](modules/M02-物品装备仓库与掉落.md) | `BLOCKED` | QaDecB/C 可见物品与金币资源不足 | 0 | 0 | 0 | 0 | 3 | [M02 资源阻塞 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m02-items/2026-12-04-hx90-r01/README.md) | 2026-12-04 |
 - **M03** | `IN_PROGRESS` | QaDecA 普攻/击杀/经验 T-01 通过；E 技能书可达但 `Magics=0`、`Set1=[]`、已学/已绑定技能均为 0，F1 未施法，T-02/T-03 前置阻塞；本轮比奇安全区静止观察约 20 秒仅有怪物生成/首帧，无攻击/受击/伤害事件，不能外推野外 AI，T-05 仍未验收；道士召唤、死亡复活仍未验收 | 2 | 0 | 0 | 0 | 6 | [M03 T-01 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m03-combat/2026-12-05-hx90-r02/README.md) / [本地报告](reports/M03-report.md) | 2026-12-08 |
 - **M04** | `IN_PROGRESS` | A/B 双向私聊直接证据保留；附近频道 A/C 可见、B 未见；legacy `,` 通信窗口和 `.` 写邮件页可开关，未填写/发送；收件箱页签点击未可靠命中，误开 NPC 菜单；`Ctrl+F` 后出现覆盖层但两次截图均辨认为「行会」，日志无 FilterDrop/BlockList 窗口事件，屏蔽入口仍 BLOCKED；邮件历史仅触发 `MailSend` 无投递回执；好友/黑名单/跨图仍 BLOCKED | 10 | 1 | 0 | 1 | 4 | [M04 回归阻塞 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-06-hx90-r01/README.md) / [本地报告](reports/M04-report.md) | 2026-12-08 |

@@ -126,3 +126,12 @@ QaDecA 在该副本上登录并完成 `StartGame`，地图首帧绘制 510 格�
 当前 QA 分支为 `qa/full-playthrough-prep-20261203`，HEAD `798aa4b15019b1ff2a8258dd578577c3b5b1dfc5`，工作树 clean。运行工具只读核对：.NET SDK `10.0.403`、Godot `4.6.3.stable.mono.nixpkgs.35e80b3a8`；`Debug/Client` 解析到 `/home/tetsuya/mir2ei`。`/home/tetsuya/mir2ei/Data/System.db` 与 `/home/tetsuya/mir2ei/Database/System.db` SHA-256 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`；QA worktree 根目录 `System.db` 缺失，历史四路径基线仍不完整。当前隔离副本 `/tmp/zircon-m00-isolated.VguFtc/Database/System.db` 同 hash，`Users.db` 为一次性副本；当前无 7000/3000/13000/17000/17001/17262/13262 监听，无 QA 或 PC 专项残留进程。
 
 PC 中文专项工作树 `/home/tetsuya/development/zircon/.artifacts/npc-dialog-layout-20261202` 分支 `fix/npc-dialog-layout-20261202` clean 且与 origin 同步；该工作树本身没有数据库文件，未被本轮写入。公开报告提交 `c0d465e890f6dc52fd2090b503e242f3563b1dc1` 的 HX90 复测记录确认：Godot PC 经典 UI、普通 `Admin=False` SaleAudit 角色、唯一 loopback 临时服、隔离 `System.db`/新建 `Users.db`；普通 UI 出售木剑成功，客户端提示与停服读回一致，木剑 `1→0`、金币 `5,000→5,025`。PC 中文专项出售门已关闭；该独立 SaleAudit 角色结果不替代 QaDecA/B/C 当前角色的 M02 资源验收。
+## hx90 三端身份级移动同步复核（2026-12-09）
+
+在同一 `/tmp/zircon-m00-isolated.VguFtc` 专用副本上重新启动唯一 ServerCore，实际 dotnet CWD 为临时目录，命令行为指定 .NET 10 `dotnet ServerCore.dll`，仅监听 `127.0.0.1:17000/17001`；三端使用普通 QaDecA/B/C 和独立临时 `XDG_DATA_HOME` 登录。服务端日志明确记录三账号 `Admin: False`、三次 `StartGame`；客户端身份/地图首帧日志分别为 QaDecA `(311,297)`、QaDecB `(456,397)`、QaDecC `(400,345)`，A/B/C 首帧绘制 480/510/510 格，贴图缺失均为 0。
+
+本轮先按真实窗口向 QaDecA 发送一次普通 `Up`，再对 A 视野中相邻地面位置执行一次普通左键。A 日志出现 `UserLocation`、`DataObjectLocation`/`ObjectMove`，但截图 HUD 坐标始终为 `[311,297]`；B 的本轮日志未出现同一动作对应的新增移动事件，只有 `ObjectTurn` 等环境/对象更新；C 截图捕获为黑屏，无法视觉确认远端角色。服务端日志没有输出可将移动包与角色名绑定的坐标回执。
+
+结论：普通账号登录、三端首帧和隔离服广播包链路可复现；身份级“QaDecA 移动后 QaDecB/C 显示同一角色新位置”仍没有直接证据，M00 完整移动同步继续 `BLOCKED`，不把本轮计数当作 PASS。未使用 GM、协议注入或数据库改造。
+
+证据：`/tmp/qa-isolated-m00-sync-live-A-before.png`、`/tmp/qa-isolated-m00-sync-live-A-up.png`、`/tmp/qa-isolated-m00-sync-live-A-ground-click.png`、`/tmp/qa-isolated-m00-sync-live-B-before.png`、`/tmp/qa-isolated-m00-sync-live-B-after-A-up.png`、`/tmp/qa-isolated-m00-sync-live-C-before.png`、`/tmp/qa-isolated-m00-sync-live-C-after-A-up.png`；`client-m00-sync-live-A/B/C.log`、`server-m00-sync-live.log`。结束后 7000/3000/13000/17000/17001/17262/13262 均无监听，无 QA/PC 专项残留进程；隔离 System.db hash 仍为 `511595c3…dda865`。

@@ -243,3 +243,8 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置窗口，效果音音量滑块初始 `LegacyEffectSoundLevel=0`，拇指位于轨道右侧。按源码滑块位置 `(34,170)` 将拇指拖到约本地 x=90 后，独立 `Zircon.ini` 写入 `LegacyEffectSoundLevel=-71`，截图显示拇指移动到轨道左侧；完整停止并使用同一临时用户目录重启客户端，再打开设置窗口，文件仍为 `-71`，截图显示滑块保持左侧低音量位置。效果音音量 UI、落盘和重启恢复记 `PASS`；宿主没有可用 PipeWire sink，因此不把实际声音输出计入通过。
 
 证据：`/tmp/qa-isolated-m13-sfx-slider-r1-before.png`、`/tmp/qa-isolated-m13-sfx-slider-r1-after-click.png`、`/tmp/qa-isolated-m13-sfx-slider-r1-restart-open.png`；`/tmp/zircon-m00-isolated.VguFtc/client-data-m13-sfx-slider-r1/godot/app_userdata/ZirconClient/Zircon.ini`（`LegacyEffectSoundLevel=0→-71`，重启后 `-71`）；`client-m13-sfx-slider-r1.log`、`client-m13-sfx-slider-r1-restart.log`；两轮 ServerCore/client 均停止，loopback 端口释放。
+## hx90 legacy 环绕音开关非持久化边界（2026-12-08）
+
+QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置窗口，环绕音行初始 OFF；按源码相对坐标 `(148,190)` 点击 ON 后，截图显示 ON，但独立 `Zircon.ini` 的 `LegacyAmbienceEnabled` 点击前后都为 `false`。完整停止并使用同一临时用户目录重启客户端，再打开设置窗口，环绕音恢复 OFF。源码该行只更新 `_legacyAmbienceVisualState`，没有调用 `ClientSettings.Save()`；结论为 UI 可切换但不持久化，记 `KNOWN_LIMIT`，不计 PASS。实际音频输出仍未测。
+
+证据：`/tmp/qa-isolated-m13-ambience-r1-before.png`、`/tmp/qa-isolated-m13-ambience-r1-after-click.png`、`/tmp/qa-isolated-m13-ambience-r1-restart-open.png`；`/tmp/zircon-m00-isolated.VguFtc/client-data-m13-ambience-r1/godot/app_userdata/ZirconClient/Zircon.ini`（点击前后及重启后均 `LegacyAmbienceEnabled=false`）；`client-m13-ambience-r1.log`、`client-m13-ambience-r1-restart.log`；源码 `GodotClient/Controls/ConfigDialog.cs:201-206`；两轮 ServerCore/client 均停止，loopback 端口释放。

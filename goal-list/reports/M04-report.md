@@ -66,3 +66,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+F` 后出现覆盖层，但截图文字识别�
 随后尝试在输入框填写 `QaDecB` 并提交，但截图显示文本未进入目标输入框，操作落入自动药水/其它覆盖窗口；A/B/ServerCore 日志没有 `FriendAdd`、`FriendUpdate` 或好友系统提示。未改变好友或黑名单状态，未登记好友添加 PASS、EXPECTED_REJECT 或 BUG。System.db hash 保持 `511595c3…dda865`；Users.db 为隔离副本登录写入，结束为 `e78bebd2…9e14deb8`。ServerCore、A/B、Xvfb 和 17000/17001 均已停止。
 
 结论：现代通信/好友窗口入口与添加控件创建记为窄范围直接证据；好友名输入、提交、好友状态持久化仍 BLOCKED，M04 总计不变。证据：`/tmp/qa-m04-friend-x-open.png`、`/tmp/qa-m04-friend-x-add-correct.png`、`/tmp/qa-m04-friend-x-typed2.png`、`client-m04-friend-x-A.log`、`client-m04-friend-x-B.log`、`server-m04-friend-xvfb.log`。
+## hx90 独立 Xvfb 源码几何坐标复测仍无稳定输入证据（2026-12-09）
+
+使用新的 `Xvfb :105`、同一隔离 ServerCore 与 QaDecA/B 普通客户端。两端 `StartGame=Success`，A/B 位置仍为 `(311,297)` / `(456,397)`；按下 A 的逗号后本轮截图仍为世界/HUD，客户端日志只有登录阶段 `MailList`，没有通信窗事件、`FriendAdd` 或好友回执。该轮没有第二次写状态操作，Users.db 仅为隔离登录写入（结束 `1b57ec93…1b013a1`），System.db 仍 `511595c3…dda865`。
+
+本轮 Xvfb 无物理焦点报错，但同一按键路径与上一轮结果不稳定；不能把没有窗口归因到产品或输入工具。ServerCore、A/B、Xvfb 和 17000/17001 已清理。M04 计数不变；好友名输入、提交和持久化继续 BLOCKED。证据：`/tmp/qa-m04-friend-exact-open.png`、`client-m04-friend-exact-A.log`、`client-m04-friend-exact-B.log`、`server-m04-friend-exact.log`。

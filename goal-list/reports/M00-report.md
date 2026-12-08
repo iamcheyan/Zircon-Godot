@@ -147,3 +147,8 @@ PC 中文专项工作树 `/home/tetsuya/development/zircon/.artifacts/npc-dialog
 按 M00 T-03 通过独立 `:101`、`:102`、`:103` DISPLAY 启动三个 Xvfb，均配置 `1280x720x24`。每个 DISPLAY 分别生成根窗口 PNG，`file` 读取均为 `PNG image data, 1280 x 720`；每个 DISPLAY 再启动独立 xterm，通过该 DISPLAY 的 `xdotool` 写入唯一文本 `M00_DISPLAY_101_INPUT`、`M00_DISPLAY_102_INPUT`、`M00_DISPLAY_103_INPUT`，三个文本分别写入对应文件，没有串台。使用 `import` 验证截图；宿主缺少 `xdpyinfo`，不影响已由 X11 根窗口截图尺寸和独立输入文件直接证明的结果。
 
 结论：M00 T-03 三开虚拟桌面、截图和键盘输入隔离 `PASS`。测试结束后 Xvfb/xterm 已清理；7000/3000/13000/17000/17001/17262/13262 均无监听，无 ServerCore/GodotClient 残留。证据：`/tmp/qa-m00-display-101.png`、`/tmp/qa-m00-display-102.png`、`/tmp/qa-m00-display-103.png`、`/tmp/qa-m00-input-101.txt`、`/tmp/qa-m00-input-102.txt`、`/tmp/qa-m00-input-103.txt`。
+## 普通三职业注册资源门复核（2026-12-09）
+
+M00 T-04 目标卡要求使用独立 `${ZIRCON_QA_PLAYER_A_USER}`、`${ZIRCON_QA_PLAYER_B_USER}`、`${ZIRCON_QA_PLAYER_C_USER}` 及对应受保护密码，通过真实登录/注册流程新建 `QaAlpha` 战士男、`QaBeta` 道士女、`QaGamma` 法师男。当前 hx90 受保护配置只有既定 QaDecA/B/C 登录 passfile；没有可用于目标卡 PlayerA/B/C 新建账号的三组注册身份配置。按约束不读取、猜测或复用其它账号，不使用 GM/管理员命令或协议注入搭台。
+
+结论：三职业新账号注册与创建用例当前 `BLOCKED`，原因是目标卡所需独立注册凭据未提供；现有 QaDecA/B/C 普通登录证据不能替代新账号创建证据。

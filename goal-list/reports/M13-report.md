@@ -251,3 +251,8 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 ## hx90 legacy 背包明确空槽点击未观察到地图穿透（2026-12-09）
 
 专用隔离副本中使用普通 QaDecA 打开 legacy 背包；截图确认窗口约 `(516,0)–(799,324)`，选择窗口内明确空槽中心 `(712,218)` 单击一次。点击后背包仍保持打开，空槽显示高亮，HUD 地图坐标仍为 `[311,297]`，角色没有可见位置变化。客户端日志末尾只有周期性 `DataObjectLocation`/`ObjectMove` 同批事件，不能将其归因到该单击；因此本轮只记录“该明确空槽未观察到穿透”，不扩展为整个背包或所有窗口区域 PASS。
+## hx90 Ctrl+F 掉落过滤窗口复测未形成可归因证据（2026-12-09）
+
+本轮在专用临时副本和 loopback ServerCore 上以普通 QaDecA 尝试 `Ctrl+F`、输入和 Escape 关闭。窗口基线截图为黑屏；所谓“打开”截图显示与目标 FilterDropDialog 不匹配的管理窗口，不能确认实际客户端窗口句柄/焦点；输入截图没有可辨认的过滤字段，关闭截图又显示世界画面。由于窗口链路和焦点无法一致绑定，本轮不能证明 FilterDropDialog 打开、文本输入、关闭或保存，也不能据此判定 UI 缺陷。
+
+结论：该次复测无效，不新增 PASS/KNOWN_LIMIT/BUG，既有 Ctrl+F 过滤入口状态保持 `BLOCKED`。未点击勾选/保存控件，未改变游戏数据。隔离 System.db 与 Users.db 前后 hash 不变，服务端/客户端停止且目标端口释放。证据：`/tmp/qa-isolated-m13-filter-before.png`、`/tmp/qa-isolated-m13-filter-open.png`、`/tmp/qa-isolated-m13-filter-typed.png`、`/tmp/qa-isolated-m13-filter-closed.png`、`client-m13-filter-live-A.log`、`server-m13-filter-live.log`。

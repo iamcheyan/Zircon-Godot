@@ -123,7 +123,7 @@ QaDecA 在该副本上登录并完成 `StartGame`，地图首帧绘制 510 格�
 本轮结束后唯一隔离 ServerCore、三客户端及 17000/17001 均停止/释放；保留脱敏截图和临时日志作为本轮证据。M00 隔离门基础条件记 `PASS`，三端完整移动同步保持未验收。
 ## hx90 迁移基线与 PC 中文专项出售门复核（2026-12-09）
 
-当前 QA 分支为 `qa/full-playthrough-prep-20261203`，HEAD `798aa4b15019b1ff2a8258dd578577c3b5b1dfc5`，工作树 clean。运行工具只读核对：.NET SDK `10.0.403`、Godot `4.6.3.stable.mono.nixpkgs.35e80b3a8`；`Debug/Client` 解析到 `/home/tetsuya/mir2ei`。`/home/tetsuya/mir2ei/Data/System.db` 与 `/home/tetsuya/mir2ei/Database/System.db` SHA-256 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`；QA worktree 根目录 `System.db` 缺失，历史四路径基线仍不完整。当前隔离副本 `/tmp/zircon-m00-isolated.VguFtc/Database/System.db` 同 hash，`Users.db` 为一次性副本；当前无 7000/3000/13000/17000/17001/17262/13262 监听，无 QA 或 PC 专项残留进程。
+当前 QA 分支为 `qa/full-playthrough-prep-20261203`，本轮归档已推送，工作树 clean。运行工具只读核对：.NET SDK `10.0.403`、Godot `4.6.3.stable.mono.nixpkgs.35e80b3a8`；`Debug/Client` 解析到 `/home/tetsuya/mir2ei`。`/home/tetsuya/mir2ei/Data/System.db` 与 `/home/tetsuya/mir2ei/Database/System.db` SHA-256 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`；QA worktree 根目录 `System.db` 缺失，历史四路径基线仍不完整。当前隔离副本 `/tmp/zircon-m00-isolated.VguFtc/Database/System.db` 同 hash，`Users.db` 为一次性副本；当前无 7000/3000/13000/17000/17001/17262/13262 监听，无 QA 或 PC 专项残留进程。
 
 PC 中文专项工作树 `/home/tetsuya/development/zircon/.artifacts/npc-dialog-layout-20261202` 分支 `fix/npc-dialog-layout-20261202` clean 且与 origin 同步；该工作树本身没有数据库文件，未被本轮写入。公开报告提交 `c0d465e890f6dc52fd2090b503e242f3563b1dc1` 的 HX90 复测记录确认：Godot PC 经典 UI、普通 `Admin=False` SaleAudit 角色、唯一 loopback 临时服、隔离 `System.db`/新建 `Users.db`；普通 UI 出售木剑成功，客户端提示与停服读回一致，木剑 `1→0`、金币 `5,000→5,025`。PC 中文专项出售门已关闭；该独立 SaleAudit 角色结果不替代 QaDecA/B/C 当前角色的 M02 资源验收。
 ## hx90 三端身份级移动同步复核（2026-12-09）

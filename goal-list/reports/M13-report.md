@@ -223,3 +223,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 QaDecA 普通 legacy UI 按 `N` 打开设置窗口，在专用临时 `XDG_DATA_HOME` 中确认 `Zircon.ini` 的 `LegacyShadowBlendEnabled=false`。依据运行窗口几何和源码相对坐标 `(148,217)` 点击阴影混合 ON 控件后，独立配置立即变为 `true`；关闭并完整重启普通客户端后再次打开设置窗口，配置仍为 `true`，截图中 ON 状态高亮。设置变更、落盘和重启恢复均有直接证据，该阴影混合持久化子项记 `PASS`。实际音频输出与其它设置项不由此推定。
 
 证据：`/tmp/qa-isolated-m13-persist-r1-open.png`、`/tmp/qa-isolated-m13-persist-r1-after-click.png`、`/tmp/qa-isolated-m13-persist-r1-restart-open.png`；`/tmp/zircon-m00-isolated.VguFtc/client-data-m13-persist-r1/godot/app_userdata/ZirconClient/Zircon.ini`（前后值 false→true，重启后 true）；`client-m13-persist-r1.log`、`client-m13-persist-r1-restart.log`；ServerCore/client 两轮均停止，loopback 端口释放。
+## hx90 legacy BGM 开关持久化闭环（2026-12-08）
+
+QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置窗口，BGM 行初始 ON；依据窗口位置和源码相对坐标 `(148,43)` 点击 OFF 后，独立 `Zircon.ini` 从 `LegacyBgmEnabled=true` 变为 `false`，截图显示 OFF 被选中。完整停止并使用同一临时用户目录重启客户端，再打开设置窗口，配置仍为 `false` 且 OFF 仍高亮。BGM 开关的 UI 状态、落盘和重启恢复记 `PASS`；宿主没有可用 PipeWire sink，因此不把实际声音输出计入通过。
+
+证据：`/tmp/qa-isolated-m13-bgm-r1-before.png`、`/tmp/qa-isolated-m13-bgm-r1-after-click.png`、`/tmp/qa-isolated-m13-bgm-r1-restart-open.png`；`/tmp/zircon-m00-isolated.VguFtc/client-data-m13-bgm-r1/godot/app_userdata/ZirconClient/Zircon.ini`（前后值 true→false，重启后 false）；`client-m13-bgm-r1.log`、`client-m13-bgm-r1-restart.log`；两轮 ServerCore/client 均停止，loopback 端口释放。

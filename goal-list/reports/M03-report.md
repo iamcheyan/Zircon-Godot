@@ -32,3 +32,8 @@ QaDecA 普通 legacy UI 按 `E` 打开技能书。客户端日志记录 `S.Start
 QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪、牛、卫士的生成/首帧事件，没有 `ObjectAttack`、受击、伤害、死亡或 `GainedExperience`；直接截图显示世界与 HUD 正常，无可见战斗/伤害状态。该结果仅记录安全区静止观察未发生主动攻击，不能外推野外怪物 AI、Buff 或仇恨逻辑，T-05 仍未验收。
 
 证据：`/tmp/qa-r29-a-safezone-wait.png`、客户端 `client-A.log`；ServerCore `1540344`、QaDecA `1542175`，7000/3000 已释放。仅使用普通账号，未使用 GM，未读写数据库。
+## hx90 专用隔离副本普攻点击未形成攻击闭环（2026-12-08）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 同一可丢弃副本与唯一 loopback ServerCore 上，QaDecA 普通角色登录后首帧显示三只鸡（对象日志 `ObjectID=154/187/156`，其中一只 cell=`(463,397)`）。按独立截图定位的鸡精灵屏幕点 `(642,349)` 点击一次；5 秒观察没有 `Combat`、`C.Attack`、`ObjectAttack`、`GainedExperience` 或 `ChickenDie`，也没有可证明的目标选择日志。该轮只证明当前隔离角色/点击位置未形成攻击请求，不新增 T-01 PASS，不判客户端或服务器 BUG；未使用 GM、未刷怪、未修改数据库。
+
+证据：`/tmp/qa-isolated-m03-combat-before.png`、`/tmp/qa-isolated-m03-combat-after.png`；`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-combat.log`；ServerCore 临时端口 17000/17001 已释放。

@@ -135,3 +135,10 @@ PC 中文专项工作树 `/home/tetsuya/development/zircon/.artifacts/npc-dialog
 结论：普通账号登录、三端首帧和隔离服广播包链路可复现；身份级“QaDecA 移动后 QaDecB/C 显示同一角色新位置”仍没有直接证据，M00 完整移动同步继续 `BLOCKED`，不把本轮计数当作 PASS。未使用 GM、协议注入或数据库改造。
 
 证据：`/tmp/qa-isolated-m00-sync-live-A-before.png`、`/tmp/qa-isolated-m00-sync-live-A-up.png`、`/tmp/qa-isolated-m00-sync-live-A-ground-click.png`、`/tmp/qa-isolated-m00-sync-live-B-before.png`、`/tmp/qa-isolated-m00-sync-live-B-after-A-up.png`、`/tmp/qa-isolated-m00-sync-live-C-before.png`、`/tmp/qa-isolated-m00-sync-live-C-after-A-up.png`；`client-m00-sync-live-A/B/C.log`、`server-m00-sync-live.log`。结束后 7000/3000/13000/17000/17001/17262/13262 均无监听，无 QA/PC 专项残留进程；隔离 System.db hash 仍为 `511595c3…dda865`。
+## 普通账号管理员命令拒绝复核（2026-12-09）
+
+在同一专用副本启动唯一 ServerCore，实际 CWD 为 `/tmp/zircon-m00-isolated.VguFtc`，命令为 .NET 10 `dotnet ServerCore.dll`，仅监听 `127.0.0.1:17000/17001`。QaDecA 以普通 `Admin=False` 账号通过正常聊天 UI 提交 `@level 10`；客户端显示 `Command @LEVEL does not exist.`，没有等级提升或成功回执，服务端仅记录普通登录和 StartGame，没有管理员命令执行记录。
+
+该用例按模块卡预期记为 `EXPECTED_REJECT`：普通账号无法通过该命令提升等级。表现是命令对普通客户端不可用，不能据此推断服务端权限错误。未使用 GM、协议注入或数据库改造；隔离 `System.db`/`Users.db` 前后 hash 分别保持 `511595c3…dda865`/`ef03f67d…767422`，结束后 7000/3000/13000/17000/17001/17262/13262 均无监听且无 QA/PC 专项残留进程。
+
+证据：`/tmp/qa-isolated-m00-level-before.png`、`/tmp/qa-isolated-m00-level-after.png`、`client-m00-level-live-A.log`、`server-m00-level-live.log`。

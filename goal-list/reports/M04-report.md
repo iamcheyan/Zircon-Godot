@@ -42,3 +42,8 @@ QaDecA/B 通过同一普通 QA ServerCore 打开通信窗口。源码确认好�
 QaDecA 普通 legacy UI 按 `,` 打开「通信」窗口，再按 `,` 关闭并恢复世界/HUD。裸按 `.` 打开同一窗口的「写邮件」页，可见收件人、主题、正文、附件和发送控件；再次按 `.` 关闭并恢复世界/HUD。两个入口开关子项 PASS。未进入收件箱页签、未填写字段、未点击发送；邮件收取、发送与投递状态不在本轮结论内。
 
 证据：`/tmp/qa-r78-a-mail-before.png`、`/tmp/qa-r78-a-mailbox-open.png`、`/tmp/qa-r78-a-mailbox-closed.png`、`/tmp/qa-r78-a-mailsend-open.png`、`/tmp/qa-r78-a-mailsend-closed.png`；`GodotClient/Controls/KeyBindManager.cs:130-131`、`GameScene.cs:2391-2397`。ServerCore `2848537`、QaDecA `2853322`；仅 loopback `127.0.0.1:7000/3000`，结束后端口已释放，无 QA 客户端残留。
+## hx90 legacy 收件箱页签点击未证实（2026-12-08）
+
+QaDecA 通信窗打开后，首个尝试点位未改变页签；按截图估算的「收件箱」中心再次点击后，截图显示地图 NPC 商店菜单而非收件箱，随后以 Escape 关闭。客户端日志仅有登录时 `MailList` 入队，没有 `MailOpened`、`MailDelete` 或 `MailGetItem`。收件箱页签未验收；未打开邮件、领取附件或删除，不判功能 BUG。此次事件说明点击坐标未可靠命中窗口控件，后续需先解决 legacy UI 屏幕坐标映射证据再测。
+
+证据：`/tmp/qa-r80-a-mail-friends.png`、`/tmp/qa-r80-a-mail-inbox-correct.png`、`/tmp/qa-r80-a-after-escape.png`；`GodotClient/Controls/CommunicationDialog.cs:65-75,234-245`。ServerCore `2891909`、QaDecA `2892023`；结束后端口已释放，无 QA 客户端残留。

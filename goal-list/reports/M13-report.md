@@ -256,3 +256,10 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 本轮在专用临时副本和 loopback ServerCore 上以普通 QaDecA 尝试 `Ctrl+F`、输入和 Escape 关闭。窗口基线截图为黑屏；所谓“打开”截图显示与目标 FilterDropDialog 不匹配的管理窗口，不能确认实际客户端窗口句柄/焦点；输入截图没有可辨认的过滤字段，关闭截图又显示世界画面。由于窗口链路和焦点无法一致绑定，本轮不能证明 FilterDropDialog 打开、文本输入、关闭或保存，也不能据此判定 UI 缺陷。
 
 结论：该次复测无效，不新增 PASS/KNOWN_LIMIT/BUG，既有 Ctrl+F 过滤入口状态保持 `BLOCKED`。未点击勾选/保存控件，未改变游戏数据。隔离 System.db 与 Users.db 前后 hash 不变，服务端/客户端停止且目标端口释放。证据：`/tmp/qa-isolated-m13-filter-before.png`、`/tmp/qa-isolated-m13-filter-open.png`、`/tmp/qa-isolated-m13-filter-typed.png`、`/tmp/qa-isolated-m13-filter-closed.png`、`client-m13-filter-live-A.log`、`server-m13-filter-live.log`。
+## hx90 GodotClient HUD 入口实机审计（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore 上以普通 QaDecA 运行 `--hud-ui-audit --hud-ui-audit-phase hud`。审计从 HUD 真实命中路径尝试 16 个安全入口，结果 `results.jsonl` 逐项记录 `handlers=1`、命中坐标、窗口打开/关闭、灰块增量和截图；`[HudUi] SUMMARY clicks=16 gray_blocks=0 PASS`。其中 6 项产生窗口响应：`hud_mail→LegacyChatDialog`、`hud_guild→GuildDialog`、`hud_party→GroupDialog`、`hud_menu→ConfigDialog`、`hud_cashshop→CharacterDialog`、`hud_exit→ExitGameDialog`/`hud_logout→LogoutConfirmDialog`（退出/注销仅打开确认框，未确认）；其余入口 `hud_inventory`、`hud_character`、`hud_spell`、`hud_quest`、`hud_group`、`hud_exchange`、`hud_minimap`、`hud_skill_entry`、`hud_belt` 均 `handlers=1` 但 `responded=false`。
+
+结论：新增窄范围 `PASS`：16 个 HUD 入口均有 handler，审计过程新增灰块为 0；窗口响应矩阵仍部分 BLOCKED，不能把自动 summary 的灰块 PASS 扩大为全入口可用 PASS。未确认退出/注销，不改变物品、金币或角色状态。System.db hash 前后保持 `511595c3…dda865`；Users.db 从审计前 `de0fcd4d…8850bd` 变为 `3bbe84a5…f17fe7`，属于一次性副本运行时写入，未触碰 live 数据。用于完整性探针的本机 sqlite3 返回 `file is not a database`，本轮不宣称 Users.db 完整性通过。ServerCore/客户端与目标端口已停止。
+
+证据：`/tmp/qa-m13-hud-audit-r1/results.jsonl`、`/tmp/qa-m13-hud-audit-r1/hud_*.png`、`client-m13-hud-audit-live-A.log`、`server-m13-hud-audit-live.log`、`GodotClient/Scripts/GameScene.HudUiAudit.cs`。

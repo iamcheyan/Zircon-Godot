@@ -36,3 +36,18 @@ T-02 的 15 件普通玩家获取样本、T-03 怪物渲染/卡墙、T-04 传送
 使用已证明为非 live 来源的掌机部署备份 `tg5040-deploy-20261123/device-backup/Database/System.db` 与对应 `Users.db` 建立的临时副本 `/tmp/zircon-m00-isolated.VguFtc/Database`，只读运行 `SystemDbProbe --json`，输出到 `/tmp/m16-isolated-probe.4sutSZ`。探针报告版本 `2026.10.18.8`，导出完成且没有写回输入库；关键集合计数为 `ItemInfo=500`、`MagicInfo=61`、`MonsterInfo=126`、`NPCInfo=294`、`MapInfo=627`、`MovementInfo=1757`、`RespawnInfo=2156`、`DropInfo=5617`、`QuestInfo=38`、`QuestReward=38`。输出目录保留 `probe.log`、`meta.json`、JSON 集合文件和 `input-db.sha256`，输入副本未修改。
 
 该轮只加强“可对账的非 live 副本已找到并可读取”的证据；不证明该副本与 live DB 等价，不证明 15 件普通玩家获取样本、卡墙或传送闭环，也不改变 `BUG-003`–`BUG-007` 的 `NEEDS_DB_DECISION` 口径。未启动服务或客户端，未读取或写入 live DB。
+
+## hx90 隔离副本获取关系与引用完整性复核 r02（2026-12-09）
+
+对既有探针导出的 `/tmp/m16-isolated-probe.4sutSZ` JSON 与受保护本地资料站数据目录 `/home/tetsuya/.local/state/zircon-m16-inputs/mir3-website/data` 独立重算，输入为非 live 部署备份副本，System.db 版本 `2026.10.18.8`、SHA-256 `511595c3…dda865`。本轮未启动 ServerCore/客户端，未打开 live 数据库，也未修改数据库。
+
+| 关系范围 | 只读结果 | 结论边界 |
+|---|---|---|
+| 关键非空外键 | DropInfo.Item/Monster、RespawnInfo.Monster/Region、MapRegion.Map、MovementInfo 两端、NPCInfo.Region/EntryPage、NPCGood.Item/Page、QuestReward.Quest/Item、MineInfo.Map/Item、StoreInfo.Item：非空悬空引用均为 0；ItemInfo.Drops 与 DropInfo 反向行差异为 0 | 证明这份副本的表引用闭合，不证明库与 live 等价 |
+| 技能书来源 | 61 本 Book 中，49 本有 DropInfo，19 本有 NPCGood，12 本在本次检查的全部配置来源（DropInfo/NPCGood/QuestReward/Mine/Fishing/Store/Bundle/LootBox/Crafting）均无记录；55 个 MagicInfo 名称与书名精确匹配，6 个名称未精确匹配 | 配置关系命中不证明怪物从比奇可达、NPC 商品页可达或普通玩家实取；无来源名单及逐本矩阵保存在受限本机 JSON |
+| 资料站已确认物品映射 | alignment 标记为 `source_confirmed` 的 47 项中，11 个 Index 不在此副本 ItemInfo；按已确认索引检查，有配置来源的 33 项，无上述来源的 14 项（其中 11 项同时缺于副本） | 只对已确认映射计数；其余官网候选映射不外推；继续按非 live 数据候选处理 `BUG-004` |
+| 活动 NPC / 地图 | 资料站 230 个活动 NPC 索引均存在，且均有有效 Region 与 EntryPage 引用；627 个官网地图代码均能按 FileName 在副本 MapInfo 找到 | 引用存在不证明对话页面整条分支可达或地图可实机穿越 |
+
+该结果补强 T-01/T-02 的非 live 静态关系覆盖，但不构成 15 件普通玩家获取样本，也不构成怪物外观/卡墙和传送连通的实机证据。`BUG-003`–`BUG-007` 保持 `NEEDS_DB_DECISION`；M16 保持 `IN_PROGRESS`，计数不变。
+
+复算脚本与逐本/逐物品结果仅留在权限 0600 的 `/tmp/m16-static-relations-r2/`：`audit.py`、`result.json`、`input-sha256.txt`、`artifact-sha256.txt`。原始行级数据未提交。

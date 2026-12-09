@@ -47,3 +47,31 @@ QaDecA 的客户端日志记录 Level 1、HP `52/52`、MP `17/17`、包袱负重
 对 `/tmp/m16-isolated-probe.4sutSZ` 的非 live System.db 探针导出执行只读集合核对：`WorldEventInfo`、`WorldEventTrigger`、`WorldEventAction`、`WorldEventInfoTriggerStat`、`PlayerEventInfo`、`PlayerEventTrigger`、`PlayerEventAction`、`PlayerEventInfoTriggerStat`、`MonsterEventInfo`、`MonsterEventTrigger`、`MonsterEventAction`、`MonsterEventInfoTriggerStat` 以及 `BaseEventAction` 全部为 0 行。源码 `EventInfoHandler` 的触发器/动作注册与处理路径存在，但当前隔离纯净库没有可执行事件配置；未启动服务或客户端，也没有触发、修改或写回任何数据库。
 
 结论：M15 T-06 按模块卡记 `KNOWN_LIMIT`（当前库无活跃事件），不把空集合当作事件处理器运行 PASS；事件轮询错误和真实触发仍没有实机证据。
+
+## hx90 隔离 BaseStat 三职业多等级参考矩阵复核 r02（2026-12-09）
+
+对探针导出的非 live `BaseStat.json` 独立重算：360 行覆盖 Warrior、Wizard、Taoist、Assassin 各 Lv1–90，每职业等级唯一且无缺档。按 M15 样本计划输出三职业 Lv1/11/22/44/90 共 15 个参考点；下表 `负重` 顺序为 Bag/Hand/Wear。
+
+| 职业 | 等级 | HP/MP | DC | MC | SC | AC | MR | 负重 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Warrior | 1 | 52/17 | 1–1 | 0–0 | 0–0 | 0–0 | 0–0 | 51/13/16 |
+| Warrior | 11 | 244/55 | 1–2 | 0–0 | 0–0 | 0–1 | 0–0 | 91/22/22 |
+| Warrior | 22 | 608/97 | 3–4 | 0–0 | 0–0 | 0–3 | 0–0 | 212/50/40 |
+| Warrior | 44 | 1812/182 | 7–8 | 0–0 | 0–0 | 0–6 | 0–0 | 696/161/112 |
+| Warrior | 90 | 13000/1490 | 16–57 | 0–0 | 0–0 | 0–32 | 0–10 | 2516/581/385 |
+| Wizard | 1 | 50/21 | 0–1 | 0–1 | 0–0 | 0–0 | 0–0 | 51/13/16 |
+| Wizard | 11 | 126/132 | 0–1 | 0–1 | 0–0 | 0–0 | 0–0 | 75/14/17 |
+| Wizard | 22 | 254/371 | 2–3 | 2–3 | 0–0 | 0–0 | 0–0 | 147/18/20 |
+| Wizard | 44 | 644/1217 | 5–6 | 5–6 | 0–0 | 0–0 | 0–0 | 438/34/35 |
+| Wizard | 90 | 6400/5700 | 11–12 | 11–32 | 0–0 | 0–15 | 0–15 | 1530/95/89 |
+| Taoist | 1 | 44/14 | 0–1 | 0–0 | 0–1 | 0–0 | 0–2 | 51/13/16 |
+| Taoist | 11 | 150/51 | 0–1 | 0–0 | 0–1 | 0–0 | 1–3 | 81/15/18 |
+| Taoist | 22 | 352/161 | 2–3 | 0–0 | 2–3 | 0–0 | 2–5 | 171/24/25 |
+| Taoist | 44 | 1020/600 | 5–6 | 0–0 | 5–6 | 0–0 | 4–9 | 534/59/54 |
+| Taoist | 90 | 8600/3480 | 11–12 | 0–0 | 11–37 | 0–10 | 7–36 | 1899/189/163 |
+
+`PlayerObject.AddBaseStats()` 选取同职业且 `BaseStat.Level <= Character.Level` 的最高档。对本副本每个目标职业，该静态选择在 Lv90、91、100、255 都命中 Lv90；这只验证源码规则与当前表的组合结果，不证明 91+ 角色的实际面板、升级或服务端限制。QaDecA 的既有普通角色日志值 HP 52、MP 17、BagWeight 51、WearWeight 16、Accuracy 5、Agility 15、AC 0–0、DC 1–1 与 Warrior/Lv1 行一致；客户端日志未输出职业字段，职业归类由该唯一属性组合推断。
+
+本轮未启动服务/客户端，未读取 live DB 或改库。此矩阵只补全隔离库静态参考值，不增加实机 PASS；三职业面板、多等级角色、>90 封顶、装备/Buff、战斗/元素、经验与掉率仍未验收，M15 T-01 继续 `BLOCKED`，模块计数不变。
+
+复算与完整 15 行字段 JSON 仅保存在权限 0600 的 `/tmp/m15-baseline-r2/`（`result.json`、`input.sha256`、`runtime-crosscheck.log.sha256`、`artifact.sha256`）；独立复算脚本为 `/tmp/m15-baseline-r2.py`。

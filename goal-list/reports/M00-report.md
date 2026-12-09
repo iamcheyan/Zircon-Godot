@@ -167,3 +167,14 @@ M00 T-04 目标卡要求使用独立 `${ZIRCON_QA_PLAYER_A_USER}`、`${ZIRCON_QA
 按正常 UI 执行 B/C 的方向键和地图左键移动尝试，A 保持观察。B/C 没有形成可独立归因的玩家坐标回执；各端仅出现周期性的 `UserLocation` 或环境/对象 `DataObjectLocation`、`ObjectMove`。前后截图中没有可读玩家姓名标签，无法把远端精灵或移动包唯一绑定到 `QaDecA/B/C`。未使用 GM、管理员命令、隐藏窗口、协议注入或人工改库，未把本轮结果判作移动失败。
 
 结论保持不变：M00 T-05 的“指定角色移动后三端明确看到同一角色的新位置”仍为 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG。证据：`/tmp/qa-m00-sync-r4-A-before.png`、`B-before.png`、`C-before.png`、`A/B/C-after-move.png`、`A/B/C-clicks.png`、`/tmp/qa-m00-sync-r4-run.txt`、`/tmp/qa-m00-sync-r4-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m00-sync-r4-A/B/C.log`。本轮结束后 `System.db` hash 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` hash 为 `cd3d8d63770ef44f3dca2628ec515247c28727ba93b4cbf4d54c8577a2033374`，17000/17001 和三端/Xvfb 均已释放。
+## hx90 三端身份级移动同步复测 r5（2026-12-10）
+
+本轮先重新核对迁移基线：QA 分支 `qa/full-playthrough-prep-20261203` 在提交 `9da45e7805c3ce940041ad9d8f41fe7f6d8ca3e7` clean 且与 origin 同步；.NET `10.0.403`、Godot `4.6.3.stable.mono.nixpkgs.35e80b3a`；`Debug/Client` 解析到 `/home/tetsuya/mir2ei`；canonical `Data/System.db`、`Database/System.db` 与隔离副本 `System.db` 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`。QA worktree 根目录 `System.db` 仍缺失，四路径完整基线仍不成立。PC 中文专项 SaleAudit 出售门已在上一提交报告关闭，本轮未启动第二套游戏服、未写对方工作树。
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，实际 dotnet CWD 为该临时目录，仅监听 `127.0.0.1:17000/17001`；`Server.ini` 非敏感配置为 `IPAddress=127.0.0.1`、`Port=17000`、`AllowNewAccount=True`、`AllowNewCharacter=True`、`MaxLevel=255`；`strace -f -e trace=file,network` 直接记录隔离 `Database/System.db`/`Database/Users.db`。普通 legacy EI QaDecA/B/C 使用独立 `Xvfb :146/:147/:148`、独立 `XDG_DATA_HOME`，未使用 `--zircon-ui`、GM、管理员命令或协议注入。服务端记录三账号 `Admin=False` 和 `StartGame` 找到 QaDecA/QaDecB/QaDecC；客户端进入位置分别为 QaDecA `(316,299)`、QaDecB `(448,408)`、QaDecC `(400,345)`，地图首帧资源缺失诊断为 0（B 另有 1 个非玩家空图条目）。
+
+本轮尝试用正常方向键让 B/C 向 A 靠近并在三端观察姓名牌和移动。第一条规划路线含 `xdotool` 不支持的 `UpLeft/DownLeft` 键名，立即视为无效；重启客户端后 B 的实际位置已变为 `(444,401)`，但随后使用旧估算 `(428,389)` 生成的仅四向路线，产生大量正常 `UserLocation`/`DataObjectLocation`/`ObjectMove`，终点截图 HUD 约 `[444,39]`，不能证明规划路线或目标角色移动。C 从旧估算点生成的四向路线不可达，未发送该路线。A 基线截图为黑屏，B/C 截图无可读玩家姓名牌；日志与截图没有把一次远端 `ObjectMove` 唯一绑定到 QaDecA/B/C 三端身份和新格位。
+
+结论：本轮直接维持 M00 隔离服务、普通三端登录、资源加载和输入隔离证据；M00 T-05 “三端画面互见角色名与指定角色三步位移”仍 `BLOCKED`，不新增 PASS/EXPECTED_REJECT/BUG。M00 T-04 所需 PlayerA/B/C 注册凭据仍未配置，三职业新建继续 `BLOCKED`。结束后 `System.db` SHA-256 仍为 `511595c3…dda865`，`Users.db` SHA-256 为 `621b300d…ed214`；ServerCore、三客户端、本轮 Xvfb 与 17000/17001 均清理。
+
+证据：`/tmp/qa-m00-sync-r5-run.txt`、`/tmp/qa-m00-sync-r5-server.strace`、`/tmp/qa-m00-sync-r5-server.log`、`/tmp/qa-m00-sync-r5-server-cwd.txt`、`/tmp/qa-m00-sync-r5-db-paths.txt`、`/tmp/qa-m00-sync-r5-screens/A-before.png`、`/tmp/qa-m00-sync-r5b-B-after-cardinal.png`、`/tmp/qa-m00-sync-r5b-A-before.png`、`/tmp/qa-m00-sync-r5b-data-*/godot/app_userdata/ZirconClient/logs/godot.log` 和 `/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m00-sync-r5b-A/B/C.log`。

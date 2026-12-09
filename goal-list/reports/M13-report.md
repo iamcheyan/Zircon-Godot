@@ -302,3 +302,12 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 停止客户端并用同一临时用户目录重启后，`ZirconKeyBinds.ini` 仍回读默认 `N`；再次确认关闭窗口，`Alt+F12` 不打开菜单，N 打开菜单。未执行角色资产、交易或服务端状态操作。该轮将键位重绑定与应用/恢复/跨进程回读记 `PASS 1`；修复前自绘键位窗口吞键记 `BUG-008`，已按原普通玩家路径当场修复并复测为 `FIXED_VERIFIED`。M13 其它窗口可用性、滚轮/穿点、分辨率、音频输出和 legacy 键位边界仍未完成。
 
 证据：`/tmp/qa-m13-keybind-r1-screens/menu-binding-f12.png`、`/tmp/qa-m13-keybind-r1-screens/menu-row-selected.png`、`/tmp/qa-m13-keybind-r2-screens/menu-binding-f12.png`、`/tmp/qa-m13-keybind-r2-screens/menu-alt-f12.png`、`/tmp/qa-m13-keybind-r2-screens/keybind-defaults.png`、`/tmp/qa-m13-keybind-r2-screens/alt-f12-rejected.png`、`/tmp/qa-m13-keybind-r2-screens/n-opens-menu.png`、`/tmp/qa-m13-keybind-r2-screens/readback-alt-f12-final.png`、`/tmp/qa-m13-keybind-r2-screens/readback-n-final.png`、`/tmp/qa-m13-keybind-r2-run.txt`、`/tmp/qa-m13-keybind-r2-server.strace`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-keybind-r2.log`、`client-m13-keybind-r2-readback.log`、隔离 `ZirconKeyBinds.ini`。
+## hx90 legacy 角色/背包窗口拖动、置顶与逐层 Escape 复核 r1（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 的唯一 loopback ServerCore 上，以普通 `QaDecA`（`Admin=False`）、默认 legacy UI、`Xvfb :155`、独立 `XDG_DATA_HOME=/tmp/qa-m13-window-r1-data` 登录。ServerCore CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，`strace` 直接记录隔离 `Database/System.db` 与 `Database/Users.db`；`StartGame=Success`，角色 `(316,299)`。
+
+普通按 `Q`、`W` 打开角色窗和背包窗，初始位置约为角色窗 `(0,0)-(240,324)`、背包窗 `(518,0)-(800,324)`。从背包标题栏 `(610,21)` 正常拖到 `(180,100)` 后，背包实际移动到约 `(85,79)-(367,403)`，与角色窗形成可见重叠；在重叠区域依次点击角色窗 `(30,20)`、背包窗 `(180,91)`，截图显示对应窗口交替前置。两窗重新打开后，第一次 Escape 关闭角色窗并保留背包，第二次 Escape 关闭背包并恢复世界/HUD。
+
+结论：新增窄范围 `PASS 1`，覆盖真实背包标题栏拖动、重叠窗口 BringToFront 和逐层 Escape。首次角色窗标题拖动未移动，不把角色窗或所有窗口拖动外推为通过；滚轮、地图穿点、所有窗口和多分辨率仍未验收。全程未点击物品格、未移动/使用资产、未改数据库。结束 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `a4df01b78cd2260d7746b993f7dcb7f11b6bcff4028f98081dfc9c3d555f6f16`；服务、客户端、Xvfb 与目标端口已清理。
+
+证据：`/tmp/qa-m13-window-r1-screens/character-inventory-open.png`、`character-dragged.png`、`before-inventory-drag.png`、`after-inventory-drag.png`、`character-front.png`、`inventory-front.png`、`reopened-qw.png`、`reopened-after-escape1.png`、`reopened-after-escape2.png`、`/tmp/qa-m13-window-r1-run.txt`、`/tmp/qa-m13-window-r1-server.strace`、`/tmp/qa-m13-window-r1-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-window-r1.log`。

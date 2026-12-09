@@ -86,3 +86,8 @@ QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使�
 结论：新增一个窄范围 `PASS`：Godot legacy 运行时的 Tab 大地图开关与聊天焦点边界巡检通过。该审计使用内置输入注入和自动截图，不等同于普通鼠标点击地图导航、地图标记点击、B 键路径或完整 T-04 通过；M01 仍 `IN_PROGRESS`，其它跑步、过图、卷轴、位置持久化和多端同步状态不变。该轮 System.db hash 前后保持 `511595c3…dda865`；Users.db 从启动前 `ef03f67d…767422` 变为结束后 `de0fcd4d…8850bd`，属于一次性副本运行时写入，未触碰 live 数据。ServerCore/客户端和目标端口已停止释放。
 
 证据：`/tmp/qa-m01-bigmap-audit-r1/s1_tab_open.png`、`s2_tab_close.png`、`s3a_chat_focused.png`、`s3b_tab_open_with_chat_focus.png`、`s4_tab_blocked_while_typing.png`、`s5_tab_after_escape.png`、`client-m01-bigmap-audit-live-A.log`、`server-m01-bigmap-audit-live.log`；源码 `GodotClient/Scripts/GameScene.BigMapAudit.cs`、`GodotClient/Scripts/GameScene.cs:2267-2278`。
+## hx90 一次普通移动后完整退出/重启位置持久化复测无效（2026-12-09）
+
+同一 `/tmp/zircon-m00-isolated.VguFtc` 一次性副本上，以普通 QaDecA、唯一 loopback ServerCore 和 `Xvfb :111` 完成首次登录、Alt+Q 退出、同一普通账号/客户端用户目录重启及 `StartGame=Success`。首次进入日志位置为 `(313,297)`；第一次 Up 后客户端出现 `UserLocation`，但 HUD/截图没有独立证明坐标变化，因此该动作不能作为持久化前置。重启日志仍记录 `(313,297)`；重启后一次 Left 出现周期性 `ObjectMove`，截图读取器对 HUD 坐标给出 `[313,297]` 与 `[312,237]` 的冲突描述，且没有可按玩家身份绑定的新坐标回执。未能证明退出前位置已改变，也未能证明重启位置等于退出前位置。
+
+结论：该轮仅补充普通重启/StartGame 可恢复的流程证据，不记精确位置持久化 PASS/BUG，M01 位置持久化继续未验收，矩阵计数不变。System.db 保持 `511595c3…dda865`；Users.db 是一次性副本的登录/正常退出写入。本轮服务、客户端、Xvfb 与 17000/17001 已清理。证据：`/tmp/qa-m01-persist-r1-before.png`、`/tmp/qa-m01-persist-r1-after-up.png`、`/tmp/qa-m01-persist-r1-exit-dialog.png`、`/tmp/qa-m01-persist-r1-after-restart.png`、`/tmp/qa-m01-persist-r1-restart-after-left.png`、`client-m01-persist-r1-first.log`、`client-m01-persist-r1-restart.log`、`server-m01-persist-r1.log`。

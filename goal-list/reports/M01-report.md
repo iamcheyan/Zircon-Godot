@@ -91,3 +91,11 @@ QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使�
 同一 `/tmp/zircon-m00-isolated.VguFtc` 一次性副本上，以普通 QaDecA、唯一 loopback ServerCore 和 `Xvfb :111` 完成首次登录、Alt+Q 退出、同一普通账号/客户端用户目录重启及 `StartGame=Success`。首次进入日志位置为 `(313,297)`；第一次 Up 后客户端出现 `UserLocation`，但 HUD/截图没有独立证明坐标变化，因此该动作不能作为持久化前置。重启日志仍记录 `(313,297)`；重启后一次 Left 出现周期性 `ObjectMove`，截图读取器对 HUD 坐标给出 `[313,297]` 与 `[312,237]` 的冲突描述，且没有可按玩家身份绑定的新坐标回执。未能证明退出前位置已改变，也未能证明重启位置等于退出前位置。
 
 结论：该轮仅补充普通重启/StartGame 可恢复的流程证据，不记精确位置持久化 PASS/BUG，M01 位置持久化继续未验收，矩阵计数不变。System.db 保持 `511595c3…dda865`；Users.db 是一次性副本的登录/正常退出写入。本轮服务、客户端、Xvfb 与 17000/17001 已清理。证据：`/tmp/qa-m01-persist-r1-before.png`、`/tmp/qa-m01-persist-r1-after-up.png`、`/tmp/qa-m01-persist-r1-exit-dialog.png`、`/tmp/qa-m01-persist-r1-after-restart.png`、`/tmp/qa-m01-persist-r1-restart-after-left.png`、`client-m01-persist-r1-first.log`、`client-m01-persist-r1-restart.log`、`server-m01-persist-r1.log`。
+
+## hx90 普通 QaDecA 自动跑键复测仍被 legacy 分支截获（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 的唯一 loopback ServerCore（`127.0.0.1:17000/17001`）上，以普通 QaDecA、独立 `Xvfb :115` 和临时客户端用户目录进行复测。进入世界后先用普通左键点击世界区域，再按裸 `D`，等待 4 秒后再次按 `D`，保存基线、目标点击、D 开启、D 关闭四张截图。截图中可读坐标保持约 `[312,297]`；第一次 D 截图显示任务窗，第二次恢复世界/HUD。
+
+客户端日志有 `StartGame=Success` 和初始位置 `(312,297)`，没有 `自动跑步`、`AutoRun`、`C.Move`、`RunDebug` 或可归因玩家移动回包；只有启动阶段窗口布局日志和常规登录。服务端没有对应移动/自动跑结果。复测结束后发现并停止本轮 ServerCore 子进程，`17000/17001` 及目标端口均无监听；System.db 与客户端副本 hash 均为 `511595c3…dda865`。
+
+源码对应当前行为：`KeyBindManager` 将 `D` 定义为 `AutoRunToggle`，但 legacy `GameScene` 在键位表前置分支把裸 `D` 切换为任务窗并返回；只有现代模式会到达 `AutoRunToggle`。因此本轮只补充 legacy 自动跑阻塞边界，不记 PASS、EXPECTED_REJECT 或 BUG，M01 T-02 继续部分通过。证据：`/tmp/qa-m01-autorun-r2-before.png`、`after-target.png`、`after-d-on.png`、`after-d-off.png`、`client-m01-autorun-r2.log`、`server-m01-autorun-r2.log`、`run-m01-autorun-r2.log`。

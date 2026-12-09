@@ -94,3 +94,10 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 本轮唯一隔离 ServerCore 仅监听 `127.0.0.1:17000/17001`，普通 QaDecA 进入地图 1 后按 `Tab` 打开正常大地图。地图截图可见 NPC 标记群；在约 `(650,435)` 处执行一次普通双击。客户端收到 `AutoPathChanged`，但 30 秒等待期间 HUD 坐标仍约 `[312,297]`，无可见路线进度或 NPC/对话窗口；客户端全程无 `ObjectNPC`、`OnObjectNPC`、`NPCLegacy`、`NPCResponse`、`NPCBuy`。源码还显示大地图单击释放会发送 `TeleportRing`，双击发送 `AutoPathStart`，本轮视觉点击不能单独把两个动作归并为有效自动寻路。
 
 结论：普通 NPC 标记入口与 `AutoPathChanged` 包的窄范围证据成立，但目标地图关闭自动寻路且没有移动/NPC 对象结果，M14 计数不变、完整 NPC/商店服务链继续 `IN_PROGRESS`，不判 BUG。证据：`/tmp/qa-m14-route-bigmap-before.png`、`/tmp/qa-m14-route-after-doubleclick.png`、`/tmp/qa-m14-route-wait30.png`、`client-m14-route.log`、`server-m14-route.log`、隔离 `MapInfo.json`；结束后服务、客户端、Xvfb 与目标端口已清理。
+## hx90 普通 QaDecB 杂货商点击与商店前置复核 r1（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 的唯一 loopback ServerCore 上，以普通 `QaDecB`、独立 `XDG_DATA_HOME=/tmp/qa-m14-shop-r1-data` 和 `Xvfb :148` 进入默认 legacy UI。客户端从隔离 `client-root/Data/` 加载 System.db，`StartGame=Success`，初始位置 `(449,390)`。普通方向键向下接近主城商店区域后，客户端真实收到并创建 `杂货商 ObjectID=37 Cell=(450,413)`；此前同屏也有 `金氏 ObjectID=43`。
+
+按正常鼠标点击尝试命中杂货商时，截图坐标映射连续命中 `金氏 ObjectID=43`，日志出现两次 `NPCLegacy call object=43` 和 `NPCResponse`，窗口显示“买肉/卖肉”肉店对话，不是杂货商货架。使用正常 Escape/窗口关闭路径结束对话，再次点击校准点仍命中金氏。全程没有 `NPCBuy`、`NPCSell`、购买/出售、物品变化或金币变化；未点击交易控件，未使用 GM、协议注入或人工改库。
+
+结论：本轮证明普通 NPC 对象下发和金氏对话链可达，但杂货商货架与商品列表未形成可归因实机证据，M14 商店货架子项保持未验收/`IN_PROGRESS`，不新增 PASS、EXPECTED_REJECT 或 BUG。证据：`/tmp/qa-m14-shop-r1-window-before.png`、`/tmp/qa-m14-shop-r1-window-after-down20.png`、`/tmp/qa-m14-shop-r1-window-shop-open.png`、`/tmp/qa-m14-shop-r1-window-near-grocery.png`、`/tmp/qa-m14-shop-r1-window-grocery-click-corrected.png`、`/tmp/qa-m14-shop-r1-window-after-escape.png`、`/tmp/qa-m14-shop-r1-run.txt`、`/tmp/qa-m14-shop-r1-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m14-shop-r1.log`。运行后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `311485d709599094906498084dc25f8cbaf56e5daa1df622d71565308d22cd89`；17000/17001、ServerCore、GodotClient 和 Xvfb 均已释放。

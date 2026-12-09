@@ -51,3 +51,10 @@ T-02 的 15 件普通玩家获取样本、T-03 怪物渲染/卡墙、T-04 传送
 该结果补强 T-01/T-02 的非 live 静态关系覆盖，但不构成 15 件普通玩家获取样本，也不构成怪物外观/卡墙和传送连通的实机证据。`BUG-003`–`BUG-007` 保持 `NEEDS_DB_DECISION`；M16 保持 `IN_PROGRESS`，计数不变。
 
 复算脚本与逐本/逐物品结果仅留在权限 0600 的 `/tmp/m16-static-relations-r2/`：`audit.py`、`result.json`、`input-sha256.txt`、`artifact-sha256.txt`。原始行级数据未提交。
+## hx90 只读审计工具输入格式边界（2026-12-10）
+
+本轮先核对 QA 分支、PC 中文专项工作树、隔离副本 hash、目标端口和进程；QA HEAD 与远端均为 `a6c4438b5e90b2d8416601d54a18129db4c67fed`，PC 工作树 clean，`System.db` 隔离副本与 `/home/tetsuya/mir2ei/Data/System.db` 均为 `511595c3…dda865`，`17000/17001` 及目标服务端口无监听，无 ServerCore/Godot 目标进程。
+
+对当前受保护资料站的独立列表输入 `items.json`、`skills.json`、`monsters.json` 运行仓库 `tools/audit/items_audit.py`、`skills_audit.py`、`monsters_audit.py`，三者均在读取输入后退出：脚本要求旧的 `wiki_data_v2` 包装对象，而当前文件分别是 JSON 列表，因此发生 `AttributeError`/`TypeError`，未产生审计结论。该工具兼容性缺口不计为资料站或游戏 BUG；本轮不把失败输出当覆盖率证据。
+
+已验证的 M16 r02 关系审计数字保持不变：本轮没有启动 ServerCore/客户端，没有读取或写入 live DB，没有新增 PASS、BUG 或 `NEEDS_DB_DECISION` 条目；T-02 的 15 件普通玩家实取样本、T-03 怪物渲染/卡墙和 T-04 传送连通实机仍未完成。M16 继续 `IN_PROGRESS`。

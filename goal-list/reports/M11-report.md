@@ -54,3 +54,12 @@ M11 模块继续 `BLOCKED`：追踪内容更新、任务流程、里程碑领奖
 本轮 `EnableFortune=True`、`TestServer=False`。服务端实现要求先有运势检测器；缺少时返回系统提示，有时消耗一件检测器并发送 `S.FortuneUpdate`。当前未观察到拒绝提示、请求、消耗或业务回执，因此不判 `EXPECTED_REJECT`、PASS 或 BUG；运势确认提交、物品消耗/结果持久化继续 `BLOCKED`。M11 总体 `BLOCKED`，不改变计数。
 
 证据：`/tmp/qa-m11-fortune-fortune-confirm-r4-confirm-before.png`、`/tmp/qa-m11-fortune-fortune-confirm-r4-after-confirm.png`、`client-m11-fortune-fortune-confirm-r4.log`、`server-m11-fortune-fortune-confirm-r4.log`、`run-m11-fortune-fortune-confirm-r4.txt`；源码 `GodotClient/Controls/FortuneCheckerDialog.cs:185-190`、`ConfirmDialog.cs:82-87,147-153`、`GameScene.cs:7392`、`ServerLibrary/Models/PlayerObject.cs:9438-9486`。ServerCore CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`；结束后端口/进程均已清理。
+## hx90 运势确认提交网络级复核与数据前置（2026-12-09）
+
+为区分 UI 回调未触发与服务端静默返回，在同一隔离副本上以普通 QaDecA 重跑现代 `--zircon-ui`，使用独立 `Xvfb :133`、唯一 loopback ServerCore，并对客户端和服务端做只读网络系统调用记录。`Ctrl+W`、第一行“查询”和“确定”均按正常 UI 操作完成；确认框关闭，但结果行仍为“未查询”。客户端 TCP 连接确实建立到 `127.0.0.1:17000`，确认点击后的网络记录没有新的 Zircon 出站包；服务端接收记录也没有登录完成后的 FortuneCheck 帧或运势处理。
+
+进一步只读检查隔离 `System.db` 的 `ItemInfo` 导出：500 个物品中 `ItemEffect=FortuneChecker` 为 0，服务端启动时因此将 `SEnvir.FortuneCheckerInfo` 设为 `null`。`PlayerObject.FortuneCheck` 在该值为空时直接返回，且不会产生 `NeedItem` 或 `S.FortuneUpdate`。这解释了当前副本无法完成真实运势查询，但本轮同时没有观察到客户端请求帧，所以不把结果单独归因于服务端静默分支。
+
+System.db hash 保持 `511595c3…dda865`，Users.db 前后均为 `ca98ce48…96830c`；未使用协议注入、GM、管理员命令或人工改库。M11 继续 `BLOCKED`，不判 PASS、EXPECTED_REJECT 或 BUG。
+
+证据：`/tmp/qa-m11-fortune-fortune-wire-r5-open.png`、`/tmp/qa-m11-fortune-fortune-wire-r5-confirm.png`、`/tmp/qa-m11-fortune-fortune-wire-r5-after.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m11-fortune-fortune-wire-r5.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m11-fortune-fortune-wire-r5.strace`、`/tmp/zircon-m00-isolated.VguFtc/server-m11-fortune-fortune-wire-r5.log`、`/tmp/zircon-m00-isolated.VguFtc/server-m11-fortune-fortune-wire-r5.strace`、`/tmp/zircon-m00-isolated.VguFtc/run-m11-fortune-fortune-wire-r5.txt`；源码 `GodotClient/Controls/FortuneCheckerDialog.cs:185-190`、`GameScene.cs:7392`、`ServerLibrary/Envir/SEnvir.cs:525-533`、`ServerLibrary/Models/PlayerObject.cs:9438-9486`。结束后 ServerCore、GodotClient、Xvfb 与 `17000/17001` 均清理。

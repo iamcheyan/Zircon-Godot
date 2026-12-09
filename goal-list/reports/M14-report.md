@@ -101,3 +101,14 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 按正常鼠标点击尝试命中杂货商时，截图坐标映射连续命中 `金氏 ObjectID=43`，日志出现两次 `NPCLegacy call object=43` 和 `NPCResponse`，窗口显示“买肉/卖肉”肉店对话，不是杂货商货架。使用正常 Escape/窗口关闭路径结束对话，再次点击校准点仍命中金氏。全程没有 `NPCBuy`、`NPCSell`、购买/出售、物品变化或金币变化；未点击交易控件，未使用 GM、协议注入或人工改库。
 
 结论：本轮证明普通 NPC 对象下发和金氏对话链可达，但杂货商货架与商品列表未形成可归因实机证据，M14 商店货架子项保持未验收/`IN_PROGRESS`，不新增 PASS、EXPECTED_REJECT 或 BUG。证据：`/tmp/qa-m14-shop-r1-window-before.png`、`/tmp/qa-m14-shop-r1-window-after-down20.png`、`/tmp/qa-m14-shop-r1-window-shop-open.png`、`/tmp/qa-m14-shop-r1-window-near-grocery.png`、`/tmp/qa-m14-shop-r1-window-grocery-click-corrected.png`、`/tmp/qa-m14-shop-r1-window-after-escape.png`、`/tmp/qa-m14-shop-r1-run.txt`、`/tmp/qa-m14-shop-r1-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m14-shop-r1.log`。运行后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `311485d709599094906498084dc25f8cbaf56e5daa1df622d71565308d22cd89`；17000/17001、ServerCore、GodotClient 和 Xvfb 均已释放。
+## hx90 普通 QaDecB 杂货商商品页真实点击复核 r3（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 重启唯一 loopback ServerCore 后，以普通 `QaDecB`、默认 legacy UI、`Xvfb :152` 和独立 `XDG_DATA_HOME=/tmp/qa-m14-shop-r3-data` 登录。ServerCore 实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`；`strace` 直接记录打开隔离 `Database/System.db` 与 `Database/Users.db`。客户端 `StartGame=Success`，初始位置 `(449,406)`；服务端/客户端下发 `杂货商 ObjectID=37 Cell=(450,413)` 与 `金氏 ObjectID=43 Cell=(446,405)`。
+
+普通方向键/鼠标移动后 HUD 坐标为 `(450,407)`。按 `MapView.CellToScreen` 的 48×32 格距计算目标格点击点，在避开底部 HUD 的 `(400,430)` 执行一次普通左键，客户端日志出现 `NPCLegacy call object=37`、`NPCResponse`。再正常点击“购买物品”选项，日志出现 `NPCLegacy button id=1` 与 `NPCResponse`；截图显示“商品”页、商品名称及标价（自由通行证 50、随机传送卷 100）。没有点击商品格或购买控件；无 `NPCBuy`、`NPCSell`、`GoldUpdate`、`ItemsGained`、`ItemMove`，没有购买确认框。按 Escape 关闭对话并返回世界。
+
+另有一次带 `--interaction-audit` 的诊断启动尝试被发现会由源码自动合成点击，该尝试立即停止且不纳入结果；唯一 ServerCore 停止并重启后，接受的 r3 使用无审计参数及普通键盘/鼠标。之前计算点 `(448,450)` 实际落在底部 HUD，无 NPC 事件，也不计入 NPC 结果。
+
+结论：新增窄范围 PASS 1：普通玩家正确命中杂货商、打开并可见商品页；这不证明购买扣款、商品入包、多页价格、出售或 M14 全模块通过。M14 保持 `IN_PROGRESS`。运行后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `aad2c326938508b319f5bbed90a1e29f42ba5f2bfba0006dcd6144295db9ff56`；17000/17001、ServerCore、GodotClient 与 Xvfb 均已清理。
+
+证据：`/tmp/qa-m14-shop-r3-screens/before.png`、`after-right-down3.png`、`shop-click-r2.png`、`shop-shelf.png`、`shop-closed.png`、`/tmp/qa-m14-shop-r3-run.txt`、`/tmp/qa-m14-shop-r3-server.strace`、`/tmp/qa-m14-shop-r3-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m14-shop-r3.log`。

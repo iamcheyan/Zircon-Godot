@@ -32,3 +32,13 @@ M00 隔离登录和普通鸡攻击未闭环的证据不能替代 M15 的公式�
 在专用隔离副本使用普通 QaDecA 登录，按 `W` 打开 legacy 角色/装备页。客户端日志记录 Level 1、HP `52/52`、MP `17/17`、经验 `0.00%`、包袱负重 `11/51`、装备负重 `0/16`、准确 `+5%`、敏捷 `+15%`；直接截图只能辨认 AC `0–0` 与 DC `1–1`，其余数值字段在当前 legacy 页面不可见。该轮证明角色页入口可达并取得一组服务端派生数据，但没有从隔离 `System.db` 提取对应 BaseStat 定义作独立逐项对账，也没有三职业/多等级样本；M15 T-01 仍 `BLOCKED`，不计公式或属性数值 PASS。
 
 证据：`/tmp/qa-isolated-m15-stats-r1-character.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m15-stats-r1.log`；隔离客户端资源根 `/tmp/zircon-m00-isolated.VguFtc/client-root/Data/`；ServerCore/client 已停止，17000/17001 已释放。
+## hx90 隔离 System.db BaseStat 与 QaDecA Lv1 派生属性独立对账（2026-12-09）
+
+只读复用 `/tmp/m16-isolated-probe.4sutSZ/BaseStat.json` 对 `/tmp/zircon-m00-isolated.VguFtc/Database/System.db` 的导出；探针输入 hash 与隔离 System.db 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`。导出包含 360 行 BaseStat，四职业 `Warrior/Wizard/Taoist/Assassin` 各覆盖 Lv1–90。没有启动服务、客户端或写入数据库。
+
+| 样本 | Health | Mana | BagWeight | WearWeight | HandWeight | Accuracy | Agility | AC | DC | MC | SC |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|---|---|
+| System.db Warrior/Lv1 | 52 | 17 | 51 | 16 | 13 | 5 | 15 | 0–0 | 1–1 | 0–0 | 0–0 |
+| QaDecA 运行态/Lv1 | 52/52 | 17/17 | 11/51 | 0/16 | 未显示 | +5% | +15% | 0–0 | 1–1 | 未显示 | 未显示 |
+
+QaDecA 的客户端日志记录 Level 1、HP `52/52`、MP `17/17`、包袱负重上限 `51`、装备负重上限 `16`、准确 `+5%`、敏捷 `+15%`；截图可辨认 AC `0–0` 与 DC `1–1`。可见字段与 Warrior/Lv1 BaseStat 逐项一致；包袱当前值 `11` 和装备当前值 `0` 是实例负重，不是 BaseStat 定义。该轮只形成“一职业、一个等级档位”的直接对账 PASS，不外推三职业、多等级或 Lv90 封顶；M15 T-01 总体验收继续 `BLOCKED`。证据：`/tmp/m16-isolated-probe.4sutSZ/BaseStat.json`、`/tmp/m16-isolated-probe.4sutSZ/meta.json`、`/tmp/m16-isolated-probe.4sutSZ/input-db.sha256`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m15-stats-r1.log`、`/tmp/qa-isolated-m15-stats-r1-character.png`。

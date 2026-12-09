@@ -78,3 +78,11 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 本轮在唯一隔离 ServerCore（`/tmp/zircon-m00-isolated.VguFtc`，仅 `127.0.0.1:17000/17001`）上使用普通 QaDecA 和正常鼠标输入，在独立 `Xvfb :114`、实际窗口 `800×600` 中反复点击世界区域。客户端成功 `StartGame`，初始位置 `(312,297)`；脚本运行 24 次普通点击后仅记录 5 组 `DataObjectLocation/ObjectMove`，没有位置坐标回执，无法证明已进入 18 格 NPC 视野。客户端/服务端均无 `ObjectNPC`、`OnObjectNPC`、`NPCLegacy`、`NPCResponse` 或 `NPCBuy`。前后截图显示角色仍在地图世界，未见 NPC 对话窗。System.db 与客户端副本 hash 均为 `511595c3…dda865`；未购买、修理或改变资产。
 
 结论：本次鼠标移动没有给出精确终点，NPC 未下发现象仍不能归因为服务端故障；M14 统计不变、NPC 实机链路继续 `IN_PROGRESS`。后续应先以正常操作取得可核对的位置变化，再在进入 18 格范围后检查 `ObjectNPC`，不得使用 `--npc-audit`（其实现依赖 GM `@move`）。证据：`/tmp/qa-m14-npc-mouse-before.png`、`/tmp/qa-m14-npc-mouse-after.png`、`client-m14-npc-mouse.log`、`server-m14-npc-mouse.log`、`run-m14-npc-mouse.log`；结束后 ServerCore、客户端、Xvfb 与目标端口均已清理。
+
+## hx90 普通方向键接近地图 1 NPC 的分段复测边界（2026-12-09）
+
+在唯一隔离 ServerCore 和普通 QaDecA 上，以独立 `Xvfb :114`、实际窗口 `800×600` 进行正常方向键输入：40 次 `Up`，随后 20 次 `Right`，分段保存进入世界、40 次上移、上移加右移三张截图。客户端日志初始位置为 `(312,297)`；期间出现大量 `UserLocation`，但本客户端日志没有打印每个 `UserLocation` 的坐标，只记录 4 组 `DataObjectLocation/ObjectMove`。三张截图中只有中后段能读到约 `[312,297]`/`[313,297]`，首张为黑屏，未形成可证明已抵达地图 1 NPC `(363,176)`–`(403,214)` 18 格范围的独立位置证据。
+
+整个运行期间客户端没有 `ObjectNPC`/`OnObjectNPC`/`NPCLegacy`/`NPCResponse`/`NPCBuy`，服务端也没有 NPC 操作结果；末张截图没有可见 NPC 或对话窗口。未购买、修理、传送或改变资产/数据库。System.db 两份 hash 均为 `511595c3…dda865`，结束时 ServerCore、客户端、Xvfb 与 `17000/17001` 已清理。
+
+结论：本轮仍无法区分“未进入 NPC 可见范围”和“对象下发链路未触发”，不新增 PASS、BUG 或计数；M14 保持 `IN_PROGRESS`。证据：`/tmp/qa-m14-npc-keys-before.png`、`/tmp/qa-m14-npc-keys-up40.png`、`/tmp/qa-m14-npc-keys-up40-right20.png`、`client-m14-npc-keys.log`、`server-m14-npc-keys.log`。

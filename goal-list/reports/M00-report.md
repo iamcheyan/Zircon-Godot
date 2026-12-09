@@ -152,3 +152,11 @@ PC 中文专项工作树 `/home/tetsuya/development/zircon/.artifacts/npc-dialog
 M00 T-04 目标卡要求使用独立 `${ZIRCON_QA_PLAYER_A_USER}`、`${ZIRCON_QA_PLAYER_B_USER}`、`${ZIRCON_QA_PLAYER_C_USER}` 及对应受保护密码，通过真实登录/注册流程新建 `QaAlpha` 战士男、`QaBeta` 道士女、`QaGamma` 法师男。当前 hx90 受保护配置只有既定 QaDecA/B/C 登录 passfile；没有可用于目标卡 PlayerA/B/C 新建账号的三组注册身份配置。按约束不读取、猜测或复用其它账号，不使用 GM/管理员命令或协议注入搭台。
 
 结论：三职业新账号注册与创建用例当前 `BLOCKED`，原因是目标卡所需独立注册凭据未提供；现有 QaDecA/B/C 普通登录证据不能替代新账号创建证据。
+
+## hx90 三端同步复测与数据库路径直接核验（2026-12-09）
+
+在同一 `/tmp/zircon-m00-isolated.VguFtc` 一次性副本上，以普通 QaDecA/B/C、独立 `Xvfb :119/:120/:121` 和唯一 loopback ServerCore 复测。ServerCore 实际由 .NET 10 启动，`strace -f -e trace=file,network` 直接记录打开 `/tmp/zircon-m00-isolated.VguFtc/Database/System.db` 与 `/tmp/zircon-m00-isolated.VguFtc/Database/Users.db`；服务端日志记录三账号均 `Admin: False`、三次 `StartGame`。客户端首帧分别记录 QaDecA `(317,298)`、QaDecB `(456,397)`、QaDecC `(400,345)`。
+
+本轮先让普通 QaDecB、QaDecC 以窗口内点击取得焦点后向地图中心持续左键移动；B 的 HUD 坐标最终约为 `[409,350]`，C 收到远端玩家实体 `ObjectPlayer/DataObjectPlayer`，日志创建远端渲染对象位置 `(418,359)`，随后持续收到 `ObjectMove`。A 端保持在约 `[317,298]`。最终三张 800×600 截图均显示正常地图/HUD；截图没有可读的 `QaDecA/B/C` 姓名标签，无法将远端实体和移动包唯一绑定到角色名，也没有服务端移动回执包含角色名。
+
+结论：本轮新增直接证据证明隔离 ServerCore 实际读取临时副本的 `System.db`/`Users.db`，普通三端登录和远端玩家实体/移动包可达；身份级“指定角色移动后另一端明确显示该角色的新位置”仍未闭环。M00 完整移动同步继续 `BLOCKED`，计数不变；未使用 GM、协议注入或人工改库。结束后 ServerCore、strace、三客户端、Xvfb 和 17000/17001 均清理。证据：`/tmp/qa-m00-sync-sync-r3-119/120/121-before.png`、`after-30.png`、`final.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m00-sync-sync-r3-A/B/C.log`、`server-m00-sync-sync-r3.log`、`server-m00-sync-sync-r3.strace`、`run-m00-sync-sync-r3.txt`。

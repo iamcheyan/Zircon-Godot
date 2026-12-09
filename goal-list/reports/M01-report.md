@@ -7,7 +7,7 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 | 用例 | 结果 | 证据 |
 |---|---|---|
 | T-01 登录/选角正向 | 部分通过 | 隔离副本 QaDecA 登录、StartGame、地图首帧；错误密码 `BadPassword` 与重复名 `AlreadyExists` 均取得 `EXPECTED_REJECT`；普通 QaDecB 临时角色已通过 UI 确认删除并显示成功 |
-| T-02 走路/跑步/自动跑/负重 | 部分通过 | 方向键一步移动与反向恢复 PASS；专用隔离实机右键短按/长按产生普通 `ObjectMove`，但客户端没有 `distance=2` 或 `running` 运行日志，且出现 `RunDebug BLOCKED canRun=False`；legacy 裸 `D` 被 `GameScene.cs:11948-11955` 优先映射到任务窗并返回，未进入现代 `AutoRunToggle` 分支，自动跑保持未验收；负重反向规则未执行 |
+| T-02 走路/跑步/自动跑/负重 | 部分通过 | 方向键一步移动与反向恢复 PASS；右键跑步仍受 `RunDebug BLOCKED canRun=False` 限制；legacy 裸 `D` 打开任务窗。现代 `--zircon-ui` 普通 QaDecA 复测按 D 后有 `RunningTest INPUT phase=run`、`SEND distance=2 running=True`、服务端 `ObjectMove` 及 `APPLY(confirmed) animation=Running location=(316,298)`，证明现代自动跑键、两格请求与服务端回包窄范围 PASS；不外推 legacy 自动跑、连续长距离、负重反向规则或完整 T-02 |
 | T-03 地图门过图 | BLOCKED | 普通步行已取得连续 `UserLocation` 回包，但从 `(322,319)` 到宫殿入口数据中心 `(186,198)` 的 261 步 BFS 键盘路线仍只有初始 `MapView` 加载，最终仍为同一室外场景；未取得门/NPC 事件或第二地图加载 |
 | T-04 小地图/大地图/焦点 | 部分通过 | V/Tab 按键边界已记录；视觉与焦点互斥仍不完整 |
 | T-05 六面神石/卷轴 | BLOCKED | 未取得普通玩家传送或卷轴消耗闭环 |
@@ -99,3 +99,9 @@ QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使�
 客户端日志有 `StartGame=Success` 和初始位置 `(312,297)`，没有 `自动跑步`、`AutoRun`、`C.Move`、`RunDebug` 或可归因玩家移动回包；只有启动阶段窗口布局日志和常规登录。服务端没有对应移动/自动跑结果。复测结束后发现并停止本轮 ServerCore 子进程，`17000/17001` 及目标端口均无监听；System.db 与客户端副本 hash 均为 `511595c3…dda865`。
 
 源码对应当前行为：`KeyBindManager` 将 `D` 定义为 `AutoRunToggle`，但 legacy `GameScene` 在键位表前置分支把裸 `D` 切换为任务窗并返回；只有现代模式会到达 `AutoRunToggle`。因此本轮只补充 legacy 自动跑阻塞边界，不记 PASS、EXPECTED_REJECT 或 BUG，M01 T-02 继续部分通过。证据：`/tmp/qa-m01-autorun-r2-before.png`、`after-target.png`、`after-d-on.png`、`after-d-off.png`、`client-m01-autorun-r2.log`、`server-m01-autorun-r2.log`、`run-m01-autorun-r2.log`。
+
+## hx90 普通 QaDecA 现代 UI 自动跑移动回包闭环（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore（仅 `127.0.0.1:17000/17001`）上，以普通 `Admin=False` QaDecA、现代 `--zircon-ui`、`--test-running` 现有诊断日志、独立 `Xvfb :116` 和临时用户目录运行。`--test-running` 只开启 `RunningTest` 状态日志。角色首帧为地图 1 `(312,297)`；普通左键指定世界目标后出现两次服务端确认的单格步行：`(313,297)`、`(314,298)`。按 D 后日志记录 `RunningTest INPUT phase=run canRun=True steps=2 bag=11/51 wear=0/16`，接着 `SEND distance=2 running=True direction=Right predicted=(316,298)`；客户端收到 `DataObjectLocation/ObjectMove`，并记录 `APPLY(confirmed) distance=2 animation=Running location=(316,298)` 与 `RESULT animation=Running`。
+
+结论：现代 UI 自动跑快捷键、两格跑步请求及服务端确认回包形成直接窄范围 PASS。初始角色确有 `RunDebug BLOCKED canRun=False`，但普通步行回包后 `canRun=True`，现代自动跑随后成功；不外推 legacy `D` 任务窗覆盖、连续远距离跑、速度/耐久、负重反向规则或完整 M01。进程异常退出导致 `after-d-on/off` 截图未生成，并出现 Godot RID 泄漏告警；关键闭环由客户端 `RunningTest` 请求/确认日志和服务端对象更新直接证明。System.db 与客户端副本 hash 均为 `511595c3…dda865`；ServerCore、客户端、Xvfb 与 17000/17001 已停止。证据：`/tmp/qa-m01-modern-autorun-r1-before.png`、`target.png`、`client-m01-modern-autorun-r1.log`、`server-m01-modern-autorun-r1.log`、`run-m01-modern-autorun-r1.log`。

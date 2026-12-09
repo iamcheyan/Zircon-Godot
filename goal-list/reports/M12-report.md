@@ -63,3 +63,9 @@ QaDecA 普通账号在专用隔离副本按 `A` 打开自动药水窗口，第�
 源码确认 `GameScene.CompanionEnabled = false`；`OpenCompanionDialog()` 和 `KeyBindAction.CompanionWindow` 分支均在该开关关闭时直接返回。因此本轮新增 `KNOWN_LIMIT`：当前构建的现代普通 UI 伴侣入口被功能开关关闭。未打开隐藏窗口，未发送领养、召唤、存取、过滤或释放请求，未改变数据库；伴侣正向流程、包裹、过滤和重登持久化继续 `BLOCKED`，不判 BUG。System.db hash 保持 `511595c3…dda865`；Users.db 结束为 `402ddd9a…08bcc`，属于一次性隔离副本登录写入。ServerCore/客户端和 17000/17001 已停止。
 
 证据：`/tmp/qa-m12-companion-u-modern.png`、`client-m12-companion-live-A.log`、`server-m12-companion-live.log`；源码 `GodotClient/Scripts/GameScene.cs:26-27,690-696,2382-2383`、`GodotClient/Controls/KeyBindManager.cs:35`。
+
+## hx90 隔离副本自动药水配置重启持久化未回填（2026-12-09）
+
+源码确认自动药水行变更通过 `C.AutoPotionLinkChanged` 发送，服务端写入 `Character.AutoPotionLinks`，下次 `StartGame` 从 `StartInformation.AutoPotionLinks` 回填。使用普通 QaDecA、一次性 `/tmp/zircon-m00-isolated.VguFtc` Users.db、唯一 loopback ServerCore 和独立客户端目录复测：第一阶段按 `A` 打开窗口，第一行空槽 HP 从 `0` 调到 `100`，配置截图可见 `HP:100`；没有物品使用、库存变化或错误提示。第一次客户端异常/未完全断开导致随后的同服登录得到 `AlreadyLoggedIn`，该次不作回填结论。
+
+停止残留 ServerCore 后再以同一 Users.db 重启唯一 ServerCore，普通 QaDecA 重新 `StartGame=Success`；第二次和第三次回填截图第一行均为 `HP:0`、未勾选，未恢复 `HP:100`。客户端和服务端日志没有可归因 `AutoPotion` 更新/回执行；System.db hash 保持 `511595c3…dda865`，Users.db 最终 hash 为 `ca98ce48…96830c`。结论：普通 UI 阈值调节已证实，跨服务/客户端重启持久化未证实且当前读回为空；M12 统计不变，继续 BLOCKED，不判 BUG。证据：`/tmp/qa-m12-potion-potion-persist-r1-first-open.png`、`first-configured.png`、`restart-open.png`、`restart2-open.png`、`readback.png`、`client-m12-potion-potion-persist-r1-first.log`、`restart2.log`、`readback.log`、`server-m12-potion-potion-persist-r1.log`、`server-m12-potion-potion-persist-r1-readback.log`、`run-m12-potion-potion-persist-r1.txt`。

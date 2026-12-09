@@ -136,3 +136,14 @@ System.db hash 保持 `511595c3…dda865`；Users.db 本轮结束为 `a3c0444a�
 结论：本轮仅证明普通玩家向近距连接源的短路线仍被当前场景阻挡，未形成过图闭环；M01 T-03 继续 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG。未使用 GM、`@move`、自动寻路、协议注入或人工改库。运行后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `599726c928b09aedbc4cffb0d250fc4c04ca8a85bfc518bc08b024b079cc073e`；服务、客户端、Xvfb 与目标端口均清理。
 
 证据：`/tmp/qa-m01-portal-r3-screens/before.png`、`down8.png`、`left4.png`、`left2-down8.png`、`down16-total.png`、`final.png`、`/tmp/qa-m01-portal-r3-run.txt`、`/tmp/qa-m01-portal-r3-server.strace`、`/tmp/qa-m01-portal-r3-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-portal-r3.log`。
+## hx90 专用隔离副本 T-04 按源码 B 键大地图边界复测 r3（2026-12-10）
+
+本轮先核对 QA 分支 `a0289f1e21aa67f4f4c783aaa9f7d1560cb0326c` clean，PC 中文专项工作树 `fix/npc-dialog-layout-20261202` clean/synced；.NET `10.0.403`、Godot `4.6.3.stable.mono.nixpkgs.35e80b3a`；`Debug/Client -> /home/tetsuya/mir2ei`；canonical 与隔离 `System.db` hash 均为 `511595c3…dda865`，目标端口空闲。
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，`strace` 直接记录隔离 `Database/System.db`/`Users.db`。普通 QaDecA 使用默认 EI UI、独立 `Xvfb :149`、独立 `XDG_DATA_HOME` 和临时资源根登录；客户端日志确认 `StartGame=Success`、地图 `1 -> 0`、位置 `(316,299)`、`MapView 800x800`、`missingLibraries=0`、`missingTextures=0`、`emptyImageEntries=0`。
+
+源码真值同时确认 legacy `Client/Envir/CEnvir.cs` 与 GodotClient `KeyBindManager` 均把 `MapBigWindow` 绑定为 `B`，`Tab` 绑定拾取。稳定帧截图确认世界/HUD 与 `[316,299]`，没有大地图覆盖层。通过真实窗口焦点按 `B` 一次并截图，再按 `B` 一次并截图；两张截图均保持同一世界/HUD、坐标 `[316,299]`，没有可见大地图窗口、地图名/标记面板或灰块。客户端没有 `BigMap` 打开/关闭事件，服务端只有普通登录和 `StartGame`，没有移动、攻击或地图点击事件。
+
+结论：本轮未能证明 `B` 键事件进入目标 `_Input` 分支，T-04 大地图开关仍 `BLOCKED`；不新增 PASS、EXPECTED_REJECT 或 BUG，不把输入路由不确定性判为实现缺陷。未点击覆盖层、未移动角色、未操作资产、未使用 GM/协议注入；结束 `System.db` SHA-256 为 `511595c3…dda865`，`Users.db` SHA-256 为 `18d4a1cb…ad21d`，ServerCore、客户端、Xvfb 与 17000/17001 均停止/释放。
+
+证据：`/tmp/qa-m01-bigmap-b-r3-run.txt`、`/tmp/qa-m01-bigmap-b-r3-server.strace`、`/tmp/qa-m01-bigmap-b-r3-server.log`、`/tmp/qa-m01-bigmap-b-r3-server-cwd.txt`、`/tmp/qa-m01-bigmap-b-r3-db-paths.txt`、`/tmp/qa-m01-bigmap-b-r3-screens/before.png`、`stable.png`、`b-open.png`、`b-closed.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-bigmap-b-r3.log`。

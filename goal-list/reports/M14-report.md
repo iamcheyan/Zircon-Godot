@@ -112,3 +112,12 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 结论：新增窄范围 PASS 1：普通玩家正确命中杂货商、打开并可见商品页；这不证明购买扣款、商品入包、多页价格、出售或 M14 全模块通过。M14 保持 `IN_PROGRESS`。运行后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `aad2c326938508b319f5bbed90a1e29f42ba5f2bfba0006dcd6144295db9ff56`；17000/17001、ServerCore、GodotClient 与 Xvfb 均已清理。
 
 证据：`/tmp/qa-m14-shop-r3-screens/before.png`、`after-right-down3.png`、`shop-click-r2.png`、`shop-shelf.png`、`shop-closed.png`、`/tmp/qa-m14-shop-r3-run.txt`、`/tmp/qa-m14-shop-r3-server.strace`、`/tmp/qa-m14-shop-r3-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m14-shop-r3.log`。
+## hx90 普通 QaDecB 杂货商金币不足购买拒绝复核 r1（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，普通 `QaDecB`（`Admin=False`）、默认 legacy UI、`Xvfb :154`、独立 `XDG_DATA_HOME=/tmp/qa-m14-shop-reject-r1-data` 登录比奇。ServerCore 实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`；`strace` 直接记录打开隔离 `Database/System.db` 与 `Database/Users.db`。客户端收到 `杂货商 ObjectID=37 Cell=(450,413)`，进入位置约 `(448,408)`。
+
+普通左键点击 `(400,430)` 命中杂货商并收到 `NPCResponse`；普通点击“购买物品”进入商品页，显示“自由通行证 50”和“随机传送卷 100”。普通点击第一件商品后，再点击货架勾号购买控件 `(148,481)`，客户端明确显示：`你没有足够的Gold来购买‘自由通行证’。` 没有 `NPCBuy`、`NPCSell`、金币更新或 `ItemsGained/ItemMove` 事件，服务端仅记录对象 37 的 NPC 调用，无购买完成记录；未发生扣款、入包或数据库资产变化。
+
+结论：这是对 M14 既有“金币不足购买” `EXPECTED_REJECT` 的普通玩家直达复核，不新增计数；M14 仍为 `PASS 8 / EXPECTED_REJECT 1 / KNOWN_LIMIT 0 / BUG 0 / BLOCKED 5`，不把拒绝误记为交易 PASS。未使用 GM、自动诊断参数、协议注入或人工改库。结束时 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `db9c13fd050c4ce2c25cce30e415a2758b42d42ebf5908f9ee5365ee077662d0`；服务、客户端、Xvfb 和目标端口已清理。
+
+证据：`/tmp/qa-m14-shop-reject-r1-screens/before.png`、`grocery-click.png`、`shop-shelf.png`、`/tmp/qa-m14-shop-reject-r1-before-buy.png`、`/tmp/qa-m14-shop-reject-r1-after-buy.png`、`/tmp/qa-m14-shop-reject-r1-run.txt`、`/tmp/qa-m14-shop-reject-r1-server.strace`、`/tmp/qa-m14-shop-reject-r1-server.log`、`/tmp/qa-m14-shop-reject-r1-events.txt`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m14-shop-reject-r1.log`。

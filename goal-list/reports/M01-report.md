@@ -127,3 +127,12 @@ QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使�
 System.db hash 保持 `511595c3…dda865`；Users.db 本轮结束为 `a3c0444a…f22140`，属于一次性副本的正常登录/退出写入。未使用 GM、管理员命令、协议注入或人工改库。
 
 证据：`/tmp/qa-m01-persist-r2-position-before.png`、`position-up1.png`、`position-up2.png`、`logout-confirm.png`、`after-logout-relogin.png`、`exit-confirm.png`、`after-process-restart.png`、`after-restart-up.png`、`after-restart-down.png`、`after-restart-left.png`、`/tmp/qa-m01-persist-r2-run.txt`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-persist-r2.log`、`client-m01-persist-r2-restart.log`、`server-m01-persist-r2.log`；源码 `GodotClient/Controls/LogoutConfirmDialog.cs:44-111`、`ExitGameDialog.cs:31-64`、`GameScene.cs:2198-2221,2442-2502`。结束后 ServerCore、客户端、Xvfb 与 `17000/17001` 均清理。
+## hx90 普通 QaDecB 比奇近距传送源普通步行复测 r3（2026-12-10）
+
+为减少前轮长路线误差，先只读核对隔离 `MapRegion/MovementInfo`，选择比奇地图 0 距离当前普通角色最近的真实连接源：`Teleport Source` 区域索引 `6296`、点 `(446,434)`，Movement `4160` 指向 `D0002_001`。在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，以普通 `QaDecB`、默认 legacy UI、`Xvfb :153` 和独立 `XDG_DATA_HOME=/tmp/qa-m01-portal-r3-data` 登录；ServerCore 实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，`strace` 直接记录打开隔离 `Database/System.db` 与 `Database/Users.db`。
+
+客户端 `StartGame=Success`，进入位置 `(450,407)`，仅有初始 `MapView` 加载 `0 (Bichon Town)`。按普通方向键分段执行 `Down×8、Left×4、Down×8、Down×8、Down×10`，截图 HUD 坐标约为 `(450,407)`、`(448,407)`、`(448,408)`；角色在地形阻挡前未到达 `(446,434)`。客户端只有普通 `UserLocation/ObjectMove` 更新，没有第二次 `MapView` 加载、地图索引变化、传送事件、门对话或新地图首帧。
+
+结论：本轮仅证明普通玩家向近距连接源的短路线仍被当前场景阻挡，未形成过图闭环；M01 T-03 继续 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG。未使用 GM、`@move`、自动寻路、协议注入或人工改库。运行后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `599726c928b09aedbc4cffb0d250fc4c04ca8a85bfc518bc08b024b079cc073e`；服务、客户端、Xvfb 与目标端口均清理。
+
+证据：`/tmp/qa-m01-portal-r3-screens/before.png`、`down8.png`、`left4.png`、`left2-down8.png`、`down16-total.png`、`final.png`、`/tmp/qa-m01-portal-r3-run.txt`、`/tmp/qa-m01-portal-r3-server.strace`、`/tmp/qa-m01-portal-r3-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-portal-r3.log`。

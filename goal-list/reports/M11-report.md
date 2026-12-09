@@ -40,3 +40,10 @@ M11 模块继续 `BLOCKED`：追踪内容更新、任务流程、里程碑领奖
 本轮未点击任何行内“查询”按钮，也未确认消耗运势检测器；客户端/服务端日志没有 `FortuneCheck`。因此新增窄范围 `PASS`：普通现代 UI 运势窗口入口和本地物品搜索列表可达；真实运势查询、物品消耗、`FortuneUpdate` 业务回执和任务/NPC 进阶链继续 `BLOCKED`，不判 BUG。System.db hash 保持 `511595c3…dda865`；Users.db 结束为 `402ddd9a…08bcc`，属于一次性隔离副本登录写入，未触碰 live 数据。ServerCore/客户端和 17000/17001 已停止。
 
 证据：`/tmp/qa-m11-fortune-ctrl-r.png`、`/tmp/qa-m11-fortune-ctrl-w-modern.png`、`client-m11-fortune-live-A.log`、`server-m11-fortune-live.log`；源码 `GodotClient/Controls/KeyBindManager.cs:122`、`GodotClient/Controls/FortuneCheckerDialog.cs:31-95,185-190`。
+## hx90 专用隔离副本现代 UI 运势结果行查询未形成可归因请求（2026-12-09）
+
+在独立 `Xvfb :108` 上启动唯一 loopback ServerCore 与普通 QaDecA 现代客户端。`Ctrl+W` 打开运势窗口，截图显示物品结果行与行内“查询”按钮；点击第一行后确认框 `Fortune Check` 可见，证明结果行到确认框的 UI 路径可达。
+
+随后尝试使用源码确认按钮布局、屏幕缩放换算和确认框 Enter 完成确认，但确认框始终保持可见；客户端/服务端日志只有登录阶段 `FortuneUpdate`，没有 `FortuneCheck` 或业务 `FortuneUpdate` 回包。未改变物品、金币或数据库状态。System.db 保持 `511595c3…dda865`；Users.db 结束为隔离登录写入 `058467b3…c24c8f`。ServerCore、客户端、Xvfb 和 17000/17001 已停止。
+
+结论：M11 新增现代运势结果行与确认框窄范围入口证据；真实查询提交、检测器消耗、业务回执和任务/NPC 进阶仍 BLOCKED，不判点击坐标或客户端功能 BUG。证据：`/tmp/qa-m11-fortune-query-open.png`、`/tmp/qa-m11-fortune-confirm3.png`、`/tmp/qa-m11-fortune-after-enter.png`、`client-m11-fortune-query.log`、`server-m11-fortune-query.log`。

@@ -121,3 +121,12 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 结论：这是对 M14 既有“金币不足购买” `EXPECTED_REJECT` 的普通玩家直达复核，不新增计数；M14 仍为 `PASS 8 / EXPECTED_REJECT 1 / KNOWN_LIMIT 0 / BUG 0 / BLOCKED 5`，不把拒绝误记为交易 PASS。未使用 GM、自动诊断参数、协议注入或人工改库。结束时 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `db9c13fd050c4ce2c25cce30e415a2758b42d42ebf5908f9ee5365ee077662d0`；服务、客户端、Xvfb 和目标端口已清理。
 
 证据：`/tmp/qa-m14-shop-reject-r1-screens/before.png`、`grocery-click.png`、`shop-shelf.png`、`/tmp/qa-m14-shop-reject-r1-before-buy.png`、`/tmp/qa-m14-shop-reject-r1-after-buy.png`、`/tmp/qa-m14-shop-reject-r1-run.txt`、`/tmp/qa-m14-shop-reject-r1-server.strace`、`/tmp/qa-m14-shop-reject-r1-server.log`、`/tmp/qa-m14-shop-reject-r1-events.txt`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m14-shop-reject-r1.log`。
+## hx90 普通 NPC 对话子页与返回边界复核 r1（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，`strace` 直接记录隔离 `Database/System.db`/`Users.db`。普通 QaDecB（`Admin=False`）使用默认 EI UI、独立 `Xvfb :151`、独立 `XDG_DATA_HOME` 和临时资源根登录；`StartGame=Success`，进入约 `(444,399)`，地图 `1→0`，`MapView 800x800`，附近下发金氏 `ObjectID=43 Cell=(446,405)` 与杂货商 `ObjectID=37 Cell=(450,413)`。
+
+第一次普通点击未形成可归因事件；随后正常 `Down×10` 调整视野，在可见 NPC 身体位置再次普通点击，客户端记录 `NPCLegacy call object=43`、`NPCResponse`。初始页显示“买肉/卖肉/对今日的任务进行了解/结束”。普通点击非资产选项后记录 `NPCLegacy button id=3` 和第二次 `NPCResponse`；子页截图显示非空中文对话文本及“结束”返回选项。普通点击该选项后对话关闭，世界/HUD 恢复；全程没有 `NPCBuy`、`NPCSell` 或物品/金币事件。
+
+结论：新增窄范围 `PASS 1`：普通 NPC 对话 → 非资产子页 → 正常结束返回世界/HUD。该证据不替代购买、出售、修理、仓库、传送、价格对账或全量 NPC 扫描，M14 保持 `IN_PROGRESS`。未使用 GM、协议注入、诊断审计参数或人工改库；结束 `System.db` SHA-256 为 `511595c3…dda865`，`Users.db` SHA-256 为 `4b37f876…7eb35`，服务、客户端、Xvfb 与目标端口已清理。
+
+证据：`/tmp/qa-m14-npc-backtrack-r1-run.txt`、`/tmp/qa-m14-npc-backtrack-r1-server.strace`、`/tmp/qa-m14-npc-backtrack-r1-server.log`、`/tmp/qa-m14-npc-backtrack-r1-server-cwd.txt`、`/tmp/qa-m14-npc-backtrack-r1-db-paths.txt`、`/tmp/qa-m14-npc-backtrack-r1-screens/before.png`、`npc-open-2.png`、`subpage.png`、`back.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m14-npc-backtrack-r1.log`。

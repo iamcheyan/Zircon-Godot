@@ -69,3 +69,12 @@ QaDecA 普通账号在专用隔离副本按 `A` 打开自动药水窗口，第�
 源码确认自动药水行变更通过 `C.AutoPotionLinkChanged` 发送，服务端写入 `Character.AutoPotionLinks`，下次 `StartGame` 从 `StartInformation.AutoPotionLinks` 回填。使用普通 QaDecA、一次性 `/tmp/zircon-m00-isolated.VguFtc` Users.db、唯一 loopback ServerCore 和独立客户端目录复测：第一阶段按 `A` 打开窗口，第一行空槽 HP 从 `0` 调到 `100`，配置截图可见 `HP:100`；没有物品使用、库存变化或错误提示。第一次客户端异常/未完全断开导致随后的同服登录得到 `AlreadyLoggedIn`，该次不作回填结论。
 
 停止残留 ServerCore 后再以同一 Users.db 重启唯一 ServerCore，普通 QaDecA 重新 `StartGame=Success`；第二次和第三次回填截图第一行均为 `HP:0`、未勾选，未恢复 `HP:100`。客户端和服务端日志没有可归因 `AutoPotion` 更新/回执行；System.db hash 保持 `511595c3…dda865`，Users.db 最终 hash 为 `ca98ce48…96830c`。结论：普通 UI 阈值调节已证实，跨服务/客户端重启持久化未证实且当前读回为空；M12 统计不变，继续 BLOCKED，不判 BUG。证据：`/tmp/qa-m12-potion-potion-persist-r1-first-open.png`、`first-configured.png`、`restart-open.png`、`restart2-open.png`、`readback.png`、`client-m12-potion-potion-persist-r1-first.log`、`restart2.log`、`readback.log`、`server-m12-potion-potion-persist-r1.log`、`server-m12-potion-potion-persist-r1-readback.log`、`run-m12-potion-potion-persist-r1.txt`。
+## hx90 普通玩家挖矿前置复核（2026-12-09）
+
+使用普通 `QaDecA`、一次性 `/tmp/zircon-m00-isolated.VguFtc`、唯一 loopback ServerCore 和独立 `XDG_DATA_HOME=/tmp/qa-m12-mining-data` 启动默认 legacy 客户端。正常进入世界后，截图显示角色在比奇县约 `[316,298]`，当前地图不是可挖矿的 `D202`；未使用 GM、管理员命令、隐藏窗口、协议注入或人工改库。
+
+按普通 `W` 打开背包并保存截图。背包/装备格可见，但当前截图没有可读的物品名称，也不能可靠辨认 `Pick Axe` 或 `Pick Axe Of Wind`；因此不把静态物品定义或不可辨认图标当作持有矿锄证据。没有执行挖矿动作，也没有发送 Mining/Fishing 协议，未声称动画、耐久、矿石入包或重登持久化通过。
+
+只读静态交叉核对：探针副本 `ItemInfo` 中矿锄索引为 `816/817`；`D202` 地图索引 `137`、`CanMine=true`，`D203` 的 `CanMine=false`；`MineInfo` 仅有 4 行且全部指向 `D202`，`FishingInfo` 为 0 行。该数据说明目标前置，但不替代普通玩家实际到达矿区和挖矿证据。
+
+本轮将 M12 T-01 挖矿子项保持 `BLOCKED`：普通角色当前未取得可确认的矿锄，且未处于有效矿区。证据：`/tmp/qa-m12-mining-login.png`、`/tmp/qa-m12-mining-inventory-w4.png`、`/tmp/qa-m12-mining-run.txt`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m12-mining-r1.log`。运行后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `12adca54e3d603c7e97d109c2ffdd18b649664a801e5985586824b174eff26c5`；17000/17001、7000/3000 和本轮客户端/ServerCore/Xvfb 均已释放。

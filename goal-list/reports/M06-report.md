@@ -21,3 +21,9 @@ M06 保持 `BLOCKED`。本轮只做不改变物品/金币的交易入口预检�
 由于 X server 在物理输入时报告焦点异常，本轮不能证明 `T` 键事件实际进入游戏输入分发；因此不把它记为距离拒绝 PASS、EXPECTED_REJECT 或 BUG。System.db hash 保持 `511595c3…dda865`；Users.db 结束为 `3e173ff8…16ac7db`，属于一次性隔离副本登录写入，资产/交易状态未改变。ServerCore、两客户端和 17000/17001 已停止。
 
 结论：该轮补充了普通远距离站位、无交易 UI/回执和输入焦点失效边界；M06 交易距离拒绝仍 `BLOCKED`。证据：`/tmp/qa-m06-trade-distance-a-after.png`、`/tmp/qa-m06-trade-distance-b-after.png`、`client-m06-trade-live-A.log`、`client-m06-trade-live-B.log`、`server-m06-trade-distance-live.log`。
+
+## hx90 专用隔离副本 legacy 正确交易键复测仍无服务端响应（2026-12-09）
+
+前一轮使用现代 UI 绑定的 `T`，不适用于默认 legacy EI。源码确认默认 legacy EI 的裸 `C`/`Ctrl+C` 在聊天全局键处理之后发送 `C.TradeRequest`；服务端查找玩家朝向格，相邻格无玩家时返回 `TradeNeedFace`。本轮在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore（`127.0.0.1:17000/17001`）上，以普通 QaDecA、默认 legacy UI、独立 `Xvfb :126` 登录；首帧 `(317,298)`、方向 Right。点击世界区域后按裸 `C`，保存前后截图。
+
+前后截图均显示世界与 HUD，无交易窗口或可辨认的 `TradeNeedFace` 消息；客户端日志没有 `TradeRequest`、服务端日志只有普通登录和 `StartGame`，没有交易请求/拒绝记录。由于不能确认键事件是否实际进入 `GameScene` 的 legacy C 分支，本轮仍不能判定距离拒绝、PASS、EXPECTED_REJECT 或 BUG；未改变交易关系、金币、物品或数据库内容。M06 继续 `BLOCKED`。结束后 ServerCore、客户端、Xvfb 与 17000/17001 均停止。证据：`/tmp/qa-m06-trade-trade-r2-before.png`、`after-c.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m06-trade-trade-r2-A.log`、`server-m06-trade-trade-r2.log`、`run-m06-trade-trade-r2.txt`。

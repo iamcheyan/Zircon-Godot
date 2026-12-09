@@ -66,3 +66,12 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 本轮附近唯一怪物为鸡 `ObjectID=132 Cell=(300,300)`，距角色约 16 格，处于当前普通可归因点击范围之外。按正常地图点击尝试选择/攻击，没有产生目标选择、`C.Attack`、`ObjectAttack`、`ObjectStruck`、`HealthChanged`、`DataObjectHealthMana`、`ObjectDied`、`Dead`、`ObjectRevive` 或 `GainedExperience`。截图中无法可靠辨认鸡精灵，也没有执行隐藏移动、协议注入、GM 命令或数据库修改。
 
 本轮未进入死亡态，因此不执行回城复活或重生丹原地复活，不新增死亡/复活 PASS、EXPECTED_REJECT 或 BUG。M03 T-06 继续 `BLOCKED`；此前校准普攻击杀轮中的猪反击和 HP `52→50` 仅证明交战受击边界，不能替代 HP 归零和复活证据。证据：`/tmp/qa-m03-death-r1-before.png`、`/tmp/qa-m03-death-r1-target.png`、`/tmp/qa-m03-death-r1-combat.png`、`/tmp/qa-m03-death-r1-run.txt`、`/tmp/qa-m03-death-r1-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m03-death-r1.log`。运行后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `464bc1af0a407f8312d613de581f0dcbf778decde674b78ad44dcf6fc38eabc7`；17000/17001、ServerCore、GodotClient 和 Xvfb 均已释放。
+## hx90 专用隔离副本安全区静止怪物 AI 观察边界 r2（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，`strace` 记录隔离 `Database/System.db`/`Users.db`。普通 QaDecA 使用默认 EI UI、独立 `Xvfb :150`、独立 `XDG_DATA_HOME` 和临时资源根登录；`Admin=False`、`StartGame=Success`，地图 `1→0`，位置 `(316,299)`，`MapView 800x800`，资源缺失为 0。附近下发四个怪物：鸡 `ObjectID=129/130 Cell=(300,300)`，猪 `ObjectID=145 Cell=(300,300)`、`ObjectID=151 Cell=(303,310)`。
+
+保存基线后保持客户端完全静止 20 秒，不按键、不移动、不攻击、不使用物品。事件差分没有 `ObjectAttack`、`ObjectStruck`、`HealthChanged`、`DataObjectHealthMana`、`ObjectDied`、`GainedExperience`、Buff/毒、死亡或复活事件；日志尾部只有环境 `ObjectTurn`、Ping/PingResponse/DayChanged。20 秒截图仍为正常世界/HUD，无攻击、伤害、死亡画面或复活提示；坐标可读约 `[316,293]`，精确 HP 不可读。
+
+结论：本轮只证明比奇安全区静止观察未触发主动战斗，不能证明野外地图 AI、多怪仇恨、Buff 到期或死亡/复活。M03 T-05/T-06 继续 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG。未使用 GM、协议注入、资产操作或人工改库；结束 `System.db` SHA-256 为 `511595c3…dda865`，`Users.db` SHA-256 为 `18d4a1cb…ad21d`，服务、客户端、Xvfb 与目标端口已清理。
+
+证据：`/tmp/qa-m03-safezone-observe-r2-run.txt`、`/tmp/qa-m03-safezone-observe-r2-server.strace`、`/tmp/qa-m03-safezone-observe-r2-server.log`、`/tmp/qa-m03-safezone-observe-r2-server-cwd.txt`、`/tmp/qa-m03-safezone-observe-r2-db-paths.txt`、`/tmp/qa-m03-safezone-observe-r2-screens/before.png`、`after-20s.png`、`/tmp/qa-m03-safezone-observe-r2-events-before.txt`、`events-after.txt`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m03-safezone-observe-r2.log`。

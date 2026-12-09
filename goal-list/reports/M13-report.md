@@ -213,6 +213,11 @@ QaDecA 普通 legacy UI 按 `Ctrl+C` 后，截图仍为无覆盖层的比奇世�
 普通 QaDecA legacy UI 在确认窗口获得焦点后再次按 `F10` 两次；三张直接截图仍显示底部 HUD、聊天和 1–6 技能行，客户端日志没有 `[Game] HUD 界面: 已隐藏/已恢复显示`，仅出现“地面物品名称: 隐藏”，说明运行态未进入 `ToggleHudVisibility()`。F10 HUD 显隐继续 `BLOCKED`，不把源码入口当 PASS。
 
 证据：`/tmp/qa-isolated-m13-f10-r3-before.png`、`/tmp/qa-isolated-m13-f10-r3-hidden.png`、`/tmp/qa-isolated-m13-f10-r3-restored.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-f10-r3.log`；`GameScene.cs:469-475,11855-11865`；ServerCore/client 已停止，17000/17001 已释放。另有一轮因 Godot 路径拼写错误在客户端启动前超时，未作为功能证据。
+## hx90 legacy F10 HUD 显隐复测仍落入地面名称路径（2026-12-09）
+
+在独立 `Xvfb :109` 上启动唯一 loopback ServerCore 与普通 QaDecA legacy 客户端；三张截图分别记录 F10 前、第一次 F10、第二次 F10。源码 `_Input` 的 F10 分支应在网络门之前调用桌面 `ToggleHudVisibility()`，但客户端日志实际只出现 `地面物品名称: 显示` 与 `地面物品名称: 隐藏`，没有 `[Game] HUD 界面: 已隐藏/已恢复显示`。三张 1600×1000 截图的整体和 HUD 区域像素差均很小，不能证明 HUD 隐藏或恢复；不把读取器对截图的相互矛盾描述当作视觉证据。
+
+未修改设置、资产或数据库；System.db 保持 `511595c3…dda865`，Users.db 为一次性隔离登录写入 `8e498ff8…c78008`。ServerCore、客户端、Xvfb 和 17000/17001 已停止。结论：F10 HUD 显隐继续 `BLOCKED`，新增“F10 与地面物品名称路径冲突/输入归因不稳定”边界，不判 BUG。证据：`/tmp/qa-m13-f10-r4-before.png`、`/tmp/qa-m13-f10-r4-hidden.png`、`/tmp/qa-m13-f10-r4-restored.png`、`client-m13-f10-r4.log`、`server-m13-f10-r4.log`。
 ## hx90 实际音频输出采样受 PipeWire 节点阻塞（2026-12-08）
 
 本轮先检查宿主音频采样条件：`pipewire.service`、`pipewire-pulse.service`、`wireplumber.service` 均为 active，pipewire/pipewire-pulse/wireplumber 进程及用户 socket 存在；但 `pactl info` 返回 `Connection failure: Connection refused`，`pw-cli` 返回 `failed to connect: Host is down`，且无法列出 sink/source。没有可用音频节点，不能把实际输出静音归因客户端；M13 实际音频输出继续记 `KNOWN_LIMIT`，未启动无效客户端轮次，不登记 BUG。

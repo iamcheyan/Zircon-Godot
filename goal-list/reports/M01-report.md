@@ -118,3 +118,12 @@ QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使�
 截图中的图标没有可可靠辨认的物品名称、金币或负重文字，不能把图标猜作回城卷或随机传送卷。隔离 `ItemInfo` 定义了回城卷 index 156、随机传送卷 index 155，但当前普通角色没有直接的持有证据；商城入口已由 `GameStoreEnabled=false` 关闭，不能通过商城购买，也不使用 GM、协议注入或人工改库补足。M01 T-05 六面神石/卷轴继续 `BLOCKED`，不改变计数。
 
 证据：`/tmp/qa-m01-m01-inventory-r1-before.png`、`/tmp/qa-m01-m01-inventory-r1-inventory.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-m01-inventory-r1.log`、`/tmp/zircon-m00-isolated.VguFtc/server-m01-m01-inventory-r1.log`、`/tmp/zircon-m00-isolated.VguFtc/run-m01-m01-inventory-r1.txt`；源码 `GodotClient/Controls/KeyBindManager.cs:114`、`GameScene.cs:2293-2295`、`DXItemCell.cs:1341-1359`。结束后 ServerCore、客户端、Xvfb 与目标端口均清理。
+## hx90 普通 QaDecA 小退/跨进程重启位置持久化边界复测（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore 上，以普通 QaDecA、`Xvfb :135`、临时 `XDG_DATA_HOME` 和默认 EI UI 复测。服务端 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`。客户端首个 `StartGame` 日志位置为 `(317,298)`；打开普通设置中的调试标签后，方向键产生两次 `UserLocation` 回包。随后通过普通 `Alt+X` 确认小退，日志记录 `GameLogout`，同连接重登先收到 `Delayed`，冷却后 `StartGame=Success`；再次通过普通 `Alt+Q` 确认完整退出，进程退出码为 143，使用同一普通账号和临时用户目录重启后 `StartGame=Success`，日志位置仍为 `(317,298)`，截图调试标签也显示 `[317,298]`。
+
+本轮相邻移动截图的 OCR/视觉读取对 `[317,298]` 与 `[317,288]` 产生不一致，服务端日志没有输出带坐标的角色移动回执；因此不能证明退出前精确坐标已改变，也不能把小退前后截图读数当作稳定的持久化对账。可以确认小退选角、冷却重登、完整进程退出和重启登录流程恢复；精确位置持久化继续未验收，M01 T-06 不新增 PASS/BUG，矩阵计数不变。
+
+System.db hash 保持 `511595c3…dda865`；Users.db 本轮结束为 `a3c0444a…f22140`，属于一次性副本的正常登录/退出写入。未使用 GM、管理员命令、协议注入或人工改库。
+
+证据：`/tmp/qa-m01-persist-r2-position-before.png`、`position-up1.png`、`position-up2.png`、`logout-confirm.png`、`after-logout-relogin.png`、`exit-confirm.png`、`after-process-restart.png`、`after-restart-up.png`、`after-restart-down.png`、`after-restart-left.png`、`/tmp/qa-m01-persist-r2-run.txt`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-persist-r2.log`、`client-m01-persist-r2-restart.log`、`server-m01-persist-r2.log`；源码 `GodotClient/Controls/LogoutConfirmDialog.cs:44-111`、`ExitGameDialog.cs:31-64`、`GameScene.cs:2198-2221,2442-2502`。结束后 ServerCore、客户端、Xvfb 与 `17000/17001` 均清理。

@@ -20,3 +20,12 @@ QaDecA 普通 legacy UI 裸按 `F` 后，截图显示「行会」窗口及「帮
 M09 模块继续 `BLOCKED`：M00/M04/M07、资金与成员前置尚未满足；创建/拒绝、邀请与权限、仓库持久化、同行会免伤、行会战和攻城仍未验收。
 
 证据：`/tmp/qa-r65-a-guild-before.png`、`/tmp/qa-r65-a-guild-open.png`、`/tmp/qa-r65-a-guild-closed.png`；`GodotClient/Scripts/GameScene.cs:11993-11996`；ServerCore `2457631`、QaDecA `2458755`，7000/3000 已释放；监督器报告两进程退出码 143。
+## hx90 普通 QaDecA 行会创建资金边界复核 r1（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，以普通 `QaDecA`（`Admin=False`）、现代 `--zircon-ui`、`Xvfb :162` 和独立 `XDG_DATA_HOME=/tmp/qa-m09-guild-reject-r1-data` 登录。服务端 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，`strace` 直接记录打开隔离 `Database/System.db` 与 `Database/Users.db`。普通按 `G` 打开行会创建页，截图显示创建名输入框、金币选项、成员/仓库附加数均为 0、总成本 `7,500,000`。
+
+普通键盘输入临时名 `QaGuildRejectR1`，截图确认名称尾部可见且成本未变；普通点击“创建行会”后客户端日志记录 `GuildCreate`，随后收到 `Chat`。创建窗仍留在创建页，没有行会名称/成员页；关闭窗口后截图没有可读的资金拒绝消息，背包也未显示可读的 QaDecA 当前金币数值。服务端源码 `PlayerObject.GuildCreate` 在金额不足时发送 `GuildNeedGold` 后返回，但本轮无法独立确认当前金币数或读出返回文案。
+
+结论：记录普通创建页与一次创建请求/聊天回包边界；由于金币数值和拒绝文案不可辨，不把本轮记为 `EXPECTED_REJECT`，也不判建会成功或 BUG。M09 计数不变，创建/拒绝、成员、仓库、行会战与攻城继续 `BLOCKED`。未使用 GM、协议注入或人工改库，未观察到行会成员关系变化。结束 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `612cea0d7ec5f6d05ff9db1582dcc66fabe6fd25d291b2d2c9d631701c2807f5`；服务、客户端、Xvfb 与目标端口已清理。
+
+证据：`/tmp/qa-m09-guild-reject-r1-screens/guild-open-stable.png`、`guild-name-filled.png`、`guild-after-create.png`、`guild-closed-after-result.png`、`inventory-after-guild.png`、`/tmp/qa-m09-guild-reject-r1-events.txt`、`/tmp/qa-m09-guild-reject-r1-run.txt`、`/tmp/qa-m09-guild-reject-r1-server.strace`、`server.log`、`client-m09-guild-reject-r1.log`。

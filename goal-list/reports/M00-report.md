@@ -160,3 +160,10 @@ M00 T-04 目标卡要求使用独立 `${ZIRCON_QA_PLAYER_A_USER}`、`${ZIRCON_QA
 本轮先让普通 QaDecB、QaDecC 以窗口内点击取得焦点后向地图中心持续左键移动；B 的 HUD 坐标最终约为 `[409,350]`，C 收到远端玩家实体 `ObjectPlayer/DataObjectPlayer`，日志创建远端渲染对象位置 `(418,359)`，随后持续收到 `ObjectMove`。A 端保持在约 `[317,298]`。最终三张 800×600 截图均显示正常地图/HUD；截图没有可读的 `QaDecA/B/C` 姓名标签，无法将远端实体和移动包唯一绑定到角色名，也没有服务端移动回执包含角色名。
 
 结论：本轮新增直接证据证明隔离 ServerCore 实际读取临时副本的 `System.db`/`Users.db`，普通三端登录和远端玩家实体/移动包可达；身份级“指定角色移动后另一端明确显示该角色的新位置”仍未闭环。M00 完整移动同步继续 `BLOCKED`，计数不变；未使用 GM、协议注入或人工改库。结束后 ServerCore、strace、三客户端、Xvfb 和 17000/17001 均清理。证据：`/tmp/qa-m00-sync-sync-r3-119/120/121-before.png`、`after-30.png`、`final.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m00-sync-sync-r3-A/B/C.log`、`server-m00-sync-sync-r3.log`、`server-m00-sync-sync-r3.strace`、`run-m00-sync-sync-r3.txt`。
+## hx90 三端普通移动归因复测 r4（2026-12-09）
+
+在同一一次性副本 `/tmp/zircon-m00-isolated.VguFtc` 上启动唯一 loopback ServerCore，普通 `QaDecA/B/C` 分别使用独立 `XDG_DATA_HOME` 和 `Xvfb :143/:144/:145`。三端日志均确认从 `/tmp/zircon-m00-isolated.VguFtc/client-root/Data/` 加载 `System.db`、`StartGame=Success`；服务端记录三账号 `Admin=False`。进入世界时日志绑定角色与初始位置：QaDecA `(316,299)`、QaDecB `(456,397)`、QaDecC `(400,345)`。
+
+按正常 UI 执行 B/C 的方向键和地图左键移动尝试，A 保持观察。B/C 没有形成可独立归因的玩家坐标回执；各端仅出现周期性的 `UserLocation` 或环境/对象 `DataObjectLocation`、`ObjectMove`。前后截图中没有可读玩家姓名标签，无法把远端精灵或移动包唯一绑定到 `QaDecA/B/C`。未使用 GM、管理员命令、隐藏窗口、协议注入或人工改库，未把本轮结果判作移动失败。
+
+结论保持不变：M00 T-05 的“指定角色移动后三端明确看到同一角色的新位置”仍为 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG。证据：`/tmp/qa-m00-sync-r4-A-before.png`、`B-before.png`、`C-before.png`、`A/B/C-after-move.png`、`A/B/C-clicks.png`、`/tmp/qa-m00-sync-r4-run.txt`、`/tmp/qa-m00-sync-r4-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m00-sync-r4-A/B/C.log`。本轮结束后 `System.db` hash 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` hash 为 `cd3d8d63770ef44f3dca2628ec515247c28727ba93b4cbf4d54c8577a2033374`，17000/17001 和三端/Xvfb 均已释放。

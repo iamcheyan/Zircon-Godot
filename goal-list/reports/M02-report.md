@@ -27,3 +27,8 @@ M02 保持 `BLOCKED`。当前普通 QaDec 角色没有进入完整物品生命�
 ## 运行边界与证据
 
 只使用普通账号和普通 UI；未使用 GM、管理员命令、协议注入、漏洞或 live 数据库。当前 QaDec 资源阻塞证据来自公开 HX90 复测报告 `reports/zircon/m02-items/2026-12-05-hx90-r01/README.md`；PC 专项出售证据来自公开 r02 报告 commit `c0d465e890f6`。M02 继续等待普通玩法获得可交易物品和启动金币后再执行写状态用例。
+## hx90 QaDecA 木剑装备/卸下窄范围复测未形成可归因输入（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 以普通 QaDecA、唯一 loopback ServerCore（`127.0.0.1:17000/17001`）和独立 `Xvfb :110` 进入地图；服务端 CWD 为临时副本，客户端明确从临时 `client-root/Data/System.db` 加载。打开 legacy 背包后按截图校准的窗口相对坐标执行木剑双击，再截图观察角色窗。结果没有客户端 `ItemMove`/装备请求/`StatsUpdate` 或服务端装备回执；角色窗武器槽仍为空，攻击显示仍为 `1–1`，没有形成装备成功或卸下事件。结果截图对木剑格命中不够确定，不能把“木剑消失”解释为装备成功；操作前后隔离 Users.db hash 均为 `ae9cda4e…ca23e`，System.db 保持 `511595c3…dda865`。
+
+结论：只记录普通 UI 装备输入未形成可归因事件，M02 T-01 继续 `BLOCKED`，计数保持不变；不判 BUG、不重复写状态、不使用 GM、协议注入或人工改库。结束后 ServerCore、客户端、Xvfb 和 17000/17001 已释放。证据：`/tmp/qa-m02-equip-r1-before.png`、`/tmp/qa-m02-equip-r1-after-equip.png`、`/tmp/qa-m02-equip-r1-exit.png`、`client-m02-equip-r1.log`、`server-m02-equip-r1.log`。

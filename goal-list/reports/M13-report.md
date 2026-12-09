@@ -284,3 +284,10 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 结论：legacy 效果音开关的正常 UI 切换、配置写入、完整客户端/服务端重启和 OFF 状态回读均 `PASS`；不包含实际可听输出结论，宿主 PipeWire sink 缺失的既有边界继续为 `KNOWN_LIMIT`。System.db 未变化；Users.db 变化属于一次性隔离登录写入。M13 总体仍 `IN_PROGRESS`，计数新增 PASS 1，其他音画、分辨率、滚轮/穿点、键位、过滤和全量窗口可用性边界不外推。
 
 证据：`/tmp/qa-m13-legacy-sfx-r2-config-before-n.png`、`config-off-n.png`、`world-off-n.png`、`restart-config.png`、`restart-config-restored.png`、`/tmp/qa-m13-legacy-sfx-r2-run.txt`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-legacy-sfx-r2.log`、`client-m13-legacy-sfx-r2-readback.log`、`server-m13-legacy-sfx-r2-pathcheck.log`；最终 System.db `511595c3…dda865`、Users.db `beb8a983…68f72b`，结束后客户端、ServerCore、Xvfb 与目标端口均清理。
+## hx90 legacy 背包网格与锁链滚轮复核 r1（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 的唯一 loopback ServerCore 上以普通 QaDecA、独立 `XDG_DATA_HOME=/tmp/qa-m13-scroll-r1-data` 和 `Xvfb :147` 进入默认 legacy UI。客户端从隔离 `client-root/Data/` 加载 System.db 且 `StartGame=Success`。正常按 `Q` 打开角色窗、按 `W` 打开背包，截图确认两窗同时可见，背包在右侧并显示网格与 F280 锁链滚动槽。
+
+在背包网格区域正常发送 3 次滚轮上滚，再在锁链热区发送 3 次滚轮上滚。前后截图均显示角色窗和背包仍打开；可见网格行与锁链滑块没有可辨认位移。客户端没有 ScrollValue 诊断日志，末尾 `ObjectMove` 为周期同步事件，不能归因到滚轮操作。未点击或移动物品，未使用/出售物品，未改数据库。
+
+结论：背包网格和锁链滚轮翻页仍 `BLOCKED`/未证实；不据此判 BUG，也不新增 PASS。证据：`/tmp/qa-m13-scroll-r1-qw.png`、`/tmp/qa-m13-scroll-r1-qw-grid-wheel.png`、`/tmp/qa-m13-scroll-r1-qw-chain-wheel.png`、`/tmp/qa-m13-scroll-r1-run.txt`、`/tmp/qa-m13-scroll-r1-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-scroll-r1.log`。运行后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `0aa743ca5f38720ddac8ba09d463071a72d77f444b0ea5cd3563167009a8d35b`；17000/17001、ServerCore、GodotClient 和 Xvfb 均已释放。

@@ -275,3 +275,12 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 123 次点击中 50 次记录 `no_visible_effect`，涉及空文本按钮、切换控件、需要业务数据的窗口控件和 legacy 控件；该字段只表示截图签名未变化，不能单独判定死按钮或 BUG。其余点击产生画面变化或打开其它窗口。窗口审计本身不执行退出/注销/删除等危险动作；退出日志出现 Godot `CanvasItem`、纹理、字体和 `ObjectDB` 资源泄漏，记运行时清理边界，不把退出码 0 扩大为资源生命周期 PASS。
 
 结论：新增窄范围 `PASS`：32 个窗口均可枚举/尝试打开，123 个安全控件命中路径执行且无灰块；窗口内部可用性仍部分 BLOCKED，`no_visible_effect` 和大地图越界需逐项普通 UI 复核。System.db hash 保持 `511595c3…dda865`；Users.db 保持前轮 `3bbe84a5…f17fe7`，本轮未新增数据库变化。证据：`/tmp/qa-m13-hud-windows-r1/results.jsonl`、`/tmp/qa-m13-hud-windows-r1/win_*.png`、`/tmp/qa-m13-hud-windows-r1/*_b*.png`、`client-m13-hud-windows-live-A.log`、`server-m13-hud-windows-live.log`；ServerCore/客户端已停止且目标端口释放。
+## hx90 legacy 效果音开关持久化闭环复测 r02（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 上使用普通 QaDecA、唯一 loopback ServerCore、`Xvfb :136`、新建临时 `XDG_DATA_HOME=/tmp/zircon-m00-isolated.VguFtc/client-data-m13-legacy-sfx-r2`。ServerCore path-check 记录实际 CWD 为该隔离目录、命令为指定 .NET 10 `dotnet ServerCore.dll`，监听仅为 `127.0.0.1:17000/17001`；客户端日志确认从隔离 `client-root/Data/` 加载 System.db。首轮通过已核实的 legacy `N` 设置入口打开 ConfigDialog，排除误按 `O` 的无效尝试；依据 `ConfigDialog@(276,113)` 和源码相对 OFF 热区 `(185,116)` 点击屏幕约 `(481,240)`。
+
+截图直接显示“效果音”从 ON 变为 OFF，`Zircon.ini` 从 `LegacyEffectSoundEnabled=true` 写为 `false`；Escape 后世界和 HUD 恢复。首轮完整退出后立即启动的重登因旧会话尚未释放而停在 `AlreadyLoggedIn`/Ping 循环，未作为持久化结果；停止旧客户端和服务后重新启动同一隔离 ServerCore 与同一临时用户目录，QaDecA 正常 `Login`、`StartGame=Success` 进入世界，重启后读取 `LegacyEffectSoundEnabled=false`，设置窗 OFF 仍高亮。随后用正常 UI 恢复为 `true`，避免留下测试配置。
+
+结论：legacy 效果音开关的正常 UI 切换、配置写入、完整客户端/服务端重启和 OFF 状态回读均 `PASS`；不包含实际可听输出结论，宿主 PipeWire sink 缺失的既有边界继续为 `KNOWN_LIMIT`。System.db 未变化；Users.db 变化属于一次性隔离登录写入。M13 总体仍 `IN_PROGRESS`，计数新增 PASS 1，其他音画、分辨率、滚轮/穿点、键位、过滤和全量窗口可用性边界不外推。
+
+证据：`/tmp/qa-m13-legacy-sfx-r2-config-before-n.png`、`config-off-n.png`、`world-off-n.png`、`restart-config.png`、`restart-config-restored.png`、`/tmp/qa-m13-legacy-sfx-r2-run.txt`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-legacy-sfx-r2.log`、`client-m13-legacy-sfx-r2-readback.log`、`server-m13-legacy-sfx-r2-pathcheck.log`；最终 System.db `511595c3…dda865`、Users.db `beb8a983…68f72b`，结束后客户端、ServerCore、Xvfb 与目标端口均清理。

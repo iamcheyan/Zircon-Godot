@@ -111,3 +111,10 @@ QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使�
 在 `/tmp/zircon-m00-isolated.VguFtc` 的唯一 loopback ServerCore（`127.0.0.1:17000/17001`）上，以普通 `Admin=False` QaDecA、默认 legacy EI UI、独立 `Xvfb :118` 和临时客户端目录复测。服务端 CWD 为隔离副本，启动前保存 `ss` 监听证据；客户端窗口为 `800×600`，先点击世界区域取得焦点，再发一次 `Up`，随后将鼠标移到世界右侧按住右键约 2 秒并释放。客户端从首帧 `(312,297)` 进入世界点击后的 `(317,298)`，说明本轮焦点和普通输入已到达游戏。
 
 右键阶段客户端连续记录 `RunDebug BLOCKED canRun=False cooldownOk=True bag=11/51 wear=0/16`，没有 `C.Move`、`RightRunTest` 或玩家 `UserLocation` 回包；服务端没有对应玩家移动记录。角色负重为 `11/51`、穿戴为 `0/16`，未超重，因此本轮只证明默认 EI UI 右键跑步未形成请求的阻塞边界，不能据此判定负重规则或服务端 BUG。四张截图和完整日志已保留；结束后 ServerCore、GodotClient、Xvfb 与 17000/17001 均清理。证据：`/tmp/qa-m01-right-afterwalk-r2-before.png`、`after-up.png`、`right-held.png`、`after-release.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-right-afterwalk-r2.log`、`server-m01-right-afterwalk-r2.log`、`ss-m01-right-afterwalk-r2.txt`。
+## hx90 普通 QaDecA 背包资源与卷轴前置复核（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore 上，以普通 QaDecA、独立 `Xvfb :134` 和临时 `XDG_DATA_HOME` 登录，记录 ServerCore 实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`。按当前默认 EI UI 的 `W` 背包快捷键打开普通背包并保存基线/背包截图。客户端和服务端均没有 `ItemsGained`、`ItemMove`、`NPCBuy`、`ItemUse` 或卷轴使用事件；Users.db 前后均为 `ca98ce48…96830c`，System.db 保持 `511595c3…dda865`。
+
+截图中的图标没有可可靠辨认的物品名称、金币或负重文字，不能把图标猜作回城卷或随机传送卷。隔离 `ItemInfo` 定义了回城卷 index 156、随机传送卷 index 155，但当前普通角色没有直接的持有证据；商城入口已由 `GameStoreEnabled=false` 关闭，不能通过商城购买，也不使用 GM、协议注入或人工改库补足。M01 T-05 六面神石/卷轴继续 `BLOCKED`，不改变计数。
+
+证据：`/tmp/qa-m01-m01-inventory-r1-before.png`、`/tmp/qa-m01-m01-inventory-r1-inventory.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-m01-inventory-r1.log`、`/tmp/zircon-m00-isolated.VguFtc/server-m01-m01-inventory-r1.log`、`/tmp/zircon-m00-isolated.VguFtc/run-m01-m01-inventory-r1.txt`；源码 `GodotClient/Controls/KeyBindManager.cs:114`、`GameScene.cs:2293-2295`、`DXItemCell.cs:1341-1359`。结束后 ServerCore、客户端、Xvfb 与目标端口均清理。

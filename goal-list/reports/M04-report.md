@@ -85,3 +85,12 @@ QaDecA 普通按逗号打开通信窗，点击“写邮件”页。经过窗口�
 结论：本轮仅增加现代写邮件表单及正确收件人/正文字段的窄范围直接证据；纯文本发送、收件箱阅读、附件/金币、离线邮件和 BUG-002 运行时验证继续 `BLOCKED`。未把提交未形成请求判为服务端拒绝或客户端 BUG；未使用 GM、协议注入或人工改库。结束 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `d7221be84990b5882c0e7e81d8e960a8472a646ededcf4f8d98958537e40b809`；服务、客户端、Xvfb 和目标端口已清理。
 
 证据：`/tmp/qa-m04-mail-r2-screens/a-communication-open.png`、`a-mail-compose.png`、`a-mail-filled-corrected.png`、`a-mail-before-key-send.png`、`a-after-key-send.png`、`a-after-absolute-send.png`、`b-after-key-send.png`、`/tmp/qa-m04-mail-r2-a-events.txt`、`b-events.txt`、`/tmp/qa-m04-mail-r2-run.txt`、`/tmp/qa-m04-mail-r2-server.strace`、`server.log`、两客户端日志。
+## hx90 专用隔离副本现代聊天历史入口边界复核 r1（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，以普通 `QaDecA`（`Admin=False`）、现代 `--zircon-ui`、`Xvfb :163` 和独立 `XDG_DATA_HOME=/tmp/qa-m04-chat-recall-r1-data` 登录。ServerCore CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，`strace` 直接记录隔离 `Database/System.db` 与 `Database/Users.db`；`StartGame=Success`，角色 `(316,299)`。
+
+源码确认 `ChatTextBox` 在发送后记录本地历史，上键回填最新文本、下键恢复草稿、Escape 清空并释放焦点。运行态初始黑帧等待后恢复世界，但普通按 Enter 未显示输入条，普通按现代绑定裸 `R` 也没有显示可归因聊天窗口或输入框；客户端日志没有 `ChatInput submit`、`SendChat` 或测试标记。故本轮没有发送 marker，也没有执行上键回填或 Escape 取消，避免把不可见控件操作误记为聊天 PASS。
+
+结论：M04 聊天历史召回仍 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG；私聊既有证据保持有效，邮件/好友等边界不外推。未修改社交状态、资产或数据库。结束 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `a2259c5a832865cbd97bb6706dfa67a12d2aacfcce889936d507bec3310181a8`；服务、客户端、Xvfb 与目标端口已清理。
+
+证据：`/tmp/qa-m04-chat-recall-r1-screens/world.png`、`world-stable.png`、`chat-focused.png`、`chat-open.png`、`/tmp/qa-m04-chat-recall-r1-events.txt`、`/tmp/qa-m04-chat-recall-r1-run.txt`、`/tmp/qa-m04-chat-recall-r1-server.strace`、`server.log`、`client-m04-chat-recall-r1.log`。

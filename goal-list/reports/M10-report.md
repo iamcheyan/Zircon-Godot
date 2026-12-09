@@ -27,3 +27,12 @@ T-01 求婚/拒绝/接受与婚戒、T-02 外观编辑、T-03 排行榜和 Inspe
 结论：M10 新增一个普通玩家「排行榜窗口快捷键入口」窄范围 `PASS`；M10 总体仍 `BLOCKED`。System.db hash 保持 `511595c3…dda865`；Users.db 结束 hash 为 `7d5778c3…5b9fa`，属于一次性隔离副本登录运行时写入，未触碰 live 数据。ServerCore/客户端和 17000/17001 已停止。
 
 证据：`/tmp/qa-m10-ranking-before.png`、`/tmp/qa-m10-ranking-menu-key-n.png`、`/tmp/qa-m10-ranking-key-r.png`、`/tmp/qa-m10-ranking-search.png`、`client-m10-ranking-live-A.log`、`server-m10-ranking-live.log`；源码 `GodotClient/Controls/KeyBindManager.cs:127`、`GodotClient/Controls/RankingDialog.cs:99-143`。
+## hx90 专用隔离副本两普通玩家排行搜索往返复核 r2（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，以普通 `QaDecA` 与 `QaDecB`、两个独立 Xvfb (`:156/:157`)、独立 `XDG_DATA_HOME` 和现代 `--zircon-ui` 登录。服务端 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，`strace` 直接记录打开隔离 `Database/System.db`/`Database/Users.db`。两端均 `StartGame=Success`，位置分别约 `(316,299)` 和 `(448,408)`，均为 `Admin=False`。
+
+两端用普通 `R` 打开排行榜。QaDecA 普通键盘输入 `QaDecB`，截图可见搜索框文字；点击“搜索”后客户端日志先记录 `RankSearch`，随后收到 276 字节 `Rankings` 包。搜索结果截图仍为空，没有 QaDecB 名称或数值。普通点击职业筛选循环“全部职业→战士→法师→道士→刺客→全部职业”，每张截图结果区仍为空并恢复初始筛选；“仅显示在线”点击没有清晰可辨的选中状态，随即切回。未点“观察”，未产生 `Inspect`。
+
+结论：新增窄范围 `PASS 1`，仅证明普通玩家搜索输入、`RankSearch` 出站与 `Rankings` 入站往返；实际排行结果显示、QaDecB 行、职业/在线筛选结果与 Inspect 仍 `BLOCKED`。不从未解码的排行榜包或空列表判服务端/客户端 BUG。未使用 GM、协议注入或婚姻/观战写状态操作。运行后 `System.db` SHA-256 保持 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`；`Users.db` 为 `ceded47501af903f7df070da33a651598e06674d3b6bc8be9a59a99310bcce63`。两客户端、ServerCore、Xvfb 与目标端口均清理。
+
+证据：`/tmp/qa-m10-ranking-r2-screens/a-world.png`、`b-world.png`、`a-ranking-open.png`、`b-ranking-open.png`、`a-search-typed.png`、`a-search-result.png`、`a-class-filter-open.png`、`a-class-filter-2.png`–`a-class-filter-5.png`、`a-online-filter-on.png`、`a-online-filter-restored.png`、`/tmp/qa-m10-ranking-r2-a-events.txt`、`b-events.txt`、`/tmp/qa-m10-ranking-r2-server.strace`、`server.log`、两客户端日志及 `run.txt`。

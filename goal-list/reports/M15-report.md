@@ -42,3 +42,8 @@ M00 隔离登录和普通鸡攻击未闭环的证据不能替代 M15 的公式�
 | QaDecA 运行态/Lv1 | 52/52 | 17/17 | 11/51 | 0/16 | 未显示 | +5% | +15% | 0–0 | 1–1 | 未显示 | 未显示 |
 
 QaDecA 的客户端日志记录 Level 1、HP `52/52`、MP `17/17`、包袱负重上限 `51`、装备负重上限 `16`、准确 `+5%`、敏捷 `+15%`；截图可辨认 AC `0–0` 与 DC `1–1`。可见字段与 Warrior/Lv1 BaseStat 逐项一致；包袱当前值 `11` 和装备当前值 `0` 是实例负重，不是 BaseStat 定义。该轮只形成“一职业、一个等级档位”的直接对账 PASS，不外推三职业、多等级或 Lv90 封顶；M15 T-01 总体验收继续 `BLOCKED`。证据：`/tmp/m16-isolated-probe.4sutSZ/BaseStat.json`、`/tmp/m16-isolated-probe.4sutSZ/meta.json`、`/tmp/m16-isolated-probe.4sutSZ/input-db.sha256`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m15-stats-r1.log`、`/tmp/qa-isolated-m15-stats-r1-character.png`。
+## hx90 隔离 System.db 事件配置只读审查（2026-12-09）
+
+对 `/tmp/m16-isolated-probe.4sutSZ` 的非 live System.db 探针导出执行只读集合核对：`WorldEventInfo`、`WorldEventTrigger`、`WorldEventAction`、`WorldEventInfoTriggerStat`、`PlayerEventInfo`、`PlayerEventTrigger`、`PlayerEventAction`、`PlayerEventInfoTriggerStat`、`MonsterEventInfo`、`MonsterEventTrigger`、`MonsterEventAction`、`MonsterEventInfoTriggerStat` 以及 `BaseEventAction` 全部为 0 行。源码 `EventInfoHandler` 的触发器/动作注册与处理路径存在，但当前隔离纯净库没有可执行事件配置；未启动服务或客户端，也没有触发、修改或写回任何数据库。
+
+结论：M15 T-06 按模块卡记 `KNOWN_LIMIT`（当前库无活跃事件），不把空集合当作事件处理器运行 PASS；事件轮询错误和真实触发仍没有实机证据。

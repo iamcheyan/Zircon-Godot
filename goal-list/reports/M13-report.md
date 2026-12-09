@@ -1,8 +1,8 @@
 # M13 hx90 UI 与交互验收记录
 
-## 当前结果（2026-12-08）
+## 当前结果（2026-12-10）
 
-M13 保持 `IN_PROGRESS`。本地进度矩阵为 PASS 36、KNOWN_LIMIT 4、BLOCKED 18；BGM、效果音、阴影混合三类开关和两条 legacy 音量滑块均已取得 UI 落盘与重启恢复证据，实际音频输出受宿主 PipeWire 节点阻塞，窗口层级/遮挡、滚动穿点、多分辨率与多项 legacy 技能/聊天路径仍未验收。
+M13 保持 `IN_PROGRESS`。本地进度矩阵为 PASS 37、KNOWN_LIMIT 4、BLOCKED 18、BUG 1；本轮修复并复测现代键位设置窗口的键盘事件路由。BGM、效果音、阴影混合三类开关和两条 legacy 音量滑块均已取得 UI 落盘与重启恢复证据，实际音频输出受宿主 PipeWire 节点阻塞，窗口层级/遮挡、滚动穿点、多分辨率与多项 legacy 技能/聊天路径仍未验收。
 
 | 项目 | 结果 | 证据 |
 |---|---|---|
@@ -291,3 +291,14 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 在背包网格区域正常发送 3 次滚轮上滚，再在锁链热区发送 3 次滚轮上滚。前后截图均显示角色窗和背包仍打开；可见网格行与锁链滑块没有可辨认位移。客户端没有 ScrollValue 诊断日志，末尾 `ObjectMove` 为周期同步事件，不能归因到滚轮操作。未点击或移动物品，未使用/出售物品，未改数据库。
 
 结论：背包网格和锁链滚轮翻页仍 `BLOCKED`/未证实；不据此判 BUG，也不新增 PASS。证据：`/tmp/qa-m13-scroll-r1-qw.png`、`/tmp/qa-m13-scroll-r1-qw-grid-wheel.png`、`/tmp/qa-m13-scroll-r1-qw-chain-wheel.png`、`/tmp/qa-m13-scroll-r1-run.txt`、`/tmp/qa-m13-scroll-r1-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-scroll-r1.log`。运行后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `0aa743ca5f38720ddac8ba09d463071a72d77f444b0ea5cd3563167009a8d35b`；17000/17001、ServerCore、GodotClient 和 Xvfb 均已释放。
+## hx90 现代键位绑定重绑定与输入路由修复复测 r2（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore 上，以普通 `QaDecA`、`--zircon-ui`、独立 `Xvfb :150` 和 `XDG_DATA_HOME=/tmp/qa-m13-keybind-r2-data` 进入世界。ServerCore 实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`；`strace` 直接记录打开隔离 `Database/System.db` 与 `Database/Users.db`；客户端 `StartGame=Success`，`UiScaler=1.28`。
+
+修复前 r1 已取得可归因失败：`KeyBindDialog` 首行 `MenuWindow` 已被鼠标选中，但普通键盘 `F24`、`F12` 均保持 `[N]`，客户端没有键位更新日志或配置文件。源码路径显示 `GameScene._Input` 先处理全局 Escape/快捷键和可见窗口早退，而自绘 `DXControl` 不使用 Godot 原生键盘焦点，导致 `KeyBindDialog._GuiInput` 未收到重绑定键。
+
+本轮在 `GameScene._Input` 的全局分支前，将按键转发给最上层可见 `KeyBindDialog`；非 Escape 键由对话框消费，Escape 先恢复当前条目再沿统一关闭路径处理。`dotnet build GodotClient/ZirconClient.csproj --no-restore` 成功（0 errors，6 warnings）。修复后普通 UI 打开“配置→界面→快捷键设置”，选中 `MenuWindow`，使用正常键盘输入改为 `Alt+F12`，界面文本从 `[N]` 变为 `[Alt + F12]`；Apply 后隔离用户目录写入 `ZirconKeyBinds.ini`。从确认关闭窗口的世界基线按 `Alt+F12` 打开菜单，证明重绑定动作可触发；随后 Defaults→Apply 将 `MenuWindow` 恢复为 `Key1=78 (N)`、`Alt1=false`。恢复后的关闭窗口基线中 `Alt+F12` 无响应，N 打开菜单。
+
+停止客户端并用同一临时用户目录重启后，`ZirconKeyBinds.ini` 仍回读默认 `N`；再次确认关闭窗口，`Alt+F12` 不打开菜单，N 打开菜单。未执行角色资产、交易或服务端状态操作。该轮将键位重绑定与应用/恢复/跨进程回读记 `PASS 1`；修复前自绘键位窗口吞键记 `BUG-008`，已按原普通玩家路径当场修复并复测为 `FIXED_VERIFIED`。M13 其它窗口可用性、滚轮/穿点、分辨率、音频输出和 legacy 键位边界仍未完成。
+
+证据：`/tmp/qa-m13-keybind-r1-screens/menu-binding-f12.png`、`/tmp/qa-m13-keybind-r1-screens/menu-row-selected.png`、`/tmp/qa-m13-keybind-r2-screens/menu-binding-f12.png`、`/tmp/qa-m13-keybind-r2-screens/menu-alt-f12.png`、`/tmp/qa-m13-keybind-r2-screens/keybind-defaults.png`、`/tmp/qa-m13-keybind-r2-screens/alt-f12-rejected.png`、`/tmp/qa-m13-keybind-r2-screens/n-opens-menu.png`、`/tmp/qa-m13-keybind-r2-screens/readback-alt-f12-final.png`、`/tmp/qa-m13-keybind-r2-screens/readback-n-final.png`、`/tmp/qa-m13-keybind-r2-run.txt`、`/tmp/qa-m13-keybind-r2-server.strace`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-keybind-r2.log`、`client-m13-keybind-r2-readback.log`、隔离 `ZirconKeyBinds.ini`。

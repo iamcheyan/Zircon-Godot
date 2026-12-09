@@ -12032,6 +12032,29 @@ public partial class GameScene : Control
             return;
         }
 
+        // 自绘 KeyBindDialog 不使用 Godot 原生焦点；必须在全局 Escape/快捷键分支前
+        // 把按键交给最上层对话框，否则选中条目后 F1/F24 等按键会被窗口门控吞掉。
+        KeyBindDialog activeKeyBind = null;
+        for (int i = WindowManager.OpenWindows.Count - 1; i >= 0; i--)
+        {
+            var window = WindowManager.OpenWindows[i];
+            if (window is KeyBindDialog candidate && GodotObject.IsInstanceValid(candidate) && candidate.Visible)
+            {
+                activeKeyBind = candidate;
+                break;
+            }
+        }
+        if (activeKeyBind != null)
+        {
+            activeKeyBind._GuiInput(key);
+            // Escape 先由 KeyBindDialog 恢复当前条目，再落入下面的统一关闭路径。
+            if (key.Keycode != Key.Escape)
+            {
+                GetViewport()?.SetInputAsHandled();
+                return;
+            }
+        }
+
         if (key.Keycode == Key.Escape)
         {
             if (WindowManager.CloseTop())

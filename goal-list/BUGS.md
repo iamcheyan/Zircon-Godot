@@ -18,6 +18,7 @@
 
 | 编号 | 严重度 | 模块 | 根因层 | 一句话症状 | 状态 | 发现日期 |
 |---|---|---|---|---|---|---|
+| BUG-008 | P1 | M13 键位绑定 | 客户端输入路由 | 现代键位设置窗口选中条目后重绑定键被全局 GameScene 输入门控吞掉 | `FIXED_VERIFIED` | 2026-12-10 |
 | BUG-001 | P2 | M12 稳定性 | 服务端规则（广播节流） | 主循环每轮无条件 `CalculateLights()` → 浮点 `DayTime` 几乎每轮变化 → 每次 `Broadcast(S.DayChanged)`，全服持续收到昼夜更新 | `OPEN` | 2026-12-05 |
 | BUG-002 | P2 | M04 邮件 | 客户端 UI（闭包生命周期） | 切换通信页后发送回调读取已释放的 `LineEdit`，邮件请求未发出 | `IN_FIX` | 2026-12-05 |
 | BUG-003 | P2 | M16 技能对账 | 数据层（待决） | 非 live System.db 副本中的技能/技能书职业字段与官网道士分类出现候选冲突 | `NEEDS_DB_DECISION` | 2026-12-05 |
@@ -121,3 +122,15 @@
 - **实际结果**：230/230 NPC 索引命中，230/230 地图代码匹配，且没有缺失 Region 引用；227/230 官网坐标与 PointRegion 中心一致，另外 3 条坐标不同。
 - **证据路径**：[M16 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m16-static-review/2026-12-06-hx90-r01/README.md)。精确 NPC ID 与坐标差留在本机受限摘要。
 - **修复与决策记录**：未改数据库；先确认 PointRegion 中心与官网 NPC 位置字段是否表示同一坐标。
+
+### BUG-008 [P1] [M13] 现代键位设置窗口重绑定键未到达对话框
+- **状态**：`FIXED_VERIFIED`
+- **所属模块与用例**：`M13 / T-02`（`ConfigDialog` → `KeyBindDialog` 键位修改与持久化）
+- **根因层（确认）**：客户端输入路由。`GameScene._Input` 在 `KeyBindDialog._GuiInput` 之前处理全局 Escape、窗口快捷键和可见窗口早退；自绘 `DXControl` 不取得 Godot 原生键盘焦点，因此选中条目后 F24/F12 不能修改绑定。
+- **环境与角色**：hx90 唯一 loopback `127.0.0.1:17000/17001`；隔离 CWD `/tmp/zircon-m00-isolated.VguFtc`；普通 `QaDecA`、`--zircon-ui`、`Xvfb :150`、独立 `XDG_DATA_HOME=/tmp/qa-m13-keybind-r2-data`。
+- **复现步骤（修复前）**：打开“配置→界面→快捷键设置”→鼠标选中 `MenuWindow` 行→发送 F24 或 F12。
+- **预期结果**：选中行显示新键位，Apply 写入 `ZirconKeyBinds.ini`，新键位触发对应菜单动作。
+- **实际结果（修复前）**：行保持 `[N]`，无键位更新或配置文件写入；事件被 `GameScene._Input` 的全局路由/窗口门控吞掉。
+- **修复**：`GodotClient/Scripts/GameScene.cs` 在全局键位分支前将事件交给最上层可见 `KeyBindDialog`；非 Escape 键由对话框消费，Escape 先恢复条目再走统一关闭路径。
+- **复测结果**：`dotnet build GodotClient/ZirconClient.csproj --no-restore` 为 0 errors/6 warnings；普通 UI 将 `MenuWindow` 改为 `Alt+F12` 后 Apply 写入隔离 `ZirconKeyBinds.ini`，Alt+F12 打开菜单；Defaults/Apply 恢复 `Key1=78 (N)`，同一目录重启后 Alt+F12 不响应、N 打开菜单。ServerCore 实际 DB 路径由 strace 证实，未操作角色资产。
+- **证据路径**：`/tmp/qa-m13-keybind-r2-screens/menu-binding-f12.png`、`menu-alt-f12.png`、`keybind-defaults.png`、`alt-f12-rejected.png`、`n-opens-menu.png`、`readback-alt-f12-final.png`、`readback-n-final.png`、`/tmp/qa-m13-keybind-r2-run.txt`、`/tmp/qa-m13-keybind-r2-server.strace`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-keybind-r2.log`、`client-m13-keybind-r2-readback.log`。

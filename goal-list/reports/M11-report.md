@@ -47,3 +47,10 @@ M11 模块继续 `BLOCKED`：追踪内容更新、任务流程、里程碑领奖
 随后尝试使用源码确认按钮布局、屏幕缩放换算和确认框 Enter 完成确认，但确认框始终保持可见；客户端/服务端日志只有登录阶段 `FortuneUpdate`，没有 `FortuneCheck` 或业务 `FortuneUpdate` 回包。未改变物品、金币或数据库状态。System.db 保持 `511595c3…dda865`；Users.db 结束为隔离登录写入 `058467b3…c24c8f`。ServerCore、客户端、Xvfb 和 17000/17001 已停止。
 
 结论：M11 新增现代运势结果行与确认框窄范围入口证据；真实查询提交、检测器消耗、业务回执和任务/NPC 进阶仍 BLOCKED，不判点击坐标或客户端功能 BUG。证据：`/tmp/qa-m11-fortune-query-open.png`、`/tmp/qa-m11-fortune-confirm3.png`、`/tmp/qa-m11-fortune-after-enter.png`、`client-m11-fortune-query.log`、`server-m11-fortune-query.log`。
+## hx90 运势确认框普通 UI 提交未形成可归因请求（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore 上，以普通 QaDecA 启动现代 `--zircon-ui`。`Ctrl+W` 打开运势查询窗口；点击第一行“查询”后出现 `Fortune Check` 确认框。依据当轮截图物理像素坐标点击“确定”，确认框关闭；之后结果行仍显示“未查询”，无可见缺少检测器提示。客户端日志只有登录阶段 `FortuneUpdate`，没有可归因 `FortuneCheck`；服务端日志也没有 FortuneCheck/运势处理记录。System.db hash 保持 `511595c3…dda865`，Users.db 前后均为 `ca98ce48…96830c`。
+
+本轮 `EnableFortune=True`、`TestServer=False`。服务端实现要求先有运势检测器；缺少时返回系统提示，有时消耗一件检测器并发送 `S.FortuneUpdate`。当前未观察到拒绝提示、请求、消耗或业务回执，因此不判 `EXPECTED_REJECT`、PASS 或 BUG；运势确认提交、物品消耗/结果持久化继续 `BLOCKED`。M11 总体 `BLOCKED`，不改变计数。
+
+证据：`/tmp/qa-m11-fortune-fortune-confirm-r4-confirm-before.png`、`/tmp/qa-m11-fortune-fortune-confirm-r4-after-confirm.png`、`client-m11-fortune-fortune-confirm-r4.log`、`server-m11-fortune-fortune-confirm-r4.log`、`run-m11-fortune-fortune-confirm-r4.txt`；源码 `GodotClient/Controls/FortuneCheckerDialog.cs:185-190`、`ConfirmDialog.cs:82-87,147-153`、`GameScene.cs:7392`、`ServerLibrary/Models/PlayerObject.cs:9438-9486`。ServerCore CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`；结束后端口/进程均已清理。

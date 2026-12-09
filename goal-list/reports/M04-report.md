@@ -71,3 +71,8 @@ QaDecA 普通 legacy UI 按 `Ctrl+F` 后出现覆盖层，但截图文字识别�
 使用新的 `Xvfb :105`、同一隔离 ServerCore 与 QaDecA/B 普通客户端。两端 `StartGame=Success`，A/B 位置仍为 `(311,297)` / `(456,397)`；按下 A 的逗号后本轮截图仍为世界/HUD，客户端日志只有登录阶段 `MailList`，没有通信窗事件、`FriendAdd` 或好友回执。该轮没有第二次写状态操作，Users.db 仅为隔离登录写入（结束 `1b57ec93…1b013a1`），System.db 仍 `511595c3…dda865`。
 
 本轮 Xvfb 无物理焦点报错，但同一按键路径与上一轮结果不稳定；不能把没有窗口归因到产品或输入工具。ServerCore、A/B、Xvfb 和 17000/17001 已清理。M04 计数不变；好友名输入、提交和持久化继续 BLOCKED。证据：`/tmp/qa-m04-friend-exact-open.png`、`client-m04-friend-exact-A.log`、`client-m04-friend-exact-B.log`、`server-m04-friend-exact.log`。
+## hx90 QaDecA→QaDecB 普通 UI 邮件投递复测未形成邮件窗口输入（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore `127.0.0.1:17000/17001`，用独立 `Xvfb :112/:113` 登录普通 QaDecA/B；两端均 `StartGame=Success`，位置分别约 `(312,297)`、`(456,397)`，登录阶段收到 `MailList`。A 按当前绑定句号尝试打开写邮件页，截图和日志实际落入魔法/自动药水等其它 legacy 覆盖窗口；关闭后再次按句号仍未出现通信/写邮件页。因没有可靠表单控件，未填写收件人、主题、正文，未点击发送；客户端/服务端没有 `MailSend` 或 `MailNew`，未改变邮件、金币、物品或数据库状态。
+
+结论：本轮只证明两普通账号登录和邮件列表初始化，邮件窗口键位/输入分发仍不可归因；M04 纯文本投递、收件箱阅读、附件/金币和离线邮件继续 `BLOCKED`，不判 BUG。System.db 保持 `511595c3…dda865`；Users.db 为一次性副本登录写入 `2771d2eb…b59a18`；ServerCore、客户端、Xvfb 和 17000/17001 已清理。证据：`/tmp/qa-m04-mail-r1-A-send-open.png`、`/tmp/qa-m04-mail-r1-period-retry.png`、`client-m04-mail-r1-A.log`、`client-m04-mail-r1-B.log`、`server-m04-mail-r1.log`。

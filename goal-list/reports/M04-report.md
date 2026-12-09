@@ -76,3 +76,12 @@ QaDecA 普通 legacy UI 按 `Ctrl+F` 后出现覆盖层，但截图文字识别�
 在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore `127.0.0.1:17000/17001`，用独立 `Xvfb :112/:113` 登录普通 QaDecA/B；两端均 `StartGame=Success`，位置分别约 `(312,297)`、`(456,397)`，登录阶段收到 `MailList`。A 按当前绑定句号尝试打开写邮件页，截图和日志实际落入魔法/自动药水等其它 legacy 覆盖窗口；关闭后再次按句号仍未出现通信/写邮件页。因没有可靠表单控件，未填写收件人、主题、正文，未点击发送；客户端/服务端没有 `MailSend` 或 `MailNew`，未改变邮件、金币、物品或数据库状态。
 
 结论：本轮只证明两普通账号登录和邮件列表初始化，邮件窗口键位/输入分发仍不可归因；M04 纯文本投递、收件箱阅读、附件/金币和离线邮件继续 `BLOCKED`，不判 BUG。System.db 保持 `511595c3…dda865`；Users.db 为一次性副本登录写入 `2771d2eb…b59a18`；ServerCore、客户端、Xvfb 和 17000/17001 已清理。证据：`/tmp/qa-m04-mail-r1-A-send-open.png`、`/tmp/qa-m04-mail-r1-period-retry.png`、`client-m04-mail-r1-A.log`、`client-m04-mail-r1-B.log`、`server-m04-mail-r1.log`。
+## hx90 专用隔离副本现代写邮件表单提交边界复核 r2（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，以普通 `QaDecA`/`QaDecB`（均 `Admin=False`）、现代 `--zircon-ui`、独立 `Xvfb :160/:161` 和独立 `XDG_DATA_HOME` 登录。两端 `StartGame=Success`，位置约 `(316,299)`、`(448,408)`；ServerCore CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，`strace` 直接记录隔离 `Database/System.db`/`Database/Users.db`。
+
+QaDecA 普通按逗号打开通信窗，点击“写邮件”页。经过窗口几何校准，截图确认收件人 `QaDecB`、主题 `QA_SUBJECT_R2`、正文 `QA_PLAIN_MAIL_R2`，金币为 0、无附件；写信页、字段输入和普通表单路径可达。多次普通提交尝试（按钮坐标、键盘 Tab/Enter 和屏幕绝对发送点）均未在客户端形成 `MailSend`，表单保持打开/字段未清空；QaDecB 没有通知或新收件条目，服务端没有邮件处理结果。日志只有登录阶段 `MailList`，无 `MailSend`、`MailNew`、`MailOpened` 或资产事件。
+
+结论：本轮仅增加现代写邮件表单及正确收件人/正文字段的窄范围直接证据；纯文本发送、收件箱阅读、附件/金币、离线邮件和 BUG-002 运行时验证继续 `BLOCKED`。未把提交未形成请求判为服务端拒绝或客户端 BUG；未使用 GM、协议注入或人工改库。结束 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `d7221be84990b5882c0e7e81d8e960a8472a646ededcf4f8d98958537e40b809`；服务、客户端、Xvfb 和目标端口已清理。
+
+证据：`/tmp/qa-m04-mail-r2-screens/a-communication-open.png`、`a-mail-compose.png`、`a-mail-filled-corrected.png`、`a-mail-before-key-send.png`、`a-after-key-send.png`、`a-after-absolute-send.png`、`b-after-key-send.png`、`/tmp/qa-m04-mail-r2-a-events.txt`、`b-events.txt`、`/tmp/qa-m04-mail-r2-run.txt`、`/tmp/qa-m04-mail-r2-server.strace`、`server.log`、两客户端日志。

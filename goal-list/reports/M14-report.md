@@ -86,3 +86,11 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 整个运行期间客户端没有 `ObjectNPC`/`OnObjectNPC`/`NPCLegacy`/`NPCResponse`/`NPCBuy`，服务端也没有 NPC 操作结果；末张截图没有可见 NPC 或对话窗口。未购买、修理、传送或改变资产/数据库。System.db 两份 hash 均为 `511595c3…dda865`，结束时 ServerCore、客户端、Xvfb 与 `17000/17001` 已清理。
 
 结论：本轮仍无法区分“未进入 NPC 可见范围”和“对象下发链路未触发”，不新增 PASS、BUG 或计数；M14 保持 `IN_PROGRESS`。证据：`/tmp/qa-m14-npc-keys-before.png`、`/tmp/qa-m14-npc-keys-up40.png`、`/tmp/qa-m14-npc-keys-up40-right20.png`、`client-m14-npc-keys.log`、`server-m14-npc-keys.log`。
+
+## hx90 普通大地图 NPC 标记自动寻路边界（2026-12-09）
+
+只读隔离导出确认当前 `Bichon Town`（地图索引 1）与 `Lost Paradise`（地图索引 5）的 `CanAutoPath=false`。服务端 `AutoPathService.Process` 在该条件下会失败并清空路线；服务端 NPC 门槛仍为空，不能用自动寻路绕过地图能力开关。
+
+本轮唯一隔离 ServerCore 仅监听 `127.0.0.1:17000/17001`，普通 QaDecA 进入地图 1 后按 `Tab` 打开正常大地图。地图截图可见 NPC 标记群；在约 `(650,435)` 处执行一次普通双击。客户端收到 `AutoPathChanged`，但 30 秒等待期间 HUD 坐标仍约 `[312,297]`，无可见路线进度或 NPC/对话窗口；客户端全程无 `ObjectNPC`、`OnObjectNPC`、`NPCLegacy`、`NPCResponse`、`NPCBuy`。源码还显示大地图单击释放会发送 `TeleportRing`，双击发送 `AutoPathStart`，本轮视觉点击不能单独把两个动作归并为有效自动寻路。
+
+结论：普通 NPC 标记入口与 `AutoPathChanged` 包的窄范围证据成立，但目标地图关闭自动寻路且没有移动/NPC 对象结果，M14 计数不变、完整 NPC/商店服务链继续 `IN_PROGRESS`，不判 BUG。证据：`/tmp/qa-m14-route-bigmap-before.png`、`/tmp/qa-m14-route-after-doubleclick.png`、`/tmp/qa-m14-route-wait30.png`、`client-m14-route.log`、`server-m14-route.log`、隔离 `MapInfo.json`；结束后服务、客户端、Xvfb 与目标端口已清理。

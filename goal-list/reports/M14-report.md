@@ -70,3 +70,11 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 在独立 `Xvfb :107` 上启动唯一 loopback ServerCore 与普通 QaDecA。客户端进入地图 1 后收到猪/牛等 `ObjectMonster`，玩家位置为 `(311,297)`；服务端当前地图 1 的 NPC 静态坐标约为 `(363,176)` 至 `(403,214)`，超出初始视野。随后仅用普通方向键向 NPC 区域移动，客户端产生 `DataObjectLocation`/`ObjectMove`，但整个运行期间仍没有 `ObjectNPC`/`OnObjectNPC`、`NPCLegacy`、`NPCResponse` 或 `NPCBuy`。截图保持世界/HUD，没有对话窗口；未购买、未修理、未修改资产或数据库。
 
 本轮只证明当前隔离地图的 NPC 对象未进入客户端可点击链路，不能把服务端静态 NPC 列表当作实机入口 PASS；M14 统计不变，NPC 脚本链、全图扫描和服务闭环继续 `IN_PROGRESS`。System.db 保持 `511595c3…dda865`；Users.db 结束为隔离登录写入 `770fb901…592c3bd`。ServerCore、客户端、Xvfb 和 17000/17001 已停止。证据：`/tmp/qa-m14-npc-retry-moved.png`、`client-m14-npc-retry.log`、`server-m14-npc-retry.log`。
+
+## hx90 普通鼠标路径接近地图 1 NPC 的复测边界（2026-12-09）
+
+只读源码确认 NPC 成功 Spawn 后，`AddAllObjects` 会按同地图且 `MaxViewRange=18` 调用 `AddObject`，继而由 `NPCObject.GetInfoPacket` 下发 `S.ObjectNPC`；NPC 自身等级/任务/职业要求也可使 `CanBeSeenBy` 返回 false。客户端 `ServerConnection.Process(S.ObjectNPC)` 会触发 `OnObjectNPC` 并创建场景对象。既有日志中地图 1 NPC 坐标约为 `(363,176)`–`(403,214)`，QaDecA 初始 `(311,297)`，因此此前方向键复测没有进入 NPC 视野的直接坐标证据。
+
+本轮在唯一隔离 ServerCore（`/tmp/zircon-m00-isolated.VguFtc`，仅 `127.0.0.1:17000/17001`）上使用普通 QaDecA 和正常鼠标输入，在独立 `Xvfb :114`、实际窗口 `800×600` 中反复点击世界区域。客户端成功 `StartGame`，初始位置 `(312,297)`；脚本运行 24 次普通点击后仅记录 5 组 `DataObjectLocation/ObjectMove`，没有位置坐标回执，无法证明已进入 18 格 NPC 视野。客户端/服务端均无 `ObjectNPC`、`OnObjectNPC`、`NPCLegacy`、`NPCResponse` 或 `NPCBuy`。前后截图显示角色仍在地图世界，未见 NPC 对话窗。System.db 与客户端副本 hash 均为 `511595c3…dda865`；未购买、修理或改变资产。
+
+结论：本次鼠标移动没有给出精确终点，NPC 未下发现象仍不能归因为服务端故障；M14 统计不变、NPC 实机链路继续 `IN_PROGRESS`。后续应先以正常操作取得可核对的位置变化，再在进入 18 格范围后检查 `ObjectNPC`，不得使用 `--npc-audit`（其实现依赖 GM `@move`）。证据：`/tmp/qa-m14-npc-mouse-before.png`、`/tmp/qa-m14-npc-mouse-after.png`、`client-m14-npc-mouse.log`、`server-m14-npc-mouse.log`、`run-m14-npc-mouse.log`；结束后 ServerCore、客户端、Xvfb 与目标端口均已清理。

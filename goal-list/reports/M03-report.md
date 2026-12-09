@@ -59,3 +59,10 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 在独立 `Xvfb :106` 上启动唯一 loopback ServerCore 与普通 QaDecA。客户端显示玩家 `(311,297)`、猪 `ObjectID=294 Cell=(294,285)`、HP `52/52`。独立截图确认猪在视口下方可见；第一次误将根屏幕坐标传给窗口相对点击，第二次修正为窗口相对 `(195,391)` 后再次普通左键。两次观察各 8 秒，客户端/服务端均无 `C.Attack`、`ObjectAttack`、`ObjectStruck`、`HealthChanged`、`ObjectDied`、`ObjectRevive` 或经验事件。
 
 本轮没有发动攻击、没有死亡/复活，也没有写资产或数据库；System.db 保持 `511595c3…dda865`，Users.db 为一次性隔离登录写入（结束 `8f866d3f…c34ee67`）。ServerCore、客户端、Xvfb 和 17000/17001 已清理。第一次坐标误用不作为产品结论；第二次修正后仍未形成可归因战斗，M03 死亡/复活继续 BLOCKED，不新增 PASS/EXPECTED_REJECT/BUG。证据：`/tmp/qa-m03-death-retry-before2.png`、`/tmp/qa-m03-death-retry-corrected.png`、`client-m03-death-retry.log`、`server-m03-death-retry.log`。
+## hx90 专用隔离副本死亡/复活前置复核 r1（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，以普通 `QaDecA`、独立 `XDG_DATA_HOME=/tmp/qa-m03-death-r1-data` 和 `Xvfb :146` 进入默认 legacy UI。客户端日志确认从隔离 `client-root/Data/System.db` 加载，`StartGame=Success`，角色进入地图 1 `(316,299)`，HP `52/52`。
+
+本轮附近唯一怪物为鸡 `ObjectID=132 Cell=(300,300)`，距角色约 16 格，处于当前普通可归因点击范围之外。按正常地图点击尝试选择/攻击，没有产生目标选择、`C.Attack`、`ObjectAttack`、`ObjectStruck`、`HealthChanged`、`DataObjectHealthMana`、`ObjectDied`、`Dead`、`ObjectRevive` 或 `GainedExperience`。截图中无法可靠辨认鸡精灵，也没有执行隐藏移动、协议注入、GM 命令或数据库修改。
+
+本轮未进入死亡态，因此不执行回城复活或重生丹原地复活，不新增死亡/复活 PASS、EXPECTED_REJECT 或 BUG。M03 T-06 继续 `BLOCKED`；此前校准普攻击杀轮中的猪反击和 HP `52→50` 仅证明交战受击边界，不能替代 HP 归零和复活证据。证据：`/tmp/qa-m03-death-r1-before.png`、`/tmp/qa-m03-death-r1-target.png`、`/tmp/qa-m03-death-r1-combat.png`、`/tmp/qa-m03-death-r1-run.txt`、`/tmp/qa-m03-death-r1-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m03-death-r1.log`。运行后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `464bc1af0a407f8312d613de581f0dcbf778decde674b78ad44dcf6fc38eabc7`；17000/17001、ServerCore、GodotClient 和 Xvfb 均已释放。

@@ -125,3 +125,9 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 结论：M03 新增窄范围 `PASS`——“普通游玩击杀获得经验并升到 2 级，客户端收到 `LevelChanged/ObjectLeveled` 且 HP/负重上限按 Lv2 增长”。死亡/复活仍 `BLOCKED`（r27 未致死）。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `1a5cb874…2082029`；服务、客户端、Xvfb 与端口清理，`Alt+Q`/YES `(406,286)` 退出码 0。
 
 证据：`/tmp/qa-m03-exp-r32-a-expbar.png`（~55%）、`/tmp/qa-m03-exp-r32-a-expbar2.png`（~95%）、`/tmp/qa-m03-exp-r32-a-hp.png`（66/66）、`/tmp/qa-m03-exp-r32-a-char.png`（总重 52）、`/tmp/qa-m03-exp-r32-client-A.log`（5×`GainedExperience`、`LevelChanged`、`ObjectLeveled`）、`/tmp/qa-m03-exp-r32-server.strace`、`/tmp/qa-m03-exp-r32-hashes.txt`。
+
+## hx90 卫士反击与死亡前置 r39（2026-12-10）
+
+在 `/tmp/zircon-m03-death-r39` 使用独立数据库副本、普通 QaDecB 和 legacy UI 进行卫士交战。进程 CWD 与数据库打开路径均为本轮目录，服务仅监听 loopback 的 17000/17001。攻击后客户端日志出现 `HealthChanged`；血球截图的图像识别读数为 25/52，稍后为 46/52，读数未经独立人工核对。后续移动和接战尝试没有形成死亡或复活证据，T-06 仍为 `BLOCKED`，不新增计数或缺陷。
+
+退出后客户端状态码 0，服务和显示器已停止，端口无监听；`System.db` SHA-256 为 `511595c3…dda865`，本轮 `Users.db` 为 `e1c7dc1d…64b99c9`。证据：`/tmp/qa-m03-death-r39-b-hover1.png`、`/tmp/qa-m03-death-r39-b-hp2.png`、`/tmp/qa-m03-death-r39-client-B.log`、`/tmp/qa-m03-death-r39-server.strace`、`/tmp/qa-m03-death-r39-hashes.txt`。

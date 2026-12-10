@@ -30,5 +30,14 @@ M02 保持 `BLOCKED`。当前普通 QaDec 角色没有进入完整物品生命�
 ## hx90 QaDecA 木剑装备/卸下窄范围复测未形成可归因输入（2026-12-09）
 
 在 `/tmp/zircon-m00-isolated.VguFtc` 以普通 QaDecA、唯一 loopback ServerCore（`127.0.0.1:17000/17001`）和独立 `Xvfb :110` 进入地图；服务端 CWD 为临时副本，客户端明确从临时 `client-root/Data/System.db` 加载。打开 legacy 背包后按截图校准的窗口相对坐标执行木剑双击，再截图观察角色窗。结果没有客户端 `ItemMove`/装备请求/`StatsUpdate` 或服务端装备回执；角色窗武器槽仍为空，攻击显示仍为 `1–1`，没有形成装备成功或卸下事件。结果截图对木剑格命中不够确定，不能把“木剑消失”解释为装备成功；操作前后隔离 Users.db hash 均为 `ae9cda4e…ca23e`，System.db 保持 `511595c3…dda865`。
+## hx90 QaDecA 普通出售尝试 r1（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore；实际 CWD 为临时副本，仅监听 `127.0.0.1:17000/17001`，`strace` 直接记录隔离 `Database/System.db` 与 `Database/Users.db`。普通 `QaDecA`（`Admin=False`）使用默认 legacy EI UI、独立 `Xvfb :166`、独立 `XDG_DATA_HOME=/tmp/qa-m02-sale-r1-data` 登录，`StartGame=Success`；客户端从隔离 `client-root/Data/` 加载 System.db，首帧资源缺失为 0，登录位置 `(316,299)`。
+
+本轮先用正常 `W` 打开背包并保存 800×600 窗口截图；背包可见，底部第 5 格存在疑似木剑图标，但实际窗口悬停未产生可读物品提示，不能单凭该截图把出售对象唯一绑定为木剑。随后只用普通窗口点击、方向键和世界点击尝试接近杂货商；HUD 坐标保持约 `(318,302)`，客户端没有新的可归因 `UserLocation`/`C.Move`，只有周期性 `DataObjectLocation`/`ObjectMove`。未收到 `ObjectNPC`/`NPCLegacy`/`NPCResponse`，未形成 `NPCSell`、`GoldUpdate`、`ItemsGained` 或 `ItemMove`。
+
+结论：本轮普通登录、隔离运行路径和资源首帧成立；出售动作因窗口输入/移动路径未形成可归因 NPC 交互而 `BLOCKED`。不判出售功能失败、`EXPECTED_REJECT` 或 BUG，也不把 Users.db 的正常登录写入解释为资产变化。System.db hash 仍为 `511595c3…dda865`，Users.db 轮后 hash 为 `b076ec14…6a7d94`；停止后 ServerCore、客户端、Xvfb、17000/17001 均清理。
+
+证据：`/tmp/qa-m02-sale-r1-before.png`、`/tmp/qa-m02-sale-r1-world.png`、`/tmp/qa-m02-sale-r1-inventory-window.png`、`/tmp/qa-m02-sale-r1-final.png`、`/tmp/qa-m02-sale-r1-server.strace`、`/tmp/qa-m02-sale-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`；本轮无数据库人工修改、GM、协议注入或诊断审计参数。
 
 结论：只记录普通 UI 装备输入未形成可归因事件，M02 T-01 继续 `BLOCKED`，计数保持不变；不判 BUG、不重复写状态、不使用 GM、协议注入或人工改库。结束后 ServerCore、客户端、Xvfb 和 17000/17001 已释放。证据：`/tmp/qa-m02-equip-r1-before.png`、`/tmp/qa-m02-equip-r1-after-equip.png`、`/tmp/qa-m02-equip-r1-exit.png`、`client-m02-equip-r1.log`、`server-m02-equip-r1.log`。

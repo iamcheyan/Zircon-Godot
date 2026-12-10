@@ -96,3 +96,9 @@ r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完�
 普通 QaDecA 在 `/tmp/zircon-pig-r45.FD1Grk` 使用独立客户端，操作前保存 CWD、loopback 监听及 strace 实际打开的数据库路径。靠近猪后攻击，客户端记录 `PigDie`；面向尸体反复 Alt+左键，记录多条 `ItemsGained` 和 `CurrencyChanged`。停服后对副本读回：账户金币 715；新增 `Dagger`、`Wood Sword`、`Mana Potion`、`Healing Potion` 等物品，Flags=None。
 
 带药水到杂货商出售页右键选择并点击出售；未观察到新的 `ItemsChanged` 或 `CurrencyChanged` 回执，不能认定成交。客户端 legacy 出售按钮的事件绑定仍需独立复核；不计出售 PASS。System.db `511595c3…dda865`，结束 Users.db `c5bc5b4d…bd31f889`；服务、客户端和 Xvfb 停止、端口无监听。证据：`/tmp/qa-pig-r45-isolation.txt`、`/tmp/qa-pig-r45-client-A.log`、`/tmp/qa-pig-r45-readback.txt`、`/tmp/qa-pig-r45-weapon.png`、`/tmp/qa-pig-r45-sale-attempt.png`、`/tmp/qa-pig-r45-server.strace`、`/tmp/qa-pig-r45-hashes.txt`。
+
+## hx90 现代出售界面药水选择 r49（2026-12-11）
+
+以 r45 副本在 `/tmp/zircon-sale-r49.NmCire` 启动唯一 loopback 服务，保存进程 CWD、监听和实际数据库打开路径。普通 QaDecA 使用现代界面进入杂货商出售页，右键魔法药后截图识别估价 42、金币 715；点击背包操作按钮后客户端收到 `ItemsChanged`，但该日志未记录 Success 或物品内容。
+
+现代客户端由监督器停止；停服后副本读回账户金币仍为 715、`Mana Potion` 仍有 1 个。由于非正常退出与服务端保存时机未经独立验证，读回不能单独证明交易被拒绝；也没有可证明成交的完整回执及余额变化，因此不计 PASS。System.db `511595c3…dda865`，Users.db `c3eb1a0f…7093763b`；服务及端口已清理。证据：`/tmp/qa-sale-r49-isolation.txt`、`/tmp/qa-sale-r49-selected.png`、`/tmp/qa-sale-r49-after2.png`、`/tmp/qa-sale-r49-client-A.log`、`/tmp/qa-sale-r49-readback.txt`、`/tmp/qa-sale-r49-server.strace`、`/tmp/qa-sale-r49-hashes.txt`。

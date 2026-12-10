@@ -320,3 +320,15 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 结论：M13 legacy 背包网格与锁链滚轮仍 `BLOCKED`/未证实；不新增 PASS 或 BUG。一次退出操作中 xdotool 的 `escape` 别名未被识别，因此不把客户端正常退出路径记为 PASS；监督服务随后停止并确认无目标进程、无 `17000/17001` 监听。结束隔离 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` 为一次性登录/运行时写入；未触碰 PC 中文专项工作树。
 
 证据：`/tmp/qa-m13-scroll-r2-world.png`、`/tmp/qa-m13-scroll-r2-qw-baseline.png`、`/tmp/qa-m13-scroll-r2-grid-up.png`、`/tmp/qa-m13-scroll-r2-grid-down.png`、`/tmp/qa-m13-scroll-r2-chain-up.png`、`/tmp/qa-m13-scroll-r2-chain-down.png`、`/tmp/qa-m13-scroll-r2-server.strace`、`/tmp/qa-m13-scroll-r2-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m13-scroll-r2-users-after.txt`。
+
+## hx90 legacy K 聊天记录与 F10 HUD 开关入口复核 r30（2026-12-10）
+
+用 `/tmp/zircon-m13-chat-r30`（`System.db` canonical、`Users.db` 取自 r27 快照）启动唯一 loopback ServerCore；普通 `QaDecA`（`402,344`）legacy EI UI、`Xvfb :248`，`strace` 记录本目录数据库、仅监听 `127.0.0.1:17000/17001`。
+
+世界内收到公告消息（`[LegacyChat] receive type=Announcement textLength=19`，HUD 一行）后裸按 `K`：截图无任何独立聊天记录窗口，`LegacyWindowLoc` 各窗口坐标不变、`cht=LegacyChatDialog@(114,76)` 仍为默认位置、`f350Visible=False`，客户端无聊天翻页/历史窗口事件。
+
+裸按 `F10` 两次（切换后再恢复）：两张截图逐像素差异仅 222 px（约 0.05%，来自场景/动画），HUD 布局、血量球、快捷栏、小地图均无显隐变化，未发现 HUD 开关行为。
+
+结论：M13 的 legacy `K` 聊天记录入口与 `F10` HUD 开关在本轮普通客户端上均未触发，记入口/键位 `BLOCKED`，不判缺陷、计数不变。分辨率/UI scale、过滤、货币、技能条、穿点等仍未验收。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`0695e7bf…cfccc1`）；服务、客户端、Xvfb 与端口清理，`Alt+Q`/YES `(406,286)` 退出码 0。
+
+证据：`/tmp/qa-m13-chat-r30-a-k.png`、`/tmp/qa-m13-chat-r30-a-f10a.png`、`/tmp/qa-m13-chat-r30-a-f10b.png`、`/tmp/qa-m13-chat-r30-client-A.log`、`/tmp/qa-m13-chat-r30-server.strace`、`/tmp/qa-m13-chat-r30-hashes.txt`。

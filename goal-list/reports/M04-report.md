@@ -112,3 +112,12 @@ QaDecA 普通按逗号打开通信窗，点击“写邮件”页。经过窗口�
 结论：本轮证明普通方向键可以产生部分移动回包，但尚未满足附近频道收件验证的距离前置；附近频道收发继续 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG，也不将未发送消息判为频道失败。System.db hash 保持 `511595c3…dda865`，Users.db 结束为 `a6894812…baf44b`；服务、双客户端、Xvfb 与目标端口已清理。
 
 证据：`/tmp/qa-m04-range-r1-a-before.png`、`/tmp/qa-m04-range-r1-b-before.png`、`/tmp/qa-m04-range-r1-b-left10-up10.png`、`/tmp/qa-m04-range-r1-b-left16-slow.png`、`/tmp/qa-m04-range-r1-b-up12-slow.png`、`/tmp/qa-m04-range-r1-b-up12-left12.png`、`/tmp/qa-m04-range-r1-b-west20.png`、`/tmp/qa-m04-range-r1-b-north20.png`、`/tmp/qa-m04-range-r1-server.strace`、`/tmp/qa-m04-range-r1-a-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m04-range-r1-b-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m04-range-r1-db-hashes.txt`。
+## hx90 QaDecA/QaDecB 独立地图路线复测：无窗口管理器导致普通键盘输入未归因 r3（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`；普通 QaDecA/QaDecB 使用默认 legacy EI UI、独立 `Xvfb :180/:181` 与独立 `XDG_DATA_HOME=/tmp/qa-m04-route-r3-{a,b}-data` 登录，双端 `StartGame=Success`。strace 直接记录隔离 `Database/System.db` 与 `Database/Users.db`；canonical/隔离 `System.db` hash 保持 `511595c3…dda865`。
+
+独立读取实际 `/tmp/zircon-m00-isolated.VguFtc/Map/0.map`（`800×800`、14-byte cell stride）并按普通四方向可站判据 BFS。双端本轮实际位置为 QaDecA `(318,302)`、QaDecB `(428,400)`；从 B 到 A 附近 `(322,306)` 的路线为 202 步，起点/终点均可站，路线文件为 `/tmp/qa-m04-route-r3.txt` 与 `/tmp/qa-m04-route-r3-keys.txt`。未使用 GM、自动寻路、协议注入或人工改库。
+
+路线执行仅向 QaDecB 窗口投递普通 `Left/Up/Right` 方向键，并每 20 步保存截图。Xvfb 根窗口没有窗口管理器（无 `_NET_SUPPORTING_WM_CHECK`，Godot 窗口无 `WM_STATE`）；`xdotool windowactivate` 明确报告 `_NET_ACTIVE_WINDOW` 不受支持，直接 `key --window` 也未产生可归因的玩家位置事件。基线截图 HUD 为 `比奇县 [428,400]`，第 200 步截图仍为 `比奇县 [428,400]`，没有 NPC 对话窗口；周期性的 `DataObjectLocation/ObjectMove` 不能证明玩家移动。正常 `Alt+Q` 同样无法在该无窗口管理器环境中形成可归因退出，随后停止并清理服务。
+
+结论：本轮只证明路线拓扑可计算、双端普通登录与资源加载正常；普通键盘输入焦点门未满足，未进入同屏范围，也未发送聊天 marker。M04 附近频道继续 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG；不把 Xvfb 窗口管理器限制归因于产品移动/聊天功能。证据：`/tmp/qa-m04-route-r3.txt`、`/tmp/qa-m04-route-r3-keys.txt`、`/tmp/qa-m04-route-r3-screens/a-before.png`、`b-before.png`、`b-step-200.png`、`/tmp/qa-m04-route-r3-server.strace`、`/tmp/qa-m04-route-r3-a-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m04-route-r3-b-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m04-route-r3-db-hashes.txt`。

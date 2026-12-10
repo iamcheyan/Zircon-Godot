@@ -90,3 +90,9 @@ r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完�
 独立 `/tmp/zircon-sale-r44.o9CSfD` 副本启动；操作前记录实际 CWD、loopback 监听和 strace 中 System.db/Users.db 打开路径。普通 QaDecA 打开杂货商出售页，右键牛肉后日志记录 14 字符 System 消息；截图文字识别结果无法可靠区分提示内容，不能断定拒绝原因，也没有出售成交证据，计数不变。
 
 客户端退出码 0，服务及显示器停止、端口无监听；结束 System.db `511595c3…dda865`，Users.db `1b89f052…c2a264`。证据：`/tmp/qa-sale-r44-isolation.txt`、`/tmp/qa-sale-r44-client-A.log`、`/tmp/qa-sale-r44-rejection.png`、`/tmp/qa-sale-r44-server.strace`、`/tmp/qa-sale-r44-hashes.txt`。
+
+## hx90 猪尸体采集获得金币及武器 r45（2026-12-11）
+
+普通 QaDecA 在 `/tmp/zircon-pig-r45.FD1Grk` 使用独立客户端，操作前保存 CWD、loopback 监听及 strace 实际打开的数据库路径。靠近猪后攻击，客户端记录 `PigDie`；面向尸体反复 Alt+左键，记录多条 `ItemsGained` 和 `CurrencyChanged`。停服后对副本读回：账户金币 715；新增 `Dagger`、`Wood Sword`、`Mana Potion`、`Healing Potion` 等物品，Flags=None。
+
+带药水到杂货商出售页右键选择并点击出售；未观察到新的 `ItemsChanged` 或 `CurrencyChanged` 回执，不能认定成交。客户端 legacy 出售按钮的事件绑定仍需独立复核；不计出售 PASS。System.db `511595c3…dda865`，结束 Users.db `c5bc5b4d…bd31f889`；服务、客户端和 Xvfb 停止、端口无监听。证据：`/tmp/qa-pig-r45-isolation.txt`、`/tmp/qa-pig-r45-client-A.log`、`/tmp/qa-pig-r45-readback.txt`、`/tmp/qa-pig-r45-weapon.png`、`/tmp/qa-pig-r45-sale-attempt.png`、`/tmp/qa-pig-r45-server.strace`、`/tmp/qa-pig-r45-hashes.txt`。

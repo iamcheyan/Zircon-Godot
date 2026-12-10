@@ -139,3 +139,12 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 结论：普通登录、隔离 CWD/监听/数据库路径、背包入口和 NPC 对话链成立，但当前轮仍没有可读且可归因的可售物，也没有杂货商出售入口。M14 当前角色出售继续 `BLOCKED`，不判出售功能失败、`EXPECTED_REJECT` 或 BUG；PC 中文专项 `SaleAudit` 证据不并入 QaDec 结果。运行后隔离 `System.db` SHA-256 仍为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` 结束 hash 为 `6c657d8d…25dbdfb`；ServerCore、客户端、Xvfb 和 `17000/17001` 均已清理。
 
 证据：`/tmp/qa-m14-sale-r1-before.png`、`/tmp/qa-m14-sale-r1-inventory-w.png`、`/tmp/qa-m14-sale-r1-hover-check.png`、`/tmp/qa-m14-sale-r1-selected-slot5.png`、`/tmp/qa-m14-sale-r1-grocery-click-corrected.png`、`/tmp/qa-m14-sale-r1-exit-confirm.png`、`/tmp/qa-m14-sale-r1-server.strace`、`/tmp/qa-m14-sale-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m14-sale-r1-users-after.txt`。
+## hx90 普通 QaDecB 金氏“卖肉”出售模式入口复核 r1（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，`strace` 记录隔离 `Database/System.db` 与 `Database/Users.db`。普通 `QaDecB`（`Admin=False`）使用默认 legacy EI UI、独立 `Xvfb :172`、独立 `XDG_DATA_HOME=/tmp/qa-m14-sale-mode-r1-data` 登录；`StartGame=Success`，位置 `(447,403)`，客户端收到金氏 `ObjectID=43 Cell=(446,405)` 与杂货商 `ObjectID=37 Cell=(450,413)`。
+
+按截图估点 `(400,263)` 未触发 NPC 事件，不计命中。随后使用既有普通 UI 校准点 `(98,188)` 命中金氏，客户端记录 `NPCLegacy call object=43` 并收到 `NPCResponse`；对话显示“买肉/卖肉”。之后两次在可见“卖肉”文字附近执行普通左键，客户端和服务端均无新的 `NPCLegacy button`、`NPCResponse`、`NPCSell`、背包出售模式或资产事件；对话仍保持打开。未选择任何物品，未点击出售提交，不把未确认的点击结果解释为产品拒绝或出售功能失败。
+
+结论：本轮只证明普通 NPC 对话页可达；“卖肉”选项到出售模式的输入归因仍 `BLOCKED`，M14 统计不变，不新增 PASS、EXPECTED_REJECT 或 BUG。正常 `Alt+Q` 确认退出并点击 YES，客户端监督进程退出码 0；结束后 `System.db` SHA-256 仍为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` 为 `a03588eb…4a7526`。ServerCore、Godot、Xvfb 与 `17000/17001` 均清理；未用 GM、协议注入、自动审计参数或人工改库。
+
+证据：`/tmp/qa-m14-sale-mode-r1-world.png`、`/tmp/qa-m14-sale-mode-r1-jin-dialog-corrected.png`、`/tmp/qa-m14-sale-mode-r1-sell-mode.png`、`/tmp/qa-m14-sale-mode-r1-sell-option-retry.png`、`/tmp/qa-m14-sale-mode-r1-exit-confirm.png`、`/tmp/qa-m14-sale-mode-r1-server.strace`、`/tmp/qa-m14-sale-mode-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m14-sale-mode-r1-db-hashes.txt`。

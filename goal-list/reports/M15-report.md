@@ -85,3 +85,9 @@ QaDecA 的客户端日志记录 Level 1、HP `52/52`、MP `17/17`、包袱负重
 结论：M15 新增窄 `PASS 1`——“Warrior Lv2 的 HP 与包袱负重上限实机值与 BaseStat 一致”。仍不覆盖三职业、Lv11/22/44/90、MP/命中/敏捷、装备套装/Buff、七元素伤害、经验组队与掉率；T-01 总体验收继续未完成。未使用 GM 或改库；`System.db` 保持 `511595c3…dda865`。
 
 证据：`/tmp/qa-m03-exp-r32-a-hp.png`（66/66）、`/tmp/qa-m03-exp-r32-a-char.png`（总重 52、DC 3-6）、`/tmp/qa-m03-exp-r32-client-A.log`（`LevelChanged`/`ObjectLeveled`）、`/tmp/m16-isolated-probe.4sutSZ/BaseStat.json`（Warrior/Lv2 行）、`/tmp/qa-m03-exp-r32-hashes.txt`。
+
+## hx90 新建法师同连接进入属性观察 r55（2026-12-11）
+
+在 `/tmp/zircon-class-r55.f4TyLp` 完整隔离副本中，普通 QaDecC 通过角色创建界面选择法师，客户端出现创建成功提示并收到 `NewCharacter`；随后从原角色注销、选择新角色进入，收到 `StartGame=Success`。同连接新角色界面日志仍为 `LEVEL=0, HP=0/0, MP=0/0`，无法与 Wizard/Lv1 基准比较；尚不能排除重登状态缓冲问题，不能判法师属性错误或记 PASS。
+
+运行前核验 CWD、loopback 监听和实际数据库路径；客户端退出码 0、服务及端口清理。System.db `511595c3…dda865`，Users.db `4cdce13c…ace7a8b2`。证据：`/tmp/qa-class-r55-isolation.txt`、`/tmp/qa-class-r55-create2.png`、`/tmp/qa-class-r55-result3.png`、`/tmp/qa-class-r55-wizard-stats.png`、`/tmp/qa-class-r55-client.log`、`/tmp/qa-class-r55-server.strace`、`/tmp/qa-class-r55-hashes.txt`。

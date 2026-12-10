@@ -139,3 +139,9 @@ canonical 数据导出中 `Mana Potion`（1333）、`Healing Potion`（1323）�
 野外受伤时观察到 HP 从 5/52 恢复至 52/52 和 `ItemChanged`，但稍后周期保存副本仍显示链接为 1333（Mana Potion），且 Mana Potion×1、Rejuvenation Potion×1、Healing Potion×3 均仍存在。不能把回血归因于自动药水，也未证明自动消耗；该完整用例仍未通过。
 
 操作前核验 CWD、loopback 监听与数据库打开路径；客户端退出码 0，服务及端口清理。System.db `511595c3…dda865`，Users.db `b7d9e55d…b7bbf23d`。证据：`/tmp/qa-potion-r58-isolation.txt`、`/tmp/qa-potion-r58-linked.png`、`/tmp/qa-potion-r58-client-A.log`、`/tmp/qa-potion-r58-after.txt`、`/tmp/qa-potion-r58-server.strace`、`/tmp/qa-potion-r58-hashes.txt`。
+
+## hx90 自动治疗药链接与消耗 r59（2026-12-11）
+
+以 r58 保存副本复制到 `/tmp/zircon-potion-r59.LcL85B`。普通 QaDecA 进入时副本有 Healing Potion×3、HP 24；通过背包与自动药水界面将治疗药链接到已启用的第一行。客户端随后记录 `ItemChanged`、负重 39→38、HP 33/52→52/52。等待周期保存后副本读回 `slot=0, item=1323, HP=100, MP=0, enabled=True`、Healing Potion×2、角色 HP=52；与起始药水×3 比较消耗 1 个，记自动治疗药在低于阈值时链接并消耗的窄范围 PASS。未验证阈值边界、多槽优先级及重启后自动使用。
+
+操作前核验 CWD、loopback 监听和实际数据库打开路径；客户端退出码 0，服务与端口清理。System.db `511595c3…dda865`，Users.db `dbf5e9cb…c98a8bc2`。证据：`/tmp/qa-potion-r58-after.txt`（起始状态）、`/tmp/qa-potion-r59-isolation.txt`、`/tmp/qa-potion-r59-701-58.png`、`/tmp/qa-potion-r59-linked.png`、`/tmp/qa-potion-r59-client-A.log`、`/tmp/qa-potion-r59-after.txt`、`/tmp/qa-potion-r59-hashes.txt`。

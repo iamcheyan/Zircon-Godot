@@ -218,6 +218,6 @@
   2. 按 `Alt+X` 注销人物，确认 YES 返回选人界面。
   3. 重新进入同一角色。
 - **预期结果**：重进后在绑定点复活，HUD 显示满血（`Stats[Health]`）。
-- **实际结果**：客户端日志先后记录 `StartGame`、`StatsUpdate`、`ObjectRevive`，之后 HUD 诊断为 `HP=0/0`、`MP=17/0`；服务端实际血量未直接核对。r40 未保存运行时 CWD 核验证据，本次观察须在完整隔离条件下复测。
-- **证据路径**：`/tmp/qa-m06-loot-r40-client-A.log`（`8842 入队: ObjectRevive`、`8892 LEVEL=0 | HP=0/0`）、`/tmp/qa-m06-loot-r40-a-hp4.png`（死前 0/52）、`/tmp/qa-m06-loot-r40-a-revivedc.png`（重进 0/0）、`/tmp/qa-m06-loot-r40-a-revivedmove.png`（出生点可移动）、`/tmp/qa-m06-loot-r40-hashes.txt`；源码 `ServerLibrary/Models/PlayerObject.cs:1113`、`:1124-1127`、`:1512-1533`、`GodotClient/Scripts/GameScene.cs:2594-2613`、`:5762-5790`。
+- **实际结果**：r52 完整隔离证据下，客户端记录 HP `5/52→0/52`，普通注销重进后收到 `StartGame` 和 `ObjectRevive`，HUD 诊断为 `HP=0/0`、`MP=17/0`，血球截图识别 `0/0`。服务端复活后的实际血量及唯一根因仍未直接核对。
+- **证据路径**：`/tmp/qa-revive-r52-isolation.txt`、`/tmp/qa-revive-r52-client-A.log`、`/tmp/qa-revive-r52-hp.png`、`/tmp/qa-revive-r52-server.strace`、`/tmp/qa-revive-r52-hashes.txt`；此前 r40 因缺 CWD 证据仅作辅助观察。
 - **修复与复测记录**：尚未修改代码。须先复测并核对服务端血量、启动包及客户端重登缓冲顺序，再选择修复方案。

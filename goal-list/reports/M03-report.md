@@ -143,3 +143,9 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 源码显示服务端先构造 `StartGame`，后对零血角色执行 `TownRevive`；客户端启动缓冲在首次进入后关闭，重登时尚未看到重新启用的路径。两者均可能影响重登状态，但目前没有包内容和服务端状态证据，不能确认 0/0 的唯一根因或实际复活血量。BUG-015 保持待复测。
 
 证据：`/tmp/qa-m06-loot-r40-client-A.log`（`StartGame` → `ObjectRevive` → `HP=0/0`）、`/tmp/qa-m06-loot-r40-a-revivedc.png`、`/tmp/qa-m06-loot-r40-a-revivedmove.png`；源码 `ServerLibrary/Models/PlayerObject.cs:1113`、`:1124-1127`、`:1512-1533`、`GodotClient/Scripts/GameScene.cs:2594-2613`、`:5762-5790`。
+
+## hx90 死亡注销重进 HUD 复现 r52（2026-12-11）
+
+普通 QaDecA 在 `/tmp/zircon-revive-r52.7immCA` 野外交战，客户端记录 HP `5/52→0/52`；正常 Alt+X/YES 注销，重新进入同一角色后收到 `StartGame=Success`、`ObjectRevive` 和 `DataObjectHealthMana`，但 HUD 诊断为 `HP=0/0`、`MP=17/0`，截图血球提示识别为 `0/0`。BUG-015 在完整隔离核验下复现；服务端复活后实际血量、主动复活及唯一根因仍待验证。
+
+运行前保存 CWD、loopback 监听和实际数据库打开路径；客户端退出码 0，服务、Xvfb 及端口清理。System.db `511595c3…dda865`、Users.db `dac3168e…7d7bbb96`。证据：`/tmp/qa-revive-r52-isolation.txt`、`/tmp/qa-revive-r52-client-A.log`、`/tmp/qa-revive-r52-hp.png`、`/tmp/qa-revive-r52-server.strace`、`/tmp/qa-revive-r52-hashes.txt`。

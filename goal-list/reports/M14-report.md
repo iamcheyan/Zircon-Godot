@@ -130,3 +130,12 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 结论：新增窄范围 `PASS 1`：普通 NPC 对话 → 非资产子页 → 正常结束返回世界/HUD。该证据不替代购买、出售、修理、仓库、传送、价格对账或全量 NPC 扫描，M14 保持 `IN_PROGRESS`。未使用 GM、协议注入、诊断审计参数或人工改库；结束 `System.db` SHA-256 为 `511595c3…dda865`，`Users.db` SHA-256 为 `4b37f876…7eb35`，服务、客户端、Xvfb 与目标端口已清理。
 
 证据：`/tmp/qa-m14-npc-backtrack-r1-run.txt`、`/tmp/qa-m14-npc-backtrack-r1-server.strace`、`/tmp/qa-m14-npc-backtrack-r1-server.log`、`/tmp/qa-m14-npc-backtrack-r1-server-cwd.txt`、`/tmp/qa-m14-npc-backtrack-r1-db-paths.txt`、`/tmp/qa-m14-npc-backtrack-r1-screens/before.png`、`npc-open-2.png`、`subpage.png`、`back.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m14-npc-backtrack-r1.log`。
+## hx90 普通 QaDecB 出售前置与杂货商路径复核 r1（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore；实际 CWD 为临时副本，仅监听 `127.0.0.1:17000/17001`，`strace` 直接记录隔离 `Database/System.db` 与 `Database/Users.db`。普通 `QaDecB`（`Admin=False`）使用默认 legacy EI UI、独立 `Xvfb :169`、独立 `XDG_DATA_HOME=/tmp/qa-m14-sale-r1-data` 和临时资源根登录；`StartGame=Success`，位置 `(444,402)`，客户端收到杂货商 `ObjectID=37 Cell=(450,413)` 与金氏 `ObjectID=43 Cell=(446,405)`。
+
+普通按 `W` 打开背包；对截图中多个可见格执行窗口内悬停与一次普通点击，未出现 Tooltip、物品名称、绑定状态或可归因选中标签。图标无法唯一识别为木剑或其它可售物，因此没有点击未知物品、没有切换出售模式、没有提交 `NPCSell`。随后按正常方向键接近 NPC；在重新核对截图后对可见精灵执行一次普通点击，客户端与服务端均记录命中金氏 `object=43`/`NPCResponse`，对话为“买肉/卖肉”，不是杂货商出售页面；全程没有 `NPCSell`、`GoldUpdate`、`ItemsGained` 或 `ItemMove`。
+
+结论：普通登录、隔离 CWD/监听/数据库路径、背包入口和 NPC 对话链成立，但当前轮仍没有可读且可归因的可售物，也没有杂货商出售入口。M14 当前角色出售继续 `BLOCKED`，不判出售功能失败、`EXPECTED_REJECT` 或 BUG；PC 中文专项 `SaleAudit` 证据不并入 QaDec 结果。运行后隔离 `System.db` SHA-256 仍为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` 结束 hash 为 `6c657d8d…25dbdfb`；ServerCore、客户端、Xvfb 和 `17000/17001` 均已清理。
+
+证据：`/tmp/qa-m14-sale-r1-before.png`、`/tmp/qa-m14-sale-r1-inventory-w.png`、`/tmp/qa-m14-sale-r1-hover-check.png`、`/tmp/qa-m14-sale-r1-selected-slot5.png`、`/tmp/qa-m14-sale-r1-grocery-click-corrected.png`、`/tmp/qa-m14-sale-r1-exit-confirm.png`、`/tmp/qa-m14-sale-r1-server.strace`、`/tmp/qa-m14-sale-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m14-sale-r1-users-after.txt`。

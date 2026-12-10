@@ -7,6 +7,7 @@
 | M00 运行态 | PASS（维持） | [续测 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-04-hx90-r01/README.md) |
 | M04 双向私聊、旁观、好友、原黑名单拦截 | PASS（既有记录） | [基线私聊报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-chat/2026-12-04-hx90-pc-whisper/README.md) |
 | M04 同屏附近频道单条消息 | r6 窄范围 PASS：QaDecA 提交 `M04NEAR6A`，A 本地回显且 QaDecB/C 均收到；视野外及区域/世界频道仍未验收 | `/tmp/qa-m04-nearby-r6-a-after-marker.png`、`/tmp/qa-m04-nearby-r6-b-after-marker.png`、`/tmp/qa-m04-nearby-r6-c-after-marker.png`；三端客户端日志 |
+| M04 同地图视野外 Local 未投递对照 | r7 窄范围 PASS：A/B `(402,341)`/`(406,348)` 收到 `M04FAR7A`；C 同图同日志地图标识但位 `(401,378)`、距 A 37 格，未收到 Normal 消息 | `/tmp/qa-m04-nearby-r7-a-after-far-marker.png`、`/tmp/qa-m04-nearby-r7-b-after-far-marker.png`、`/tmp/qa-m04-nearby-r7-c-after-far-marker.png`；三端客户端日志 |
 | M04 邮件发送 | `IN_FIX`：补丁已构建；B 从 QA worktree 重启并到达现代通信窗口，Send→Blocked→Send 页路径可达；收件人未录入、没有 MailSend 或投递，运行时修复未验 | [B 重启与邮件页回归阻塞 r08](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-06-hx90-r01/README.md) / [运行时缺陷 r06](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r06/README.md) / [修复构建状态 r07](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r07/README.md) |
 | M04 黑名单移除/解除后私聊 | 移除 PASS；恢复 BLOCKED | [黑名单复测 r04](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-04-hx90-r04/README.md) |
 | M04 跨地图频道/私聊 | BLOCKED；普通路线尚未完成，异图聊天未开始 | [路线续测 r03](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r03/README.md) |
@@ -147,3 +148,16 @@ QaDecA 普通按 Enter 打开聊天输入框；底部放大截图确认黑色输
 QaDecA/B/C 均通过普通 Alt+Q 与确认框 YES 退出，监督进程退出码均为 0。随后唯一 ServerCore 与三套 Xvfb 停止；7000/3000/13000/17000/17001/17262/13262 均无监听。运行后 `System.db` SHA-256 仍为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`；本轮一次性 `Users.db` SHA-256 为 `1e584ac4d8a4b6d15c69331e490f937764c5b1c896f81417219b53dbddaf2e2e`。M04 总体仍 `IN_PROGRESS`，其它邮件/好友/黑名单/跨图/频道边界未验收；不登记 BUG。
 
 证据：`/tmp/qa-m04-nearby-r6-run.txt`、`/tmp/qa-m04-nearby-r6-server-r2.strace`、`/tmp/qa-m04-nearby-r6-server.log`、`/tmp/qa-m04-nearby-r6-client-A.log`、`/tmp/qa-m04-nearby-r6-client-B.log`、`/tmp/qa-m04-nearby-r6-client-C.log`、`/tmp/qa-m04-nearby-r6-hashes.txt`；截图 `/tmp/qa-m04-nearby-r6-a-before.png`、`/tmp/qa-m04-nearby-r6-b-before.png`、`/tmp/qa-m04-nearby-r6-c-before.png`、`/tmp/qa-m04-nearby-r6-a-chat-typed-final.png`、`/tmp/qa-m04-nearby-r6-a-after-marker.png`、`/tmp/qa-m04-nearby-r6-b-after-marker.png`、`/tmp/qa-m04-nearby-r6-c-after-marker.png`.
+## hx90 同地图视野外 Local 频道未投递对照 r7（2026-12-10）
+
+新建 `/tmp/zircon-m04-nearby-r7`，独立复制一次性 `System.db`/`Users.db` 并把运行 DLL/deps/runtimeconfig 放在该目录，由该目录执行 `dotnet ServerCore.dll`。进程 CWD 为 `/tmp/zircon-m04-nearby-r7`，`strace` 确认实际打开本目录 `Database/System.db` 与 `Database/Users.db`，唯一服务只监听 `127.0.0.1:17000/17001`；启动前 `System.db` 为 `511595c3…dda865`。
+
+普通 QaDecA/B/C 使用独立 `Xvfb :199/:200/:201`、独立 `XDG_DATA_HOME` 和默认 legacy EI UI 登录；服务端三账号 `Admin=False`，三端 `StartGame=Success`。三端客户端日志进入地图标识均为 `地图: 1`、HUD 均为 `比奇县`；首帧位置 A `(402,341)`、B `(406,348)`、C `(400,346)`，贴图缺失均 0。C 全程无 `MapChanged`。
+
+只用普通方向键按独立 `0.map` 四向 BFS 分段移动 QaDecC，绕过卫士/商人/怪物格；每段截图放大读取 HUD，最终 C 位于 `(401,378)`，地图名仍为 `比奇县`（同一地图），与 A 的 Chebyshev 距离 37 格，远超该视口 `range=(12,15)`；全程未见 `MapChanged`、受击或对话。
+
+QaDecA 用普通 Enter 打开聊天输入框，输入并核对 `M04FAR7A` 后提交。A 日志 `[ChatInput] submit textLength=8`，A 与 B 各收到一条 `LegacyChat receive type=Normal textLength=16`；A/B 聊天 HUD 均显示 `QaDecA M04FAR7A`。C 在同地图期间没有新增 `LegacyChat receive`，C 聊天 HUD 该帧无新消息；C 日志只有此前两条 `Hint`。这构成“同地图但视野外不投递 Local 消息”的负向对照窄 PASS，与 r6 同屏投递共同支持默认 Local 频道按附近范围分发。
+
+三端均用普通 Alt+Q 与确认框 YES 退出，监督进程退出码均为 0；随后唯一 ServerCore 和三套 Xvfb 停止，7000/3000/13000/17000/17001/17262/13262 无监听。运行后 `System.db` 仍为 `511595c3…dda865`，一次性 `Users.db` 为 `b9981920…9bb5b3d`。M04 总体仍 `IN_PROGRESS`；区域/世界频道、跨图投递、聊天历史与邮件/好友/黑名单持久化未验收，不登记 BUG。
+
+证据：`/tmp/qa-m04-nearby-r7-run.txt`、`/tmp/qa-m04-nearby-r7-server.strace`、`/tmp/qa-m04-nearby-r7-server.log`、`/tmp/qa-m04-nearby-r7-client-A.log`、`/tmp/qa-m04-nearby-r7-client-B.log`、`/tmp/qa-m04-nearby-r7-client-C.log`、`/tmp/qa-m04-nearby-r7-hashes.txt`；截图 `/tmp/qa-m04-nearby-r7-a-before.png`、`/tmp/qa-m04-nearby-r7-b-before.png`、`/tmp/qa-m04-nearby-r7-c-before.png`、`/tmp/qa-m04-nearby-r7-c-step-10.png`、`/tmp/qa-m04-nearby-r7-c-step-20.png`、`/tmp/qa-m04-nearby-r7-c-step-30.png`、`/tmp/qa-m04-nearby-r7-c-step-40.png`、`/tmp/qa-m04-nearby-r7-c-out-of-view.png`、`/tmp/qa-m04-nearby-r7-a-chat-typed.png`、`/tmp/qa-m04-nearby-r7-a-after-far-marker.png`、`/tmp/qa-m04-nearby-r7-b-after-far-marker.png`、`/tmp/qa-m04-nearby-r7-c-after-far-marker.png`.

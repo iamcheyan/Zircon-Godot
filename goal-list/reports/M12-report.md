@@ -87,3 +87,12 @@ QaDecA 普通账号在专用隔离副本按 `A` 打开自动药水窗口，第�
 结论：新增窄范围 `PASS 1`：空槽第一行 HP 阈值数值 `100` 经正常 UI 更新后，跨客户端与服务端完整重启回读仍为 `100`。这不证明物品链接、启用状态、实际自动用药、阈值触发或消耗持久化；既有“回读 HP:0”轮次与本轮配置对象/字段不完全相同，本结果只覆盖本轮直接操作的 HP 数值。M12 其它 BLOCKED/KNOWN_LIMIT 保持未验收；未使用 GM、协议注入、自动审计参数或人工改库。结束后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，ServerCore、两阶段客户端、Xvfb 和 `17000/17001` 均清理。
 
 证据：`/tmp/qa-m12-potion-persist-r2-world.png`、`/tmp/qa-m12-potion-persist-r2-open.png`、`/tmp/qa-m12-potion-persist-r2-hp100-corrected.png`、`/tmp/qa-m12-potion-persist-r2-configured.png`、`/tmp/qa-m12-potion-persist-r2-readback-world.png`、`/tmp/qa-m12-potion-persist-r2-readback-open.png`、`/tmp/qa-m12-potion-persist-r2-readback-exit.png`、`/tmp/qa-m12-potion-persist-r2-server.strace`、`/tmp/qa-m12-potion-persist-r2-readback-server.strace`、`/tmp/qa-m12-potion-persist-r2-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m12-potion-persist-r2-users-after-config.txt`、`/tmp/qa-m12-potion-persist-r2-users-after-config-exit.txt`、`/tmp/qa-m12-potion-persist-r2-users-after-readback.txt`。
+## hx90 自动药水空槽启用状态跨重启未回读 r1（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 的唯一 loopback ServerCore 上，以普通 QaDecA、默认 legacy EI UI、`Xvfb :173` 和独立 `XDG_DATA_HOME=/tmp/qa-m12-potion-enable-r1-data` 复核。打开自动药水窗口时第一行显示 HP100、MP0、物品槽空、启用框未勾选；普通窗口点击后截图确认 checkbox 变为勾选，裁剪区域像素也明显变化。未选择药品，未调用物品使用。
+
+随后通过普通 `Alt+Q` 确认退出，客户端监督进程退出码 0；停止 ServerCore 后重启同一隔离 Users.db，再用同一普通账号、同一 XDG 目录登录并 `StartGame=Success`。再次按 `A` 打开窗口，第一行仍 HP100/MP0、物品槽空，但启用框恢复未勾选。首阶段正常退出后的 `Users.db` hash 与第二阶段读回后均为 `a03588eb…4a7526`；两阶段 `strace` 均直接记录隔离 `Database/System.db`/`Users.db`。没有自动用药、HP/MP 变化、物品使用、`ItemsGained` 或消耗事件。
+
+结论：普通 UI checkbox 可见切换，但空槽启用状态未跨客户端/ServerCore 重启回读；这只补充既有 M12 自动药水持久化 `BLOCKED` 边界，不新增 PASS、KNOWN_LIMIT 或 BUG。空槽没有药品，不能据此推断带有效药品链接的自动使用路径；未用 GM、协议注入、自动审计参数或人工改库。结束后 System.db hash 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，ServerCore、两阶段客户端、Xvfb 与 `17000/17001` 均清理。
+
+证据：`/tmp/qa-m12-potion-enable-r1-world.png`、`/tmp/qa-m12-potion-enable-r1-baseline.png`、`/tmp/qa-m12-potion-enable-r1-enabled.png`、`/tmp/qa-m12-potion-enable-r1-readback-world.png`、`/tmp/qa-m12-potion-enable-r1-readback-open.png`、`/tmp/qa-m12-potion-enable-r1-readback-exit.png`、`/tmp/qa-m12-potion-enable-r1-server.strace`、`/tmp/qa-m12-potion-enable-r1-readback-server.strace`、`/tmp/qa-m12-potion-enable-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m12-potion-enable-r1-users-after-config-exit.txt`、`/tmp/qa-m12-potion-enable-r1-users-after-readback.txt`。

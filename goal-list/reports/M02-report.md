@@ -102,3 +102,9 @@ r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完�
 以 r45 副本在 `/tmp/zircon-sale-r49.NmCire` 启动唯一 loopback 服务，保存进程 CWD、监听和实际数据库打开路径。普通 QaDecA 使用现代界面进入杂货商出售页，右键魔法药后截图识别估价 42、金币 715；点击背包操作按钮后客户端收到 `ItemsChanged`，但该日志未记录 Success 或物品内容。
 
 现代客户端由监督器停止；停服后副本读回账户金币仍为 715、`Mana Potion` 仍有 1 个。由于非正常退出与服务端保存时机未经独立验证，读回不能单独证明交易被拒绝；也没有可证明成交的完整回执及余额变化，因此不计 PASS。System.db `511595c3…dda865`，Users.db `c3eb1a0f…7093763b`；服务及端口已清理。证据：`/tmp/qa-sale-r49-isolation.txt`、`/tmp/qa-sale-r49-selected.png`、`/tmp/qa-sale-r49-after2.png`、`/tmp/qa-sale-r49-client-A.log`、`/tmp/qa-sale-r49-readback.txt`、`/tmp/qa-sale-r49-server.strace`、`/tmp/qa-sale-r49-hashes.txt`。
+
+## hx90 现代界面出售药水会话内响应 r50（2026-12-11）
+
+普通 QaDecA 使用 r45 数据副本进入杂货商出售页；右键魔法药并点击出售操作区后收到 `ItemsChanged` 和 `CurrencyChanged`。截图识别金额从 715 变为 757，差额 42，与 r49 的估价一致；日志未打印 `ItemsChanged.Success` 或具体物品，截图识别需进一步交叉核对。
+
+独立 `/tmp/zircon-sale-r50.K6471V` 的 CWD、loopback 监听及数据库打开路径已记录。现代客户端注销确认未出现，由监督器停止；结束 Users.db 哈希与起点相同，故未验证持久化或物品数变化，不将本轮计为完整出售 PASS。System.db `511595c3…dda865`，服务和端口已清理。证据：`/tmp/qa-sale-r50-isolation.txt`、`/tmp/qa-sale-r50-selected.png`、`/tmp/qa-sale-r50-after.png`、`/tmp/qa-sale-r50-client-A.log`、`/tmp/qa-sale-r50-server.strace`、`/tmp/qa-sale-r50-hashes.txt`。

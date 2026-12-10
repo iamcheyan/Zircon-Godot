@@ -58,3 +58,17 @@ T-02 的 15 件普通玩家获取样本、T-03 怪物渲染/卡墙、T-04 传送
 对当前受保护资料站的独立列表输入 `items.json`、`skills.json`、`monsters.json` 运行仓库 `tools/audit/items_audit.py`、`skills_audit.py`、`monsters_audit.py`，三者均在读取输入后退出：脚本要求旧的 `wiki_data_v2` 包装对象，而当前文件分别是 JSON 列表，因此发生 `AttributeError`/`TypeError`，未产生审计结论。该工具兼容性缺口不计为资料站或游戏 BUG；本轮不把失败输出当覆盖率证据。
 
 已验证的 M16 r02 关系审计数字保持不变：本轮没有启动 ServerCore/客户端，没有读取或写入 live DB，没有新增 PASS、BUG 或 `NEEDS_DB_DECISION` 条目；T-02 的 15 件普通玩家实取样本、T-03 怪物渲染/卡墙和 T-04 传送连通实机仍未完成。M16 继续 `IN_PROGRESS`。
+
+## 数据所有者审阅清单（未签核）
+
+依据非 live 副本与既有只读导出，以下均保留 `NEEDS_DB_DECISION`；未修改数据库，亦不将差异外推到目标环境。审阅前须先确认资料站输入、alignment 与副本的版本和身份索引是否等价。
+
+| 条目 | 可复核证据 | 待裁决问题 |
+|---|---|---|
+| BUG-003 | 61 技能中 alignment 59 条 source-confirmed、2 条 candidate-only；55 个技能/书名精确连接中 1 个职业及 3 个首级学习等级不同。 | 确认冲突项权威职业、技能书及等级；未确认候选不得直接写库。 |
+| BUG-004 | r01 摘要为 47 条中 10 条缺失；r02 `summary.json` 与 `result.json` 列出 11 个不同的已确认索引缺失，另有 14 项无已检查的配置来源。 | 核对两轮输入、去重和筛选口径，解释 10/11 差异，再确认每项映射与来源。11 个缺失索引和 14 项无来源不是同一集合概念。 |
+| BUG-005 | r01 汇总逐图净差 21、涉及两个地图行；r02 摘要 `spawn_diff_count=11`。 | 复核两轮逐图计算范围、输入及正负差，确认汇总口径；当前不能将两项结果视为已一致。 |
+| BUG-006 | 191 条资料站怪物中 3 条无直接索引；其中 1 条有候选，2 条无 alignment 候选且名称未精确命中。 | 审核身份与别名；未确认前不分配索引。 |
+| BUG-007 | 230/230 活动 NPC 索引及地图代码命中，227/230 官网坐标与副本 PointRegion 中心一致。 | 确认两个坐标字段是否表达同一位置和目标版本，再裁决 3 条差异。 |
+
+受限行级证据：`/tmp/m16-static-relations-r2/summary.json`、`result.json`、`audit.py`、`input-sha256.txt`、`artifact-sha256.txt` 与 `/tmp/m16-isolated-probe.4sutSZ/` 导出；早期汇总见既有 M16 r01 公开报告。当前仅整理证据，不代替数据所有者签核。

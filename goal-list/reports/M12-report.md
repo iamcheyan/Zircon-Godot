@@ -119,3 +119,9 @@ canonical、隔离 ServerCore 和隔离客户端三份 System.db SHA-256 均保�
 使用 r45 保存数据的独立副本 `/tmp/zircon-potion-r47.ECHk0Z`，操作前保存 CWD、loopback 监听和数据库打开路径。普通 QaDecA 打开背包与自动药水窗口，尝试将药水拖入第一行并勾选启用。停服后读取副本：第一行 `item=-1, HP=100, MP=0, enabled=True`，因此启用状态已保存，但没有有效药水链接；截图识别的图标不能证明链接成功。实际触发与消耗未验证，不计 PASS。
 
 结束后客户端退出码 0，服务、Xvfb 和端口清理；System.db `511595c3…dda865`，Users.db `f2a74a14…5232d8ef`。证据：`/tmp/qa-potion-r47-isolation.txt`、`/tmp/qa-potion-r47-open.png`、`/tmp/qa-potion-r47-linked.png`、`/tmp/qa-potion-r47-enabled.png`、`/tmp/qa-potion-r47-readback.txt`、`/tmp/qa-potion-r47-client-A.log`、`/tmp/qa-potion-r47-server.strace`、`/tmp/qa-potion-r47-hashes.txt`。
+
+## hx90 药水双击格链接尝试 r48（2026-12-11）
+
+普通 QaDecA 在 `/tmp/zircon-potion-r48.NpWr5b` 隔离副本中依次点击背包药水和自动药水第一行；图像识别称槽中出现图标，但停服副本读回仍为 `item=-1, HP=100, MP=0, enabled=True`。本次链接未形成持久化证据；无法区分点击命中、药水资格及客户端/服务端路径，不能据此判缺陷或通过。
+
+运行前保存 CWD、监听与数据库打开路径；客户端退出码 0、服务与端口清理。System.db `511595c3…dda865`，Users.db `f2a74a14…5232d8ef`。证据：`/tmp/qa-potion-r48-isolation.txt`、`/tmp/qa-potion-r48-linked.png`、`/tmp/qa-potion-r48-client-A.log`、`/tmp/qa-potion-r48-readback.txt`、`/tmp/qa-potion-r48-hashes.txt`。

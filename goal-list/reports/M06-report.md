@@ -86,3 +86,9 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 客户端曾收到 `CurrencyChanged`，停服副本账户余额为 0，不能据包类型断定金币入账。金币交易仍未验收。
 
 证据：`/tmp/qa-harvest-r41-isolation.txt`、`/tmp/qa-harvest-r41-client-A.log`、`/tmp/qa-harvest-r41-hashes.txt`。
+
+## hx90 金币交易会合尝试 r46（2026-12-11）
+
+以 r45 保存副本复制到 `/tmp/zircon-goldtrade-r46.6vJvs2`，隔离证明包含进程 CWD、loopback 监听和 strace 中的数据库打开路径。普通 QaDecA/B 最终画面分别显示 `(447,411)` 和 `(447,410)`；A 端悬停显示 QaDecB。多次普通交易请求未形成 `TradeRequest` 或 `TradeOpen` 回执，朝向及提示未可靠读清，未打开金币交易窗口。
+
+停服后复制品读回 A 账户仍为 715 金币；未读取 B 的最终余额，不能据此宣称双方资产守恒。双端退出码 0，服务与显示器停止、端口无监听；System.db `511595c3…dda865`，Users.db `5b99c2fb…eff33c0`。证据：`/tmp/qa-goldtrade-r46-isolation.txt`、`/tmp/qa-goldtrade-r46-client-A.log`、`/tmp/qa-goldtrade-r46-client-B.log`、`/tmp/qa-goldtrade-r46-readback.txt`、`/tmp/qa-goldtrade-r46-server.strace`、`/tmp/qa-goldtrade-r46-hashes.txt`。

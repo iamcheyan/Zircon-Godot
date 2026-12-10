@@ -47,3 +47,15 @@ T-01 求婚/拒绝/接受与婚戒、T-02 外观编辑、T-03 排行榜和 Inspe
 边界：现代 UI 下 `Alt+Q` 退出确认未出现（排行榜关闭后误开“판매 목록”空面板），两轮均由监督器停止客户端，记退出路径边界，不判产品缺陷。`System.db` 保持 `511595c3…dda865`；一次性 `Users.db` 分别为 `bfde665a…5449553c`（r3）与 `3aa1552e…58f04150`（r4）。服务、客户端、Xvfb 与 17000/17001 均清理。
 
 证据：`/tmp/qa-m10-rank-r3-a-open.png`、`a-typed6.png`、`a-exit4.png`、`/tmp/qa-m10-rank-r3-client-A.log`、`/tmp/qa-m10-rank-r3-hashes.txt`、`/tmp/qa-m10-rank-r4-a-open.png`、`a-typed.png`、`/tmp/qa-m10-rank-r4-client-A.log`、`/tmp/qa-m10-rank-r4-hashes.txt`；源码 `GodotClient/Controls/RankingDialog.cs:57`、`GodotClient/Scripts/GameScene.cs:1499`。
+
+## hx90 排行按名搜索结果显示复测 r35（2026-12-10）
+
+用 `/tmp/zircon-m10-rank-r35`（`System.db` canonical、`Users.db` 取自 r27 快照）启动唯一 loopback ServerCore；普通 `QaDecA`、现代 `--zircon-ui`、`Xvfb :253`，`strace` 记录本目录数据库、仅监听 `127.0.0.1:17000/17001`。
+
+文本注入修复：此前 `xdotool type` 在 Xvfb 上产生字符错位（`QaDecB`→`LaOoeL`）。本轮改为通过 `libXtst` 的 `XTestFakeKeyEvent` 直接发送 **US 键码**（q=24、a=38、d=40、e=26、c=54、b=56，大写加 Shift keycode 50，退格 22），输入框逐字得到 `QaDecB`，点击“搜索”（约 `(664,234)`）后服务器回包并显示结果。
+
+结果：搜索 `QaDecA` 收到 73 字节 `S.RankSearch`，列表出现一行 `4 | Lv. 1 | QaDecA | —`；搜索 `QaDecC` 出现 `3 | Lv. 1 | QaDecC`。`RankSearchEvent` → `ApplyRankSearch` 的修复在实机生效，BUG-014 复测通过。附带观察：搜索 `QaDecB` 返回空 `RankInfo`（11/21 字节），而 B 可正常登录，怀疑其存档 `CharacterName` 与显示名存在差异，记为待数据核对现象，不判 BUG。
+
+结论：M10 新增窄 `PASS`——“普通玩家按名搜索后，排行榜列表显示目标角色名次行（A/C 各一）”；BUG-014 更新为 `FIXED_VERIFIED`。职业/在线筛选、Inspect、婚姻、外观、观战、师徒仍未验收；现代 UI 退出确认仍未出现，客户端由监督器停止。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`0695e7bf…cfccc1`）；服务、Xvfb 与端口清理。
+
+证据：`/tmp/qa-m10-rank-r35-a-typed.png`（输入 `QaDecB`）、`/tmp/qa-m10-rank-r35-a-rowA.png`（QaDecA 行）、`/tmp/qa-m10-rank-r35-a-rowC.png`（QaDecC 行）、`/tmp/qa-m10-rank-r35-a-typedB2.png`、`/tmp/qa-m10-rank-r35-client-A.log`（`入队: RankSearch`、73 字节回包）、`/tmp/qa-m10-rank-r35-server.strace`、`/tmp/qa-m10-rank-r35-hashes.txt`；注入脚本 `/tmp/xtest_type.py`（一次性工具，未入库）。

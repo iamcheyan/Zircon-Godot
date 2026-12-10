@@ -75,3 +75,13 @@ QaDecA 的客户端日志记录 Level 1、HP `52/52`、MP `17/17`、包袱负重
 本轮未启动服务/客户端，未读取 live DB 或改库。此矩阵只补全隔离库静态参考值，不增加实机 PASS；三职业面板、多等级角色、>90 封顶、装备/Buff、战斗/元素、经验与掉率仍未验收，M15 T-01 继续 `BLOCKED`，模块计数不变。
 
 复算与完整 15 行字段 JSON 仅保存在权限 0600 的 `/tmp/m15-baseline-r2/`（`result.json`、`input.sha256`、`runtime-crosscheck.log.sha256`、`artifact.sha256`）；独立复算脚本为 `/tmp/m15-baseline-r2.py`。
+
+## hx90 普通升到 2 级后的 Warrior/Lv2 属性对账 r32（2026-12-10）
+
+复用 `/tmp/zircon-m03-exp-r32` 的普通游玩升级结果（详见 M03 报告 r32）：`QaDecA` 由 Lv1 击杀 5 只城镇小怪后收到 `LevelChanged`/`ObjectLeveled`，客户端显示血量 `66/66`、包袱总重上限 `52`，装备木剑时 `DC 3-6`。
+
+对账表：隔离 `BaseStat.json`（输入 `System.db` SHA-256 `511595c3…dda865`）中 Warrior/Lv2 为 `Health 66 / Mana 20 / BagWeight 52 / HandWeight 13 / WearWeight 16 / Accuracy 5 / Agility 15 / DC 1–1`。实机 `66` HP 上限与 `52` 包袱上限逐项一致；`MP/命中/敏捷` 因 HUD tooltip 未显示未取到；`DC 3-6` = 基础 `1–1` + 木剑 `2–5`，与 Lv1 时同一差值，未见异常。
+
+结论：M15 新增窄 `PASS 1`——“Warrior Lv2 的 HP 与包袱负重上限实机值与 BaseStat 一致”。仍不覆盖三职业、Lv11/22/44/90、MP/命中/敏捷、装备套装/Buff、七元素伤害、经验组队与掉率；T-01 总体验收继续未完成。未使用 GM 或改库；`System.db` 保持 `511595c3…dda865`。
+
+证据：`/tmp/qa-m03-exp-r32-a-hp.png`（66/66）、`/tmp/qa-m03-exp-r32-a-char.png`（总重 52、DC 3-6）、`/tmp/qa-m03-exp-r32-client-A.log`（`LevelChanged`/`ObjectLeveled`）、`/tmp/m16-isolated-probe.4sutSZ/BaseStat.json`（Warrior/Lv2 行）、`/tmp/qa-m03-exp-r32-hashes.txt`。

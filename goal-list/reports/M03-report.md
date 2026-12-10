@@ -115,3 +115,13 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 结论：M03 T-06 继续 `BLOCKED`，不新增计数、不判 BUG（现象尚不可归因）。未使用 GM、协议注入或人工改库；运行后 `System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `0695e7bf…cfccc1`；服务、双客户端、Xvfb 与端口清理，双端以 `Alt+Q` + YES `(406,286)` 正常退出。
 
 证据：`/tmp/qa-m03-death-r27-a-pos2.png`、`/tmp/qa-m03-death-r27-b-hp2.png`、`/tmp/qa-m03-death-r27-client-A.log`（37 条 `ObjectAttack`）、`/tmp/qa-m03-death-r27-client-B.log`（1 条 `ObjectStruck`）、`/tmp/qa-m03-death-r27-server.strace`、`/tmp/qa-m03-death-r27-hashes.txt`。
+
+## hx90 普通击杀积累经验并升到 2 级 r32（2026-12-10）
+
+用 `/tmp/zircon-m03-exp-r32`（`System.db` canonical、`Users.db` 取自 r27 快照）启动唯一 loopback ServerCore；普通 `QaDecA`（`402,344`、已装备木剑 `DC 3-6`）legacy EI UI、`Xvfb :250`，`strace` 记录本目录数据库、仅监听 `127.0.0.1:17000/17001`。
+
+初始 `[ExpBarDiag] exp=0 max=100`。A 用方向键接近并 Shift+左键击杀城镇 `猪(401,349)`、`鸡(409,362)`、`鸡(413,362)`，随后沿重生点继续击杀两只 `鸡`（约 `419,369`/`420,370`）：客户端共收到 5 条 `GainedExperience`，经验条由 0 → 约 55% → 约 95% → 满。第 5 次击杀的回包序列为 `GainedExperience` → `LevelChanged` → `ObjectLeveled` → `StatsUpdate` → `DataObjectMaxHealthMana`，血量上限由 `52/52` 变为 `66/66`，包袱上限由 `51` 变为 `52`，右下 `DC` 仍 `3-6`（木剑 2-5 + Lv1-2 基础 1-1）。
+
+结论：M03 新增窄范围 `PASS`——“普通游玩击杀获得经验并升到 2 级，客户端收到 `LevelChanged/ObjectLeveled` 且 HP/负重上限按 Lv2 增长”。死亡/复活仍 `BLOCKED`（r27 未致死）。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `1a5cb874…2082029`；服务、客户端、Xvfb 与端口清理，`Alt+Q`/YES `(406,286)` 退出码 0。
+
+证据：`/tmp/qa-m03-exp-r32-a-expbar.png`（~55%）、`/tmp/qa-m03-exp-r32-a-expbar2.png`（~95%）、`/tmp/qa-m03-exp-r32-a-hp.png`（66/66）、`/tmp/qa-m03-exp-r32-a-char.png`（总重 52）、`/tmp/qa-m03-exp-r32-client-A.log`（5×`GainedExperience`、`LevelChanged`、`ObjectLeveled`）、`/tmp/qa-m03-exp-r32-server.strace`、`/tmp/qa-m03-exp-r32-hashes.txt`。

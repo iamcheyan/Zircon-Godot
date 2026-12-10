@@ -57,3 +57,15 @@ r14 尝试走 legacy 组队窗内的邀请输入：裸 `G` 打开“队伍”窗
 结论：组队“成员离队 → 双方 GroupRemove → 队伍解散”链路与本地列表清理取得直接证据，记窄范围 `PASS`；BUG-013 `FIXED_VERIFIED`。仍 `BLOCKED`：队长踢人、队长转移、离队提示文本、邀请超时/撤销、组队频道与经验分配、LFG、实例限制。未使用 GM、协议注入或人工改库；两轮结束 `System.db` 均为 `511595c3…dda865`，r19 一次性 `Users.db` 为 `f7e2a7a4…2cf1601b`；服务、双客户端、Xvfb 与目标端口清理，双端退出码 0。
 
 证据：`/tmp/qa-m05-leave-r18-client-A.log`、`/tmp/qa-m05-leave-r18-client-B.log`、`/tmp/qa-m05-leave-r18-b-after-leaveclick.png`、`/tmp/qa-m05-leave-r19-b-invite2.png`、`/tmp/qa-m05-leave-r19-b-after-leave.png`、`/tmp/qa-m05-leave-r19-client-A.log`、`/tmp/qa-m05-leave-r19-client-B.log`、`/tmp/qa-m05-leave-r19-server.strace`、`/tmp/qa-m05-leave-r19-hashes.txt`.
+
+## hx90 组队频道消息与旁观者隔离 r22（2026-12-10）
+
+用 `/tmp/zircon-m05-gchat-r22`（`System.db` canonical、`Users.db` 取自 r21 快照）启动唯一 loopback ServerCore；运行 DLL 位于该目录，`strace` 记录本目录数据库、仅监听 `127.0.0.1:17000/17001`。普通 QaDecA/B/C 以默认 legacy EI UI、`Xvfb :230/:231/:232`、独立 `XDG_DATA_HOME` 登录；三人同图同屏，A `(402,344)`、B `(402,345)`、C `(404,346)`。
+
+B 的 `AllowGroup` 在本轮快照里仍为关闭：A 悬停 B 按 `Ctrl+G` 时 B 未收到 `S.GroupInvite`，A 仅收到一条 System 聊天（与既有 EXPECTED_REJECT 语义一致）。B 按 `G` 打开组队窗并点击权限热区（窗口 local 约 `(23,65)`，屏幕 `(295,188)`）后，A 再次 `Ctrl+G`，B 收到 `GroupInvite` 并显示邀请面板；B 点击“接受”后双方各收到两条 `GroupMember`，队伍成立。
+
+A 按 `Enter` 打开聊天输入，输入原版组队前缀 `!!M05GROUP22` 并提交：A、B 均收到 `type=Group` 的聊天（B 聊天区显示 `QaDecA: M05GROUP22`，组队频道颜色），C 收到 0 条 Group 消息且聊天区为空。
+
+结论：组队频道消息向队伍成员投递、且不泄漏给同屏非成员，取得直接证据，记窄范围 `PASS`。仍 `BLOCKED`：组队经验分配、踢人、队长转移、LFG、实例限制、组队频道开关/拒绝命令。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `3aa1552e…e58f04150`；服务、三客户端、Xvfb 与目标端口清理，三端退出码 0。
+
+证据：`/tmp/qa-m05-gchat-r22-b-group-allow.png`、`/tmp/qa-m05-gchat-r22-b-invite2.png`、`/tmp/qa-m05-gchat-r22-a-groupmsg.png`、`/tmp/qa-m05-gchat-r22-b-groupmsg.png`、`/tmp/qa-m05-gchat-r22-c-groupmsg.png`、`/tmp/qa-m05-gchat-r22-client-A.log`、`/tmp/qa-m05-gchat-r22-client-B.log`、`/tmp/qa-m05-gchat-r22-client-C.log`、`/tmp/qa-m05-gchat-r22-server.strace`、`/tmp/qa-m05-gchat-r22-hashes.txt`.

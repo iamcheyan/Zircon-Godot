@@ -78,3 +78,11 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 对 canonical `System.db` 的副本做 MirDB 静态读取：牛只有 Beef 掉落行，没有金币行；猪、钉耙猫和稻草人存在金币及药水掉落定义。定义不等于实际掉落，本轮普通角色击杀鸡、牛并到达野外，未取得 `ObjectItem` 或 `ItemsGained` 证据，也未完成金币交易。角色随后在野外死亡，注销重进结果见 [M03 报告](M03-report.md)。Tab 在此轮日志中打开和关闭大地图，不能据此证明拾取尝试已发送。金币、可售物品及药水来源仍待实测。
 
 证据：`/tmp/qa-m06-loot-r40-client-A.log`、`/tmp/qa-m06-loot-r40-server.strace`、`/tmp/qa-m06-loot-r40-hashes.txt`；本轮数据库及进程清理和隔离证据限制见 M03 报告。
+
+## hx90 尸体采集与金币余额核对 r41（2026-12-11）
+
+`/tmp/zircon-harvest-r41.alhrF3` 隔离运行，运行前已保存 CWD、监听地址与本轮数据库打开路径证明。普通 `QaDecA` 击杀 `猪` 后按 Alt+左键采集尸体，客户端收到 `ObjectHarvest`、`ItemsGained`、`ObjectHarvested`，背包获得非绑定 `牛肉`。
+
+击杀与采集期间客户端出现过 `CurrencyChanged` 包，但停服后只读读回本轮 `Users.db`，账户金币仍为 0，说明该包不代表金币入账。金币交易、固定价格校验与断线清理仍未验收；下一轮需以 `Weapon`/`Armour` 类掉落作为出售与金币来源。
+
+证据：`/tmp/qa-harvest-r41-isolation.txt`、`/tmp/qa-harvest-r41-client-A.log`、`/tmp/qa-harvest-r41-hashes.txt`。

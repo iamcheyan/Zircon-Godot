@@ -68,3 +68,15 @@ M02 保持 `BLOCKED`。当前普通 QaDec 角色没有进入完整物品生命�
 结论：M02 新增 `EXPECTED_REJECT 1`（绑定物品不可出售）；`NPC-SALE-02`/`NPC-SALE-UI-01` 仍 `BLOCKED`，原因是普通 QA 角色所有物品均为绑定且金币为 0，复测计划要求的“木剑×1、金币 5,000”需专门的数据准备副本，当前隔离规则下不进行人工改库。未使用 GM、协议注入或写库。运行后 `System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `63bce7ba…6ac31b`；服务、客户端、Xvfb 与 17000/17001 清理，客户端退出码 0。
 
 证据：`/tmp/qa-m02-sale-r24-b-sellpage.png`、`/tmp/qa-m02-sale-r24-b-right.png`（负重 11/51 与背包）、`/tmp/qa-m02-sale-r24-b-hover-thin.png`（木剑绑定 tooltip）、`/tmp/qa-m02-sale-r24-b-selected.png`（“无法出售 平民布衣”提示）、`/tmp/qa-m02-sale-r24-b-hover-armor.png`、`/tmp/qa-m02-sale-r24-client-B.log`（`NpcHit` 命中区与 `page=34067`）、`/tmp/qa-m02-sale-r24-server.strace`、`/tmp/qa-m02-sale-r24-hashes.txt`。
+
+## hx90 尸体采集、无绑定物品与商店类型拒绝 r41（2026-12-11）
+
+在 `/tmp/zircon-harvest-r41.alhrF3` 启动唯一 loopback ServerCore；运行前保存隔离证明：服务进程 CWD 为本轮目录、仅监听 `127.0.0.1:17000/17001`、strace 打开本轮 `Database/System.db`/`Users.db`（见 `/tmp/qa-harvest-r41-isolation.txt`）。普通 `QaDecA`（`(402,344)`）legacy UI、`Xvfb :262`。
+
+击杀相邻 `猪` 后按普通方式执行尸体采集（按住 Alt 并左键点击尸体方向）：客户端依次收到多条 `ObjectHarvest`，以及 `ItemsGained` 与 `ObjectHarvested`。背包新增 `牛肉`×1，tooltip 显示“类型：Meat、重量 2、售价 150”，且无 Bound/不可售标记；只读读回本轮 `Users.db` 确认该物品 Flags 为 `None`（非绑定）。
+
+随后在 `怡美`（防御工具店）与 `杂货商` 的「出售物品」页右键选择 `牛肉`，均收到“无法在 牛肉 这里进行售卖。”，商品格未成交、金币未变。以只读 MirDB 查询本轮 `System.db`：全部 `BuySell` 页面的可售类型为 `Weapon`、`Armour/Helmet`、`Consumable/Torch`、`Bracelet/Necklace/Ring`、`Book/Consumable`，**没有任何页面的可售类型含 `Meat`**。因此该拒绝与绑定无关，是数据层的商店类型限制。
+
+结论：M02 新增 `EXPECTED_REJECT 1`——“非绑定肉类在比奇商店按类型被拒”；同时确证普通玩家可通过尸体采集获得非绑定物品（此前“无可售物品”的前置已被打破，但仅限 Meat 类型）。出售成交仍需 Weapon/Armour 类掉落。服务端保存的账户金币仍为 0（DB 读回），击杀期间出现的 `CurrencyChanged` 包未改变余额，不能当作获得金币的证据。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，本轮 `Users.db` 为 `1b89f052…c2a264`；服务、客户端、Xvfb 与 17000/17001 清理，客户端退出码 0。
+
+证据：`/tmp/qa-harvest-r41-isolation.txt`、`/tmp/qa-harvest-r41-before.png`、`/tmp/qa-harvest-r41-afterattack.png`、`/tmp/qa-harvest-r41-afterharvest.png`、`/tmp/qa-harvest-r41-bag.png`、`/tmp/qa-harvest-r41-meat-tooltip.png`、`/tmp/qa-harvest-r41-sellpage2.png`、`/tmp/qa-harvest-r41-groceropen.png`、`/tmp/qa-harvest-r41-grocer-selected.png`、`/tmp/qa-harvest-r41-client-A.log`（`ObjectHarvest`、`ItemsGained`、`ObjectHarvested`）、`/tmp/qa-harvest-r41-server.strace`、`/tmp/qa-harvest-r41-hashes.txt`。

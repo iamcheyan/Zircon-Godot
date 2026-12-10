@@ -36,3 +36,14 @@ T-01 求婚/拒绝/接受与婚戒、T-02 外观编辑、T-03 排行榜和 Inspe
 结论：新增窄范围 `PASS 1`，仅证明普通玩家搜索输入、`RankSearch` 出站与 `Rankings` 入站往返；实际排行结果显示、QaDecB 行、职业/在线筛选结果与 Inspect 仍 `BLOCKED`。不从未解码的排行榜包或空列表判服务端/客户端 BUG。未使用 GM、协议注入或婚姻/观战写状态操作。运行后 `System.db` SHA-256 保持 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`；`Users.db` 为 `ceded47501af903f7df070da33a651598e06674d3b6bc8be9a59a99310bcce63`。两客户端、ServerCore、Xvfb 与目标端口均清理。
 
 证据：`/tmp/qa-m10-ranking-r2-screens/a-world.png`、`b-world.png`、`a-ranking-open.png`、`b-ranking-open.png`、`a-search-typed.png`、`a-search-result.png`、`a-class-filter-open.png`、`a-class-filter-2.png`–`a-class-filter-5.png`、`a-online-filter-on.png`、`a-online-filter-restored.png`、`/tmp/qa-m10-ranking-r2-a-events.txt`、`b-events.txt`、`/tmp/qa-m10-ranking-r2-server.strace`、`server.log`、两客户端日志及 `run.txt`。
+## hx90 排行榜按名搜索事件接线修复 r3–r4（2026-12-10）
+
+复核源码确认 r2 的空结果不是服务端问题：`ServerConnection` 把 `S.RankSearch` 派发到 `RankSearchEvent`，但 `GameScene` 只订阅 `RankingsEvent`，`RankingDialog` 也只实现了 `ApplyRankings`，因此按名搜索返回的单条 `RankInfo` 在客户端被直接丢弃（r2 已记录收到 276 字节 `入队: RankSearch`）。登记 BUG-014。
+
+修复：`RankingDialog` 新增 `ApplyRankSearch(S.RankSearch)`——命中时把服务端返回的 `RankInfo` 作为单行列表显示（服务端 `Rank` 即真实名次，`StartIndex` 忽略），未命中时清空列表；`GameScene` 增加 `TrackEvent<S.RankSearch>` 订阅并在会话结束时退订。`dotnet build GodotClient/ZirconClient.csproj` 0 errors / 6 warnings。
+
+两轮隔离复测（`/tmp/zircon-m10-rank-r3`、`/tmp/zircon-m10-rank-r4`，普通 `QaDecA`、`--zircon-ui`、`Xvfb :233/:235`、唯一 loopback ServerCore、`strace` 记录本目录数据库）中，`R` 打开排行榜、点击搜索框后 `C.RankSearch` 出站与 `S.RankSearch` 入站均成立；r3 服务端对乱码名回 11 字节空包，客户端清空列表且无异常。正向行显示未截到：本轮 `xdotool` 在 `Xvfb` 下按键映射错乱（输入 `QaDecB` 得到 `LaOoeL`、`madebi` 等），无法形成有效搜索名，故 BUG-014 状态保持 `IN_FIX`，M10 计数不变。
+
+边界：现代 UI 下 `Alt+Q` 退出确认未出现（排行榜关闭后误开“판매 목록”空面板），两轮均由监督器停止客户端，记退出路径边界，不判产品缺陷。`System.db` 保持 `511595c3…dda865`；一次性 `Users.db` 分别为 `bfde665a…5449553c`（r3）与 `3aa1552e…58f04150`（r4）。服务、客户端、Xvfb 与 17000/17001 均清理。
+
+证据：`/tmp/qa-m10-rank-r3-a-open.png`、`a-typed6.png`、`a-exit4.png`、`/tmp/qa-m10-rank-r3-client-A.log`、`/tmp/qa-m10-rank-r3-hashes.txt`、`/tmp/qa-m10-rank-r4-a-open.png`、`a-typed.png`、`/tmp/qa-m10-rank-r4-client-A.log`、`/tmp/qa-m10-rank-r4-hashes.txt`；源码 `GodotClient/Controls/RankingDialog.cs:57`、`GodotClient/Scripts/GameScene.cs:1499`。

@@ -1496,6 +1496,9 @@ public partial class GameScene : Control
         TrackEvent<S.Rankings>(h => _net.Connection.RankingsEvent += h,
             h => _net.Connection.RankingsEvent -= h,
             p => _rankingDialog?.ApplyRankings(p));
+        TrackEvent<S.RankSearch>(h => _net.Connection.RankSearchEvent += h,
+            h => _net.Connection.RankSearchEvent -= h,
+            p => _rankingDialog?.ApplyRankSearch(p));
         _net.Connection.NPCResponseEvent += OnNPCResponse;
         TrackEvent(h => _net.Connection.NPCClosedEvent += h,
             h => _net.Connection.NPCClosedEvent -= h,

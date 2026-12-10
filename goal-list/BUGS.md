@@ -26,6 +26,7 @@
 | BUG-005 | P2 | M16 地图刷怪对账 | 数据层（待决） | 两个逐图刷新总量与非 live RespawnInfo 合计相差 21 | `NEEDS_DB_DECISION` | 2026-12-06 |
 | BUG-006 | P2 | M16 怪物对账 | 数据层（待决） | 三个官网怪物条目没有直接 zircon_index；候选映射不完整 | `NEEDS_DB_DECISION` | 2026-12-06 |
 | BUG-007 | P2 | M16 NPC 对账 | 数据层（待决） | 230 个 NPC 索引与地图代码命中；3 个官网坐标与副本 PointRegion 中心不一致 | `NEEDS_DB_DECISION` | 2026-12-06 |
+| BUG-014 | P2 | M10 排行榜 | 客户端网络事件未接线 | 按名搜索返回的 `S.RankSearch` 无订阅者，搜索结果行永不显示 | `IN_FIX` | 2026-12-10 |
 
 ---
 
@@ -194,3 +195,15 @@
 - **修复**：`GameScene.OnGroupRemove` 在移除对象 ID 等于本地 `_playerObjectID` 时调用新增的 `GroupDialog.ClearMembers()` 并清空 `GroupHealthPanel`。
 - **复测结果**：修复后同一流程中 B 收到 `GroupRemove` 后组队窗不再出现 `QaDecA`（列表仅剩自身行），A 端窗口随解散收起；A/B 各收到 1/2 条 `GroupRemove`，与 `GroupLeave` 逻辑一致。构建 0 errors/6 warnings。
 - **证据路径**：`/tmp/qa-m05-leave-r18-b-after-leaveclick.png`（修复前残留 QaDecA）、`/tmp/qa-m05-leave-r19-b-after-leave.png`（修复后无 QaDecA）、`/tmp/qa-m05-leave-r19-client-A.log`、`/tmp/qa-m05-leave-r19-client-B.log`、`/tmp/qa-m05-leave-r19-hashes.txt`。
+
+### BUG-014 [P2] [M10] 排行榜按名搜索的结果从不显示
+- **状态**：`IN_FIX`
+- **所属模块与用例**：`M10 / T-03`（排行榜搜索）
+- **根因层（确认）**：客户端网络事件未接线。`ServerConnection` 把 `S.RankSearch` 派发到 `RankSearchEvent`，但 `GameScene` 只订阅了 `RankingsEvent`，全仓无 `RankSearchEvent` 订阅者；`RankingDialog` 也只实现 `ApplyRankings`。服务端 `SConnection.Process(C.RankSearch)` 对命中的角色回一条 `S.RankSearch{Rank=当前名次, StartIndex=...}`，客户端丢弃后列表保持原状。
+- **环境与角色**：hx90 唯一 loopback `127.0.0.1:17000/17001`；隔离 CWD `/tmp/zircon-m10-rank-r3`、`/tmp/zircon-m10-rank-r4`；普通 `QaDecA`（搜索目标 `QaDecB` 离线也存在）、现代 `--zircon-ui`、`Xvfb :233/:235`。
+- **复现步骤**：普通 `R` 打开排行榜，在搜索框输入角色名并点击“搜索”（或既有 r2：`QaDecA` 搜索 `QaDecB`）。
+- **预期结果**：列表显示该角色一行（名次、等级、角色名、升降）。
+- **实际结果（修复前）**：客户端日志记录 `入队: RankSearch`（r2 为 276 字节，含 RankInfo），列表仍为空且无任何反馈。
+- **修复**：`GameScene` 订阅 `RankSearchEvent` → `RankingDialog.ApplyRankSearch(S.RankSearch)`；命中时用返回的 `RankInfo` 作为单行列表（服务端 `Rank` 即真实名次），未命中时清空列表。构建 `dotnet build GodotClient/ZirconClient.csproj` 0 errors / 6 warnings。
+- **复测结果（部分）**：r3/r4 客户端 `C.RankSearch` 出站与 `S.RankSearch` 入站均成立；r3 搜索名为输入注入乱码时服务端回 11 字节空 `RankSearch`，客户端清空列表且无异常。**正向行显示尚未截到**：本轮 `Xvfb` 下 `xdotool` 按键映射错乱（输入 `QaDecB` 得到 `LaOoeL` 等），无法形成有效搜索名，故状态保持 `IN_FIX` 而非 `FIXED_VERIFIED`。
+- **证据路径**：`/tmp/qa-m10-rank-r3-a-open.png`、`/tmp/qa-m10-rank-r3-a-typed6.png`、`/tmp/qa-m10-rank-r3-client-A.log`、`/tmp/qa-m10-rank-r3-hashes.txt`、`/tmp/qa-m10-rank-r4-a-typed.png`、`/tmp/qa-m10-rank-r4-client-A.log`、`/tmp/qa-m10-rank-r4-hashes.txt`；源码 `GodotClient/Controls/RankingDialog.cs:57`、`GodotClient/Scripts/GameScene.cs:1499`、`ServerLibrary/Envir/SConnection.cs:823`。

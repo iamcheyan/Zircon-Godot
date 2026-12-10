@@ -49,6 +49,24 @@ public partial class RankingDialog : DXWindow
         RefreshRows();
     }
 
+    /// <summary>
+    /// 原版按名搜索（C.RankSearch）由服务端回 S.RankSearch：只带目标角色一条 RankInfo
+    /// 与它在全榜的名次。此前客户端没有订这个包，搜索后列表不变；这里把该行作为
+    /// 单行结果显示（服务端 Rank 即真实名次），找不到时清空列表。
+    /// </summary>
+    public void ApplyRankSearch(S.RankSearch packet)
+    {
+        if (packet == null) return;
+        HasRankResponse = true;
+        _ranks.Clear();
+        if (packet.Rank != null) _ranks.Add(packet.Rank);
+        _total = packet.Rank == null ? 0 : 1;
+        _selected = -1;
+        _selectedName = null;
+        _scroll.Value = 0;
+        RefreshRows();
+    }
+
     public void ApplyInspect(S.Inspect packet)
     {
         if (_detail == null || packet == null) return;

@@ -96,3 +96,10 @@ QaDecA 普通账号在专用隔离副本按 `A` 打开自动药水窗口，第�
 结论：普通 UI checkbox 可见切换，但空槽启用状态未跨客户端/ServerCore 重启回读；这只补充既有 M12 自动药水持久化 `BLOCKED` 边界，不新增 PASS、KNOWN_LIMIT 或 BUG。空槽没有药品，不能据此推断带有效药品链接的自动使用路径；未用 GM、协议注入、自动审计参数或人工改库。结束后 System.db hash 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，ServerCore、两阶段客户端、Xvfb 与 `17000/17001` 均清理。
 
 证据：`/tmp/qa-m12-potion-enable-r1-world.png`、`/tmp/qa-m12-potion-enable-r1-baseline.png`、`/tmp/qa-m12-potion-enable-r1-enabled.png`、`/tmp/qa-m12-potion-enable-r1-readback-world.png`、`/tmp/qa-m12-potion-enable-r1-readback-open.png`、`/tmp/qa-m12-potion-enable-r1-readback-exit.png`、`/tmp/qa-m12-potion-enable-r1-server.strace`、`/tmp/qa-m12-potion-enable-r1-readback-server.strace`、`/tmp/qa-m12-potion-enable-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m12-potion-enable-r1-users-after-config-exit.txt`、`/tmp/qa-m12-potion-enable-r1-users-after-readback.txt`。
+## hx90 QaDecA 自动药水普通 UI 复测前客户端数据加载阻塞 r3（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`；普通 QaDecA 使用默认 legacy UI、独立 `Xvfb :185`、`XDG_DATA_HOME=/tmp/qa-m12-potion-r3-data` 和隔离资源根启动。ServerCore strace 直接记录实际打开 `/tmp/zircon-m00-isolated.VguFtc/Database/System.db` 与 `Users.db`；隔离 ServerCore DB、隔离客户端 `client-root/Data/System.db`、canonical 客户端 `Data/System.db` 三者 SHA-256 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`。
+
+客户端启动阶段加载隔离 `System.db` 时记录 `MirDB.DBObject.Load` 的 `NullReferenceException`；之后账号登录成功，但处理 `S.StartGame` 数据期间在 `Library.ClientUserItem.Complete()` 再次出现 `NullReferenceException` 并断开连接，未收到 `StartGame=Success`、未进入世界、未打开自动药水窗口。没有执行阈值/启用 UI 操作，也没有链接或使用药品；因此 M12 自动药水行为与持久化统计均不变。当前证据未确定空引用根因，不据此登记产品 BUG。
+
+结束后 ServerCore、Godot、Xvfb 与 `17000/17001` 均清理；Users.db 为一次性隔离运行状态，hash `faf1c6ac6647b4110921355be0e0cd8bd55cb7e6a5ed9b50656094c9acc5670c`。证据：`/tmp/qa-m12-potion-r3-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m12-potion-r3-server.strace`、`/tmp/qa-m12-potion-r3-db-hashes.txt`。

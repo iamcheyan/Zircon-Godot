@@ -131,3 +131,9 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 在 `/tmp/zircon-m03-death-r39` 使用独立数据库副本、普通 QaDecB 和 legacy UI 进行卫士交战。进程 CWD 与数据库打开路径均为本轮目录，服务仅监听 loopback 的 17000/17001。攻击后客户端日志出现 `HealthChanged`；血球截图的图像识别读数为 25/52，稍后为 46/52，读数未经独立人工核对。后续移动和接战尝试没有形成死亡或复活证据，T-06 仍为 `BLOCKED`，不新增计数或缺陷。
 
 退出后客户端状态码 0，服务和显示器已停止，端口无监听；`System.db` SHA-256 为 `511595c3…dda865`，本轮 `Users.db` 为 `e1c7dc1d…64b99c9`。证据：`/tmp/qa-m03-death-r39-b-hover1.png`、`/tmp/qa-m03-death-r39-b-hp2.png`、`/tmp/qa-m03-death-r39-client-B.log`、`/tmp/qa-m03-death-r39-server.strace`、`/tmp/qa-m03-death-r39-hashes.txt`。
+
+## hx90 野外死亡与注销重进 r40（2026-12-11）
+
+普通 QaDecA 在比奇野外交战，日志记录稻草人攻击后角色 HP 从 `4/52` 降到 `0/52`。注销角色并重新进入后，客户端收到 `ObjectRevive`，随后截图显示位于 `(459,396)`，可用方向键移动。重进后客户端日志和血球提示显示 `0/0`，尚不能确认服务端实际血量；游戏内主动回城复活、死亡惩罚及该显示异常仍需验证。本轮不计完整死亡复活用例 PASS。
+
+证据：`/tmp/qa-m06-loot-r40-client-A.log`、`/tmp/qa-m06-loot-r40-a-hp4.png`、`/tmp/qa-m06-loot-r40-a-revivedc.png`、`/tmp/qa-m06-loot-r40-a-revivedmove.png`、`/tmp/qa-m06-loot-r40-server.strace`、`/tmp/qa-m06-loot-r40-hashes.txt`。服务在本轮目录启动，trace 显示数据库副本路径；结束后服务、客户端及 Xvfb 已停止，端口无监听。未单独保存运行时 `/proc` CWD 核验证据，隔离核验记录不完整。

@@ -72,3 +72,9 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 结论：本轮证明“普通玩家可用木剑击杀城镇牛”，但该次击杀未产生地面掉落或金币，金币交易仍因双方 0 金币 `BLOCKED`。不判掉落缺陷（掉落为概率/配置，单次击杀不足以判定）。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`0695e7bf…cfccc1`）；服务、客户端、Xvfb 与端口清理，`Alt+Q`/YES `(406,286)` 退出码 0。
 
 证据：`/tmp/qa-m06-gold-r31-a-cow-hover.png`、`/tmp/qa-m06-gold-r31-a-after.png`、`/tmp/qa-m06-gold-r31-a-drops.png`、`/tmp/qa-m06-gold-r31-client-A.log`（`ObjectDied`、无 `ObjectItem`）、`/tmp/qa-m06-gold-r31-server.strace`、`/tmp/qa-m06-gold-r31-hashes.txt`。
+
+## hx90 金币来源调查与野外尝试 r40（2026-12-11）
+
+对 canonical `System.db` 的副本做 MirDB 静态读取：牛只有 Beef 掉落行，没有金币行；猪、钉耙猫和稻草人存在金币及药水掉落定义。定义不等于实际掉落，本轮普通角色击杀鸡、牛并到达野外，未取得 `ObjectItem` 或 `ItemsGained` 证据，也未完成金币交易。角色随后在野外死亡，注销重进结果见 [M03 报告](M03-report.md)。Tab 在此轮日志中打开和关闭大地图，不能据此证明拾取尝试已发送。金币、可售物品及药水来源仍待实测。
+
+证据：`/tmp/qa-m06-loot-r40-client-A.log`、`/tmp/qa-m06-loot-r40-server.strace`、`/tmp/qa-m06-loot-r40-hashes.txt`；本轮数据库及进程清理和隔离证据限制见 M03 报告。

@@ -121,3 +121,10 @@ QaDecA 普通按逗号打开通信窗，点击“写邮件”页。经过窗口�
 路线执行仅向 QaDecB 窗口投递普通 `Left/Up/Right` 方向键，并每 20 步保存截图。Xvfb 根窗口没有窗口管理器（无 `_NET_SUPPORTING_WM_CHECK`，Godot 窗口无 `WM_STATE`）；`xdotool windowactivate` 明确报告 `_NET_ACTIVE_WINDOW` 不受支持，直接 `key --window` 也未产生可归因的玩家位置事件。基线截图 HUD 为 `比奇县 [428,400]`，第 200 步截图仍为 `比奇县 [428,400]`，没有 NPC 对话窗口；周期性的 `DataObjectLocation/ObjectMove` 不能证明玩家移动。正常 `Alt+Q` 同样无法在该无窗口管理器环境中形成可归因退出，随后停止并清理服务。
 
 结论：本轮只证明路线拓扑可计算、双端普通登录与资源加载正常；普通键盘输入焦点门未满足，未进入同屏范围，也未发送聊天 marker。M04 附近频道继续 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG；不把 Xvfb 窗口管理器限制归因于产品移动/聊天功能。证据：`/tmp/qa-m04-route-r3.txt`、`/tmp/qa-m04-route-r3-keys.txt`、`/tmp/qa-m04-route-r3-screens/a-before.png`、`b-before.png`、`b-step-200.png`、`/tmp/qa-m04-route-r3-server.strace`、`/tmp/qa-m04-route-r3-a-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m04-route-r3-b-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m04-route-r3-db-hashes.txt`。
+## hx90 QaDecB 普通鼠标移动输入边界复测 r1（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`；普通 QaDecB 使用默认 legacy UI、独立 `Xvfb :182` 和 `XDG_DATA_HOME=/tmp/qa-m04-mouse-r1-data` 登录。strace 直接记录隔离 `Database/System.db` 与 `Database/Users.db`，客户端 `StartGame=Success`，实际进入位置 `(428,399)`，收到金氏 `ObjectNPC ObjectID=43 Cell=(446,405)`，地图首帧资源缺失为 0。
+
+使用普通鼠标在游戏窗口世界空地 `(350,220)` 单击一次，保存基线与点击后截图。点击后 HUD 仍显示 `比奇岛 [428,399]`，没有 NPC 对话窗口；客户端没有 `NPCLegacy`、`NPCResponse` 或可归因玩家位置事件，日志中的 `DataObjectLocation/ObjectMove` 只作周期网络事件，不作为移动结论。未打开聊天、未发送附近 marker、未使用自动寻路/GM/协议注入/人工改库。
+
+结论：本轮普通鼠标点击未形成可归因移动，因此没有进入 QaDecA 附近范围，也没有执行附近频道收发；M04 附近频道继续 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG。结束后 ServerCore、Godot、Xvfb 与 `17000/17001` 均清理。证据：`/tmp/qa-m04-mouse-r1-screens/b-before.png`、`/tmp/qa-m04-mouse-r1-screens/b-click-350-220.png`、`/tmp/qa-m04-mouse-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m04-mouse-r1-server.strace`、`/tmp/qa-m04-mouse-r1-db-hashes.txt`。

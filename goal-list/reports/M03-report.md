@@ -94,3 +94,12 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 正常 `Alt+Q`/YES 退出，客户端监督进程退出码 0；结束 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` 为 `e715b64b9eb02fbe7ef3a239728879b7fe74faa7dc2fbbb0bda218dee913e03f`。ServerCore、Godot、Xvfb 与 `17000/17001` 均清理。
 
 证据：`/tmp/qa-m03-combat-r2-before.png`、`/tmp/qa-m03-combat-r2-after-down8.png`、`/tmp/qa-m03-combat-r2-target-click.png`、`/tmp/qa-m03-combat-r2-target-click-corrected.png`、`/tmp/qa-m03-combat-r2-after-approach.png`、`/tmp/qa-m03-combat-r2-after-combat.png`、`/tmp/qa-m03-combat-r2-exit-confirm.png`、`/tmp/qa-m03-combat-r2-server.strace`、`/tmp/qa-m03-combat-r2-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m03-combat-r2-db-hashes.txt`。
+## hx90 QaDecB 普通死亡/复活前置与自然 AI 观察复测 r2（2026-12-10）
+
+目标卡 T-06 要求普通怪物将角色 HP 降至 0，观察死亡锁定，再验证回城复活和重生丹原地复活。只读隔离 `MonsterInfo` 显示普通鸡 Health=7/MaxDC=1、猪 Health=15/MaxDC=2、牛 Health=25/MinDC=1/MaxDC=4，攻击间隔均为 3000ms；普通 QaDecB Lv1 初始 HP 为 `52/52`。`PlayerObject` 源码的死亡路径在 `CurrentHP <= 0` 时置 `Dead=true`，`TownRevive()` 回城并恢复 HP/MP，故静态数据不否定自然死亡，但必须先由普通操作形成接战。
+
+在唯一隔离 ServerCore（CWD `/tmp/zircon-m00-isolated.VguFtc`，仅监听 `127.0.0.1:17000/17001`）上使用普通 QaDecB、默认 legacy UI、独立 `Xvfb :184` 与 `XDG_DATA_HOME=/tmp/qa-m03-death-r2-data` 登录；`Admin=False`、`StartGame=Success`，玩家位置 `(428,399)`、HP `52/52`。本轮附近下发三头牛：`ObjectID=166 Cell=(416,384)`、`201 Cell=(418,406)`、`197 Cell=(440,406)`。未使用 GM、刷怪、协议注入、自动审计参数或人工改库。
+
+保存基线后完全静止观察 30 秒；客户端没有 `ObjectAttack`、`ObjectStruck`、`HealthChanged`、`DataObjectHealthMana`、`ObjectDied`、`ObjectRevive`、`Dead` 或 `GainedExperience`。当前普通视口/输入条件没有形成可归因接战，HP 未归零，未执行回城复活或重生丹复活。
+
+结论：M03 T-06 继续 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG；本轮只补充普通死亡前置与静止 AI 观察边界，不外推野外主动 AI 或复活功能。结束后 ServerCore、客户端、Xvfb、`17000/17001` 均清理。证据：`/tmp/qa-m03-death-r2-screens/before.png`、`/tmp/qa-m03-death-r2-screens/after-30s.png`、`/tmp/qa-m03-death-r2-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m03-death-r2-server.strace`、`/tmp/qa-m03-death-r2-db-hashes.txt`。

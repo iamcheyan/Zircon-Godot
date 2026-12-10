@@ -206,3 +206,15 @@ QaDecA 用普通聊天输入提交 `/QaDecB M04CROSS9`：A 收到 `WhisperOut`�
 结论：M04 黑名单添加 UI 路径 `PASS`（不新增计数，属于既有黑名单项的证据补强）；“解除后私聊恢复”仍 `BLOCKED`，需要可可靠输入文本的环境（或改为点击好友列表发私聊的入口）。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `26afa2f0…78ec4c7`；服务、Xvfb 与端口清理，A 客户端正常退出、B 由监督器停止。
 
 证据：`/tmp/qa-m04-block-r26-a-comm.png`、`/tmp/qa-m04-block-r26-a-block3.png`（屏蔽页）、`/tmp/qa-m04-block-r26-a-blockdone2.png`（输入 `QaDecB` 后 Enter）、`/tmp/qa-m04-block-r26-client-A.log`（`入队: BlockAdd`）、`/tmp/qa-m04-block-r26-client-B.log`（注入错位）、`/tmp/qa-m04-block-r26-server.strace`、`/tmp/qa-m04-block-r26-hashes.txt`。
+
+## hx90 原始键码注入下的黑名单添加与私聊前缀边界 r36（2026-12-10）
+
+`/tmp/zircon-m04-block-r36`（`System.db` canonical、`Users.db` 取自 r21 快照）唯一 loopback ServerCore；普通 `QaDecA`/`QaDecB`、legacy EI UI、`Xvfb :254/:255`。A 首次启动客户端在加载 DB 时自身段错误退出（exit 139），改用新 `XDG_DATA_HOME` 重启成功，B 正常登录。
+
+文本注入改用 `libXtst/XTestFakeKeyEvent` 原始键码后，A 在通信窗“屏蔽”页输入 `QaDecB` 并回车，客户端收到 `S.BlockAdd`（黑名单添加路径在真实输入下再次成立）。
+
+B 尝试私聊：在 legacy 聊天条键入 `/QaDecA M04BLOCK26`，输入行只显示剩余正文（如 `M04BLOCK26` / `04BLOCK26B`），前缀 `/QaDecA ` 被聊天条自身的斜杠处理吞掉；提交后 B 收到 13 字符 System 消息（与 `Language.CannotFindPlayer` = “无法找到角色:{0}” 长度吻合），A 的 `WhisperIn` 为 0。改用现代 `--zircon-ui` 重登 B 后，`Enter` 未聚焦聊天输入，键入落在空输入行之外。旧版私聊链路（r9 跨图私聊）保持既有证据，但本轮未能复现发送端前缀。
+
+结论：M04 黑名单“添加”在原始键码输入下 `PASS`（不新增计数，属既有项补强）；“解除后私聊恢复”仍 `BLOCKED`，且新增一条待查边界——legacy 聊天条对 `/名字 正文` 前缀的消费使服务端收到错误目标。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `0cfe79e1…f08fe62`；服务、双客户端、Xvfb 与端口清理，双端 `Alt+Q`/YES `(406,286)` 退出码 0。
+
+证据：`/tmp/qa-m04-block-r36-a-typed.png`（输入 `QaDecB`）、`/tmp/qa-m04-block-r36-b-typed2.png`（前缀被吞后的输入行）、`/tmp/qa-m04-block-r36-client-A.log`（`BlockAdd`、无 `WhisperIn`）、`/tmp/qa-m04-block-r36-client-B2.log`（两条 13 字符 System）、`/tmp/qa-m04-block-r36-server.strace`、`/tmp/qa-m04-block-r36-hashes.txt`。

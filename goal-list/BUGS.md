@@ -211,13 +211,13 @@
 ### BUG-015 [P1] [M03] 死亡后注销重进，客户端血量显示 0/0
 - **状态**：`OPEN`
 - **所属模块与用例**：`M03 / T-06`（死亡与复活）
-- **根因层（初判，源码已定位）**：服务端 `PlayerObject.Enter` 先 `Enqueue(new S.StartGame { StartInformation = GetStartInformation() })`（`ServerLibrary/Models/PlayerObject.cs:1113`），之后才在 `CurrentHP <= 0` 时 `Dead = true; TownRevive()`（`:1124-1127`）。`GetStartInformation()` 里 `CurrentHP = DisplayHP`（`:837-883`）取的是复活前的 0，因此 `StartGame` 携带 0 血；随后 `TownRevive` 广播的 `S.ObjectRevive` 只更新远端对象，客户端 `OnObjectRevive` 不改本地血量，`InitHudData` 又把 `StartInformation.CurrentHP` 写进 `_currentHP`，HUD 停在 0/0。客户端启动缓冲也未覆盖 `ObjectRevive`（`ServerConnection.cs:416-445`、`GameScene.cs:8859-9009`）。
+- **根因层（待验证）**：服务端在 `StartGame` 入队后执行 `TownRevive`；客户端启动缓冲在首次进入后关闭，尚未发现重登时重新启用的路径。二者均为可疑顺序问题；当前日志没有启动包血量及服务端复活后血量，不能确定唯一根因。
 - **环境与角色**：`/tmp/zircon-m06-loot-r40` 唯一 loopback ServerCore（strace 显示打开本目录数据库，仅监听 127.0.0.1:17000/17001）；普通 `QaDecA`；legacy EI UI；`Xvfb :261`。
 - **复现步骤**：
   1. 普通游玩中被野外怪物打死（HP 到 0/52）。
   2. 按 `Alt+X` 注销人物，确认 YES 返回选人界面。
   3. 重新进入同一角色。
 - **预期结果**：重进后在绑定点复活，HUD 显示满血（`Stats[Health]`）。
-- **实际结果**：服务端日志次序为 `StartGame` 入队 → `StatsUpdate`/`ObjectRevive`；客户端收到 `ObjectRevive` 且可在出生点移动，但 `[LegacyCharacterStats]` 与血球提示均为 `HP=0/0`、`MP=17/0`。
+- **实际结果**：客户端日志先后记录 `StartGame`、`StatsUpdate`、`ObjectRevive`，之后 HUD 诊断为 `HP=0/0`、`MP=17/0`；服务端实际血量未直接核对。r40 未保存运行时 CWD 核验证据，本次观察须在完整隔离条件下复测。
 - **证据路径**：`/tmp/qa-m06-loot-r40-client-A.log`（`8842 入队: ObjectRevive`、`8892 LEVEL=0 | HP=0/0`）、`/tmp/qa-m06-loot-r40-a-hp4.png`（死前 0/52）、`/tmp/qa-m06-loot-r40-a-revivedc.png`（重进 0/0）、`/tmp/qa-m06-loot-r40-a-revivedmove.png`（出生点可移动）、`/tmp/qa-m06-loot-r40-hashes.txt`；源码 `ServerLibrary/Models/PlayerObject.cs:1113`、`:1124-1127`、`:1512-1533`、`GodotClient/Scripts/GameScene.cs:2594-2613`、`:5762-5790`。
-- **修复与复测记录**：未修改代码；建议把 HP≤0 的 `Dead=true; TownRevive()` 移到 `Enqueue(S.StartGame)` 之前，或在 `TownRevive` 后重发 `StatsUpdate/HealthChanged` 并让客户端启动缓冲覆盖 `ObjectRevive`。待修复后用同一流程复测 HUD 满血与移动。
+- **修复与复测记录**：尚未修改代码。须先复测并核对服务端血量、启动包及客户端重登缓冲顺序，再选择修复方案。

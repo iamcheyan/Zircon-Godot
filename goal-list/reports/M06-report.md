@@ -81,8 +81,8 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 
 ## hx90 尸体采集与金币余额核对 r41（2026-12-11）
 
-`/tmp/zircon-harvest-r41.alhrF3` 隔离运行，运行前已保存 CWD、监听地址与本轮数据库打开路径证明。普通 `QaDecA` 击杀 `猪` 后按 Alt+左键采集尸体，客户端收到 `ObjectHarvest`、`ItemsGained`、`ObjectHarvested`，背包获得非绑定 `牛肉`。
+`/tmp/zircon-harvest-r41.alhrF3` 的隔离证据包含 CWD、监听和数据库打开路径。普通 `QaDecA` 附近发生猪死亡，之后采集得到非绑定 Beef；日志不足以将该牛肉归属于猪尸体。
 
-击杀与采集期间客户端出现过 `CurrencyChanged` 包，但停服后只读读回本轮 `Users.db`，账户金币仍为 0，说明该包不代表金币入账。金币交易、固定价格校验与断线清理仍未验收；下一轮需以 `Weapon`/`Armour` 类掉落作为出售与金币来源。
+客户端曾收到 `CurrencyChanged`，停服副本账户余额为 0，不能据包类型断定金币入账。金币交易仍未验收。
 
 证据：`/tmp/qa-harvest-r41-isolation.txt`、`/tmp/qa-harvest-r41-client-A.log`、`/tmp/qa-harvest-r41-hashes.txt`。

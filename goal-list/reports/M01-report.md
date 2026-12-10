@@ -196,8 +196,8 @@ System.db hash 保持 `511595c3…dda865`；Users.db 本轮结束为 `a3c0444a�
 
 ## hx90 legacy Tab 键位冲突与环境节流观察 r42/r43（2026-12-11）
 
-源码确认 `GameScene._Input` 在 `Key.Tab`（无修饰键）分支直接开关大地图并 `SetInputAsHandled()`（`GodotClient/Scripts/GameScene.cs:11811`），早于 `KeyBindAction.ItemPickUp` 的键位派发；因此 legacy EItab 无法作为拾取键，地面物品只能靠鼠标点击。本轮实机日志多次出现 `[BigMap] Tab -> 打开/关闭大地图`，与该结论一致，记 `KNOWN_LIMIT`：legacy 无拾取热键（原版语义为点击拾取）。
+源码显示裸 `Tab` 分支开关大地图并消费事件，实机日志也出现大地图开关；该默认按键覆盖拾取绑定。其他键位与拾取方式未穷尽，不应推断只能使用鼠标。
 
-另观察：在 `strace -f` 全程跟踪的 r42 中，攻击后按键移动被服务端以 `UserLocation` 频繁拒绝，长时间只移动 1–2 格；停服读库确认角色仍在 `(408,343)`。r43 改为不 strace、仅用 `/proc/<pid>/cwd`、`ss` 与运行前后文件哈希证明隔离，移动恢复正常。后续交互轮默认采用无 strace 方案，避免测试框架本身影响游戏时序。
+r42 中攻击后观察到多条 `UserLocation`，但日志未提供每次事件的对象及拒绝原因；不能据此归因于 `strace`。r43 未捕获进程实际打开数据库的路径，CWD、监听和哈希不能单独证明完整隔离；按规则将该轮标为 `BLOCKED`，不能证明移动恢复正常。
 
 证据：`/tmp/qa-weaponsale-r42-client-A.log`、`/tmp/qa-weaponsale-r42-isolation.txt`、`/tmp/qa-weaponsale-r42-hashes.txt`、`/tmp/qa-pigfarm-r43-isolation.txt`、`/tmp/qa-pigfarm-r43-client-A.log`、`/tmp/qa-pigfarm-r43-hashes.txt`；源码 `GodotClient/Scripts/GameScene.cs:11811-11835`。

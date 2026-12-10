@@ -73,16 +73,14 @@ M02 保持 `BLOCKED`。当前普通 QaDec 角色没有进入完整物品生命�
 
 在 `/tmp/zircon-harvest-r41.alhrF3` 启动唯一 loopback ServerCore；运行前保存隔离证明：服务进程 CWD 为本轮目录、仅监听 `127.0.0.1:17000/17001`、strace 打开本轮 `Database/System.db`/`Users.db`（见 `/tmp/qa-harvest-r41-isolation.txt`）。普通 `QaDecA`（`(402,344)`）legacy UI、`Xvfb :262`。
 
-击杀相邻 `猪` 后按普通方式执行尸体采集（按住 Alt 并左键点击尸体方向）：客户端依次收到多条 `ObjectHarvest`，以及 `ItemsGained` 与 `ObjectHarvested`。背包新增 `牛肉`×1，tooltip 显示“类型：Meat、重量 2、售价 150”，且无 Bound/不可售标记；只读读回本轮 `Users.db` 确认该物品 Flags 为 `None`（非绑定）。
+客户端记录一次猪死亡，随后对附近方向执行 Alt+左键采集，收到 `ObjectHarvest`、`ItemsGained` 和 `ObjectHarvested`；背包提示为 `牛肉`，停服后副本读回 Beef×1、Flags=None。猪死亡与牛肉来源未建立对象级关联，不能确定采集的是哪具尸体。
 
-随后在 `怡美`（防御工具店）与 `杂货商` 的「出售物品」页右键选择 `牛肉`，均收到“无法在 牛肉 这里进行售卖。”，商品格未成交、金币未变。以只读 MirDB 查询本轮 `System.db`：全部 `BuySell` 页面的可售类型为 `Weapon`、`Armour/Helmet`、`Consumable/Torch`、`Bracelet/Necklace/Ring`、`Book/Consumable`，**没有任何页面的可售类型含 `Meat`**。因此该拒绝与绑定无关，是数据层的商店类型限制。
+在防具店右键牛肉后截图识别到类型拒绝提示。杂货商截图中的识别结果不一致，不能确认第二次拒绝。先前查询输出只保留部分 `BuySell` 页面，不能证明所有页面都不接受 Meat；售价与截图文字亦需独立核对。
 
-结论：M02 新增 `EXPECTED_REJECT 1`——“非绑定肉类在比奇商店按类型被拒”；同时确证普通玩家可通过尸体采集获得非绑定物品（此前“无可售物品”的前置已被打破，但仅限 Meat 类型）。出售成交仍需 Weapon/Armour 类掉落。服务端保存的账户金币仍为 0（DB 读回），击杀期间出现的 `CurrencyChanged` 包未改变余额，不能当作获得金币的证据。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，本轮 `Users.db` 为 `1b89f052…c2a264`；服务、客户端、Xvfb 与 17000/17001 清理，客户端退出码 0。
+本轮证明取得非绑定 Beef；出售成交仍未验证。账户副本结束余额读回为 0；`CurrencyChanged` 不足以证明金币入账。`System.db` 保持 `511595c3…dda865`，`Users.db` 为 `1b89f052…c2a264`；服务、客户端、Xvfb 与端口已清理。此前将类型拒绝计入 M02 的结论待复核。
 
 证据：`/tmp/qa-harvest-r41-isolation.txt`、`/tmp/qa-harvest-r41-before.png`、`/tmp/qa-harvest-r41-afterattack.png`、`/tmp/qa-harvest-r41-afterharvest.png`、`/tmp/qa-harvest-r41-bag.png`、`/tmp/qa-harvest-r41-meat-tooltip.png`、`/tmp/qa-harvest-r41-sellpage2.png`、`/tmp/qa-harvest-r41-groceropen.png`、`/tmp/qa-harvest-r41-grocer-selected.png`、`/tmp/qa-harvest-r41-client-A.log`（`ObjectHarvest`、`ItemsGained`、`ObjectHarvested`）、`/tmp/qa-harvest-r41-server.strace`、`/tmp/qa-harvest-r41-hashes.txt`。
 
 ## hx90 鸡类地面掉落与武器出售尝试 r42/r43（2026-12-11）
 
-r42（`/tmp/zircon-weaponsale-r42.OQezKO`，带 strace）尝试从猪区取武器掉落：移动被服务端频繁拒绝，停服读库确认角色仍为 `(408,343)`、金币 0、背包仅有非绑定 `牛肉`，未产生 Weapon 掉落，未进行出售。r43（`/tmp/zircon-pigfarm-r43.4D50U8`，无 strace，用 `/proc` CWD、`ss` 与起止哈希证明隔离）击杀相邻 `鸡`，尸体东北方向出现地面物品，悬停显示韩文名“티르”类物品；左键点击后客户端收到两条 `WeightUpdate`，但背包可见格仍为 `牛肉`、`暗黑`、`平民布衣（男）`，未出现 `ItemsGained`，无法确认物品是否入包（服务端 5 分钟保存间隔内未落库，`Users.db` 哈希与起点一致）。
-
-结论：本轮未取得 Weapon/Consumable 类可售物品，M02 出售成交仍 `BLOCKED`，计数不变；同时确认 legacy `Tab` 绑定大地图（见 M01 报告），拾取只能靠点击。后续应在无 strace 环境先击杀人形怪（稻草人/钉爪猫）获取武器防具，并用背包序号逐格核对拾取结果。
+r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完成出售。r43 没有保存进程打开数据库文件的实际路径，隔离不可证明，按规则 `BLOCKED`；截图中的物品身份和拾取结果均不确定，不能用于验收。后续轮次须在操作前记录 CWD、监听和实际数据库打开路径。

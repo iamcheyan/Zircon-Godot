@@ -194,3 +194,15 @@ QaDecA 用普通聊天输入提交 `/QaDecB M04CROSS9`：A 收到 `WhisperOut`�
 结论：M04 legacy 好友添加、列表显示、好友移除以及两者跨客户端重登的持久化取得直接证据，记两项窄范围 `PASS`。仍 `BLOCKED`：好友在线/下线状态实时变化、好友私聊开关、黑名单拦截与解除、跨图好友状态、邮件投递（BUG-002）与聊天历史。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `3aa1552e…e58f04150`；服务、客户端、Xvfb 与目标端口清理，三次登录均退出码 0。
 
 证据：`/tmp/qa-m04-friend-r21-a-comm.png`、`/tmp/qa-m04-friend-r21-a-typed.png`、`/tmp/qa-m04-friend-r21-a-after-submit.png`、`/tmp/qa-m04-friend-r21-a-relog-friends.png`、`/tmp/qa-m04-friend-r21-a-after-remove.png`、`/tmp/qa-m04-friend-r21-a-remove-persist.png`、`/tmp/qa-m04-friend-r21-client-A3.log`、`/tmp/qa-m04-friend-r21-server.strace`、`/tmp/qa-m04-friend-r21-hashes.txt`.
+
+## hx90 黑名单添加路径与解除后私聊复测尝试 r26（2026-12-10）
+
+用 `/tmp/zircon-m04-block-r26`（`System.db` canonical、`Users.db` 取自 r21 快照）启动唯一 loopback ServerCore；普通 `QaDecA`/`QaDecB`、legacy EI UI、`Xvfb :242/:243`，`strace` 记录本目录数据库、仅监听 `127.0.0.1:17000/17001`。两端 `StartGame=Success`，位置 `(402,344)`/`(402,345)`。
+
+`QaDecA` 普通 `,` 打开“通信”，页签行为 `好友 | 收件箱 | 写邮件 | 屏蔽`（屏幕 y≈130，屏蔽 x≈456）。进入屏蔽页（`pageBackground=204` 形态：标题“屏蔽列表”、按钮“添加屏蔽/删除屏蔽”）后点击“添加屏蔽”（约 `(345,194)`）创建输入框，键入 `QaDecB` 后**按 Enter 提交**（源码 `_blockAdd` 只绑定 `TextSubmitted`，与好友页的二次点击不同），客户端收到 `S.BlockAdd`，说明普通 UI 黑名单添加路径可达。
+
+解除屏蔽后的私聊恢复未能验证：`QaDecB` 用聊天框输入 `/QaDecA M04BLOCK26` 时，`xdotool` 文本注入再次出现字符错位（`Wqnf1,ock28`、`[Help] DOCK26` 等），无法形成有效接收者/正文，A 端 `WhisperIn` 与服务端私聊事件均为 0；因此本轮不记 PASS，也不判屏蔽缺陷。退出阶段 `QaDecB` 的 `Alt+Q` 确认框在不同坐标下点击均未关闭（疑似确认框实际位置与截图估计不符），最终由监督器停止客户端，记退出路径边界。
+
+结论：M04 黑名单添加 UI 路径 `PASS`（不新增计数，属于既有黑名单项的证据补强）；“解除后私聊恢复”仍 `BLOCKED`，需要可可靠输入文本的环境（或改为点击好友列表发私聊的入口）。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `26afa2f0…78ec4c7`；服务、Xvfb 与端口清理，A 客户端正常退出、B 由监督器停止。
+
+证据：`/tmp/qa-m04-block-r26-a-comm.png`、`/tmp/qa-m04-block-r26-a-block3.png`（屏蔽页）、`/tmp/qa-m04-block-r26-a-blockdone2.png`（输入 `QaDecB` 后 Enter）、`/tmp/qa-m04-block-r26-client-A.log`（`入队: BlockAdd`）、`/tmp/qa-m04-block-r26-client-B.log`（注入错位）、`/tmp/qa-m04-block-r26-server.strace`、`/tmp/qa-m04-block-r26-hashes.txt`。

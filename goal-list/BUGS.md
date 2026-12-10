@@ -211,13 +211,13 @@
 ### BUG-015 [P1] [M03] 死亡后注销重进，客户端血量显示 0/0
 - **状态**：`OPEN`
 - **所属模块与用例**：`M03 / T-06`（死亡与复活）
-- **根因层（待验证）**：服务端在 `StartGame` 入队后执行 `TownRevive`；客户端启动缓冲在首次进入后关闭，尚未发现重登时重新启用的路径。二者均为可疑顺序问题；当前日志没有启动包血量及服务端复活后血量，不能确定唯一根因。
+- **根因层（待验证）**：服务端在 `StartGame` 入队后执行 `TownRevive`；客户端启动缓冲在首次进入后关闭，尚未发现重登时重新启用的路径。r57 周期保存副本显示复活后 HP=52，但客户端显示 0/52；未记录包内容，不能确定唯一根因。
 - **环境与角色**：`/tmp/zircon-m06-loot-r40` 唯一 loopback ServerCore（strace 显示打开本目录数据库，仅监听 127.0.0.1:17000/17001）；普通 `QaDecA`；legacy EI UI；`Xvfb :261`。
 - **复现步骤**：
   1. 普通游玩中被野外怪物打死（HP 到 0/52）。
   2. 按 `Alt+X` 注销人物，确认 YES 返回选人界面。
   3. 重新进入同一角色。
 - **预期结果**：重进后在绑定点复活，HUD 显示满血（`Stats[Health]`）。
-- **实际结果**：r52 完整隔离证据下，客户端记录 HP `5/52→0/52`，普通注销重进后收到 `StartGame` 和 `ObjectRevive`，HUD 诊断为 `HP=0/0`、`MP=17/0`，血球截图识别 `0/0`。服务端复活后的实际血量及唯一根因仍未直接核对。
-- **证据路径**：`/tmp/qa-revive-r52-isolation.txt`、`/tmp/qa-revive-r52-client-A.log`、`/tmp/qa-revive-r52-hp.png`、`/tmp/qa-revive-r52-server.strace`、`/tmp/qa-revive-r52-hashes.txt`；此前 r40 因缺 CWD 证据仅作辅助观察。
+- **实际结果**：r52 完整隔离下死亡后同连接重进显示 `HP=0/0`。r57 从保存的 HP=0 副本以新进程进入，客户端显示 `0/52`，同期服务端周期保存副本读回 `CurrentHP=52`。
+- **证据路径**：`/tmp/qa-revive-r52-isolation.txt`、`/tmp/qa-revive-r52-client-A.log`、`/tmp/qa-revive-r57-isolation.txt`、`/tmp/qa-revive-r57-client-A.log`、`/tmp/qa-revive-r57-readback.txt`、`/tmp/qa-revive-r57-hashes.txt`。
 - **修复与复测记录**：尚未修改代码。须先复测并核对服务端血量、启动包及客户端重登缓冲顺序，再选择修复方案。

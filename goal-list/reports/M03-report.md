@@ -151,3 +151,9 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 运行前保存 CWD、loopback 监听和实际数据库打开路径；客户端退出码 0，服务、Xvfb 及端口清理。System.db `511595c3…dda865`、Users.db `dac3168e…7d7bbb96`。证据：`/tmp/qa-revive-r52-isolation.txt`、`/tmp/qa-revive-r52-client-A.log`、`/tmp/qa-revive-r52-hp.png`、`/tmp/qa-revive-r52-server.strace`、`/tmp/qa-revive-r52-hashes.txt`。
 
 停服后另取 r52 `Users.db` 副本只读：QaDecA 保存字段为 `CurrentHP=0, CurrentMP=17, Location=(385,471)`（`/tmp/qa-revive-r52-readback.txt`）。服务器由监督器停止，无法证明该文件包含重进后的最终内存状态，因此这个读数不能判定服务端复活后血量。
+
+## hx90 已保存死亡角色新进程重入 r57（2026-12-11）
+
+以 r52 保存的 HP=0 副本复制到 `/tmp/zircon-revive-r57.aMo19n`；独立客户端进程进入后收到 `ObjectRevive`，客户端 HUD 日志为当前 HP 0、最大 HP 52。等待服务端周期保存后读取本轮数据库副本，QaDecA `CurrentHP=52, CurrentMP=17, Location=(457,397)`；证明保存状态已恢复满血，但客户端显示与其不一致。未记录包内容，不能确定唯一根因。
+
+操作前保存 CWD、loopback 监听与数据库打开路径；客户端退出码 0、服务与端口清理。System.db `511595c3…dda865`，Users.db `12b8976e…7487626c`。证据：`/tmp/qa-revive-r57-isolation.txt`、`/tmp/qa-revive-r57-client-A.log`、`/tmp/qa-revive-r57-hp.png`、`/tmp/qa-revive-r57-readback.txt`、`/tmp/qa-revive-r57-server.strace`、`/tmp/qa-revive-r57-hashes.txt`。

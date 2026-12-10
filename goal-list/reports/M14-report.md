@@ -148,3 +148,10 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 结论：本轮只证明普通 NPC 对话页可达；“卖肉”选项到出售模式的输入归因仍 `BLOCKED`，M14 统计不变，不新增 PASS、EXPECTED_REJECT 或 BUG。正常 `Alt+Q` 确认退出并点击 YES，客户端监督进程退出码 0；结束后 `System.db` SHA-256 仍为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` 为 `a03588eb…4a7526`。ServerCore、Godot、Xvfb 与 `17000/17001` 均清理；未用 GM、协议注入、自动审计参数或人工改库。
 
 证据：`/tmp/qa-m14-sale-mode-r1-world.png`、`/tmp/qa-m14-sale-mode-r1-jin-dialog-corrected.png`、`/tmp/qa-m14-sale-mode-r1-sell-mode.png`、`/tmp/qa-m14-sale-mode-r1-sell-option-retry.png`、`/tmp/qa-m14-sale-mode-r1-exit-confirm.png`、`/tmp/qa-m14-sale-mode-r1-server.strace`、`/tmp/qa-m14-sale-mode-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m14-sale-mode-r1-db-hashes.txt`。
+## hx90 QaDecB 金氏关闭不穿透用例前置未满足复测 r1（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`；普通 QaDecB 使用默认 legacy UI、独立 `Xvfb :183`、`XDG_DATA_HOME=/tmp/qa-m14-close-r1-data` 登录，`StartGame=Success`，实际玩家位置 `(428,399)`。服务端/客户端记录金氏 `ObjectID=43 Cell=(446,405)`，strace 记录隔离 `Database/System.db` 与 `Database/Users.db`。
+
+本轮基于 `MapView.CellToScreen` 的实际 800×600 视口判断，金氏对象位于当前可视区之外；基线截图也未能确认金氏精灵。为避免点击黑区或猜测屏幕坐标，未执行 NPC 点击、对话关闭或资产操作。未产生本轮 `NPCLegacy`/`NPCResponse`/关闭事件，不能对“不穿透移动”作 PASS/BUG 结论。
+
+结论：M14 T-03 金氏关闭不穿透用例前置未满足，统计不变；未使用 GM、自动审计、协议注入或人工改库。服务、客户端、Xvfb 与 `17000/17001` 均清理。证据：`/tmp/qa-m14-close-r1-screens/b-before.png`、`/tmp/qa-m14-close-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m14-close-r1-server.strace`、`/tmp/qa-m14-close-r1-db-hashes.txt`。

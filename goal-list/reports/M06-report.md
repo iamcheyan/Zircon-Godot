@@ -104,3 +104,9 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 复制 r46 一次性数据库，普通 QaDecA/B 在 legacy 界面打开交易；A 用数量输入框全选并输入 100，截图显示输入及报价均为 100，双方分别收到 `TradeAddGold`、`TradeGoldAdded`。点击交易窗右上图案后未见成交回执，不能据此判定转账或资产守恒。随后双方以现代界面重登，同轮尝试请求交易未收到对方 `TradeRequest`，未完成第二次交易；未新增 PASS。
 
 源码中 legacy 确认控件位于窗口相对 `(185,332)`、窗口尺寸 `484×330`，与观察到的右上图案不对应；是否能通过其他普通操作完成确认仍未证实。操作前核验本轮服务 CWD、loopback 监听和实际数据库打开路径；四次客户端退出码 0、服务及端口清理。证据：`/tmp/qa-partialtrade-r61-isolation.txt`、`/tmp/qa-partialtrade-r61-amount-typed.png`、`/tmp/qa-partialtrade-r61-offer.png`、`/tmp/qa-partialtrade-r61-a.log`、`/tmp/qa-partialtrade-r61-b.log`、`/tmp/qa-partialtrade-r61-a2.log`、`/tmp/qa-partialtrade-r61-b2.log`、`/tmp/qa-partialtrade-r61-hashes.txt`。
+
+## hx90 部分金币交易与余额读回 r62（2026-12-11）
+
+复制 r46 一次性数据库，普通 QaDecA/B 在 legacy 界面交易；数量框及报价显示 100，双方在窗口相对 `(209,340)` 的确认热区点击后均收到 `CurrencyChanged` 和 `TradeClose`。服务端周期保存完成后复制数据库并只读：A 金币 715→615、B 金币 0→100，总额仍为 715。该次部分金额单向交易记窄 PASS；防骗时序、断线清理及其他金额仍待验。r61 右上图案未完成交易的观察保留；本轮确认热区可用。
+
+运行前保存实际 CWD、loopback 监听与数据库打开路径；周期保存的 `Users.db.TMP` 创建与重命名见 strace。数据库副本读回前后哈希一致，客户端退出码 0、服务及端口清理。证据：`/tmp/qa-gold-r54-before.txt`（同源副本基线）、`/tmp/qa-partialtrade-r62-isolation.txt`、`/tmp/qa-partialtrade-r62-amount.png`、`/tmp/qa-partialtrade-r62-offer.png`、`/tmp/qa-partialtrade-r62-a.log`、`/tmp/qa-partialtrade-r62-b.log`、`/tmp/qa-partialtrade-r62-server.strace`、`/tmp/qa-partialtrade-r62-readback.txt`、`/tmp/qa-partialtrade-r62-hashes.txt`。

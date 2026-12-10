@@ -49,10 +49,22 @@ M02 保持 `BLOCKED`。当前普通 QaDec 角色没有进入完整物品生命�
 
 普通移动与 NPC 交互本身可用：`QaDecA` 由 `(402,344)` 方向键下移到 `(402,355)`，点击身旁 `啊康`（比奇武器店，`402,356`）打开对话；`QaDecB` 由 `(402,345)` 走到 `(480,408)`，点击身旁 `怡美`（防具店，`480,407`）打开对话，二者均由光标格坐标读回核对。
 
-`啊康` 首层菜单为「特殊修理武器 / 请求把剑从手分离 / 对今日任务进行了解 / 结束 / 购买物品」，**没有出售项**；点击「购买物品」后客户端收到新 `S.NPCResponse`，打开“商店”列表（木剑 50、匕首 100、青铜剑 500、乌木剑 1,000、短剑 1,000），属于买方向。`怡美` 首层菜单含「购买防御工具 / **出售防御工具** / 修理防御工具 / …」，但本轮多次点击该选项均未产生新的 `S.NPCResponse` 或 `NPCSell`：悬停高亮与点击命中区在对话框内出现一行左右的行偏移（悬停 y=104 时高亮行对应视觉上的下一行），因此无法可靠激活“出售防御工具”，出售面板与成交未产生。
+`啊康` 首层菜单为「特殊修理武器 / 请求把剑从手分离 / 对今日任务进行了解 / 结束 / 购买物品」，**没有出售项**；点击「购买物品」后客户端收到新 `S.NPCResponse`，打开“商店”列表（木剑 50、匕首 100、青铜剑 500、乌木剑 1,000、短剑 1,000），属于买方向。`怡美` 首层菜单含「购买防御工具 / **出售防御工具** / 修理防御工具 / …」；r23 中按整行文字中心点击未触发，r24 用客户端命中区诊断确认根因：内嵌链接的可点击字形只覆盖选项前两个汉字（`出售` 位于文本控件局部 `x≈166–190`、`y≈84`，加窗口/文本区偏移后屏幕 `(172,104)`），其余“防御工具”是普通文字，点它不会触发。按该坐标点击后 `S.NPCResponse` 打开 `page=34067`、`DialogType=BuySell` 的变卖页。
 
-结论：本轮把出售前置推进到“普通玩家可走到防具店并看到出售选项”，但 PC 中文专项 `NPC-SALE-02`（武器成交）与 `NPC-SALE-UI-01`（面板初始余额）仍未通过：前者缺少可售武器/金币数据，后者未能打开出售面板。M02 保持 `BLOCKED`，计数不变；不把选项命中偏移记作已确认缺陷（`啊康` 的“购买物品”在同轮可正常打开，说明点击链路本身可用，偏移属待复现的 UI 定位问题，下一步需在出售面板打开后配合客户端命中区诊断）。
+结论（r23+r24）：出售入口本身可用（r24 已打开变卖页），但 PC 中文专项 `NPC-SALE-02`（武器成交）与 `NPC-SALE-UI-01`（面板初始余额）仍未通过：`QaDecA/B/C` 的 `木剑`、`平民布衣（男）`、`暗黑` 全部带 Bound/不可出售标记，客户端在变卖页右键选择时提示“无法出售 平民布衣（男），该物品不可出售。”且 tooltip 标注 `Cannot be sold.`，没有可售物品与 5,000 金币数据可用。M02 保持 `BLOCKED`；不把命中区只覆盖链接文字记作缺陷（原版 `[出售:2]防御工具` 的链接语义如此）。
 
 退出：两端 `Alt+Q` 确认框分别以 `(415,288)`、`(410,285)` 关闭，退出码 0。运行后 `System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `5fae7f65…e919f1c`；服务、双客户端、Xvfb 与目标端口均清理。
 
 证据：`/tmp/qa-m02-sale-r23-a-inventory.png`（A 空背包/负重 0）、`/tmp/qa-m02-sale-r23-b-inventory.png`（B 背包）、`/tmp/qa-m02-sale-r23-b-hover-item.png`（平民布衣 tooltip）、`/tmp/qa-m02-sale-r23-b-hover-sword.png`（暗黑 Torch tooltip）、`/tmp/qa-m02-sale-r23-a-shop-current.png`（啊康商店列表）、`/tmp/qa-m02-sale-r23-b-menu.png`（怡美含出售项）、`/tmp/qa-m02-sale-r23-client-A.log`、`/tmp/qa-m02-sale-r23-client-B.log`、`/tmp/qa-m02-sale-r23-server.strace`、`/tmp/qa-m02-sale-r23-hashes.txt`。
+
+## hx90 变卖页可达性与绑定物品拒绝 r24（2026-12-10）
+
+以 `/tmp/zircon-m02-sale-r24`（`System.db` canonical，`Users.db` 取自 r23 退出快照，`QaDecB` 位置 `(480,408)` 直接相邻 `怡美 (480,407)`，免去重复走位）启动唯一 loopback ServerCore；普通 `QaDecB`、legacy EI UI、`Xvfb :239`。为定位点击命中区，临时在 `NPCDialog` 打印 `NPCTextControl.ButtonAreas`（仅在 `ZIRCON_NPC_HIT_TRACE=1` 时输出），完成定位后已还原该诊断代码并重新构建（0 errors / 6 warnings），工作树未保留临时代码。
+
+点击内嵌链接前两个汉字（屏幕 `(172,104)`）后收到 `S.NPCResponse`（`page=34067`、`DialogType=BuySell`），客户端打开「变卖」窗口：标题 `[变卖]`、负重 `11 / 总量 51`、金币 `0`、`出售` 按钮，另有「商品」放置格与 NPC 提示“请把要出售的衣服拿出来，我来估估价。”。说明 `ShowInventoryForNpcSale` 与 legacy 变卖布局在实机可用。
+
+背包实读：`木剑`（Weapon，重量 5，DC 2-5，`Cannot be sold.` / `Cannot be traded.` / `Bound Item.`）、`平民布衣（男）`（Armour，重量 5，`Can not be sold.`）、`暗黑`（Torch，重量 1，不可出售）。右键选择布衣时系统提示“无法出售 平民布衣（男），该物品不可出售。”，商品格与金额保持 0，未产生 `NPCSell`。因此服务器拒绝绑定/不可售物品的路径得到实机确认（`EXPECTED_REJECT`），但出售成交与余额显示仍无可用数据。
+
+结论：M02 新增 `EXPECTED_REJECT 1`（绑定物品不可出售）；`NPC-SALE-02`/`NPC-SALE-UI-01` 仍 `BLOCKED`，原因是普通 QA 角色所有物品均为绑定且金币为 0，复测计划要求的“木剑×1、金币 5,000”需专门的数据准备副本，当前隔离规则下不进行人工改库。未使用 GM、协议注入或写库。运行后 `System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `63bce7ba…6ac31b`；服务、客户端、Xvfb 与 17000/17001 清理，客户端退出码 0。
+
+证据：`/tmp/qa-m02-sale-r24-b-sellpage.png`、`/tmp/qa-m02-sale-r24-b-right.png`（负重 11/51 与背包）、`/tmp/qa-m02-sale-r24-b-hover-thin.png`（木剑绑定 tooltip）、`/tmp/qa-m02-sale-r24-b-selected.png`（“无法出售 平民布衣”提示）、`/tmp/qa-m02-sale-r24-b-hover-armor.png`、`/tmp/qa-m02-sale-r24-client-B.log`（`NpcHit` 命中区与 `page=34067`）、`/tmp/qa-m02-sale-r24-server.strace`、`/tmp/qa-m02-sale-r24-hashes.txt`。

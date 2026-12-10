@@ -8,7 +8,7 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 |---|---|---|
 | T-01 登录/选角正向 | 部分通过 | 隔离副本 QaDecA 登录、StartGame、地图首帧；错误密码 `BadPassword` 与重复名 `AlreadyExists` 均取得 `EXPECTED_REJECT`；普通 QaDecB 临时角色已通过 UI 确认删除并显示成功 |
 | T-02 走路/跑步/自动跑/负重 | 部分通过 | 方向键一步移动与反向恢复 PASS；右键跑步仍受 `RunDebug BLOCKED canRun=False` 限制；legacy 裸 `D` 打开任务窗。现代 `--zircon-ui` 普通 QaDecA 复测按 D 后有 `RunningTest INPUT phase=run`、`SEND distance=2 running=True`、服务端 `ObjectMove` 及 `APPLY(confirmed) animation=Running location=(316,298)`，证明现代自动跑键、两格请求与服务端回包窄范围 PASS；不外推 legacy 自动跑、连续长距离、负重反向规则或完整 T-02 |
-| T-03 地图门过图 | BLOCKED | 普通步行已取得连续 `UserLocation` 回包，但从 `(322,319)` 到宫殿入口数据中心 `(186,198)` 的 261 步 BFS 键盘路线仍只有初始 `MapView` 加载，最终仍为同一室外场景；未取得门/NPC 事件或第二地图加载 |
+| T-03 地图门过图 | 部分通过；整体仍 BLOCKED | 普通 QaDecB 本轮从比奇传送源 `0@(446,434)` 徒步切入 `D0002_001` 飞天武术馆，收到 `MapChanged`、`MapIndex=1126`、新地图 `18×22` 首帧，`missingLibraries=0/missingTextures=0`；在新图普通 Right 触发返回门，又收到 `MapChanged` 回到地图0并可见城镇，形成一组门的双向往返窄 PASS。目标卡要求至少两处不同地图连接，本轮只验证一组，T-03 整体仍 BLOCKED。 |
 | T-04 小地图/大地图/焦点 | 部分通过 | V/Tab 按键边界已记录；视觉与焦点互斥仍不完整 |
 | T-05 六面神石/卷轴 | BLOCKED | 未取得普通玩家传送或卷轴消耗闭环 |
 | T-06 小退选角与重登 | **PASS（隔离副本协议与世界恢复）** | `GameLogout` 回选人重登成功；Alt+Q 完整退出（客户端退出码 0）后重启，QaDecA 再次 `StartGame=Success` 并可见世界。重登坐标约 `[458,339]`、`[458,389]`，不宣称精确位置持久化 |
@@ -158,3 +158,12 @@ System.db hash 保持 `511595c3…dda865`；Users.db 本轮结束为 `a3c0444a�
 结论：本轮只证明普通 NPC 对象与金氏对话链可达，路线输入因 NPC 对话焦点被截获，未取得传送闭环。M01 T-03 继续 `BLOCKED`，不判传送功能失败、`EXPECTED_REJECT` 或 BUG。System.db hash 保持 `511595c3…dda865`，Users.db 由一次性普通登录/运行写入从 `b076ec14…6a7d94` 变为 `89f268b3…17bed542`；停止后 ServerCore、客户端、Xvfb、17000/17001 均清理。
 
 证据：`/tmp/qa-m01-portal-r4-route.txt`、`/tmp/qa-m01-portal-r4-before.png`、`/tmp/qa-m01-portal-r4-step-10.png`、`step-20.png`、`step-30.png`、`step-40.png`、`step-50.png`、`step-60.png`、`step-70.png`、`/tmp/qa-m01-portal-r4-final.png`、`/tmp/qa-m01-portal-r4-after-escape.png`、`/tmp/qa-m01-portal-r4-server.strace`、`/tmp/qa-m01-portal-r4-data/godot/app_userdata/ZirconClient/logs/godot.log`。
+## hx90 QaDecB 普通方向键步行穿比奇传送源并往返 D0002_001 r1（2026-12-10）
+
+只读隔离拓扑确认比奇地图0 `Teleport Source` 为单点 `(446,434)`，MovementInfo `4160` 指向 `D0002_001 / Teleport Destination`。独立读取 `/tmp/zircon-m00-isolated.VguFtc/Map/0.map`（14-byte cell stride），以 QaDecB 本轮真实 `StartGame` `(441,403)` 生成普通四方向 BFS；之后按每段 HUD 实读坐标重算，并只通过普通 `windowfocus` + 方向键步行，未使用 `@move`、自动寻路、GM、协议注入或人工改库。
+
+普通 QaDecB（`Admin=False`）通过唯一隔离 ServerCore（CWD `/tmp/zircon-m00-isolated.VguFtc`，仅监听 `127.0.0.1:17000/17001`）登录；strace 记录实际打开隔离 `Database/System.db`/`Users.db`。步行前地图为0 / Bichon Town；客户端收到安全区提示变化。走到 Teleport Source 后，客户端记录 `MapChanged`、`地图切换: MapIndex=1126`、`加载地图: MapIndex=1126 -> D0002_001 (飞天武术馆)`；新图 `18×22`，地图首帧 `missingLibraries=0, missingTextures=0, emptyImageEntries=0`，截图显示角色、地面和建筑正常绘制。随后在目的地图一次普通 Right 触发返回门，客户端再次记录 `MapChanged`，`MapIndex=1 -> 0 (Bichon Town)`，返回截图可见比奇县 HUD `[447,435]`。
+
+结论：新增窄 PASS 1：一个真实地图连接的普通玩家去程/回程；仍未满足 T-03 要求的至少两处不同连接门，M01 整体继续 `IN_PROGRESS`，T-03 保留 BLOCKED，不判 BUG。QaDecB 普通 `Alt+Q` 打开确认框后，以普通悬停确认 YES 高亮并点击；客户端监督进程退出码0。运行后隔离/ canonical System.db hash 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`；ServerCore、客户端、Xvfb 与 `17000/17001` 已清理。
+
+证据：`/tmp/qa-m01-focus-r1-route.txt`、`/tmp/qa-m01-focus-r1-route-final.txt`、`/tmp/qa-m01-focus-r1-screens/b-before.png`、`b-step-10.png`、`b-step-20.png`、`b-step-30.png`、`b-step-40.png`、`b-step-50.png`、`b-step-60.png`、`b-step-70.png`、`b-source-near.png`、`destination-step-right.png`、`after-return-bichon.png`、`exit-hover-406.png`、`/tmp/qa-m01-focus-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m01-focus-r1-server.strace`、`/tmp/qa-m01-focus-r1-db-hashes.txt`。

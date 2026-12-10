@@ -94,3 +94,12 @@ QaDecA 普通按逗号打开通信窗，点击“写邮件”页。经过窗口�
 结论：M04 聊天历史召回仍 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG；私聊既有证据保持有效，邮件/好友等边界不外推。未修改社交状态、资产或数据库。结束 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `a2259c5a832865cbd97bb6706dfa67a12d2aacfcce889936d507bec3310181a8`；服务、客户端、Xvfb 与目标端口已清理。
 
 证据：`/tmp/qa-m04-chat-recall-r1-screens/world.png`、`world-stable.png`、`chat-focused.png`、`chat-open.png`、`/tmp/qa-m04-chat-recall-r1-events.txt`、`/tmp/qa-m04-chat-recall-r1-run.txt`、`/tmp/qa-m04-chat-recall-r1-server.strace`、`server.log`、`client-m04-chat-recall-r1.log`。
+## hx90 QaDecA/QaDecB 附近频道复核前置未满足 r1（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，`strace` 直接记录隔离 `Database/System.db` 和 `Database/Users.db`。普通 QaDecA 与 QaDecB 使用默认 legacy EI UI、独立 `Xvfb :174/:175`、各自独立 `XDG_DATA_HOME` 登录；两端 `StartGame=Success`，分别在地图 1 到达 `(318,302)`、`(447,403)`。隔离与 canonical `System.db` hash 均为 `511595c3…dda865`。
+
+两张基线截图显示两端分别处于不同世界画面；HUD 坐标差为 `(129,101)`，Chebyshev 距离 129 格。该距离不满足附近消息接收验证的近距前置，因此没有发送唯一标记、没有操作聊天输入控件，不根据收件端无消息作频道失败结论。两客户端日志仅记录普通登录、`StartGame` 与登录公告，没有本轮 `SendChat` 或测试标记；结束时一次性 `Users.db` hash 为 `a03588eb…4a7526`，无消息发送或社交状态修改。
+
+结论：本轮只补充 M04 附近频道用例的双端登录/位置前置；附近消息收发继续 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG。服务、双客户端、Xvfb 和 `17000/17001` 均已清理。
+
+证据：`/tmp/qa-m04-nearby-r1-a-world.png`、`/tmp/qa-m04-nearby-r1-b-world.png`、`/tmp/qa-m04-nearby-r1-server.strace`、`/tmp/qa-m04-nearby-r1-a-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m04-nearby-r1-b-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m04-nearby-r1-db-hashes.txt`。

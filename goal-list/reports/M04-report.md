@@ -183,3 +183,14 @@ QaDecA 用普通聊天输入提交 `/QaDecB M04CROSS9`：A 收到 `WhisperOut`�
 双端均通过普通 Alt+Q/YES 退出（退出码 0）；A 首次退出时聊天记录窗仍打开，`Alt+Q` 未弹出确认，先 Escape 关闭窗口后再次 `Alt+Q` 才出现确认框，按截图坐标点击 YES 关闭。该交互顺序记入运行边界。服务与两套 Xvfb 停止，目标端口无监听；`System.db` 仍为 `511595c3…dda865`，一次性 `Users.db` 为 `e9484e28…14638c`。
 
 证据：`/tmp/qa-m04-crossmap-r9-run.txt`、`/tmp/qa-m04-crossmap-r9-server.strace`、`/tmp/qa-m04-crossmap-r9-server.log`、`/tmp/qa-m04-crossmap-r9-client-A.log`、`/tmp/qa-m04-crossmap-r9-client-B.log`、`/tmp/qa-m04-crossmap-r9-hashes.txt`；截图 `/tmp/qa-m04-crossmap-r9-b-before.png`、`b-step-40.png`、`b-step-80.png`、`b-on-new-map.png`、`b-pm-received.png`、`b-chatlog.png`、`a-pm-typed.png`、`a-after-pm.png`、`a-chatlog.png`、`a-exit-confirm2.png`.
+## hx90 legacy 好友添加/移除与跨重登持久化 r21（2026-12-10）
+
+用 `/tmp/zircon-m04-friend-r21`（`System.db` canonical、`Users.db` 取自 r20 快照）启动唯一 loopback ServerCore；运行 DLL 位于该目录，`strace` 记录本目录数据库、仅监听 `127.0.0.1:17000/17001`。普通 QaDecA 以默认 legacy EI UI、`Xvfb :229`、独立 `XDG_DATA_HOME` 登录，位置 `(402,344)`。
+
+普通 `,` 打开“通信”窗口，默认好友页显示“当前暂无好友”。按源码，`添加好友` 第一次点击创建输入框并取得焦点，第二次点击才提交；首次点击后键入 `QaDecB`（文本出现在好友页顶部输入区），再点击“添加好友”提交：客户端收到 `S.FriendAdd`，好友列表出现 `QaDecB [离线]`。`Enter` 不会提交（源码未绑定 TextSubmitted），作为 UI 边界记录，不判缺陷。
+
+正常 Alt+Q 退出后以同一 `XDG_DATA_HOME` 重新登录，好友列表仍显示 `QaDecB [离线]`，说明好友关系由服务端持久化并随登录下发。随后选中该行并点击“删除好友”：客户端收到 `S.FriendRemove`，列表变为“当前暂无好友”；再次正常退出并重登后列表仍为空，移除同样持久化。
+
+结论：M04 legacy 好友添加、列表显示、好友移除以及两者跨客户端重登的持久化取得直接证据，记两项窄范围 `PASS`。仍 `BLOCKED`：好友在线/下线状态实时变化、好友私聊开关、黑名单拦截与解除、跨图好友状态、邮件投递（BUG-002）与聊天历史。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `3aa1552e…e58f04150`；服务、客户端、Xvfb 与目标端口清理，三次登录均退出码 0。
+
+证据：`/tmp/qa-m04-friend-r21-a-comm.png`、`/tmp/qa-m04-friend-r21-a-typed.png`、`/tmp/qa-m04-friend-r21-a-after-submit.png`、`/tmp/qa-m04-friend-r21-a-relog-friends.png`、`/tmp/qa-m04-friend-r21-a-after-remove.png`、`/tmp/qa-m04-friend-r21-a-remove-persist.png`、`/tmp/qa-m04-friend-r21-client-A3.log`、`/tmp/qa-m04-friend-r21-server.strace`、`/tmp/qa-m04-friend-r21-hashes.txt`.

@@ -103,3 +103,15 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 保存基线后完全静止观察 30 秒；客户端没有 `ObjectAttack`、`ObjectStruck`、`HealthChanged`、`DataObjectHealthMana`、`ObjectDied`、`ObjectRevive`、`Dead` 或 `GainedExperience`。当前普通视口/输入条件没有形成可归因接战，HP 未归零，未执行回城复活或重生丹复活。
 
 结论：M03 T-06 继续 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG；本轮只补充普通死亡前置与静止 AI 观察边界，不外推野外主动 AI 或复活功能。结束后 ServerCore、客户端、Xvfb、`17000/17001` 均清理。证据：`/tmp/qa-m03-death-r2-screens/before.png`、`/tmp/qa-m03-death-r2-screens/after-30s.png`、`/tmp/qa-m03-death-r2-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m03-death-r2-server.strace`、`/tmp/qa-m03-death-r2-db-hashes.txt`。
+
+## hx90 玩家攻击致死尝试与攻击事件不一致 r27（2026-12-10）
+
+用 `/tmp/zircon-m03-death-r27`（`System.db` canonical、`Users.db` 取自 r25 退出快照，A 已装备木剑、`DC 3-6`）启动唯一 loopback ServerCore；普通 `QaDecA`（`402,344`）与 `QaDecB`（`402,345`）legacy EI UI、`Xvfb :244/:245`。
+
+两端重新登录后位置仍相邻（光标格读回 `402,344`/`402,345`），A 右下角 `DC 3-6`。A `Ctrl+H`×4 后按住 Shift + 左键对 B 方向持续攻击：A 日志累计 `ObjectAttack` 37 条，但 B 端只收到 1 条 `ObjectStruck`，`ObjectDied/Dead` 为 0，B 未死亡；B 血量 tooltip 读数在 `5/52`、`11/52`、`75/52` 等之间跳动，像素级 OCR 不稳定，不能作为权威血量。
+
+该结果与 r25（同样站位与装备，B 收到与攻击数相当的 `ObjectStruck` 并掉血）不一致，说明攻击命中/方向或目标判定存在未定位的状态差异（可能是登录后攻击模式初值、朝向或目标选择）。未形成死亡，复活链（`Revived`/复活计时/经验惩罚）仍 `BLOCKED`。
+
+结论：M03 T-06 继续 `BLOCKED`，不新增计数、不判 BUG（现象尚不可归因）。未使用 GM、协议注入或人工改库；运行后 `System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `0695e7bf…cfccc1`；服务、双客户端、Xvfb 与端口清理，双端以 `Alt+Q` + YES `(406,286)` 正常退出。
+
+证据：`/tmp/qa-m03-death-r27-a-pos2.png`、`/tmp/qa-m03-death-r27-b-hp2.png`、`/tmp/qa-m03-death-r27-client-A.log`（37 条 `ObjectAttack`）、`/tmp/qa-m03-death-r27-client-B.log`（1 条 `ObjectStruck`）、`/tmp/qa-m03-death-r27-server.strace`、`/tmp/qa-m03-death-r27-hashes.txt`。

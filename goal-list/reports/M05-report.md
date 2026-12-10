@@ -69,3 +69,13 @@ A 按 `Enter` 打开聊天输入，输入原版组队前缀 `!!M05GROUP22` 并�
 结论：组队频道消息向队伍成员投递、且不泄漏给同屏非成员，取得直接证据，记窄范围 `PASS`。仍 `BLOCKED`：组队经验分配、踢人、队长转移、LFG、实例限制、组队频道开关/拒绝命令。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `3aa1552e…e58f04150`；服务、三客户端、Xvfb 与目标端口清理，三端退出码 0。
 
 证据：`/tmp/qa-m05-gchat-r22-b-group-allow.png`、`/tmp/qa-m05-gchat-r22-b-invite2.png`、`/tmp/qa-m05-gchat-r22-a-groupmsg.png`、`/tmp/qa-m05-gchat-r22-b-groupmsg.png`、`/tmp/qa-m05-gchat-r22-c-groupmsg.png`、`/tmp/qa-m05-gchat-r22-client-A.log`、`/tmp/qa-m05-gchat-r22-client-B.log`、`/tmp/qa-m05-gchat-r22-client-C.log`、`/tmp/qa-m05-gchat-r22-server.strace`、`/tmp/qa-m05-gchat-r22-hashes.txt`.
+
+## hx90 队伍成员右键与踢人/队长转移能力边界 r37（2026-12-10）
+
+`/tmp/zircon-m05-kick-r37`（`System.db` canonical、`Users.db` 取自 r21 快照）唯一 loopback ServerCore；普通 `QaDecA`/`QaDecB`、legacy EI UI、`Xvfb :256/:257`。B 在组队窗勾选权限后 A `Ctrl+G` 邀请、B 接受，双方各 2 条 `GroupMember`，队伍成立；A 打开“队伍”窗口可见 `QaDecA`、`QaDecB` 两行与队伍名/队长标记。
+
+在 A 的队伍窗口对 `QaDecB` 成员行做普通右键点击：无任何上下文菜单或新控件出现，仅原窗口。源码复核确认 `GodotClient/Controls/GroupDialog.cs` 没有踢人/转让按钮，`LibraryCore` 也没有 GroupKick/GroupTransfer 类客户端包（仅有 `GuildKickMember`）；服务端 `PlayerObject` 只有 `GroupInvite/GroupLeave` 等组队方法。即当前实现**不包含**“队长踢人”和“队长转移”功能。
+
+结论：M05 新增 `KNOWN_LIMIT 1`——“组队踢人与队长转移未实现（UI/协议均无入口）”，不作为缺陷登记；离队提示、邀请超时、组队经验、LFG、实例限制仍未验收。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`3aa1552e…58f04150`）；服务、双客户端、Xvfb 与端口清理，双端 `Alt+Q`/YES `(406,286)` 退出码 0。
+
+证据：`/tmp/qa-m05-kick-r37-a-group.png`（队伍窗口与两成员）、`/tmp/qa-m05-kick-r37-a-rightclick.png`（成员行右键无菜单）、`/tmp/qa-m05-kick-r37-b-invite.png`、`/tmp/qa-m05-kick-r37-b-grouped.png`、`/tmp/qa-m05-kick-r37-client-A.log`、`/tmp/qa-m05-kick-r37-client-B.log`、`/tmp/qa-m05-kick-r37-server.strace`、`/tmp/qa-m05-kick-r37-hashes.txt`。

@@ -213,8 +213,22 @@ QaDecA 用普通聊天输入提交 `/QaDecB M04CROSS9`：A 收到 `WhisperOut`�
 
 文本注入改用 `libXtst/XTestFakeKeyEvent` 原始键码后，A 在通信窗“屏蔽”页输入 `QaDecB` 并回车，客户端收到 `S.BlockAdd`（黑名单添加路径在真实输入下再次成立）。
 
-B 尝试私聊：在 legacy 聊天条键入 `/QaDecA M04BLOCK26`，输入行只显示剩余正文（如 `M04BLOCK26` / `04BLOCK26B`），前缀 `/QaDecA ` 被聊天条自身的斜杠处理吞掉；提交后 B 收到 13 字符 System 消息（与 `Language.CannotFindPlayer` = “无法找到角色:{0}” 长度吻合），A 的 `WhisperIn` 为 0。改用现代 `--zircon-ui` 重登 B 后，`Enter` 未聚焦聊天输入，键入落在空输入行之外。旧版私聊链路（r9 跨图私聊）保持既有证据，但本轮未能复现发送端前缀。
+B 尝试私聊：在 legacy 聊天条键入 `/QaDecA M04BLOCK26`，输入行只显示剩余正文（如 `M04BLOCK26`），前缀 `/QaDecA ` 在**显示层**被聊天条自身处理隐藏；提交后 B 收到 13 字符 System 消息，A 的 `WhisperIn` 为 0。改用现代 `--zircon-ui` 重登 B 后，`Enter` 未聚焦聊天输入，键入落在空输入行之外。**后续 r38 修正**：自聊测试证明客户端实际发送的是完整 `/名字 正文`（服务端 WhisperOut 长度与输入一致），且被屏蔽目标返回的 `CannotFindPlayer` 正是服务端 `IsBlocking` 分支的设计行为，前缀并未在传输中丢失。
 
-结论：M04 黑名单“添加”在原始键码输入下 `PASS`（不新增计数，属既有项补强）；“解除后私聊恢复”仍 `BLOCKED`，且新增一条待查边界——legacy 聊天条对 `/名字 正文` 前缀的消费使服务端收到错误目标。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `0cfe79e1…f08fe62`；服务、双客户端、Xvfb 与端口清理，双端 `Alt+Q`/YES `(406,286)` 退出码 0。
+结论（r36，经 r38 修正）：M04 黑名单“添加”在原始键码输入下 `PASS`（不新增计数，属既有项补强）；r36 的“前缀被吞”是显示层现象，不构成发送缺陷。解除后私聊恢复在 r38 已通过。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `0cfe79e1…f08fe62`；服务、双客户端、Xvfb 与端口清理，双端 `Alt+Q`/YES `(406,286)` 退出码 0。
 
 证据：`/tmp/qa-m04-block-r36-a-typed.png`（输入 `QaDecB`）、`/tmp/qa-m04-block-r36-b-typed2.png`（前缀被吞后的输入行）、`/tmp/qa-m04-block-r36-client-A.log`（`BlockAdd`、无 `WhisperIn`）、`/tmp/qa-m04-block-r36-client-B2.log`（两条 13 字符 System）、`/tmp/qa-m04-block-r36-server.strace`、`/tmp/qa-m04-block-r36-hashes.txt`。
+
+## hx90 屏蔽拦截与解除后私聊恢复 r38（2026-12-10）
+
+`/tmp/zircon-m04-pm-r38`（`System.db` canonical、`Users.db` 取自 r21 快照）唯一 loopback ServerCore；普通 `QaDecA`/`QaDecB`、legacy EI UI、`Xvfb :259/:258`、原始键码注入（`/tmp/xtest_str.py`，0.15–0.16s/键）。
+
+基线自聊：B 输入 `/QaDecB SELFPM38` 提交后收到 `WhisperOut`（16 字符）与 `WhisperIn`（18 字符），证明 `/名字 正文` 结构被完整发送、侧栏只隐藏前缀显示。
+
+屏蔽拦截：A 在通信窗屏蔽页添加 `QaDecB`（`BlockAdd`）。B 输入 `/QaDecA BLOCKTEST38` 后只收到 13 字符 System 消息（服务端 `SEnvir.IsBlocking` 分支复用 `CannotFindPlayer` 文案），A 端 `WhisperIn` 计数保持 0。
+
+解除恢复：A 选中屏蔽行并点击“删除屏蔽”（`BlockRemove`）。B 再输入 `/QaDecA UNBLOCK38`，B 端 `WhisperOut` 增至 2 条，A 端首次收到 `WhisperIn`（19 字符）——屏蔽解除后私聊恢复。
+
+结论：M04 新增窄 `PASS`——“屏蔽期间私聊被拦截且发送方收到系统提示，解除屏蔽后同一发送方私聊恢复送达”。视觉聊天文本未截到（聊天记录窗为空），以客户端 `WhisperOut/WhisperIn` 包类型与长度、服务端 System 回执为证据。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`3aa1552e…58f04150`）；服务、双客户端、Xvfb 与端口清理，双端 `Alt+Q`/YES `(406,286)` 退出码 0。
+
+证据：`/tmp/qa-m04-pm-r38-b-typed.png`（自聊输入）、`/tmp/qa-m04-pm-r38-b-blocked.png`、`/tmp/qa-m04-pm-r38-a-blockpage.png`、`/tmp/qa-m04-pm-r38-a-unblocked.png`、`/tmp/qa-m04-pm-r38-a-whisper2.png`、`/tmp/qa-m04-pm-r38-client-A.log`（`BlockAdd`/`BlockRemove`/`WhisperIn`）、`/tmp/qa-m04-pm-r38-client-B.log`（`WhisperOut`×2、System 13）、`/tmp/qa-m04-pm-r38-server.strace`、`/tmp/qa-m04-pm-r38-hashes.txt`。

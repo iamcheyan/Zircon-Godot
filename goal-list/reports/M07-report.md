@@ -50,3 +50,13 @@ QaDecA 普通账号在专用隔离副本进入比奇县后，连续五次按 `Ct
 结论：M07 新增窄范围 `PASS 1`——“相邻玩家攻击请求可形成并产生伤害事件”，同时记录“武器右键装备即时生效（DC 1-1→3-6）”作为装备链证据。安全区禁 PK、五模式伤害/拒绝矩阵、红灰名与 PK 值、守卫与死亡惩罚仍未验收。未使用 GM、协议注入或人工改库；运行后 `System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `0a5f90e0…9a53276a`；服务、双客户端、Xvfb 与端口清理，双端退出码 0（A 的 YES 位于 `(422,283)`、B 为 `(402,283)`）。
 
 证据：`/tmp/qa-m07-pk-r25-a-equipped.png`（DC 3-6）、`/tmp/qa-m07-pk-r25-b-hp.png`（48/52）、`/tmp/qa-m07-pk-r25-b-hp3.png`（34/52）、`/tmp/qa-m07-pk-r25-b-hp4.png`（约 17/52）、`/tmp/qa-m07-pk-r25-a-hover-crop.png`（悬停 `QaDecB` 名字）、`/tmp/qa-m07-pk-r25-client-A.log`、`/tmp/qa-m07-pk-r25-client-B.log`、`/tmp/qa-m07-pk-r25-server.strace`、`/tmp/qa-m07-pk-r25-hashes.txt`。
+
+## hx90 攻击卫士的反击伤害观察 r33（2026-12-10）
+
+用 `/tmp/zircon-m03-death-r33`（`System.db` canonical、`Users.db` 取自 r32 快照）启动唯一 loopback ServerCore；普通 `QaDecB`（`402,345`）、legacy EI UI、`Xvfb :251`、`strace` 记录本目录数据库、仅监听 `127.0.0.1:17000/17001`。
+
+B 走近常驻 `卫士`（`406,343` 一带）后 Shift+左键攻击。一次交战后客户端血量从 `52/52` 掉到 `23/52`（约 29 点伤害，`HealthChanged` 连续回包），此后继续攻击与八方向扫射只看到 B 自身的回血（`24→25→27`），未再被卫士命中，最终未死亡。
+
+结论：M07 新增“卫士可对普通玩家造成大额反击伤害（约 29 点）”的直接观察；但攻击卫士的后续命中不稳定、死亡未发生，安全区/红名/守卫持续仇恨与死亡惩罚仍未验收，计数不变。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`1a5cb874…2082029`）；服务、客户端、Xvfb 与端口清理，`Alt+Q`/YES `(406,286)` 退出码 0。
+
+证据：`/tmp/qa-m03-death-r33-b-hp.png`（23/52）、`/tmp/qa-m03-death-r33-b-hp3.png`（25/52）、`/tmp/qa-m03-death-r33-b-view.png`、`/tmp/qa-m03-death-r33-client-B.log`（`HealthChanged` 序列）、`/tmp/qa-m03-death-r33-server.strace`、`/tmp/qa-m03-death-r33-hashes.txt`。

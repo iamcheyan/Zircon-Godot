@@ -125,3 +125,9 @@ canonical、隔离 ServerCore 和隔离客户端三份 System.db SHA-256 均保�
 普通 QaDecA 在 `/tmp/zircon-potion-r48.NpWr5b` 隔离副本中依次点击背包药水和自动药水第一行；图像识别称槽中出现图标，但停服副本读回仍为 `item=-1, HP=100, MP=0, enabled=True`。本次链接未形成持久化证据；无法区分点击命中、药水资格及客户端/服务端路径，不能据此判缺陷或通过。
 
 运行前保存 CWD、监听与数据库打开路径；客户端退出码 0、服务与端口清理。System.db `511595c3…dda865`，Users.db `f2a74a14…5232d8ef`。证据：`/tmp/qa-potion-r48-isolation.txt`、`/tmp/qa-potion-r48-linked.png`、`/tmp/qa-potion-r48-client-A.log`、`/tmp/qa-potion-r48-readback.txt`、`/tmp/qa-potion-r48-hashes.txt`。
+
+## hx90 合格药水链接尝试 r53（2026-12-11）
+
+canonical 数据导出中 `Mana Potion`（1333）、`Healing Potion`（1323）、`Rejuvenation Potion`（153）的 `CanAutoPot` 均为 true。普通 QaDecA 在隔离副本 `/tmp/zircon-potion-r53.0tYdM4` 中尝试依次点击魔法药及按 Godot 布局计算的第一行槽位；停服副本读回仍为 `item=-1, HP=100, MP=0, enabled=True`。本轮未证明点击命中或服务端收到链接更新，触发和消耗仍未验证，不判缺陷。
+
+运行前记录 CWD、loopback 监听和实际数据库打开路径，客户端退出码 0，服务和端口已清理。证据：`/tmp/qa-potion-r53-isolation.txt`、`/tmp/qa-potion-r53-linked.png`、`/tmp/qa-potion-r53-client-A.log`、`/tmp/qa-potion-r53-readback.txt`、`/tmp/qa-potion-r53-server.strace`、`/tmp/qa-potion-r53-hashes.txt`。

@@ -98,3 +98,9 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 在 `/tmp/zircon-gold-r54.8YyJph` 的隔离副本中，普通 QaDecA/B 面对面请求并接受交易，双方收到 `TradeOpen`。A 在数量对话框尝试输入 100，但截图识别实际提交为 715；A 收到 `TradeAddGold`，B 收到 `TradeGoldAdded`，双方确认后均收到 `CurrencyChanged` 和 `TradeClose`。
 
 服务端周期保存后的数据库副本读回：A 金币 715→0，B 金币 0→715，总额均为 715。该结果验证实际提交的全部金币单向转移，记窄范围 PASS；不证明 100 金币输入、其他金额或防骗时序。操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务与端口清理。System.db `511595c3…dda865`、Users.db `0eacbc80…d34b6f02`。证据：`/tmp/qa-gold-r54-isolation.txt`、`/tmp/qa-gold-r54-amount-typed.png`、`/tmp/qa-gold-r54-gold-offer.png`、`/tmp/qa-gold-r54-client-A.log`、`/tmp/qa-gold-r54-client-B.log`、`/tmp/qa-gold-r54-before.txt`、`/tmp/qa-gold-r54-readback.txt`、`/tmp/qa-gold-r54-hashes.txt`。
+
+## hx90 部分金币报价尝试 r61（2026-12-11）
+
+复制 r46 一次性数据库，普通 QaDecA/B 在 legacy 界面打开交易；A 用数量输入框全选并输入 100，截图显示输入及报价均为 100，双方分别收到 `TradeAddGold`、`TradeGoldAdded`。点击交易窗右上图案后未见成交回执，不能据此判定转账或资产守恒。随后双方以现代界面重登，同轮尝试请求交易未收到对方 `TradeRequest`，未完成第二次交易；未新增 PASS。
+
+源码中 legacy 确认控件位于窗口相对 `(185,332)`、窗口尺寸 `484×330`，与观察到的右上图案不对应；是否能通过其他普通操作完成确认仍未证实。操作前核验本轮服务 CWD、loopback 监听和实际数据库打开路径；四次客户端退出码 0、服务及端口清理。证据：`/tmp/qa-partialtrade-r61-isolation.txt`、`/tmp/qa-partialtrade-r61-amount-typed.png`、`/tmp/qa-partialtrade-r61-offer.png`、`/tmp/qa-partialtrade-r61-a.log`、`/tmp/qa-partialtrade-r61-b.log`、`/tmp/qa-partialtrade-r61-a2.log`、`/tmp/qa-partialtrade-r61-b2.log`、`/tmp/qa-partialtrade-r61-hashes.txt`。

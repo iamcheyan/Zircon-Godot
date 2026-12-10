@@ -131,3 +131,11 @@ canonical、隔离 ServerCore 和隔离客户端三份 System.db SHA-256 均保�
 canonical 数据导出中 `Mana Potion`（1333）、`Healing Potion`（1323）、`Rejuvenation Potion`（153）的 `CanAutoPot` 均为 true。普通 QaDecA 在隔离副本 `/tmp/zircon-potion-r53.0tYdM4` 中尝试依次点击魔法药及按 Godot 布局计算的第一行槽位；停服副本读回仍为 `item=-1, HP=100, MP=0, enabled=True`。本轮未证明点击命中或服务端收到链接更新，触发和消耗仍未验证，不判缺陷。
 
 运行前记录 CWD、loopback 监听和实际数据库打开路径，客户端退出码 0，服务和端口已清理。证据：`/tmp/qa-potion-r53-isolation.txt`、`/tmp/qa-potion-r53-linked.png`、`/tmp/qa-potion-r53-client-A.log`、`/tmp/qa-potion-r53-readback.txt`、`/tmp/qa-potion-r53-server.strace`、`/tmp/qa-potion-r53-hashes.txt`。
+
+## hx90 自动药水链接周期保存与受伤观察 r58（2026-12-11）
+
+普通 QaDecA 在 `/tmp/zircon-potion-r58.LfGOuC` 用普通 UI 依次选择背包魔法药及自动药水第一行。等待服务端周期保存后，副本读回 `slot=0, item=1333, HP=100, MP=0, enabled=True`，证明魔法药链接已保存；这也说明 r53 短轮次未等待周期保存，原先的 `item=-1` 读数不能证明链接请求未生效。
+
+野外受伤时观察到 HP 从 5/52 恢复至 52/52 和 `ItemChanged`，但稍后周期保存副本仍显示链接为 1333（Mana Potion），且 Mana Potion×1、Rejuvenation Potion×1、Healing Potion×3 均仍存在。不能把回血归因于自动药水，也未证明自动消耗；该完整用例仍未通过。
+
+操作前核验 CWD、loopback 监听与数据库打开路径；客户端退出码 0，服务及端口清理。System.db `511595c3…dda865`，Users.db `b7d9e55d…b7bbf23d`。证据：`/tmp/qa-potion-r58-isolation.txt`、`/tmp/qa-potion-r58-linked.png`、`/tmp/qa-potion-r58-client-A.log`、`/tmp/qa-potion-r58-after.txt`、`/tmp/qa-potion-r58-server.strace`、`/tmp/qa-potion-r58-hashes.txt`。

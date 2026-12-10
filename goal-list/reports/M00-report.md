@@ -3,7 +3,7 @@
 - **执行日期**：2026-12-03
 - **执行环境**：hx90，源码 `2a69faeb27129fc129a6c9724818c88db7227103`；.NET 10.0.403。ServerCore 和 GodotClient 隔离构建通过；未选择/启动游戏服，未启动客户端。
 - **参与角色**：无。未创建普通账号，也未读取或使用任何账号凭据。
-- **本报告结论**：2026-12-10 r6 已再次证明专用临时副本隔离、普通 QaDecA/B/C 登录及服务端实际数据库路径；M00 T-05 身份级三端移动同步仍 `BLOCKED`（远端玩家可见，但无法在观察端可靠确认同一角色的新位置及三端姓名标签），T-04 独立注册凭据仍缺，M00 整体 `IN_PROGRESS`。
+- **本报告结论**：2026-12-10 r7 在专用临时副本上取得 M00 T-05 互见角色名与指定角色三步位移的直接证据（六个有序对姓名牌 + A 三步移动在 B/C 新格位重新读出姓名、旧格位无标签），记窄范围 `PASS`；服务端无逐次坐标日志、T-05 GM 通道子步骤未执行、T-04 PlayerA/B/C 注册凭据仍缺，M00 整体 `IN_PROGRESS`。
 **历史预检五态统计（2026-12-03）**：`PASS: 0` | `EXPECTED_REJECT: 0` | `KNOWN_LIMIT: 0` | `BUG: 0` | `BLOCKED: 2`
 
 ## 一、前置搭建记录
@@ -36,7 +36,7 @@ hx90 当前只读核对：`mir2ei/Data/System.db`、`mir2ei/Database/System.db` 
 - [x] 运行门状态已写入 `PROGRESS.md` 与 `reports/run-log-2026-12-03.md`。
 
 ## 六、hx90 迁移预检
-> **当前结论优先**：hx90 增量证据更新至 r6：本轮 ServerCore CWD 与 strace 文件访问确认使用专用临时副本，普通三端登录、地图首帧和资源加载成功。QaDecB 截图可见三名玩家；QaDecC 悬停角色后显示一个小型姓名标签，放大读取近似 `UaDecA`，首字无法可靠区分；QaDecB 标签不可读。QaDecA 普通移动后，B/C 截图未能确认同一远端精灵位置变化，完整 T-05 仍 `BLOCKED`。T-04 独立注册凭据仍缺，M00 整体 `IN_PROGRESS`。
+> **当前结论优先**：hx90 增量证据更新至 r7。隔离副本、普通三端登录、资源加载与 DB 路径均已直接核验；r7 通过 `MapView` 常量推导的悬停点逐对读取六个有序对的姓名牌，并仅让 QaDecA 普通 Down 三步 `(402,341)→(402,344)`，B/C 在 A 新格位重新读出 `QaDecA`、旧格位不再出现标签，因此 T-05 的“互见角色名 + 三步位移”记窄范围 `PASS`。未覆盖：服务端不输出逐次坐标（坐标一致仅有间接证据）、GM 通道子步骤按约束未执行、T-04 注册凭据仍缺，M00 整体 `IN_PROGRESS`。
 
 **2026-12-03 23:42 JST 迁移预检历史状态**：hx90 .NET 10.0.403、Godot Mono 4.6.3。三个静态 System.db 副本哈希相同；历史 ServerCore 副本缺失，不是固定运行时路径但四路径基线未完成。源码 SHA `2a69faeb27129fc129a6c9724818c88db7227103` 的 ServerCore/GodotClient 隔离构建成功（0/6 warnings，均 0 errors）。当时 PC UI 覆盖台账仍进行中，工作树有一个未提交登录界面修改；没有服务/客户端可交接。资源门只有一个数值达标样本（PSI 0.38%、load 3.63/2.93/2.53、可用内存 49,233,112 KiB）。凭据不可用；未建库或注册。公开 handoff r05 见 [M04 报告](M04-report.md)。
 
@@ -189,3 +189,16 @@ A 普通移动后，B/C 继续收到 `ObjectMove`/`DataObjectLocation`，但日�
 三端均通过普通 Alt+Q 和确认框 YES 正常退出，监督进程退出码均为 0；随后唯一 ServerCore 与三个 Xvfb 均停止，目标端口释放。运行后隔离 System.db SHA-256 仍为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，Users.db 为一次性副本，SHA-256 `1268b0a0e064094733febbc3c64356791aee4c89da6ca094e7ee7e9b55073961`。
 
 证据：`/tmp/qa-m00-sync-r6-run.txt`、`/tmp/qa-m00-sync-r6-server.strace`、`/tmp/qa-m00-sync-r6-server.log`、`/tmp/qa-m00-sync-r6-client-A.log`、`/tmp/qa-m00-sync-r6-client-B.log`、`/tmp/qa-m00-sync-r6-client-C.log`、`/tmp/qa-m00-sync-r6-hashes.txt`；截图 `/tmp/qa-m00-sync-r6-screens/a-rendezvous.png`、`b-up6-for-a.png`、`c-hover-a-geometry.png`、`c-hover-a-geometry-3x.png`、`a-after-three-right.png`、`b-after-three-right.png`、`c-after-three-right.png`。目标端口、三客户端、ServerCore 和 Xvfb 均已清理。
+## hx90 三端互见角色名与指定角色三步位移 r7（2026-12-10）
+
+新建 `/tmp/zircon-m00-identity-r7`：`System.db` 取 canonical 副本（SHA-256 `511595c3…dda865`），`Users.db` 取冻结快照 `1268b0a0…55073961`（该快照内三端位置为 A `(402,341)`、B `(406,348)`、C `(400,346)`，均为此前普通游玩结果）。运行 DLL/deps/runtimeconfig 放在新目录并由该目录执行 `dotnet ServerCore.dll`；进程 CWD 为 `/tmp/zircon-m00-identity-r7`，`strace` 记录打开本目录 `Database/System.db`/`Database/Users.db`，仅监听 `127.0.0.1:17000/17001`；服务端三账号 `Admin=False`，三端 `StartGame=Success`，客户端进入位置与快照一致，贴图缺失 0。三端使用独立 `Xvfb :205/:206/:207`、独立 `XDG_DATA_HOME`、默认 legacy EI UI。
+
+姓名牌只在悬停时绘制（`PlayerRenderer` 的 `NameHovered || NameHoldActive`）。用源码常量独立推导投影：`MapView` 的 `CellWidth=48`、`CellHeight=32`、`ViewRange=(12,15)`、`ManualHeightOffset=34`，800×600 视口且 `CameraOffset=0` 时 `offsetX=-200`、`offsetY=-230`，因此观察者中心 `(Cx,Cy)`、远端玩家格 `(Px,Py)` 的对象基线屏幕点为 `x=400+48*(Px-Cx)`、`y=282+32*(Py-Cy)`。该公式与上一轮 C 端成功命中 A 的 `(472,122)` 完全吻合，作为独立于 UI 截图的坐标依据。
+
+逐对普通悬停读取结果：A 端读 B 为 `QaDecB`、读 C 为 `QaDecC`；B 端读 A 为 `QaDecA`、读 C 为 `QaDecC`；C 端读 A 为 `QaDecA`、读 B 为 `QaDecB`。六个有序对均取得可读姓名牌，其中 A→C 与 B→C 最初因 C 站在大树贴图后方被遮挡（非功能缺失），C 以普通 Right 四步移到 `(404,346)` 后重测即读出 `QaDecC`。
+
+随后只对 QaDecA 发送普通 Down 三键：A 的 HUD 由 `(402,341)` 变为 `(402,344)`，客户端收到三组 `DataObjectLocation`/`ObjectMove`。B、C 在 A 新格位悬停分别读到 `QaDecA`；C 在 A 旧格位 `(496,122)` 悬停则没有任何姓名牌，证明观察端的身份与位移绑定到同一角色的新格位，而不是通用对象计数。
+
+结论：M00 T-05 的“三端画面互见角色名 + 指定角色三步位移”取得直接证据，记窄范围 `PASS`。仍未覆盖：服务端日志不输出逐次坐标，故“客户端坐标与服务端一致”只有服务端接受移动并广播新位置的间接证据；T-05 第 3 步 GM 通道（`TestHero` 登录 + 无害命令）按本轮约束未执行，继续 `BLOCKED`。三端均普通 Alt+Q/YES 退出（退出码 0），服务与三套 Xvfb 停止，目标端口无监听；`System.db` 仍为 `511595c3…dda865`，一次性 `Users.db` 变为 `2f86ae61…85234a36`（包含本轮两个角色的正常移动）。
+
+证据：`/tmp/qa-m00-identity-r7-run.txt`、`/tmp/qa-m00-identity-r7-server.strace`、`/tmp/qa-m00-identity-r7-server.log`、`/tmp/qa-m00-identity-r7-client-A.log`、`/tmp/qa-m00-identity-r7-client-B.log`、`/tmp/qa-m00-identity-r7-client-C.log`、`/tmp/qa-m00-identity-r7-hashes.txt`；截图 `/tmp/qa-m00-identity-r7-a-hover-592-506.png`、`/tmp/qa-m00-identity-r7-a-hover-c-clear.png`、`/tmp/qa-m00-identity-r7-b-hover-a-new.png`、`/tmp/qa-m00-identity-r7-b-hover-c-clear.png`、`/tmp/qa-m00-identity-r7-c-hover-a-new.png`、`/tmp/qa-m00-identity-r7-c-hover-a-old.png`、`/tmp/qa-m00-identity-r7-c-hover-b-crop.png`、`/tmp/qa-m00-identity-r7-a-after-3down.png`、`/tmp/qa-m00-identity-r7-c-after-4right.png`.

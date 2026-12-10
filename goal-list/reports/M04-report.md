@@ -103,3 +103,12 @@ QaDecA 普通按逗号打开通信窗，点击“写邮件”页。经过窗口�
 结论：本轮只补充 M04 附近频道用例的双端登录/位置前置；附近消息收发继续 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG。服务、双客户端、Xvfb 和 `17000/17001` 均已清理。
 
 证据：`/tmp/qa-m04-nearby-r1-a-world.png`、`/tmp/qa-m04-nearby-r1-b-world.png`、`/tmp/qa-m04-nearby-r1-server.strace`、`/tmp/qa-m04-nearby-r1-a-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m04-nearby-r1-b-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m04-nearby-r1-db-hashes.txt`。
+## hx90 QaDecB 普通步行缩短附近频道距离仍未到同屏范围 r2（2026-12-10）
+
+在同一隔离副本启动唯一 loopback ServerCore，以普通 QaDecA/QaDecB、独立 `Xvfb :176/:177` 和独立 `XDG_DATA_HOME` 登录；两端 `StartGame=Success`。初始 HUD 坐标为 QaDecA `(318,302)`、QaDecB `(447,403)`，相距 129 格。ServerCore CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，`strace` 直接记录隔离 `Database/System.db`/`Database/Users.db`。
+
+只对 QaDecB 使用普通窗口方向键做分段左/上移动。点击节拍较快的一段后截图 HUD 为 `(446,398)`；后续慢节拍左移/上移段分别记录约 `(445,398)`、`(445,386)`、`(433,368)`、`(430,368)`、`(430,366)`。客户端日志出现多组 `UserLocation`、`DataObjectLocation`、`ObjectMove`，截图显示 QaDecB 有位移；但终点与 QaDecA `(318,302)` 仍相距 112 格，双方未进入同屏/可视范围。没有打开聊天输入或发送标记。
+
+结论：本轮证明普通方向键可以产生部分移动回包，但尚未满足附近频道收件验证的距离前置；附近频道收发继续 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG，也不将未发送消息判为频道失败。System.db hash 保持 `511595c3…dda865`，Users.db 结束为 `a6894812…baf44b`；服务、双客户端、Xvfb 与目标端口已清理。
+
+证据：`/tmp/qa-m04-range-r1-a-before.png`、`/tmp/qa-m04-range-r1-b-before.png`、`/tmp/qa-m04-range-r1-b-left10-up10.png`、`/tmp/qa-m04-range-r1-b-left16-slow.png`、`/tmp/qa-m04-range-r1-b-up12-slow.png`、`/tmp/qa-m04-range-r1-b-up12-left12.png`、`/tmp/qa-m04-range-r1-b-west20.png`、`/tmp/qa-m04-range-r1-b-north20.png`、`/tmp/qa-m04-range-r1-server.strace`、`/tmp/qa-m04-range-r1-a-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m04-range-r1-b-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m04-range-r1-db-hashes.txt`。

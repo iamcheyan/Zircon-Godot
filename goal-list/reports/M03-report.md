@@ -1,10 +1,10 @@
 # M03 hx90 战斗与经验验收记录
 
-## 当前结果（2026-12-05）
+## 当前结果（2026-12-10）
 
 | 用例 | 结果 | 证据 |
 |---|---|---|
-| T-01 新手野外普攻、击杀与经验增长 | **PASS（本轮）** | QaDecB 本轮新选中鸡 `ObjectID=161`，目标移除；经验从 7.50% 升至 13.83%，HP 从 65/66 回到 66/66。详见[公开报告 r02](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m03-combat/2026-12-05-hx90-r02/README.md)。 |
+| T-01 新手野外普攻、击杀与经验增长 | **PASS（多轮）** | 既有 QaDecA/Pig 及本轮 QaDecB/Chicken 普通 PvE 闭环均有隔离直接证据。 |
 | T-02 技能学习与等级门槛 | 未测 / 前置待满足 | 缺少适配技能书或达到职业学习等级的条件。 |
 | T-03 技能施放、熟练度与蓝耗拒绝 | 未测 / 前置待满足 | 尚无可验证的已学技能与对应施放条件。 |
 | T-04 道士召唤闭环 | 未测 / 前置待满足 | 需要道士技能、护身符与毒药等前置。 |
@@ -83,3 +83,14 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 本轮未进入死亡/复活态，未新增 T-01 PASS；既有 QaDecA 校准普攻击杀轮的普通 PvE 闭环仍有效，T-02 至 T-06 的未验收边界不变。运行后隔离 `System.db` SHA-256 仍为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`；`Users.db` 前后 hash 为 `89f268b3…bed542` / `c734850b…3b1e6`，仅记录一次性登录/运行时写入。ServerCore、客户端、Xvfb 和 17000/17001 均已清理。
 
 证据：`/tmp/qa-m03-combat-r1-before.png`、`/tmp/qa-m03-combat-r1-after-click.png`、`/tmp/qa-m03-combat-r1-after-correct-click.png`、`/tmp/qa-m03-combat-r1-after-attacks.png`、`/tmp/qa-m03-combat-r1-final.png`、`/tmp/qa-m03-combat-r1-server.strace`、`/tmp/qa-m03-combat-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m03-combat-r1-hash-before.txt`、`/tmp/qa-m03-combat-r1-hash-after.txt`。
+## hx90 QaDecB 专用隔离副本普通鸡目标与攻击闭环复测 r2（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`；strace 直接记录隔离 `Database/System.db`、`Database/Users.db`，普通 QaDecB（`Admin=False`）使用默认 legacy EI UI、独立 `Xvfb :178` 和 `XDG_DATA_HOME=/tmp/qa-m03-combat-r2-data` 登录。客户端 `StartGame=Success`，地图 `0` 首帧中心/玩家约 `(433,386)`，资源诊断 missing libraries/textures 为 0。
+
+服务端/客户端下发两只鸡：`ObjectID=156 Cell=(431,398)`、`ObjectID=155 Cell=(442,396)`。第一次屏幕估点未形成事件；按独立 `MapView.CellToScreen(cellX, cellY, true)` 几何重新计算对象基线，使用窗口内 `(280,410)` 普通左键命中鸡 `ObjectID=156`，客户端记录 `[Combat] 选中目标: 鸡 ObjectID=156`。未使用 GM、自动审计参数、协议注入、刷怪或人工改库。
+
+点击后由普通目标追击/近战流程产生多次 `C.Attack`（`magic=None`、方向 Down）与 `ObjectAttack`；客户端收到 `ObjectStruck`、`HealthChanged`、`DataObjectHealthMana`，玩家 HP 从 `52/52` 降至 `50/52` 后恢复。最终收到 `ObjectDied`、`GainedExperience`，播放 `ChickenDie`，经验从 `0.00%` 增至 `12.65%`。这证明本轮普通目标选择、攻击、受击、怪物死亡和经验增长闭环；不外推技能学习/施放、道士召唤、野外待机 AI、Buff 或死亡复活。
+
+正常 `Alt+Q`/YES 退出，客户端监督进程退出码 0；结束 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` 为 `e715b64b9eb02fbe7ef3a239728879b7fe74faa7dc2fbbb0bda218dee913e03f`。ServerCore、Godot、Xvfb 与 `17000/17001` 均清理。
+
+证据：`/tmp/qa-m03-combat-r2-before.png`、`/tmp/qa-m03-combat-r2-after-down8.png`、`/tmp/qa-m03-combat-r2-target-click.png`、`/tmp/qa-m03-combat-r2-target-click-corrected.png`、`/tmp/qa-m03-combat-r2-after-approach.png`、`/tmp/qa-m03-combat-r2-after-combat.png`、`/tmp/qa-m03-combat-r2-exit-confirm.png`、`/tmp/qa-m03-combat-r2-server.strace`、`/tmp/qa-m03-combat-r2-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m03-combat-r2-db-hashes.txt`。

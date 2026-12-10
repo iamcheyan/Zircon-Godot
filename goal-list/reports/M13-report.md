@@ -311,3 +311,12 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 结论：新增窄范围 `PASS 1`，覆盖真实背包标题栏拖动、重叠窗口 BringToFront 和逐层 Escape。首次角色窗标题拖动未移动，不把角色窗或所有窗口拖动外推为通过；滚轮、地图穿点、所有窗口和多分辨率仍未验收。全程未点击物品格、未移动/使用资产、未改数据库。结束 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `a4df01b78cd2260d7746b993f7dcb7f11b6bcff4028f98081dfc9c3d555f6f16`；服务、客户端、Xvfb 与目标端口已清理。
 
 证据：`/tmp/qa-m13-window-r1-screens/character-inventory-open.png`、`character-dragged.png`、`before-inventory-drag.png`、`after-inventory-drag.png`、`character-front.png`、`inventory-front.png`、`reopened-qw.png`、`reopened-after-escape1.png`、`reopened-after-escape2.png`、`/tmp/qa-m13-window-r1-run.txt`、`/tmp/qa-m13-window-r1-server.strace`、`/tmp/qa-m13-window-r1-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-window-r1.log`。
+## hx90 legacy 背包网格与锁链滚轮复核 r2（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 的唯一 loopback ServerCore 上，以普通 `QaDecA`（`Admin=False`）、独立 `XDG_DATA_HOME=/tmp/qa-m13-scroll-r2-data`、`Xvfb :170` 和默认 legacy EI UI 进入世界。ServerCore 实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`；`strace` 直接记录隔离 `Database/System.db`、`Database/Users.db` 及一次性 `Users.db.TMP`。客户端 `StartGame=Success`，位置 `(318,302)`，从隔离 `client-root/Data/` 加载 System.db。
+
+正常按 `Q`、`W` 打开角色窗和背包，保存基线后在背包网格中心发送 3 次上滚、3 次下滚，再在 F280 锁链热区发送 3 次上滚、3 次下滚。窗口始终可见；像素比较显示网格上滚与基线几乎不变，锁链上滚与基线相同，链条下滚有面板差异，但截图无法稳定证明可见行或滑块发生滚动位移。客户端没有 `ScrollValue`、`LegacyScroll`、`MouseWheel` 或其它滚动诊断；日志新增内容只有周期 `DataObjectLocation`/`ObjectMove`、Ping 和 DayChanged，不能归因于滚轮。未点击、移动、使用、出售物品，也未修改 System.db。
+
+结论：M13 legacy 背包网格与锁链滚轮仍 `BLOCKED`/未证实；不新增 PASS 或 BUG。一次退出操作中 xdotool 的 `escape` 别名未被识别，因此不把客户端正常退出路径记为 PASS；监督服务随后停止并确认无目标进程、无 `17000/17001` 监听。结束隔离 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` 为一次性登录/运行时写入；未触碰 PC 中文专项工作树。
+
+证据：`/tmp/qa-m13-scroll-r2-world.png`、`/tmp/qa-m13-scroll-r2-qw-baseline.png`、`/tmp/qa-m13-scroll-r2-grid-up.png`、`/tmp/qa-m13-scroll-r2-grid-down.png`、`/tmp/qa-m13-scroll-r2-chain-up.png`、`/tmp/qa-m13-scroll-r2-chain-down.png`、`/tmp/qa-m13-scroll-r2-server.strace`、`/tmp/qa-m13-scroll-r2-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m13-scroll-r2-users-after.txt`。

@@ -108,3 +108,9 @@ r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完�
 普通 QaDecA 使用 r45 数据副本进入杂货商出售页；右键魔法药并点击出售操作区后收到 `ItemsChanged` 和 `CurrencyChanged`。截图识别金额从 715 变为 757，差额 42，与 r49 的估价一致；日志未打印 `ItemsChanged.Success` 或具体物品，截图识别需进一步交叉核对。
 
 独立 `/tmp/zircon-sale-r50.K6471V` 的 CWD、loopback 监听及数据库打开路径已记录。现代客户端注销确认未出现，由监督器停止；结束 Users.db 哈希与起点相同，故未验证持久化或物品数变化，不将本轮计为完整出售 PASS。System.db `511595c3…dda865`，服务和端口已清理。证据：`/tmp/qa-sale-r50-isolation.txt`、`/tmp/qa-sale-r50-selected.png`、`/tmp/qa-sale-r50-after.png`、`/tmp/qa-sale-r50-client-A.log`、`/tmp/qa-sale-r50-server.strace`、`/tmp/qa-sale-r50-hashes.txt`。
+
+## hx90 普通药水出售及周期保存读回 r51（2026-12-11）
+
+普通 QaDecA 使用 r45 的一次性 Users.db 副本（售前金币 715、非绑定 Mana Potion×1），在现代界面打开杂货商出售页，选择魔法药并点击出售；客户端收到 `ItemsChanged`、`CurrencyChanged`，截图识别金币为 757。等待服务端周期保存完成后复制本轮数据库进行只读读回：金币 757，Mana Potion 不再存在；与售前相比为药水 1→0、金币 715→757，差额 42。记药水出售窄范围 PASS；不外推武器出售、其他商店或客户端/服务端完整重启持久化。
+
+`/tmp/zircon-sale-r51.Y8KCmB` 操作前记录进程 CWD、loopback 监听和实际数据库打开路径；保存已完成后客户端和服务由监督器停止，端口清理。System.db `511595c3…dda865`，Users.db `01b1c117…c729a8a`。证据：`/tmp/qa-pig-r45-readback.txt`（售前）、`/tmp/qa-sale-r51-before.png`、`/tmp/qa-sale-r51-after.png`、`/tmp/qa-sale-r51-client-A.log`、`/tmp/qa-sale-r51-readback.txt`、`/tmp/qa-sale-r51-isolation.txt`、`/tmp/qa-sale-r51-server.strace`、`/tmp/qa-sale-r51-hashes.txt`。

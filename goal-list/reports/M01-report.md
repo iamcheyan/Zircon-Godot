@@ -9,7 +9,7 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 | T-01 登录/选角正向 | 部分通过 | 隔离副本 QaDecA 登录、StartGame、地图首帧；错误密码 `BadPassword` 与重复名 `AlreadyExists` 均取得 `EXPECTED_REJECT`；普通 QaDecB 临时角色已通过 UI 确认删除并显示成功 |
 | T-02 走路/跑步/自动跑/负重 | 部分通过 | 方向键一步移动与反向恢复 PASS；右键跑步仍受 `RunDebug BLOCKED canRun=False` 限制；legacy 裸 `D` 打开任务窗。现代 `--zircon-ui` 普通 QaDecA 复测按 D 后有 `RunningTest INPUT phase=run`、`SEND distance=2 running=True`、服务端 `ObjectMove` 及 `APPLY(confirmed) animation=Running location=(316,298)`，证明现代自动跑键、两格请求与服务端回包窄范围 PASS；不外推 legacy 自动跑、连续长距离、负重反向规则或完整 T-02 |
 | T-03 地图门过图 | 部分通过；整体仍 BLOCKED | 一组普通传送源↔D0002_001 往返窄 PASS 见 r1；目标卡仍要求至少两处不同地图连接。本轮第二候选比奇 `0 -> 01 @(335,774)` 只读 BFS 从 QaDecB `(447,435)` 为495步；普通方向键实走后在卫士/钉耙猫区域约 `(378,446)` 受击并停止，未抵达源门、未发生第二次 `MapChanged`。T-03整体继续BLOCKED，不判传送功能 BUG。 |
-| T-04 小地图/大地图/焦点 | 部分通过 | V/Tab 按键边界已记录；视觉与焦点互斥仍不完整 |
+| T-04 小地图/大地图/焦点 | 部分通过；大地图路径仍 BLOCKED | V/Tab 小地图与大地图入口边界既有证据保留。本轮普通 QaDecB 在隔离 Xvfb 中以 `windowfocus` 后按源码真值 `B`，前后截图均为世界/HUD，无大地图覆盖层/地图名/玩家标记面板，客户端无 `[BigMap]` 打开事件；未点击地图、未产生寻路/传送输入，不能判实现缺陷或入口通过。焦点互斥与大地图标记完整性仍未验收。 |
 | T-05 六面神石/卷轴 | BLOCKED | 未取得普通玩家传送或卷轴消耗闭环 |
 | T-06 小退选角与重登 | **PASS（隔离副本协议与世界恢复）** | `GameLogout` 回选人重登成功；Alt+Q 完整退出（客户端退出码 0）后重启，QaDecA 再次 `StartGame=Success` 并可见世界。重登坐标约 `[458,339]`、`[458,389]`，不宣称精确位置持久化 |
 
@@ -176,3 +176,10 @@ System.db hash 保持 `511595c3…dda865`；Users.db 本轮结束为 `a3c0444a�
 结论：第二候选连接本轮仍 `BLOCKED`；M01 T-03 只保留 r1 已证明的一组连接往返窄 PASS，整体仍需第二处连接实证，不新增 PASS/BUG，不把未达源门判为传送失败。普通 `Alt+Q`/YES 正常退出，客户端监督进程退出码0；服务、客户端、Xvfb 与 `17000/17001` 均清理。隔离/ canonical System.db hash 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，Users.db 为一次性登录/移动写入，hash `bb070ab17233b8343165dc504f08114707de22cfd2ed5acc9dce440fad61bb47`。
 
 证据：`/tmp/qa-m01-second-r1-route.txt`、`/tmp/qa-m01-second-r1-route-remaining.txt`、`/tmp/qa-m01-second-r1-screens/b-before.png`、`b-step-10.png`、`b-step-20.png`、`b-step-30.png`、`b-step-50.png`、`b-step-70.png`、`/tmp/qa-m01-second-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m01-second-r1-server.strace`、`/tmp/qa-m01-second-r1-db-hashes.txt`。
+## hx90 QaDecB 普通 B 键大地图入口复测仍未打开 r1（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，普通 QaDecB（`Admin=False`）使用默认 legacy UI、`Xvfb :192` 与独立 `XDG_DATA_HOME=/tmp/qa-m01-bigmap-focus-r1-data` 登录；ServerCore 实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，客户端加载隔离 System.db、`StartGame=Success`，进入地图0，初始位置 `(394,444)`，资源缺失计数为0。
+
+源码真值为 `B=MapBigWindow`、`Tab=ItemPickUp`。在真实窗口焦点下按普通 `B` 一次，截图仍为比奇世界/HUD，没有大地图覆盖层、地图标题、玩家标记或灰块；客户端没有 `[BigMap]` 打开/关闭事件。未点击世界地图或覆盖层内容、未引发移动/自动寻路/传送戒指请求，也未操作资产。当前结果无法证明 B 输入进入大地图分支，故 M01 T-04 大地图入口与焦点互斥继续 BLOCKED，不登记 BUG、不新增统计。
+
+正常 `Alt+Q`/YES 退出，客户端监督进程退出码0；ServerCore、客户端、Xvfb 与 `17000/17001` 均清理。隔离 System.db hash 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`。证据：`/tmp/qa-m01-bigmap-focus-r1-screens/b-before.png`、`b-open.png`、`exit-confirm.png`、`exit-hover-406.png`、`/tmp/qa-m01-bigmap-focus-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m01-bigmap-focus-r1-server.strace`、`/tmp/qa-m01-bigmap-focus-r1-db-hashes.txt`。

@@ -36,3 +36,17 @@ QaDecA 普通账号在专用隔离副本进入比奇县后，连续五次按 `Ct
 专用隔离副本同时登录 QaDecA 与 QaDecC 普通账号，客户端日志确认两者均加载比奇县地图 0，进入坐标分别为 `(311,297)` 与 `(456,400)`，Chebyshev 距离 145 格。两端均在安全区地图，但未进行长距离移动、未建立近身攻击目标，也未发送玩家攻击；角色状态和攻击模式保持初始值。该轮只确认安全区攻击矩阵的双端距离前置仍未满足，不新增行为 PASS/EXPECTED_REJECT，M07 保持 BLOCKED。
 
 证据：`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m07-safe-A-r2.log`、`client-m07-safe-C-r2.log`、`server-m07-safe-pk-r2.log`；两客户端与 ServerCore 已停止，17000/17001 已释放。
+
+## hx90 Shift 点击玩家形成攻击、装备木剑与伤害事件 r25（2026-12-10）
+
+用 `/tmp/zircon-m07-pk-r25`（`System.db` canonical、`Users.db` 取自 r21 快照）启动唯一 loopback ServerCore；普通 `QaDecA`（`402,344`）与 `QaDecB`（`402,345`）legacy EI UI、`Xvfb :240/:241`，`strace` 记录本目录数据库、仅监听 `127.0.0.1:17000/17001`。
+
+前置：A 普通 `Ctrl+H` 四次把攻击模式切到 `Attack: All`（系统聊天显示该文案，四次 `ChangeAttackMode` 回包）。A 打开背包右键 `木剑` 后右下角 `DC 1-1 → 3-6`，确认武器即时装备（未出现 use 失败提示）。
+
+攻击形成：悬停相邻的 `QaDecB` 后**按住 Shift + 左键**（此前的右键只寻路、无 Shift 左键只选中）。A 客户端连续收到 `S.ObjectAttack`，B 客户端收到对应 `ObjectStruck` 与 `HealthChanged`；B 血量由 `52/52` 依次降到 `48/52`（未装备武器时几乎不破防）、装备后 `34/52`、`25/52`、约 `17/52`。B 未死亡（`ObjectDied/Dead` 为 0），伤害被城镇回复抵消，故死亡/复活（M03）仍 `BLOCKED`。
+
+边界：该出生格并未阻止玩家伤害（伤害事件真实发生），因此“安全区拒绝 PK”仍未取得证据——需要先找到一个真正带 safe-zone 标记的格子再复测；红名/灰名与 PK 值变化未在 UI 上取得可读证据（名字颜色目视不稳定），守卫反应未测。
+
+结论：M07 新增窄范围 `PASS 1`——“相邻玩家攻击请求可形成并产生伤害事件”，同时记录“武器右键装备即时生效（DC 1-1→3-6）”作为装备链证据。安全区禁 PK、五模式伤害/拒绝矩阵、红灰名与 PK 值、守卫与死亡惩罚仍未验收。未使用 GM、协议注入或人工改库；运行后 `System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 为 `0a5f90e0…9a53276a`；服务、双客户端、Xvfb 与端口清理，双端退出码 0（A 的 YES 位于 `(422,283)`、B 为 `(402,283)`）。
+
+证据：`/tmp/qa-m07-pk-r25-a-equipped.png`（DC 3-6）、`/tmp/qa-m07-pk-r25-b-hp.png`（48/52）、`/tmp/qa-m07-pk-r25-b-hp3.png`（34/52）、`/tmp/qa-m07-pk-r25-b-hp4.png`（约 17/52）、`/tmp/qa-m07-pk-r25-a-hover-crop.png`（悬停 `QaDecB` 名字）、`/tmp/qa-m07-pk-r25-client-A.log`、`/tmp/qa-m07-pk-r25-client-B.log`、`/tmp/qa-m07-pk-r25-server.strace`、`/tmp/qa-m07-pk-r25-hashes.txt`。

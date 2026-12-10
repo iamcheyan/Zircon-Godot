@@ -8,6 +8,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Collections.Concurrent;
 using Library.SystemModels;
 
 namespace MirDB
@@ -50,7 +51,7 @@ namespace MirDB
         private bool UsersChangesPending;
 
         //internal ConcurrentQueue<DBObject> KeyedObjects = new ConcurrentQueue<DBObject>();
-        internal Dictionary<Type, DBRelationship> Relationships = new Dictionary<Type, DBRelationship>();
+        internal ConcurrentDictionary<Type, DBRelationship> Relationships = new ConcurrentDictionary<Type, DBRelationship>();
 
         private Dictionary<Type, ADBCollection> Collections;
 

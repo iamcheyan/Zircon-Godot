@@ -70,27 +70,9 @@ namespace MirDB
 
                     if (dbValue.Property.PropertyType.IsSubclassOf(typeof(DBObject)))
                     {
-                        if (!Collection.Session.Relationships.TryGetValue(dbValue.Property.PropertyType, out DBRelationship relationship))
-                        {
-                            lock (Collection.Session.Relationships)
-                                if (!Collection.Session.Relationships.TryGetValue(dbValue.Property.PropertyType, out relationship))
-                                    Collection.Session.Relationships[dbValue.Property.PropertyType] = relationship = new DBRelationship(dbValue.Property.PropertyType);
-                        }
-
-                        if (!relationship.LinkTargets.TryGetValue((int)value, out DBRelationshipTargets targets))
-                        {
-                            lock (relationship)
-                                if (!relationship.LinkTargets.TryGetValue((int)value, out targets))
-                                    relationship.LinkTargets[(int)value] = targets = new DBRelationshipTargets();
-                        }
-
-                        if (!targets.PropertyTargets.TryGetValue(dbValue.Property, out ConcurrentQueue<DBObject> list))
-                        {
-                            lock (targets)
-                                if (!targets.PropertyTargets.TryGetValue(dbValue.Property, out list))
-                                    targets.PropertyTargets[dbValue.Property] = list = new ConcurrentQueue<DBObject>();
-                        }
-
+                        DBRelationship relationship = Collection.Session.Relationships.GetOrAdd(dbValue.Property.PropertyType, type => new DBRelationship(type));
+                        DBRelationshipTargets targets = relationship.LinkTargets.GetOrAdd((int)value, _ => new DBRelationshipTargets());
+                        ConcurrentQueue<DBObject> list = targets.PropertyTargets.GetOrAdd(dbValue.Property, _ => new ConcurrentQueue<DBObject>());
                         list.Enqueue(this);
 
 

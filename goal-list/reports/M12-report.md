@@ -35,7 +35,7 @@ QaDecA 普通 legacy UI 裸按 `A` 后打开「自动药水」配置窗口，截
 
 证据：`/tmp/qa-r74-a-auto-potion-before.png`、`/tmp/qa-r74-a-auto-potion-open.png`、`/tmp/qa-r74-a-auto-potion-closed.png`；`GodotClient/Scripts/GameScene.cs:2303-2305`；ServerCore `2657825`、QaDecA `2658891`，7000/3000 已释放；监督器报告两进程退出码 143。
 ## hx90 legacy S/Ctrl+S Horse 窗口入口与关闭（2026-12-08）
-
+- **M12** | `IN_PROGRESS` | 空槽自动药水第一行 HP `0→100` 跨重启回读 HP100 的窄 PASS 保留；空槽启用框跨重启未回读仍 BLOCKED，不证明物品链接、自动使用、阈值触发或消耗。曾阻断客户端启动的 MirDB 并行关系索引普通 Dictionary 竞态已修复为 ConcurrentDictionary/GetOrAdd；Godot 客户端构建0 errors，普通 QaDecA 同隔离副本重新 `StartGame=Success`。自动药水 UI 同进程复核：基线空槽 HP100/MP0/启用，普通调节后 HP200/禁用，关闭重开仍 HP200/MP0/空槽/禁用；不作跨重启持久化结论，M12 统计不变。Horse 窗口入口 PASS；无坐骑 M 为 EXPECTED_REJECT；上马按钮为 KNOWN_LIMIT；现代 U 入口 `CompanionEnabled=false`、Dungeon Finder=false、Crafting/Fishing 前端缺失仍为 KNOWN_LIMIT；挖矿前置缺少可确认矿锄且不在有效矿区，保持 BLOCKED；伴侣/坐骑正向、自动喝药功能、挖矿钓鱼、副本、制作和并发仍未验收 | 5 | 1 | 4 | 1 | 3 | [本地 M12-report.md](reports/M12-report.md) / [BUG-001](BUGS.md)
 QaDecA 普通 legacy UI 裸按 `S` 后打开标题为 Horse（马）的窗口；截图可见空物品格、上马/下马/隐藏/召回按钮及负重/耐力栏。再次按 `S` 后窗口关闭、世界/HUD 恢复。随后 `Ctrl+S` 也打开同类 Horse 窗口，再按 `Ctrl+S` 关闭。入口打开/关闭子项 PASS；没有点击任何坐骑动作按钮，未发送上马/下马请求或改变角色状态。
 
 M12 坐骑正向流程仍未验收：获取坐骑、上马/下马结果、速度/外观同步、禁骑区域与重登持久化均保持未测；此前无坐骑 `M` 的 `MountFailed` 仍仅代表 EXPECTED_REJECT。
@@ -103,3 +103,13 @@ QaDecA 普通账号在专用隔离副本按 `A` 打开自动药水窗口，第�
 客户端启动阶段加载隔离 `System.db` 时记录 `MirDB.DBObject.Load` 的 `NullReferenceException`；之后账号登录成功，但处理 `S.StartGame` 数据期间在 `Library.ClientUserItem.Complete()` 再次出现 `NullReferenceException` 并断开连接，未收到 `StartGame=Success`、未进入世界、未打开自动药水窗口。没有执行阈值/启用 UI 操作，也没有链接或使用药品；因此 M12 自动药水行为与持久化统计均不变。当前证据未确定空引用根因，不据此登记产品 BUG。
 
 结束后 ServerCore、Godot、Xvfb 与 `17000/17001` 均清理；Users.db 为一次性隔离运行状态，hash `faf1c6ac6647b4110921355be0e0cd8bd55cb7e6a5ed9b50656094c9acc5670c`。证据：`/tmp/qa-m12-potion-r3-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m12-potion-r3-server.strace`、`/tmp/qa-m12-potion-r3-db-hashes.txt`。
+## hx90 MirDB 并行系统表关系索引竞态修复与自动药水同进程回读 r4（2026-12-10）
+
+对 r3 首次失败追踪源码后确认：`Session.InitializeSystem()` 为每个 `DBMapping` 独立 `Task.Run` 并行调用 `DBCollection.Load()`；各 `DBObject.Load()` 会同时读写 `Session.Relationships`、`DBRelationship.LinkTargets`、`DBRelationshipTargets.PropertyTargets`。这三层在 r3 中均为普通 `Dictionary`，读取没有与写入使用同一锁，竞争可导致 `Dictionary.TryGetValue` 内 `NullReferenceException`。`DatabaseLoader.Load()` 捕获后未设置 `Globals.ItemInfoList`，后续 `ClientUserItem.Complete()` 空引用是次生错误，物品索引缺项不是首因。
+
+修复：将三层共享索引改为 `ConcurrentDictionary`，`DBObject.Load()` 使用 `GetOrAdd` 原子创建关系、目标与队列。`dotnet build GodotClient/ZirconClient.csproj` 成功，0 errors、6 warnings。随后在唯一隔离 ServerCore（CWD `/tmp/zircon-m00-isolated.VguFtc`，仅监听 `127.0.0.1:17000/17001`）使用普通 QaDecA、默认 legacy UI、独立 `Xvfb :186` 与 `XDG_DATA_HOME=/tmp/qa-m12-dbfix-r1-data` 启动。客户端加载隔离 System.db 成功（物品500、地图627、怪物126、魔法61），普通登录及 `StartGame=Success` 成功，进入地图1 `(318,302)`；本轮客户端日志无 MirDB/`ClientUserItem.Complete` 异常。
+
+普通按 `A` 打开自动药水窗口：第一行物品槽空、HP100、MP0、启用框勾选。普通点击 HP `+` 一次后 HP200；普通点击启用框后变为未勾选。点击关闭再按 `A` 重开，同一客户端进程内读回仍为 HP200/MP0、物品槽空、启用未勾选。正常 `Alt+Q`/YES 退出，客户端监督进程退出码0。该结果只验证本轮 UI 修改与同进程重开回读，不是跨服务/客户端重启持久化，不证明有效药品链接、自动使用、阈值触发或消耗；M12 计数不变，未登记 BUG。
+
+canonical、隔离 ServerCore 和隔离客户端三份 System.db SHA-256 均保持 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`；Users.db 结束 hash `faf1c6ac6647b4110921355be0e0cd8bd55cb7e6a5ed9b50656094c9acc5670c`。ServerCore、Godot、Xvfb 与 `17000/17001` 已清理。证据：`/tmp/qa-m12-dbfix-r1-screens/baseline-auto-potion.png`、`hp-plus.png`、`enable-toggle.png`、`closed-before-reopen.png`、`reopened-same-process.png`、`exit-confirm.png`、`/tmp/qa-m12-dbfix-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m12-dbfix-r1-server.strace`、`/tmp/qa-m12-dbfix-r1-db-hashes.txt`。
+[goal-list/PROGRESS.md#E7D3]

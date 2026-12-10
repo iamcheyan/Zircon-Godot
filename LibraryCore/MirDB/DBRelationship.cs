@@ -9,7 +9,7 @@ namespace Library.MirDB
     internal class DBRelationship
     {
         public Type Type { get; set; }
-        public Dictionary<int, DBRelationshipTargets> LinkTargets = new Dictionary<int, DBRelationshipTargets>();
+        public ConcurrentDictionary<int, DBRelationshipTargets> LinkTargets = new ConcurrentDictionary<int, DBRelationshipTargets>();
 
         public DBRelationship(Type type)
         {
@@ -41,6 +41,6 @@ namespace Library.MirDB
 
     internal class DBRelationshipTargets
     {
-        public Dictionary<PropertyInfo, ConcurrentQueue<DBObject>> PropertyTargets = new Dictionary<PropertyInfo, ConcurrentQueue<DBObject>>();
+        public ConcurrentDictionary<PropertyInfo, ConcurrentQueue<DBObject>> PropertyTargets = new ConcurrentDictionary<PropertyInfo, ConcurrentQueue<DBObject>>();
     }
 }

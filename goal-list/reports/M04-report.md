@@ -9,6 +9,7 @@
 | M04 同屏附近频道单条消息 | r6 窄范围 PASS：QaDecA 提交 `M04NEAR6A`，A 本地回显且 QaDecB/C 均收到；视野外及区域/世界频道仍未验收 | `/tmp/qa-m04-nearby-r6-a-after-marker.png`、`/tmp/qa-m04-nearby-r6-b-after-marker.png`、`/tmp/qa-m04-nearby-r6-c-after-marker.png`；三端客户端日志 |
 | M04 同地图视野外 Local 未投递对照 | r7 窄范围 PASS：A/B `(402,341)`/`(406,348)` 收到 `M04FAR7A`；C 同图同日志地图标识但位 `(401,378)`、距 A 37 格，未收到 Normal 消息 | `/tmp/qa-m04-nearby-r7-a-after-far-marker.png`、`/tmp/qa-m04-nearby-r7-b-after-far-marker.png`、`/tmp/qa-m04-nearby-r7-c-after-far-marker.png`；三端客户端日志 |
 | M04 Shout / 全服喊话等级门 | r8 EXPECTED_REJECT：Lv1 `Admin=False` 提交 `!M04SHOUT8`、`!@M04GLOBAL8`，分别收到 `你需要达到2级才能喊话`、`你需要达到33级才能全服喊话`，无喊话广播 | `/tmp/qa-m04-channels-r8-a-after-shout.png`、`/tmp/qa-m04-channels-r8-a-after-global.png`；客户端日志 |
+| M04 跨地图私聊 | r9 PASS：QaDecB 普通步行过门到 `D0002_001`（飞天武术馆），QaDecA（比奇县）与其双向私聊 `M04CROSS9` / `M04CROSS9R` 均按 WhisperIn/Out 到达并在聊天记录窗口显示 | `/tmp/qa-m04-crossmap-r9-b-chatlog.png`、`/tmp/qa-m04-crossmap-r9-a-chatlog.png`；双端客户端日志 |
 | M04 邮件发送 | `IN_FIX`：补丁已构建；B 从 QA worktree 重启并到达现代通信窗口，Send→Blocked→Send 页路径可达；收件人未录入、没有 MailSend 或投递，运行时修复未验 | [B 重启与邮件页回归阻塞 r08](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-06-hx90-r01/README.md) / [运行时缺陷 r06](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r06/README.md) / [修复构建状态 r07](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r07/README.md) |
 | M04 黑名单移除/解除后私聊 | 移除 PASS；恢复 BLOCKED | [黑名单复测 r04](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-04-hx90-r04/README.md) |
 | M04 跨地图频道/私聊 | BLOCKED；普通路线尚未完成，异图聊天未开始 | [路线续测 r03](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r03/README.md) |
@@ -171,3 +172,14 @@ QaDecA 用普通 Enter 打开聊天输入框，输入并核对 `M04FAR7A` 后提
 结论：M04 区域喊话（Shout ≥2 级）与全服喊话（≥33 级）的等级门按配置生效，新增 `EXPECTED_REJECT` 2；等级满足时的实际区域/全服投递范围、喊话冷却提示仍 `BLOCKED`，需更高等级普通角色或合法成长路径。未使用 GM、协议注入或人工改库。客户端经普通 Alt+Q/YES 退出（退出码 0）；服务与 Xvfb 停止，目标端口无监听；`System.db` 仍为 `511595c3…dda865`，一次性 `Users.db` 为 `b9981920…9bb5b3d`。
 
 证据：`/tmp/qa-m04-channels-r8-run.txt`、`/tmp/qa-m04-channels-r8-server.strace`、`/tmp/qa-m04-channels-r8-server.log`、`/tmp/qa-m04-channels-r8-client-A.log`、`/tmp/qa-m04-channels-r8-hashes.txt`；截图 `/tmp/qa-m04-channels-r8-a-world.png`、`/tmp/qa-m04-channels-r8-a-shout-typed.png`、`/tmp/qa-m04-channels-r8-a-after-shout.png`、`/tmp/qa-m04-channels-r8-a-global-typed.png`、`/tmp/qa-m04-channels-r8-a-after-global.png`.
+## hx90 跨地图私聊复核 r9（2026-12-10）
+
+新建 `/tmp/zircon-m04-crossmap-r9`（独立一次性 `System.db`/`Users.db`，运行 DLL 放在该目录）；服务由该目录执行，`strace` 确认打开本目录数据库，仅监听 `127.0.0.1:17000/17001`。QaDecA 与 QaDecB 以独立 `Xvfb :203/:204`、独立 `XDG_DATA_HOME`、默认 legacy EI UI 登录，均 `Admin=False`、`StartGame=Success`。
+
+只用普通方向键按独立 `0.map` 四向 BFS 分段把 QaDecB 从 `(406,348)` 走到地图 0 的 `Teleport Source` `(446,434)`；客户端记录 `MapChanged`、`MapIndex=1126`、加载 `D0002_001 (飞天武术馆)`，HUD 变为 `飞天武馆 [11,15]`。QaDecA 留在比奇县。
+
+QaDecA 用普通聊天输入提交 `/QaDecB M04CROSS9`：A 收到 `WhisperOut`（textLength 17），B 收到 `WhisperIn`（textLength 19）。B 在聊天记录窗口可见 `QaDecA> M04CROSS9`，并以 `/QaDecA M04CROSS9R` 回复：B 收到 `WhisperOut`（18），A 收到 `WhisperIn`（20）。A 的聊天记录窗口显示 `/QaDecB M04CROSS9` 与 `QaDecB> M04CROSS9R`。结论：分处比奇县与 `D0002_001` 的两名普通角色跨地图私聊双向可达，记窄范围 `PASS`；离线私聊、屏蔽规则与其它地图组合未验收。
+
+双端均通过普通 Alt+Q/YES 退出（退出码 0）；A 首次退出时聊天记录窗仍打开，`Alt+Q` 未弹出确认，先 Escape 关闭窗口后再次 `Alt+Q` 才出现确认框，按截图坐标点击 YES 关闭。该交互顺序记入运行边界。服务与两套 Xvfb 停止，目标端口无监听；`System.db` 仍为 `511595c3…dda865`，一次性 `Users.db` 为 `e9484e28…14638c`。
+
+证据：`/tmp/qa-m04-crossmap-r9-run.txt`、`/tmp/qa-m04-crossmap-r9-server.strace`、`/tmp/qa-m04-crossmap-r9-server.log`、`/tmp/qa-m04-crossmap-r9-client-A.log`、`/tmp/qa-m04-crossmap-r9-client-B.log`、`/tmp/qa-m04-crossmap-r9-hashes.txt`；截图 `/tmp/qa-m04-crossmap-r9-b-before.png`、`b-step-40.png`、`b-step-80.png`、`b-on-new-map.png`、`b-pm-received.png`、`b-chatlog.png`、`a-pm-typed.png`、`a-after-pm.png`、`a-chatlog.png`、`a-exit-confirm2.png`.

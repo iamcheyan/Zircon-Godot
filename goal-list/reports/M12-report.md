@@ -113,3 +113,9 @@ QaDecA 普通账号在专用隔离副本按 `A` 打开自动药水窗口，第�
 
 canonical、隔离 ServerCore 和隔离客户端三份 System.db SHA-256 均保持 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`；Users.db 结束 hash `faf1c6ac6647b4110921355be0e0cd8bd55cb7e6a5ed9b50656094c9acc5670c`。ServerCore、Godot、Xvfb 与 `17000/17001` 已清理。证据：`/tmp/qa-m12-dbfix-r1-screens/baseline-auto-potion.png`、`hp-plus.png`、`enable-toggle.png`、`closed-before-reopen.png`、`reopened-same-process.png`、`exit-confirm.png`、`/tmp/qa-m12-dbfix-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m12-dbfix-r1-server.strace`、`/tmp/qa-m12-dbfix-r1-db-hashes.txt`。
 [goal-list/PROGRESS.md#E7D3]
+
+## hx90 药水链接界面操作 r47（2026-12-11）
+
+使用 r45 保存数据的独立副本 `/tmp/zircon-potion-r47.ECHk0Z`，操作前保存 CWD、loopback 监听和数据库打开路径。普通 QaDecA 打开背包与自动药水窗口，尝试将药水拖入第一行并勾选启用。截图识别显示第一行有药水图标和勾选状态；物品链接的服务端确认、重登回读、实际触发与消耗均未验证，不计 PASS。
+
+结束后客户端退出码 0，服务、Xvfb 和端口清理；System.db `511595c3…dda865`，Users.db `f2a74a14…5232d8ef`。证据：`/tmp/qa-potion-r47-isolation.txt`、`/tmp/qa-potion-r47-open.png`、`/tmp/qa-potion-r47-linked.png`、`/tmp/qa-potion-r47-enabled.png`、`/tmp/qa-potion-r47-client-A.log`、`/tmp/qa-potion-r47-server.strace`、`/tmp/qa-potion-r47-hashes.txt`。

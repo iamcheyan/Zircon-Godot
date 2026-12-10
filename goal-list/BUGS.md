@@ -207,3 +207,17 @@
 - **修复**：`GameScene` 订阅 `RankSearchEvent` → `RankingDialog.ApplyRankSearch(S.RankSearch)`；命中时用返回的 `RankInfo` 作为单行列表（服务端 `Rank` 即真实名次），未命中时清空列表。构建 `dotnet build GodotClient/ZirconClient.csproj` 0 errors / 6 warnings。
 - **复测结果**：r3/r4 客户端 `C.RankSearch` 出站与 `S.RankSearch` 入站均成立；r3 搜索名为输入注入乱码时服务端回空 `RankSearch`，客户端清空列表且无异常。r35 改用 `libXtst` 原始键码注入（`XTestFakeKeyEvent`，US 码：q24/a38/d40/e26/c54/b56，Shift 键码 50）后输入框正确显示 `QaDecB`/`QaDecA`/`QaDecC`；搜索 `QaDecA` 收到 73 字节 `S.RankSearch` 并显示 `4 | Lv. 1 | QaDecA | —`，`QaDecC` 显示 `3 | Lv. 1 | QaDecC`。附带观察：`QaDecB` 搜索仍返回空 RankInfo（B 可正常登录），疑存档名差异，另记数据核对、不判本缺陷。现代 UI 退出确认未出现，客户端由监督器停止。
 - **证据路径**：`/tmp/qa-m10-rank-r3-a-open.png`、`/tmp/qa-m10-rank-r3-a-typed6.png`、`/tmp/qa-m10-rank-r3-client-A.log`、`/tmp/qa-m10-rank-r3-hashes.txt`、`/tmp/qa-m10-rank-r4-a-typed.png`、`/tmp/qa-m10-rank-r4-client-A.log`、`/tmp/qa-m10-rank-r4-hashes.txt`、`/tmp/qa-m10-rank-r35-a-typed.png`、`/tmp/qa-m10-rank-r35-a-rowA.png`、`/tmp/qa-m10-rank-r35-a-rowC.png`、`/tmp/qa-m10-rank-r35-client-A.log`、`/tmp/qa-m10-rank-r35-hashes.txt`；源码 `GodotClient/Controls/RankingDialog.cs:57`、`GodotClient/Scripts/GameScene.cs:1499`、`ServerLibrary/Envir/SConnection.cs:823`。
+
+### BUG-015 [P1] [M03] 死亡后注销重进，客户端血量显示 0/0
+- **状态**：`OPEN`
+- **所属模块与用例**：`M03 / T-06`（死亡与复活）
+- **根因层（初判，源码已定位）**：服务端 `PlayerObject.Enter` 先 `Enqueue(new S.StartGame { StartInformation = GetStartInformation() })`（`ServerLibrary/Models/PlayerObject.cs:1113`），之后才在 `CurrentHP <= 0` 时 `Dead = true; TownRevive()`（`:1124-1127`）。`GetStartInformation()` 里 `CurrentHP = DisplayHP`（`:837-883`）取的是复活前的 0，因此 `StartGame` 携带 0 血；随后 `TownRevive` 广播的 `S.ObjectRevive` 只更新远端对象，客户端 `OnObjectRevive` 不改本地血量，`InitHudData` 又把 `StartInformation.CurrentHP` 写进 `_currentHP`，HUD 停在 0/0。客户端启动缓冲也未覆盖 `ObjectRevive`（`ServerConnection.cs:416-445`、`GameScene.cs:8859-9009`）。
+- **环境与角色**：`/tmp/zircon-m06-loot-r40` 唯一 loopback ServerCore（strace 显示打开本目录数据库，仅监听 127.0.0.1:17000/17001）；普通 `QaDecA`；legacy EI UI；`Xvfb :261`。
+- **复现步骤**：
+  1. 普通游玩中被野外怪物打死（HP 到 0/52）。
+  2. 按 `Alt+X` 注销人物，确认 YES 返回选人界面。
+  3. 重新进入同一角色。
+- **预期结果**：重进后在绑定点复活，HUD 显示满血（`Stats[Health]`）。
+- **实际结果**：服务端日志次序为 `StartGame` 入队 → `StatsUpdate`/`ObjectRevive`；客户端收到 `ObjectRevive` 且可在出生点移动，但 `[LegacyCharacterStats]` 与血球提示均为 `HP=0/0`、`MP=17/0`。
+- **证据路径**：`/tmp/qa-m06-loot-r40-client-A.log`（`8842 入队: ObjectRevive`、`8892 LEVEL=0 | HP=0/0`）、`/tmp/qa-m06-loot-r40-a-hp4.png`（死前 0/52）、`/tmp/qa-m06-loot-r40-a-revivedc.png`（重进 0/0）、`/tmp/qa-m06-loot-r40-a-revivedmove.png`（出生点可移动）、`/tmp/qa-m06-loot-r40-hashes.txt`；源码 `ServerLibrary/Models/PlayerObject.cs:1113`、`:1124-1127`、`:1512-1533`、`GodotClient/Scripts/GameScene.cs:2594-2613`、`:5762-5790`。
+- **修复与复测记录**：未修改代码；建议把 HP≤0 的 `Dead=true; TownRevive()` 移到 `Enqueue(S.StartGame)` 之前，或在 `TownRevive` 后重发 `StatsUpdate/HealthChanged` 并让客户端启动缓冲覆盖 `ObjectRevive`。待修复后用同一流程复测 HUD 满血与移动。

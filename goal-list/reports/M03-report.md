@@ -137,3 +137,9 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 普通 QaDecA 在比奇野外交战，日志记录稻草人攻击后角色 HP 从 `4/52` 降到 `0/52`。注销角色并重新进入后，客户端收到 `ObjectRevive`，随后截图显示位于 `(459,396)`，可用方向键移动。重进后客户端日志和血球提示显示 `0/0`，尚不能确认服务端实际血量；游戏内主动回城复活、死亡惩罚及该显示异常仍需验证。本轮不计完整死亡复活用例 PASS。
 
 证据：`/tmp/qa-m06-loot-r40-client-A.log`、`/tmp/qa-m06-loot-r40-a-hp4.png`、`/tmp/qa-m06-loot-r40-a-revivedc.png`、`/tmp/qa-m06-loot-r40-a-revivedmove.png`、`/tmp/qa-m06-loot-r40-server.strace`、`/tmp/qa-m06-loot-r40-hashes.txt`。服务在本轮目录启动，trace 显示数据库副本路径；结束后服务、客户端及 Xvfb 已停止，端口无监听。未单独保存运行时 `/proc` CWD 核验证据，隔离核验记录不完整。
+
+## hx90 死亡重进 HUD 0/0 根因定位 r41（2026-12-11）
+
+复用 r40 的客户端日志与源码复核：服务端 `PlayerObject.Enter` 在 `:1113` 先入队 `S.StartGame`（其中 `StartInformation.CurrentHP = DisplayHP`），之后才在 `CurrentHP <= 0` 时执行 `Dead = true; TownRevive()`（`:1124-1127`）。`TownRevive` 广播的 `S.ObjectRevive` 只更新远端对象，客户端 `OnObjectRevive` 不重置本地血量，`InitHudData` 又把启动信息里的 0 血写回 `_currentHP`，因此重进后 HUD 停在 `0/0`，但角色实际已在绑定点复活并可移动。登记 BUG-015（OPEN）。
+
+证据：`/tmp/qa-m06-loot-r40-client-A.log`（`StartGame` → `ObjectRevive` → `HP=0/0`）、`/tmp/qa-m06-loot-r40-a-revivedc.png`、`/tmp/qa-m06-loot-r40-a-revivedmove.png`；源码 `ServerLibrary/Models/PlayerObject.cs:1113`、`:1124-1127`、`:1512-1533`、`GodotClient/Scripts/GameScene.cs:2594-2613`、`:5762-5790`。

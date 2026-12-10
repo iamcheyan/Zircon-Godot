@@ -11937,9 +11937,10 @@ public partial class GameScene : Control
             return;
         }
 
-        // EI 的 G 与 Ctrl+G 都直接切换 id6 组队窗；不发送 HUD 点击链的通知包。
+        // EI 的裸 G 切换 id6 组队窗；Ctrl+G 保留键位表里的“邀请当前目标”（GroupTarget），
+        // 否则该快捷键在此早退分支被吞掉，永远无法邀请玩家。
         if (AutoLoginArgs.LegacyUi && key.Keycode == Key.G
-            && !key.AltPressed && !key.ShiftPressed)
+            && !key.CtrlPressed && !key.AltPressed && !key.ShiftPressed)
         {
             HandleKeyBind(KeyBindAction.GroupWindow);
             return;

@@ -35,3 +35,16 @@ A/B 客户端均未出现 `C.GroupInvite`/`GroupInvite`/`GroupRequest` 或组队
 结论：现代组队窗和输入/提交 UI 可见，但未形成可归因邀请请求或接收端状态变化；M05 T-01 邀请/拒绝/接受继续 `BLOCKED`，不判 PASS、EXPECTED_REJECT 或 BUG，M05 计数不变。未使用 GM、协议注入、人工改库，也未接受/拒绝或更改成员关系。运行后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `cab9021c09a5ccb25f47872c799fbca61627ea92ece0815b610a06d2bd1e4275`；ServerCore、两客户端、Xvfb 与目标端口已清理。
 
 证据：`/tmp/qa-m05-party-r4-screens/a-group-open-stable.png`、`a-after-add.png`、`a-invite-typed.png`、`a-after-invite.png`、`a-invite-retyped.png`、`a-after-enter.png`、`b-group-open-stable.png`、`b-after-invite.png`、`b-after-enter.png`、`/tmp/qa-m05-party-r4-a-events.txt`、`b-events.txt`、`/tmp/qa-m05-party-r4-run.txt`、`server.strace`、`server.log`、两客户端日志。
+## hx90 legacy 组队邀请链路与两处客户端修复 r14–r15（2026-12-10）
+
+用 `/tmp/zircon-m05-party-r14`（`System.db` canonical、`Users.db` 取自 M06 冻结快照）启动唯一 loopback ServerCore（本目录 DLL，`strace` 记录本目录数据库，仅监听 `127.0.0.1:17000/17001`）。普通 QaDecA/B 以默认 legacy EI UI、独立 `Xvfb :216/:217` 登录，位置 A `(402,344)`、B `(402,345)`。
+
+r14 尝试走 legacy 组队窗内的邀请输入：裸 `G` 打开“队伍”窗后，按窗口坐标点击透明“邀请”热区并在输入框键入 `QaDecB`、回车，未产生 `GroupInvite`；截图显示背景美术的“邀请/增加/删除”热区与 `ApplyLegacyEiLayout` 中的输入框/按钮 local 坐标不在同一位置，输入框未能取得焦点。该路径记为 UI 输入边界（未确认是产品缺陷），本轮改用键位表路径。
+
+源码确认 legacy 分支 `Key.G && !Alt && !Shift` 会把 Ctrl+G 也当作“打开组队窗”并提前返回，导致键位表中的 `GroupTarget`（Ctrl+G）永远不可达（BUG-012）。修复后悬停 B 按 Ctrl+G：A 收到“玩家:QaDecB，拒绝加入组队”，服务端进入 `GroupInvite()` 的 `GroupInviteNotAllowed` 分支——B 初始 `AllowGroup=false`，按模块卡记 `EXPECTED_REJECT`。B 在组队窗内普通点击权限热区开启组队后再次邀请，B 客户端收到 `S.GroupInvite`。
+
+修复前 B 收到邀请也没有可见面板（BUG-011：`ShowInvite()` 未打开默认隐藏的 `GroupDialog`）。修复后 B 显示“QaDecA 邀请你组队”与“接受/拒绝”；点击接受，A/B 均收到两条 `GroupMember`，两端组队窗列出 `QaDecA`、`QaDecB`（A 端显示两行绿色 HP 条与 `QaDecB 52/52`）。结论：legacy 模式下“邀请当前目标 → 目标接受 → 两人组队成立”取得直接证据，记窄范围 `PASS`；两个客户端缺陷已修复并复测 `FIXED_VERIFIED`。
+
+仍 `BLOCKED`：拒绝邀请的对端提示、邀请超时/撤销、成员离开/踢人/队长转移、组队频道与经验分配、LFG 编辑器、实例限制。未使用 GM、协议注入或人工改库。`dotnet build GodotClient/ZirconClient.csproj` 0 errors/6 warnings；结束 `System.db` `511595c3…dda865`、一次性 `Users.db` `5d5728fb…5167bd4e`；服务、双客户端、Xvfb 与目标端口清理，双端退出码 0（B 退出前需先关闭组队窗再 Alt+Q，已记录）。
+
+证据：`/tmp/qa-m05-party-r15-a-after-ctrlg.png`、`/tmp/qa-m05-party-r15-b-group-open.png`、`/tmp/qa-m05-party-r15-b-allow-click.png`、`/tmp/qa-m05-party-r15-b-invite2.png`、`/tmp/qa-m05-party-r15-b-after-accept.png`、`/tmp/qa-m05-party-r15-a-after-accept.png`、`/tmp/qa-m05-party-r15-run.txt`、`/tmp/qa-m05-party-r15-server.strace`、`/tmp/qa-m05-party-r15-server.log`、`/tmp/qa-m05-party-r15-client-A.log`、`/tmp/qa-m05-party-r15-client-B.log`、`/tmp/qa-m05-party-r15-hashes.txt`.

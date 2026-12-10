@@ -264,9 +264,20 @@ public partial class GroupDialog : DXWindow
         accept.MouseClick += (o, e) => { GameScene.Game?.SendGroupResponse(name, true); RemoveControl(_invitePanel); _invitePanel.QueueFree(); _invitePanel = null; };
         _invitePanel.AddControl(accept);
         var reject = new DXButton { Text = Lang.GroupDeclineLabel, FontSize = 9, Size = new Vector2I(70, 20), Location = new Vector2I(120, 25), LibraryFile = LibraryFile.Interface, Index = -1 };
-        reject.MouseClick += (o, e) => { GameScene.Game?.SendGroupResponse(name, false); RemoveControl(_invitePanel); _invitePanel.QueueFree(); _invitePanel = null; };
+        reject.MouseClick += (o, e) =>
+        {
+            GameScene.Game?.SendGroupResponse(name, false);
+            RemoveControl(_invitePanel);
+            _invitePanel.QueueFree();
+            _invitePanel = null;
+            // 组队窗可能只是为了显示邀请才打开的；拒绝后没有成员就收起。
+            if (_members.Count == 0) WindowManager.Close(this);
+        };
         _invitePanel.AddControl(reject);
         AddControl(_invitePanel);
+        // 邀请面板挂在组队窗内部；组队窗默认隐藏（DXWindow 构造 Visible=false）。
+        // 不显式打开时，被邀请方收到 S.GroupInvite 后看不到“接受/拒绝”。
+        WindowManager.Open(this, GameScene.Game?.UILayer ?? GetParent());
     }
 
     public void ToggleAllow()

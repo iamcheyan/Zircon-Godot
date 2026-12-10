@@ -158,3 +158,27 @@
 - **修复**：`TradeDialog` 重写 `Close()`，在 `JournalTrading` 为真且非观察者时发送 `SendTradeClose()`；`ClearTrade()` 已先把 `JournalTrading` 置 false，避免响应远端 `S.TradeClose` 时回发。`CloseTrade()` 改为只走 `WindowManager.Close`。
 - **复测结果**：修复后 A `Escape` 关闭，A/B 均收到 `入队: TradeClose`，B 交易窗自动关闭；再次请求并拒绝时面板与交易窗一同关闭。两端全程无 `TradeAddItem`/`TradeGoldAdded`，金币 0 不变。
 - **证据路径**：`/tmp/qa-m06-trade-r12-b-after-esc.png`（修复前 B 仍开窗）、`/tmp/qa-m06-trade-r13-a-closed.png`、`/tmp/qa-m06-trade-r13-b-closed.png`、`/tmp/qa-m06-trade-r13-client-A.log`、`/tmp/qa-m06-trade-r13-client-B.log`。
+
+### BUG-011 [P1] [M05] 收到组队邀请时确认面板不可见
+- **状态**：`FIXED_VERIFIED`
+- **所属模块与用例**：`M05 / T-01`（组队邀请的接受/拒绝）
+- **根因层（确认）**：客户端 UI 可见性。`GroupDialog` 继承 `DXWindow` 的 `Visible=false`；`ShowInvite()` 只把邀请面板加入窗口内部，未打开窗口，被邀请方收到 `S.GroupInvite` 后看不到“接受/拒绝”，只能盲操作或无视。
+- **环境与角色**：hx90 唯一 loopback `127.0.0.1:17000/17001`；隔离 CWD `/tmp/zircon-m05-party-r15`；普通 `QaDecA`/`QaDecB`、默认 legacy EI UI、`Xvfb :218/:219`。
+- **复现步骤（修复前）**：B 组队权限开启，A 悬停 B 并发送邀请；B 客户端收到 `S.GroupInvite`。
+- **预期结果**：B 出现“QaDecA 邀请你组队”面板与接受/拒绝。
+- **实际结果（修复前）**：B 画面无任何邀请面板（早期 r3/r4 轮同样记录“B 无邀请弹窗”），无法接受。
+- **修复**：`GodotClient/Controls/GroupDialog.cs` 的 `ShowInvite()` 挂载面板后调用 `WindowManager.Open(this, ...)`；拒绝且无成员时关闭刚打开的空组队窗。
+- **复测结果**：修复后 B 显示“QaDecA 邀请你组队”“接受/拒绝”，点击接受后 A/B 均收到两条 `GroupMember`，两端组队窗列出 `QaDecA`、`QaDecB`。
+- **证据路径**：`/tmp/qa-m05-party-r15-b-invite2.png`、`/tmp/qa-m05-party-r15-b-after-accept.png`、`/tmp/qa-m05-party-r15-a-after-accept.png`、`/tmp/qa-m05-party-r15-client-B.log`。
+
+### BUG-012 [P1] [M05] legacy 模式下 Ctrl+G 被组队窗开关吞掉，邀请目标键位不可达
+- **状态**：`FIXED_VERIFIED`
+- **所属模块与用例**：`M05 / T-01`（邀请当前目标）
+- **根因层（确认）**：客户端输入路由。`GameScene._Input` 的 legacy 分支 `Key.G && !Alt && !Shift` 把 Ctrl+G 也当作“打开组队窗”处理并 `return`，早于键位表分派；键位表中 `GroupTarget` 默认就是 Ctrl+G，因此该动作永远无法触发。
+- **环境与角色**：同 BUG-011 的隔离服与角色。
+- **复现步骤（修复前）**：悬停另一名玩家，按 Ctrl+G。
+- **预期结果**：向该玩家发送邀请。
+- **实际结果（修复前）**：只切换组队窗，客户端不发 `C.GroupInvite`，服务端无邀请记录。
+- **修复**：`GameScene` 的 legacy `G` 分支增加 `!key.CtrlPressed`，让 Ctrl+G 继续进入键位表分派。
+- **复测结果**：修复后悬停 B 按 Ctrl+G，A 收到“玩家:QaDecB，拒绝加入组队”（B 初始 `AllowGroup=false`，属 `EXPECTED_REJECT`）；B 开启权限后再次 Ctrl+G，B 收到 `S.GroupInvite` 并可接受组队。
+- **证据路径**：`/tmp/qa-m05-party-r15-a-after-ctrlg.png`、`/tmp/qa-m05-party-r15-b-invite2.png`、`/tmp/qa-m05-party-r15-client-A.log`、`/tmp/qa-m05-party-r15-client-B.log`。

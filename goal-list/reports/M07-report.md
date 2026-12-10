@@ -60,3 +60,11 @@ B 走近常驻 `卫士`（`406,343` 一带）后 Shift+左键攻击。一次交�
 结论：M07 新增“卫士可对普通玩家造成大额反击伤害（约 29 点）”的直接观察；但攻击卫士的后续命中不稳定、死亡未发生，安全区/红名/守卫持续仇恨与死亡惩罚仍未验收，计数不变。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`1a5cb874…2082029`）；服务、客户端、Xvfb 与端口清理，`Alt+Q`/YES `(406,286)` 退出码 0。
 
 证据：`/tmp/qa-m03-death-r33-b-hp.png`（23/52）、`/tmp/qa-m03-death-r33-b-hp3.png`（25/52）、`/tmp/qa-m03-death-r33-b-view.png`、`/tmp/qa-m03-death-r33-client-B.log`（`HealthChanged` 序列）、`/tmp/qa-m03-death-r33-server.strace`、`/tmp/qa-m03-death-r33-hashes.txt`。
+
+## hx90 卫士反击的再次触发尝试 r34（2026-12-10）
+
+`/tmp/zircon-m03-death-r34`（`System.db` canonical、`Users.db` 取自 r33，登录后 B 仍为满血 52）唯一 loopback ServerCore、普通 `QaDecB`、legacy EI UI、`Xvfb :252`。B 由 `(402,345)` 走到 `(404,344)` 再 `Right` 到 `(405,344)`，对 `卫士(406,343)` 方向做 6 次间隔 2.5 秒的 Shift+左键攻击：客户端仅 2–3 条 `HealthChanged`，无 29 点级掉血，也无 `Dead/ObjectDied`。
+
+结论：卫士反击未按同一节奏再次触发，无法据此确认反击冷却/仇恨规则；M07 计数不变。两轮合计只能记录“曾观察到一次约 29 点反击”，不把“持续仇恨”写入验收。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`1a5cb874…2082029`）；服务、客户端、Xvfb 与端口清理，`Alt+Q`/YES `(406,286)` 退出码 0。
+
+证据：`/tmp/qa-m03-death-r34-b-pos.png`、`/tmp/qa-m03-death-r34-b-state.png`、`/tmp/qa-m03-death-r34-client-B.log`、`/tmp/qa-m03-death-r34-server.strace`、`/tmp/qa-m03-death-r34-hashes.txt`。

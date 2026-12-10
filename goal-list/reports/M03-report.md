@@ -149,3 +149,5 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 普通 QaDecA 在 `/tmp/zircon-revive-r52.7immCA` 野外交战，客户端记录 HP `5/52→0/52`；正常 Alt+X/YES 注销，重新进入同一角色后收到 `StartGame=Success`、`ObjectRevive` 和 `DataObjectHealthMana`，但 HUD 诊断为 `HP=0/0`、`MP=17/0`，截图血球提示识别为 `0/0`。BUG-015 在完整隔离核验下复现；服务端复活后实际血量、主动复活及唯一根因仍待验证。
 
 运行前保存 CWD、loopback 监听和实际数据库打开路径；客户端退出码 0，服务、Xvfb 及端口清理。System.db `511595c3…dda865`、Users.db `dac3168e…7d7bbb96`。证据：`/tmp/qa-revive-r52-isolation.txt`、`/tmp/qa-revive-r52-client-A.log`、`/tmp/qa-revive-r52-hp.png`、`/tmp/qa-revive-r52-server.strace`、`/tmp/qa-revive-r52-hashes.txt`。
+
+停服后另取 r52 `Users.db` 副本只读：QaDecA 保存字段为 `CurrentHP=0, CurrentMP=17, Location=(385,471)`（`/tmp/qa-revive-r52-readback.txt`）。服务器由监督器停止，无法证明该文件包含重进后的最终内存状态，因此这个读数不能判定服务端复活后血量。

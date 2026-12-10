@@ -97,3 +97,9 @@ QaDecA 的客户端日志记录 Level 1、HP `52/52`、MP `17/17`、包袱负重
 复制 r55 一次性数据库，在 `/tmp/zircon-wizard-r56.ss8i1t` 使用新客户端进程进入新建法师。客户端日志出现最大 HP 50、MP 21、包袱上限 51，与 canonical Wizard/Lv1 BaseStat 一致；但同轮日志也出现 LEVEL=0、当前 HP/MP=0，尚不能确认完整面板及当前值，不新增 PASS。此前同连接切角显示 0/0 的现象仍需单独诊断。
 
 运行前保存 CWD、loopback 监听与实际数据库打开路径；客户端退出码 0、服务及端口清理。System.db `511595c3…dda865`，Users.db `4cdce13c…ace7a8b2`。证据：`/tmp/qa-wizard-r56-isolation.txt`、`/tmp/qa-wizard-r56-client.log`、`/tmp/qa-wizard-r56-stats.png`、`/tmp/qa-wizard-r56-server.strace`、`/tmp/qa-wizard-r56-hashes.txt`。
+
+## hx90 法师独立进程属性复查 r60（2026-12-11）
+
+从 r56 一次性副本复制数据库，在 `/tmp/zircon-wizard-r60.PxNxxL` 启动普通客户端。实际 CWD、loopback 监听、打开的本轮数据库路径均有记录。`StartGame=Success` 后客户端日志再次出现最大 HP 50、MP 21、包袱上限 51，与 Wizard/Lv1 静态基准一致；但进入游戏后诊断仍为 LEVEL=0、当前 HP/MP=0，因此不将完整角色属性标为通过，未推断服务端当前值。
+
+客户端退出码 0，服务与端口清理；System.db `511595c3…dda865`，Users.db 未变 `4cdce13c…ace7a8b2`。证据：`/tmp/qa-wizard-r60-isolation.txt`、`/tmp/qa-wizard-r60-client.log`、`/tmp/qa-wizard-r60-health.png`、`/tmp/qa-wizard-r60-server.strace`、`/tmp/qa-wizard-r60-hashes.txt`。

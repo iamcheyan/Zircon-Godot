@@ -155,3 +155,10 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 本轮基于 `MapView.CellToScreen` 的实际 800×600 视口判断，金氏对象位于当前可视区之外；基线截图也未能确认金氏精灵。为避免点击黑区或猜测屏幕坐标，未执行 NPC 点击、对话关闭或资产操作。未产生本轮 `NPCLegacy`/`NPCResponse`/关闭事件，不能对“不穿透移动”作 PASS/BUG 结论。
 
 结论：M14 T-03 金氏关闭不穿透用例前置未满足，统计不变；未使用 GM、自动审计、协议注入或人工改库。服务、客户端、Xvfb 与 `17000/17001` 均清理。证据：`/tmp/qa-m14-close-r1-screens/b-before.png`、`/tmp/qa-m14-close-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m14-close-r1-server.strace`、`/tmp/qa-m14-close-r1-db-hashes.txt`。
+## hx90 QaDecB 金氏对话关闭不穿透复测 r2（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 的唯一 loopback ServerCore 上使用普通 QaDecB（`Admin=False`）、默认 legacy UI、`Xvfb :189` 与 `XDG_DATA_HOME=/tmp/qa-m14-focus-r2-data` 登录。服务端实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`；客户端隔离 System.db 加载成功，`StartGame=Success`，出生 `(418,396)`。普通 `windowfocus` + 方向键从当前区域接近比奇县金氏 `ObjectID=43 Cell=(446,405)`；路线中先确认杂货商 `ObjectID=37 Cell=(450,413)` 与金氏对象下发，随后 QaDecB HUD 约 `(441,403)`、金氏精灵可见。
+
+依据当前 MapView 中心与 `CellToScreen(cellX, cellY, true)` 独立复算金氏基线点 `(616,346)`，普通左键命中后客户端记录 `NPCLegacy call object=43 throttled=False` 并收到 `NPCResponse`。未选择“买肉/卖肉”，未点击交易页或物品槽，未修改资产。普通点击对话窗口关闭 X 后截图确认对话关闭，HUD 仍为 `(441,403)`，画面角色仍在摊位旁；日志在该关闭动作后没有 `UserLocation`、`C.Move` 或新 NPCResponse。该结果复核 M14 T-03 的关闭不穿透边界；此用例已有窄 PASS 计数，本轮不重复加计数，也不外推出售功能。
+
+退出阶段 QaDecB 普通 `Alt+Q` 打开确认框；普通点击/键盘确认未使进程正常结束，最终通过监督器停止该客户端。ServerCore、客户端、Xvfb 与 `17000/17001` 均清理。结束 System.db SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，Users.db 为一次性隔离登录/移动写入。证据：`/tmp/qa-m14-focus-r2-screens/step-13.png`、`near-jin-down5.png`、`step-23.png`、`jin-click-corrected.png`、`jin-dialog-closed.png`、`/tmp/qa-m14-focus-r2-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m14-focus-r2-server.strace`、`/tmp/qa-m14-focus-r2-db-hashes.txt`。

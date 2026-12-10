@@ -147,3 +147,14 @@ System.db hash 保持 `511595c3…dda865`；Users.db 本轮结束为 `a3c0444a�
 结论：本轮未能证明 `B` 键事件进入目标 `_Input` 分支，T-04 大地图开关仍 `BLOCKED`；不新增 PASS、EXPECTED_REJECT 或 BUG，不把输入路由不确定性判为实现缺陷。未点击覆盖层、未移动角色、未操作资产、未使用 GM/协议注入；结束 `System.db` SHA-256 为 `511595c3…dda865`，`Users.db` SHA-256 为 `18d4a1cb…ad21d`，ServerCore、客户端、Xvfb 与 17000/17001 均停止/释放。
 
 证据：`/tmp/qa-m01-bigmap-b-r3-run.txt`、`/tmp/qa-m01-bigmap-b-r3-server.strace`、`/tmp/qa-m01-bigmap-b-r3-server.log`、`/tmp/qa-m01-bigmap-b-r3-server-cwd.txt`、`/tmp/qa-m01-bigmap-b-r3-db-paths.txt`、`/tmp/qa-m01-bigmap-b-r3-screens/before.png`、`stable.png`、`b-open.png`、`b-closed.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-bigmap-b-r3.log`。
+## hx90 普通 QaDecB 近距传送源最短普通路线复测 r4（2026-12-10）
+
+先对只读隔离 `.map` 和 `MapRegion/MovementInfo` 重新计算：QaDecB 本轮实际出生位置为 `(444,402)`；比奇地图 0 的 `Teleport Source` 区域 `6296` 单点为 `(446,434)`，Movement `4160` 指向 `D0002_001`。独立 14-byte `.map` BFS 确认起点、目标格均可站，生成 70 格普通四方向路线；未使用 `@move`、自动寻路、GM、协议注入或人工改库。
+
+在唯一隔离 ServerCore（CWD `/tmp/zircon-m00-isolated.VguFtc`，仅监听 `127.0.0.1:17000/17001`）上，以普通 `QaDecB`、默认 legacy EI UI、`Xvfb :167`、独立 `XDG_DATA_HOME=/tmp/qa-m01-portal-r4-data` 执行该路线。`strace` 记录实际打开隔离 `Database/System.db`/`Users.db`；客户端 `StartGame=Success`，从隔离 `client-root/Data/` 加载 System.db，首帧地图 `MapIndex=1 -> 0`，资源缺失为 0（一个非玩家空图条目除外）。每 10 格保存截图，路线产生多组 `ObjectMove`，但最终所有可读 HUD 仍为 `比奇县 [444,402]`。
+
+路线执行期间窗口焦点实际落入附近金氏 NPC，客户端记录 `NPCLegacy call object=43` 与 `NPCResponse`，截图显示“买肉/卖肉/对今日的任务进行了解/结束”对话；未出现第二次 `MapView`、地图索引变化、`Teleport`、新地图首帧或传送结果。按 Escape 关闭对话后仍在地图 0；未购买、未出售、未修改资产。
+
+结论：本轮只证明普通 NPC 对象与金氏对话链可达，路线输入因 NPC 对话焦点被截获，未取得传送闭环。M01 T-03 继续 `BLOCKED`，不判传送功能失败、`EXPECTED_REJECT` 或 BUG。System.db hash 保持 `511595c3…dda865`，Users.db 由一次性普通登录/运行写入从 `b076ec14…6a7d94` 变为 `89f268b3…17bed542`；停止后 ServerCore、客户端、Xvfb、17000/17001 均清理。
+
+证据：`/tmp/qa-m01-portal-r4-route.txt`、`/tmp/qa-m01-portal-r4-before.png`、`/tmp/qa-m01-portal-r4-step-10.png`、`step-20.png`、`step-30.png`、`step-40.png`、`step-50.png`、`step-60.png`、`step-70.png`、`/tmp/qa-m01-portal-r4-final.png`、`/tmp/qa-m01-portal-r4-after-escape.png`、`/tmp/qa-m01-portal-r4-server.strace`、`/tmp/qa-m01-portal-r4-data/godot/app_userdata/ZirconClient/logs/godot.log`。

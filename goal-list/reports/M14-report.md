@@ -162,3 +162,14 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 依据当前 MapView 中心与 `CellToScreen(cellX, cellY, true)` 独立复算金氏基线点 `(616,346)`，普通左键命中后客户端记录 `NPCLegacy call object=43 throttled=False` 并收到 `NPCResponse`。未选择“买肉/卖肉”，未点击交易页或物品槽，未修改资产。普通点击对话窗口关闭 X 后截图确认对话关闭，HUD 仍为 `(441,403)`，画面角色仍在摊位旁；日志在该关闭动作后没有 `UserLocation`、`C.Move` 或新 NPCResponse。该结果复核 M14 T-03 的关闭不穿透边界；此用例已有窄 PASS 计数，本轮不重复加计数，也不外推出售功能。
 
 退出阶段 QaDecB 普通 `Alt+Q` 打开确认框；普通点击/键盘确认未使进程正常结束，最终通过监督器停止该客户端。ServerCore、客户端、Xvfb 与 `17000/17001` 均清理。结束 System.db SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，Users.db 为一次性隔离登录/移动写入。证据：`/tmp/qa-m14-focus-r2-screens/step-13.png`、`near-jin-down5.png`、`step-23.png`、`jin-click-corrected.png`、`jin-dialog-closed.png`、`/tmp/qa-m14-focus-r2-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m14-focus-r2-server.strace`、`/tmp/qa-m14-focus-r2-db-hashes.txt`。
+
+## hx90 啊康武器店与怡美防具店对话/商店页复核（复用 r23–r24 证据，2026-12-10）
+
+本轮不新起服务，直接复核本会话早前隔离轮次的直接证据，关闭 M14 中“啊康/怡美映射仍 BLOCKED”的推断：
+
+- 啊康（比奇武器店，`(402,356)`）：r23 中普通 `QaDecA` 由 `(402,344)` 方向键下移到 `(402,355)`，按单元格点击打开对话；菜单逐字为「特殊修理武器 / 请求把剑从手分离 / 对今日任务进行了解 / 结束 / 购买物品」，点击「购买物品」后客户端收到新 `S.NPCResponse` 并打开“商店”列表（木剑 50、匕首 100、青铜剑 500、乌木剑 1,000、短剑 1,000）。
+- 怡美（比奇防具店，`(480,407)`）：r23 中普通 `QaDecB` 由 `(402,345)` 步行到 `(480,408)` 后打开对话，菜单含「购买防御工具 / 出售防御工具 / 修理防御工具 / 对今日任务进行了解 / 结束」；r24 按内嵌链接前两字 `(172,104)` 点击后收到 `S.NPCResponse`（`page=34067`、`DialogType=BuySell`），打开 `[变卖]` 页（负重 11/51、金币 0、出售按钮），并实测“无法出售 平民布衣（男），该物品不可出售。”。
+
+结论：M14 新增一项窄 `PASS`——“啊康武器店对话/商品页”；怡美“对话入口”此前已计 PASS，本轮的变卖页与绑定物品拒绝视为该项的证据补强（不重复计数）。NPC 出售成交仍受绑定物品限制（见 M02 r24），店员/图书管理员映射、关闭不穿透等仍未验收。未使用 GM、协议注入或人工改库；两轮 `System.db` 均为 `511595c3…dda865`。
+
+证据：`/tmp/qa-m02-sale-r23-a-shop-current.png`（啊康商店列表）、`/tmp/qa-m02-sale-r23-b-menu.png`（怡美菜单）、`/tmp/qa-m02-sale-r24-b-sellpage.png` 与 `b-selected.png`（变卖页与拒绝提示）、`/tmp/qa-m02-sale-r23-client-A/B.log`、`/tmp/qa-m02-sale-r24-client-B.log`、`/tmp/qa-m02-sale-r23-hashes.txt`、`/tmp/qa-m02-sale-r24-hashes.txt`。

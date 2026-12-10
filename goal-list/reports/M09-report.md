@@ -29,3 +29,13 @@ M09 模块继续 `BLOCKED`：M00/M04/M07、资金与成员前置尚未满足；�
 结论：记录普通创建页与一次创建请求/聊天回包边界；由于金币数值和拒绝文案不可辨，不把本轮记为 `EXPECTED_REJECT`，也不判建会成功或 BUG。M09 计数不变，创建/拒绝、成员、仓库、行会战与攻城继续 `BLOCKED`。未使用 GM、协议注入或人工改库，未观察到行会成员关系变化。结束 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `612cea0d7ec5f6d05ff9db1582dcc66fabe6fd25d291b2d2c9d631701c2807f5`；服务、客户端、Xvfb 与目标端口已清理。
 
 证据：`/tmp/qa-m09-guild-reject-r1-screens/guild-open-stable.png`、`guild-name-filled.png`、`guild-after-create.png`、`guild-closed-after-result.png`、`inventory-after-guild.png`、`/tmp/qa-m09-guild-reject-r1-events.txt`、`/tmp/qa-m09-guild-reject-r1-run.txt`、`/tmp/qa-m09-guild-reject-r1-server.strace`、`server.log`、`client-m09-guild-reject-r1.log`。
+
+## hx90 legacy 行会窗口无创建入口复核 r29（2026-12-10）
+
+用 `/tmp/zircon-m09-guild-r29`（`System.db` canonical、`Users.db` 取自 r27 快照）启动唯一 loopback ServerCore；普通 `QaDecA`（`402,344`）、legacy EI UI、`Xvfb :247`，`strace` 记录本目录数据库、仅监听 `127.0.0.1:17000/17001`。
+
+裸按 `F` 打开「行会」窗口：标题“行会”、页签 `문파`，内容区为空列表，底部两行共 8 个韩文按钮（公告事项/修改公告/删除门派/解散门派；门员列表/门派聊天/职位修改/同盟解除）。逐字复核按钮行（3 倍放大）确认第二行第二个是 `문파 챗팅`（门派聊天），窗口内**没有名称输入框与创建按钮**。这解释了 r1 在 legacy 下无法形成创建请求：创建入口只存在于现代 `--zircon-ui` 行会页（r17 已见费用 7,500,000 与“创建行会”按钮）。
+
+结论：M09 legacy 创建入口 `BLOCKED`（UI 缺失，不判缺陷——现代 UI 有该入口，原版入口可能依赖 NPC/脚本），r17 的现代 UI 创建拒绝文案仍不可读；计数不变。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`0695e7bf…cfccc1`）；服务、客户端、Xvfb 与端口清理，客户端 `Alt+Q`/YES `(406,286)` 退出码 0。
+
+证据：`/tmp/qa-m09-guild-r29-a-open.png`、`/tmp/qa-m09-guild-r29-a-tab.png`、`/tmp/qa-m09-guild-r29-buttons.png`、`/tmp/qa-m09-guild-r29-client-A.log`、`/tmp/qa-m09-guild-r29-server.strace`、`/tmp/qa-m09-guild-r29-hashes.txt`。

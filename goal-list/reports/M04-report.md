@@ -1,11 +1,12 @@
 # M04 hx90 三客户端聊天与社交验收记录
 
-## 当前续测状态（2026-12-06）
+## 当前续测状态（更新至 2026-12-10）
 
 | 项目 | 当前结果 | 公开证据 |
 |---|---|---|
 | M00 运行态 | PASS（维持） | [续测 r01](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-04-hx90-r01/README.md) |
 | M04 双向私聊、旁观、好友、原黑名单拦截 | PASS（既有记录） | [基线私聊报告](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-chat/2026-12-04-hx90-pc-whisper/README.md) |
+| M04 同屏附近频道单条消息 | r6 窄范围 PASS：QaDecA 提交 `M04NEAR6A`，A 本地回显且 QaDecB/C 均收到；视野外及区域/世界频道仍未验收 | `/tmp/qa-m04-nearby-r6-a-after-marker.png`、`/tmp/qa-m04-nearby-r6-b-after-marker.png`、`/tmp/qa-m04-nearby-r6-c-after-marker.png`；三端客户端日志 |
 | M04 邮件发送 | `IN_FIX`：补丁已构建；B 从 QA worktree 重启并到达现代通信窗口，Send→Blocked→Send 页路径可达；收件人未录入、没有 MailSend 或投递，运行时修复未验 | [B 重启与邮件页回归阻塞 r08](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-06-hx90-r01/README.md) / [运行时缺陷 r06](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r06/README.md) / [修复构建状态 r07](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r07/README.md) |
 | M04 黑名单移除/解除后私聊 | 移除 PASS；恢复 BLOCKED | [黑名单复测 r04](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-04-hx90-r04/README.md) |
 | M04 跨地图频道/私聊 | BLOCKED；普通路线尚未完成，异图聊天未开始 | [路线续测 r03](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r03/README.md) |
@@ -135,3 +136,14 @@ QaDecA 普通按逗号打开通信窗，点击“写邮件”页。经过窗口�
 本轮确认在无窗口管理器的 Xvfb 中，普通 `xdotool windowfocus` 后快捷键 `A` 可打开 QaDecB 自动药水窗口；关闭后普通方向键可作用于游戏。以服务器首帧 QaDecA `(318,302)`、QaDecB `(428,399)` 为基线，普通方向键分段输入期间保存 `b-step-50.png`；与 `b-before.png` 并排比较，地图静态地形标记相对视口明显移动，证明世界视口发生位移。沿途曾看到普通 NPC 古井 `ObjectID=46 Cell=(408,377)`，可确认角色已离开最初视野位置。HUD 坐标文本贴近 800×600 窗口下缘，截图识读对 3/8、3/9 数字产生歧义；事件日志不输出每次 `UserLocation` 坐标，因此本轮不能据此证明 QaDecB 已进入 QaDecA `(318,302)` 附近范围。
 
 本轮没有满足近距频道收件前置，未打开聊天输入、未发送 marker；M04 附近频道继续 `BLOCKED`，不新增 PASS/EXPECTED_REJECT/BUG。QaDecA 通过普通 `Alt+Q`/YES 退出，监督进程退出码 0；QaDecB 打开退出确认后，普通鼠标点击未能关闭，最后由监督器停止。ServerCore、双客户端、Xvfb 与 `17000/17001` 均清理；System.db hash 保持 `511595c3…dda865`。证据：`/tmp/qa-m04-focus-r1-screens/a-before.png`、`b-before.png`、`b-step-50.png`、`b-before-vs-step-50.png`、`b-exit-final.png`、双端 `godot.log`、`/tmp/qa-m04-focus-r1-server.strace`、`/tmp/qa-m04-focus-r1-db-hashes.txt`。
+## hx90 专用隔离副本同屏附近频道复核 r6（2026-12-10）
+
+本轮新建 `/tmp/zircon-m04-nearby-r6`，独立复制一次性 `System.db`/`Users.db`，静态地图和配置只读链接。首次以旧目录中的绝对路径启动 ServerCore 后，`strace` 发现其实际从旧 base directory 打开数据库；在启动任何客户端前立即停止，旧目录和新目录数据库 hash 均未变化。随后将运行 DLL/deps/runtimeconfig 复制到新目录并由该目录执行 `dotnet ServerCore.dll`；进程 CWD 为 `/tmp/zircon-m04-nearby-r6`，strace 确认实际打开本轮新目录的 `Database/System.db` 与 `Database/Users.db`。唯一服务只监听 `127.0.0.1:17000/17001`。
+
+普通 QaDecA/B/C 分别使用独立 `Xvfb :196/:197/:198`、独立 `XDG_DATA_HOME` 和默认 legacy EI UI 登录。服务端三账号均 `Admin=False`，三端 `StartGame=Success`，均在地图 1；首帧位置 A `(402,341)`、B `(406,348)`、C `(400,346)`，`missingLibraries=0`、`missingTextures=0`、`emptyImageEntries=0`。三端同处近距区域，基线截图保留。
+
+QaDecA 普通按 Enter 打开聊天输入框；底部放大截图确认黑色输入条和输入焦点。输入 `M04NEAR6A` 后再次核对完整文本，再普通按 Enter 提交。A 日志记录 `[ChatInput] submit ... textLength=9` 并本地收到 `LegacyChat receive type=Normal textLength=17`；B、C 均收到相同类型/长度的 Normal 消息。B/C 提交后的 HUD 截图均显示发送者标签及 `M04NEAR6A`。这是默认 Local/附近频道在三端同屏条件下的一条单向消息窄范围 `PASS`；未测试视野外/跨图接收、区域/世界频道、私聊、邮件或其它社交状态，不外推为 M04 全项通过。
+
+QaDecA/B/C 均通过普通 Alt+Q 与确认框 YES 退出，监督进程退出码均为 0。随后唯一 ServerCore 与三套 Xvfb 停止；7000/3000/13000/17000/17001/17262/13262 均无监听。运行后 `System.db` SHA-256 仍为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`；本轮一次性 `Users.db` SHA-256 为 `1e584ac4d8a4b6d15c69331e490f937764c5b1c896f81417219b53dbddaf2e2e`。M04 总体仍 `IN_PROGRESS`，其它邮件/好友/黑名单/跨图/频道边界未验收；不登记 BUG。
+
+证据：`/tmp/qa-m04-nearby-r6-run.txt`、`/tmp/qa-m04-nearby-r6-server-r2.strace`、`/tmp/qa-m04-nearby-r6-server.log`、`/tmp/qa-m04-nearby-r6-client-A.log`、`/tmp/qa-m04-nearby-r6-client-B.log`、`/tmp/qa-m04-nearby-r6-client-C.log`、`/tmp/qa-m04-nearby-r6-hashes.txt`；截图 `/tmp/qa-m04-nearby-r6-a-before.png`、`/tmp/qa-m04-nearby-r6-b-before.png`、`/tmp/qa-m04-nearby-r6-c-before.png`、`/tmp/qa-m04-nearby-r6-a-chat-typed-final.png`、`/tmp/qa-m04-nearby-r6-a-after-marker.png`、`/tmp/qa-m04-nearby-r6-b-after-marker.png`、`/tmp/qa-m04-nearby-r6-c-after-marker.png`.

@@ -84,3 +84,9 @@ M02 保持 `BLOCKED`。当前普通 QaDec 角色没有进入完整物品生命�
 ## hx90 鸡类地面掉落与武器出售尝试 r42/r43（2026-12-11）
 
 r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完成出售。r43 没有保存进程打开数据库文件的实际路径，隔离不可证明，按规则 `BLOCKED`；截图中的物品身份和拾取结果均不确定，不能用于验收。后续轮次须在操作前记录 CWD、监听和实际数据库打开路径。
+
+## hx90 杂货商牛肉选择复核 r44（2026-12-11）
+
+独立 `/tmp/zircon-sale-r44.o9CSfD` 副本启动；操作前记录实际 CWD、loopback 监听和 strace 中 System.db/Users.db 打开路径。普通 QaDecA 打开杂货商出售页，右键牛肉后日志记录 14 字符 System 消息；截图文字识别结果无法可靠区分提示内容，不能断定拒绝原因，也没有出售成交证据，计数不变。
+
+客户端退出码 0，服务及显示器停止、端口无监听；结束 System.db `511595c3…dda865`，Users.db `1b89f052…c2a264`。证据：`/tmp/qa-sale-r44-isolation.txt`、`/tmp/qa-sale-r44-client-A.log`、`/tmp/qa-sale-r44-rejection.png`、`/tmp/qa-sale-r44-server.strace`、`/tmp/qa-sale-r44-hashes.txt`。

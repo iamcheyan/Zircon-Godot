@@ -92,3 +92,9 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 以 r45 保存副本复制到 `/tmp/zircon-goldtrade-r46.6vJvs2`，隔离证明包含进程 CWD、loopback 监听和 strace 中的数据库打开路径。普通 QaDecA/B 最终画面分别显示 `(447,411)` 和 `(447,410)`；A 端悬停显示 QaDecB。多次普通交易请求未形成 `TradeRequest` 或 `TradeOpen` 回执，朝向及提示未可靠读清，未打开金币交易窗口。
 
 停服后复制品读回 A 账户仍为 715 金币；未读取 B 的最终余额，不能据此宣称双方资产守恒。双端退出码 0，服务与显示器停止、端口无监听；System.db `511595c3…dda865`，Users.db `5b99c2fb…eff33c0`。证据：`/tmp/qa-goldtrade-r46-isolation.txt`、`/tmp/qa-goldtrade-r46-client-A.log`、`/tmp/qa-goldtrade-r46-client-B.log`、`/tmp/qa-goldtrade-r46-readback.txt`、`/tmp/qa-goldtrade-r46-server.strace`、`/tmp/qa-goldtrade-r46-hashes.txt`。
+
+## hx90 普通金币交易及余额读回 r54（2026-12-11）
+
+在 `/tmp/zircon-gold-r54.8YyJph` 的隔离副本中，普通 QaDecA/B 面对面请求并接受交易，双方收到 `TradeOpen`。A 在数量对话框尝试输入 100，但截图识别实际提交为 715；A 收到 `TradeAddGold`，B 收到 `TradeGoldAdded`，双方确认后均收到 `CurrencyChanged` 和 `TradeClose`。
+
+服务端周期保存后的数据库副本读回：A 金币 715→0，B 金币 0→715，总额均为 715。该结果验证实际提交的全部金币单向转移，记窄范围 PASS；不证明 100 金币输入、其他金额或防骗时序。操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务与端口清理。System.db `511595c3…dda865`、Users.db `0eacbc80…d34b6f02`。证据：`/tmp/qa-gold-r54-isolation.txt`、`/tmp/qa-gold-r54-amount-typed.png`、`/tmp/qa-gold-r54-gold-offer.png`、`/tmp/qa-gold-r54-client-A.log`、`/tmp/qa-gold-r54-client-B.log`、`/tmp/qa-gold-r54-before.txt`、`/tmp/qa-gold-r54-readback.txt`、`/tmp/qa-gold-r54-hashes.txt`。

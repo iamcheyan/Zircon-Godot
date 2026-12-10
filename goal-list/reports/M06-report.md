@@ -36,3 +36,18 @@ M06 保持 `BLOCKED`。本轮只做不改变物品/金币的交易入口预检�
 结论：M06 交易距离拒绝、开关、拒绝/取消、防骗解锁、完整交易和资产守恒继续 `BLOCKED`。未使用 GM、协议注入或人工改库，未改变交易关系、物品、金币或数据库。结束 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `3332c2d2847d9731dc19c6564602b1695d4be26123ae57c18aabc017108a973f`；服务、双客户端、Xvfb 与目标端口已清理。
 
 证据：`/tmp/qa-m06-trade-distance-r2-screens/a-world.png`、`b-world.png`、`a-after-t.png`、`b-after-t.png`、`/tmp/qa-m06-trade-distance-r2-a-events.txt`、`b-events.txt`、`/tmp/qa-m06-trade-distance-r2-run.txt`、`server.strace`、`server.log`、两客户端日志。
+## hx90 相邻交易请求、接受、取消与两处客户端修复 r10–r13（2026-12-10）
+
+用 `/tmp/zircon-m06-trade-r10`（`System.db` canonical、`Users.db` 取自 M00 冻结快照）启动唯一 loopback ServerCore（本目录 DLL，`strace` 记录本目录 `Database/System.db`/`Users.db`，仅监听 `127.0.0.1:17000/17001`）。普通 QaDecA/B 以默认 legacy EI UI、独立 `Xvfb :208/:209` 登录；B 用普通方向键走到 A 正下方 `(402,345)` 并按 `Up` 面向 A，A 在 `(402,344)` 面向 `Down`。
+
+A 按 legacy `C` 发送交易请求。首次结果：服务端进入 `TradeRequest()`，因 B 账号 `AllowTrade=false` 返回分支，A 收到 `QaDecB拒绝交易请求`，B 收到“QaDecA希望与你交易，但你拒绝交易申请…@允许交易”。按模块卡记 `EXPECTED_REJECT`：目标关闭交易开关时请求被拒绝。B 随后以普通聊天提交玩家命令 `@allowtrade`，收到系统消息 `允许交易`。
+
+A 再次按 `C`，B 客户端收到 `[Net] 入队: TradeRequest`，但（修复前）画面没有确认面板。源码定位为 `TradeDialog.ShowRequest()` 只在默认隐藏的窗口内添加面板，登记 BUG-009 并修复（`WindowManager.Open`）。修复后 B 显示“QaDecA 请求交易/接受/拒绝”，点击接受使双方收到 `TradeOpen` 并打开交易窗（标题“交易”，左右空物品格，金币 0）；点击拒绝则面板与空交易窗一起关闭，A 无新增错误提示。
+
+随后测试取消：接受后 A 按 `Escape`，修复前仅 A 窗口关闭、B 无 `TradeClose`、B 窗口残留（BUG-010）；修复后 A/B 均收到 `TradeClose`，B 窗口自动关闭。全程两端无 `TradeAddItem`/`TradeGoldAdded`，金币保持 0，未发生物品或金币转移。
+
+结论：M06 的“相邻对向 + 目标允许交易”请求链路、接受、拒绝、交易窗打开与 Escape 取消取得直接证据，记窄范围 `PASS`；目标 `AllowTrade=false` 的拒绝记 `EXPECTED_REJECT`。两个客户端缺陷已修复并复测（BUG-009/BUG-010 `FIXED_VERIFIED`）。仍 `BLOCKED`：物品/金币实际交换与资产守恒、双方确认/锁定、距离与朝向拒绝的完整矩阵、防骗二次确认、异常断线清理。未使用 GM 或协议注入；`@allowtrade` 为普通玩家命令。
+
+`dotnet build GodotClient/ZirconClient.csproj`：0 errors、6 warnings。各轮结束 `System.db` 均为 `511595c3…dda865`；最终一次性 `Users.db` 为 `e0d812b5…fe431c0`；服务、双客户端、Xvfb 与 17000/17001 均清理，双端退出码 0。
+
+证据：`/tmp/qa-m06-trade-r10-b-request.png`（修复前无面板）、`/tmp/qa-m06-trade-r11-b-request.png`（面板可见）、`/tmp/qa-m06-trade-r13-b-request.png`、`/tmp/qa-m06-trade-r13-b-after-decline.png`、`/tmp/qa-m06-trade-r13-a-open.png`、`/tmp/qa-m06-trade-r13-b-open.png`、`/tmp/qa-m06-trade-r12-b-after-esc.png`、`/tmp/qa-m06-trade-r13-a-closed.png`、`/tmp/qa-m06-trade-r13-b-closed.png`、`/tmp/qa-m06-trade-r13-run.txt`、`/tmp/qa-m06-trade-r13-server.strace`、`/tmp/qa-m06-trade-r13-server.log`、`/tmp/qa-m06-trade-r13-client-A.log`、`/tmp/qa-m06-trade-r13-client-B.log`、`/tmp/qa-m06-trade-r13-hashes.txt`.

@@ -134,3 +134,27 @@
 - **修复**：`GodotClient/Scripts/GameScene.cs` 在全局键位分支前将事件交给最上层可见 `KeyBindDialog`；非 Escape 键由对话框消费，Escape 先恢复条目再走统一关闭路径。
 - **复测结果**：`dotnet build GodotClient/ZirconClient.csproj --no-restore` 为 0 errors/6 warnings；普通 UI 将 `MenuWindow` 改为 `Alt+F12` 后 Apply 写入隔离 `ZirconKeyBinds.ini`，Alt+F12 打开菜单；Defaults/Apply 恢复 `Key1=78 (N)`，同一目录重启后 Alt+F12 不响应、N 打开菜单。ServerCore 实际 DB 路径由 strace 证实，未操作角色资产。
 - **证据路径**：`/tmp/qa-m13-keybind-r2-screens/menu-binding-f12.png`、`menu-alt-f12.png`、`keybind-defaults.png`、`alt-f12-rejected.png`、`n-opens-menu.png`、`readback-alt-f12-final.png`、`readback-n-final.png`、`/tmp/qa-m13-keybind-r2-run.txt`、`/tmp/qa-m13-keybind-r2-server.strace`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m13-keybind-r2.log`、`client-m13-keybind-r2-readback.log`。
+
+### BUG-009 [P1] [M06] 收到交易请求时确认面板不可见
+- **状态**：`FIXED_VERIFIED`
+- **所属模块与用例**：`M06 / T-01`（交易请求、接受/拒绝）
+- **根因层（确认）**：客户端 UI 可见性。`TradeDialog` 构造时继承 `DXWindow` 的 `Visible=false`；`ShowRequest()` 只把确认面板加到该窗口内部，从未打开窗口，因此对方收到 `S.TradeRequest` 后窗口与接受/拒绝按钮都不显示。
+- **环境与角色**：hx90 唯一 loopback `127.0.0.1:17000/17001`；隔离 CWD `/tmp/zircon-m06-trade-r10`；普通 `QaDecA`/`QaDecB`、默认 legacy EI UI、`Xvfb :208/:209`、独立 `XDG_DATA_HOME`。
+- **复现步骤（修复前）**：A、B 相邻且互相对向（A `(402,344)` 朝下，B `(402,345)` 朝上），B 执行 `@allowtrade` 后 A 按 `C` 发送交易请求。
+- **预期结果**：B 出现“QaDecA 请求交易”确认面板，可接受或拒绝。
+- **实际结果（修复前）**：B 客户端日志出现 `[Net] 入队: TradeRequest`，但画面无任何确认面板或交易窗口，玩家无法回应；A 收到“你已将交易申请发送给QaDecB...”。
+- **修复**：`GodotClient/Controls/TradeDialog.cs` 的 `ShowRequest()` 在挂载面板后调用 `WindowManager.Open(this, ...)` 显示交易窗；拒绝分支同时关闭该空窗口。
+- **复测结果**：`dotnet build GodotClient/ZirconClient.csproj` 0 errors/6 warnings；B 端显示“QaDecA 请求交易”及“接受/拒绝”，点击接受后双方收到 `TradeOpen` 并出现交易窗；点击拒绝后面板与交易窗均关闭。
+- **证据路径**：`/tmp/qa-m06-trade-r10-b-request.png`（修复前无面板）、`/tmp/qa-m06-trade-r13-b-request.png`（修复后面板）、`/tmp/qa-m06-trade-r13-b-after-decline.png`、`/tmp/qa-m06-trade-r13-b-open.png`、`/tmp/qa-m06-trade-r13-client-B.log`。
+
+### BUG-010 [P1] [M06] 关闭交易窗口未通知服务端，对端窗口残留
+- **状态**：`FIXED_VERIFIED`
+- **所属模块与用例**：`M06 / T-01`（交易取消与状态清理）
+- **根因层（确认）**：客户端关闭路径。`TradeDialog` 没有重写 `Close()`，而 `WindowManager.CloseTop`（Escape）直接调用 `DXWindow.Close()`；只有 ✕ 热区经 `CloseTrade()` 发送 `C.TradeClose`，Escape 关闭不发包，服务端 `TradePartner` 与对端窗口一直保留。
+- **环境与角色**：hx90 唯一 loopback；隔离 CWD `/tmp/zircon-m06-trade-r12`；普通 `QaDecA`/`QaDecB`、默认 legacy EI UI、`Xvfb :212/:213`。
+- **复现步骤（修复前）**：A 发送请求、B 接受后双方出现交易窗；A 按 `Escape` 关闭自己的交易窗。
+- **预期结果**：双方交易窗关闭，客户端互相收到 `S.TradeClose`，服务端清空交易关系。
+- **实际结果（修复前）**：A 的窗口关闭，但 B 窗口保持打开且 B 日志无 `TradeClose`；服务端仍保留交易关系。
+- **修复**：`TradeDialog` 重写 `Close()`，在 `JournalTrading` 为真且非观察者时发送 `SendTradeClose()`；`ClearTrade()` 已先把 `JournalTrading` 置 false，避免响应远端 `S.TradeClose` 时回发。`CloseTrade()` 改为只走 `WindowManager.Close`。
+- **复测结果**：修复后 A `Escape` 关闭，A/B 均收到 `入队: TradeClose`，B 交易窗自动关闭；再次请求并拒绝时面板与交易窗一同关闭。两端全程无 `TradeAddItem`/`TradeGoldAdded`，金币 0 不变。
+- **证据路径**：`/tmp/qa-m06-trade-r12-b-after-esc.png`（修复前 B 仍开窗）、`/tmp/qa-m06-trade-r13-a-closed.png`、`/tmp/qa-m06-trade-r13-b-closed.png`、`/tmp/qa-m06-trade-r13-client-A.log`、`/tmp/qa-m06-trade-r13-client-B.log`。

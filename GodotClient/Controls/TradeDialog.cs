@@ -97,8 +97,19 @@ public partial class TradeDialog : DXWindow
         var yes = new DXButton { Text = Lang.GroupAcceptLabel, Location = new Vector2I(60, 38), Size = new Vector2I(70, 24), Index = -1 };
         yes.MouseClick += (o, e) => { GameScene.Game?.SendTradeRequestResponse(true); RemoveControl(panel); panel.QueueFree(); _requestPanel = null; };
         var no = new DXButton { Text = Lang.GroupDeclineLabel, Location = new Vector2I(170, 38), Size = new Vector2I(70, 24), Index = -1 };
-        no.MouseClick += (o, e) => { GameScene.Game?.SendTradeRequestResponse(false); RemoveControl(panel); panel.QueueFree(); _requestPanel = null; };
+        // 拒绝后服务器不会再发 TradeOpen；请求面板所在的交易窗必须一起关掉，
+        // 否则会留下一个空的交易窗口（JournalTrading 仍未开始，Close 不会回发 TradeClose）。
+        no.MouseClick += (o, e) => {
+            GameScene.Game?.SendTradeRequestResponse(false);
+            RemoveControl(panel);
+            panel.QueueFree();
+            _requestPanel = null;
+            WindowManager.Close(this);
+        };
         panel.AddControl(yes); panel.AddControl(no); AddControl(panel);
+        // 确认面板挂在交易窗内部；交易窗默认隐藏（DXWindow 构造 Visible=false）。
+        // 不显式打开时，对方收到 S.TradeRequest 后看不到确认面板，无法接受/拒绝。
+        WindowManager.Open(this, GameScene.Game?.UILayer ?? GetParent());
     }
     public void SetOtherItem(ClientUserItem item)
     {
@@ -350,7 +361,18 @@ public partial class TradeDialog : DXWindow
     // 原版 OnIsVisibleChanged：关闭窗口时清除链接，且仅非观察者且交易中才发 TradeClose。
     private void CloseTrade()
     {
-        if (GameScene.Game?.IsObserver != true) GameScene.Game?.SendTradeClose();
         WindowManager.Close(this);
+    }
+
+    /// <summary>
+    /// 任何关闭路径（✕ 热区、Escape、WindowManager.CloseTop）都必须通知服务端，
+    /// 否则对端窗口与服务端 TradePartner 会一直保留。ClearTrade 已先把
+    /// JournalTrading 置 false，因此收到 S.TradeClose 引起的关闭不会回发。
+    /// </summary>
+    public override void Close()
+    {
+        if (JournalTrading && GameScene.Game?.IsObserver != true)
+            GameScene.Game?.SendTradeClose();
+        base.Close();
     }
 }

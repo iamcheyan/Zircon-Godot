@@ -3,7 +3,7 @@
 - **执行日期**：2026-12-03
 - **执行环境**：hx90，源码 `2a69faeb27129fc129a6c9724818c88db7227103`；.NET 10.0.403。ServerCore 和 GodotClient 隔离构建通过；未选择/启动游戏服，未启动客户端。
 - **参与角色**：无。未创建普通账号，也未读取或使用任何账号凭据。
-**本报告结论**：2026-12-03 隔离搭建 `BLOCKED`；2026-12-04 起既有三端连通子项 `PASS（维持）`。2026-12-06 复核未能证明活动服务的实际 DB 路径，数据库隔离门仍 `BLOCKED`；M00 整体未完成。
+- **本报告结论**：2026-12-10 r6 已再次证明专用临时副本隔离、普通 QaDecA/B/C 登录及服务端实际数据库路径；M00 T-05 身份级三端移动同步仍 `BLOCKED`（远端玩家可见，但无法在观察端可靠确认同一角色的新位置及三端姓名标签），T-04 独立注册凭据仍缺，M00 整体 `IN_PROGRESS`。
 **历史预检五态统计（2026-12-03）**：`PASS: 0` | `EXPECTED_REJECT: 0` | `KNOWN_LIMIT: 0` | `BUG: 0` | `BLOCKED: 2`
 
 ## 一、前置搭建记录
@@ -36,9 +36,9 @@ hx90 当前只读核对：`mir2ei/Data/System.db`、`mir2ei/Database/System.db` 
 - [x] 运行门状态已写入 `PROGRESS.md` 与 `reports/run-log-2026-12-03.md`。
 
 ## 六、hx90 迁移预检
-> **当前结论优先**：上文第 1–5 节是 2026-12-03 历史隔离搭建记录；以下 hx90 章节是后续授权复用同一 QA 实例的增量证据。当前结论为：三端普通登录、地图资源修复后的首帧与部分移动事件已确认；活动 ServerCore 实际数据库路径未由文件句柄核实，三端完整移动同步未通过，M00 整体仍为 `IN_PROGRESS`，写状态下游继续受隔离门约束。
+> **当前结论优先**：hx90 增量证据更新至 r6：本轮 ServerCore CWD 与 strace 文件访问确认使用专用临时副本，普通三端登录、地图首帧和资源加载成功。QaDecB 截图可见三名玩家；QaDecC 悬停角色后显示一个小型姓名标签，放大读取近似 `UaDecA`，首字无法可靠区分；QaDecB 标签不可读。QaDecA 普通移动后，B/C 截图未能确认同一远端精灵位置变化，完整 T-05 仍 `BLOCKED`。T-04 独立注册凭据仍缺，M00 整体 `IN_PROGRESS`。
 
-`BLOCKED`。hx90 .NET 10.0.403、Godot Mono 4.6.3。三个静态 System.db 副本哈希相同；历史 ServerCore 副本缺失，不是固定运行时路径但四路径基线未完成。源码 SHA `2a69faeb27129fc129a6c9724818c88db7227103` 的 ServerCore/GodotClient 隔离构建成功（0/6 warnings，均 0 errors）。23:42 JST PC UI 覆盖台账仍进行中，工作树有一个未提交登录界面修改；当前无服务/客户端可交接。资源门只有一个数值达标样本（PSI 0.38%、load 3.63/2.93/2.53、可用内存 49,233,112 KiB）。凭据不可用；未建库或注册。公开 handoff r05 见 [M04 报告](M04-report.md)。
+**2026-12-03 23:42 JST 迁移预检历史状态**：hx90 .NET 10.0.403、Godot Mono 4.6.3。三个静态 System.db 副本哈希相同；历史 ServerCore 副本缺失，不是固定运行时路径但四路径基线未完成。源码 SHA `2a69faeb27129fc129a6c9724818c88db7227103` 的 ServerCore/GodotClient 隔离构建成功（0/6 warnings，均 0 errors）。当时 PC UI 覆盖台账仍进行中，工作树有一个未提交登录界面修改；没有服务/客户端可交接。资源门只有一个数值达标样本（PSI 0.38%、load 3.63/2.93/2.53、可用内存 49,233,112 KiB）。凭据不可用；未建库或注册。公开 handoff r05 见 [M04 报告](M04-report.md)。
 
 ## 当前运行态复核（2026-12-04 22:54 JST）
 
@@ -178,3 +178,14 @@ M00 T-04 目标卡要求使用独立 `${ZIRCON_QA_PLAYER_A_USER}`、`${ZIRCON_QA
 结论：本轮直接维持 M00 隔离服务、普通三端登录、资源加载和输入隔离证据；M00 T-05 “三端画面互见角色名与指定角色三步位移”仍 `BLOCKED`，不新增 PASS/EXPECTED_REJECT/BUG。M00 T-04 所需 PlayerA/B/C 注册凭据仍未配置，三职业新建继续 `BLOCKED`。结束后 `System.db` SHA-256 仍为 `511595c3…dda865`，`Users.db` SHA-256 为 `621b300d…ed214`；ServerCore、三客户端、本轮 Xvfb 与 17000/17001 均清理。
 
 证据：`/tmp/qa-m00-sync-r5-run.txt`、`/tmp/qa-m00-sync-r5-server.strace`、`/tmp/qa-m00-sync-r5-server.log`、`/tmp/qa-m00-sync-r5-server-cwd.txt`、`/tmp/qa-m00-sync-r5-db-paths.txt`、`/tmp/qa-m00-sync-r5-screens/A-before.png`、`/tmp/qa-m00-sync-r5b-B-after-cardinal.png`、`/tmp/qa-m00-sync-r5b-A-before.png`、`/tmp/qa-m00-sync-r5b-data-*/godot/app_userdata/ZirconClient/logs/godot.log` 和 `/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m00-sync-r5b-A/B/C.log`。
+## hx90 三端普通步行与视野身份归因复测 r6（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 上启动唯一 loopback ServerCore；实际 dotnet CWD 为该临时目录，仅监听 `127.0.0.1:17000/17001`。`strace` 记录服务端打开隔离 `Database/System.db` 和 `Database/Users.db`。普通 QaDecA/B/C 分别使用独立 Xvfb `:193/:194/:195`、独立 `XDG_DATA_HOME` 和默认 legacy EI UI；服务端三账号均 `Admin=False`，三端 `StartGame=Success`。初始位置为 A `(318,302)`、B `(394,444)`、C `(400,346)`，首帧贴图缺失均为 0；System.db SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`。
+
+用独立 `0.map` 四向 BFS 规划 A/B 到 C 附近的普通行走路线，并按实际 HUD 分段复核。A 从 `(318,302)` 走至约 `(399,341)`，随后普通 Right 三步到 `(402,341)`；B 从 `(394,444)` 走至约 `(406,354)`，再普通 Up 六步到 `(406,348)`；C 保持 `(400,346)`。B 的会合截图可见三个玩家角色。C 客户端在 A 进入视野时收到 `ObjectPlayer`、`DataObjectPlayer`、`ObjectMove`，并创建远端 `PlayerView`；普通悬停后截图出现小型姓名标签，放大读取为近似 `UaDecA`，首字 Q/U 无法可靠分辨。B 的玩家姓名标签无法读取。
+
+A 普通移动后，B/C 继续收到 `ObjectMove`/`DataObjectLocation`，但日志未带可将这些通用对象事件唯一归因到 A 的对象标识；B/C 前后截图也未能确认同一精灵的位置发生可辨变化。A 本地 HUD 位置变化已由截图确认，但三端姓名与远端新格位未形成闭环；未执行反向移动。结论：本轮补强隔离路径、三端登录、会合及 C 端远端玩家可见证据，不新增 PASS/EXPECTED_REJECT/BUG；M00 T-05 完整身份级移动同步仍 `BLOCKED`，T-04 注册凭据门仍 `BLOCKED`。
+
+三端均通过普通 Alt+Q 和确认框 YES 正常退出，监督进程退出码均为 0；随后唯一 ServerCore 与三个 Xvfb 均停止，目标端口释放。运行后隔离 System.db SHA-256 仍为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，Users.db 为一次性副本，SHA-256 `1268b0a0e064094733febbc3c64356791aee4c89da6ca094e7ee7e9b55073961`。
+
+证据：`/tmp/qa-m00-sync-r6-run.txt`、`/tmp/qa-m00-sync-r6-server.strace`、`/tmp/qa-m00-sync-r6-server.log`、`/tmp/qa-m00-sync-r6-client-A.log`、`/tmp/qa-m00-sync-r6-client-B.log`、`/tmp/qa-m00-sync-r6-client-C.log`、`/tmp/qa-m00-sync-r6-hashes.txt`；截图 `/tmp/qa-m00-sync-r6-screens/a-rendezvous.png`、`b-up6-for-a.png`、`c-hover-a-geometry.png`、`c-hover-a-geometry-3x.png`、`a-after-three-right.png`、`b-after-three-right.png`、`c-after-three-right.png`。目标端口、三客户端、ServerCore 和 Xvfb 均已清理。

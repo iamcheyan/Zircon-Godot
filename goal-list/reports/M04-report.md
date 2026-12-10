@@ -128,3 +128,10 @@ QaDecA 普通按逗号打开通信窗，点击“写邮件”页。经过窗口�
 使用普通鼠标在游戏窗口世界空地 `(350,220)` 单击一次，保存基线与点击后截图。点击后 HUD 仍显示 `比奇岛 [428,399]`，没有 NPC 对话窗口；客户端没有 `NPCLegacy`、`NPCResponse` 或可归因玩家位置事件，日志中的 `DataObjectLocation/ObjectMove` 只作周期网络事件，不作为移动结论。未打开聊天、未发送附近 marker、未使用自动寻路/GM/协议注入/人工改库。
 
 结论：本轮普通鼠标点击未形成可归因移动，因此没有进入 QaDecA 附近范围，也没有执行附近频道收发；M04 附近频道继续 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG。结束后 ServerCore、Godot、Xvfb 与 `17000/17001` 均清理。证据：`/tmp/qa-m04-mouse-r1-screens/b-before.png`、`/tmp/qa-m04-mouse-r1-screens/b-click-350-220.png`、`/tmp/qa-m04-mouse-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m04-mouse-r1-server.strace`、`/tmp/qa-m04-mouse-r1-db-hashes.txt`。
+## hx90 QaDecA/B 普通方向键焦点复核：视口位移可见但附近距离前置未达 r4（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`；普通 QaDecA/QaDecB `Admin=False`，默认 legacy UI，独立 `Xvfb :187/:188`、独立 `XDG_DATA_HOME` 登录，两端 `StartGame=Success`。客户端资源来自隔离 `client-root/Data/System.db`，缺失贴图计数为 0；strace 记录隔离 System.db/Users.db。
+
+本轮确认在无窗口管理器的 Xvfb 中，普通 `xdotool windowfocus` 后快捷键 `A` 可打开 QaDecB 自动药水窗口；关闭后普通方向键可作用于游戏。以服务器首帧 QaDecA `(318,302)`、QaDecB `(428,399)` 为基线，普通方向键分段输入期间保存 `b-step-50.png`；与 `b-before.png` 并排比较，地图静态地形标记相对视口明显移动，证明世界视口发生位移。沿途曾看到普通 NPC 古井 `ObjectID=46 Cell=(408,377)`，可确认角色已离开最初视野位置。HUD 坐标文本贴近 800×600 窗口下缘，截图识读对 3/8、3/9 数字产生歧义；事件日志不输出每次 `UserLocation` 坐标，因此本轮不能据此证明 QaDecB 已进入 QaDecA `(318,302)` 附近范围。
+
+本轮没有满足近距频道收件前置，未打开聊天输入、未发送 marker；M04 附近频道继续 `BLOCKED`，不新增 PASS/EXPECTED_REJECT/BUG。QaDecA 通过普通 `Alt+Q`/YES 退出，监督进程退出码 0；QaDecB 打开退出确认后，普通鼠标点击未能关闭，最后由监督器停止。ServerCore、双客户端、Xvfb 与 `17000/17001` 均清理；System.db hash 保持 `511595c3…dda865`。证据：`/tmp/qa-m04-focus-r1-screens/a-before.png`、`b-before.png`、`b-step-50.png`、`b-before-vs-step-50.png`、`b-exit-final.png`、双端 `godot.log`、`/tmp/qa-m04-focus-r1-server.strace`、`/tmp/qa-m04-focus-r1-db-hashes.txt`。

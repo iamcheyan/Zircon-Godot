@@ -236,6 +236,16 @@ public partial class GroupDialog : DXWindow
         RebuildMembers();
     }
 
+    /// <summary>
+    /// 自己离开队伍时服务端只发来自己的 GroupRemove；若队伍因此解散，
+    /// 本地列表仍会残留其他成员（例如队长），需要整体清空。
+    /// </summary>
+    public void ClearMembers()
+    {
+        _members.Clear();
+        RebuildMembers();
+    }
+
     public bool IsMember(uint objectId) => _members.ContainsKey(objectId);
 
     public void SetLfg(IEnumerable<ClientLookingForGroup> list)

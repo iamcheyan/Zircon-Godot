@@ -182,3 +182,15 @@
 - **修复**：`GameScene` 的 legacy `G` 分支增加 `!key.CtrlPressed`，让 Ctrl+G 继续进入键位表分派。
 - **复测结果**：修复后悬停 B 按 Ctrl+G，A 收到“玩家:QaDecB，拒绝加入组队”（B 初始 `AllowGroup=false`，属 `EXPECTED_REJECT`）；B 开启权限后再次 Ctrl+G，B 收到 `S.GroupInvite` 并可接受组队。
 - **证据路径**：`/tmp/qa-m05-party-r15-a-after-ctrlg.png`、`/tmp/qa-m05-party-r15-b-invite2.png`、`/tmp/qa-m05-party-r15-client-A.log`、`/tmp/qa-m05-party-r15-client-B.log`。
+
+### BUG-013 [P1] [M05] 自己离队后组队列表残留其他成员
+- **状态**：`FIXED_VERIFIED`
+- **所属模块与用例**：`M05 / T-02`（成员离队与队伍解散）
+- **根因层（确认）**：客户端状态处理。服务端 `GroupLeave()` 只向离队者发送其自身 `S.GroupRemove`，队伍因此解散时只把队长的移除发给队长本人；客户端 `OnGroupRemove` 仅按对象 ID 删除单项，离队者本地仍保留原队长，队伍窗口继续显示对方。
+- **环境与角色**：hx90 唯一 loopback `127.0.0.1:17000/17001`；隔离 CWD `/tmp/zircon-m05-leave-r18`（修复前）与 `/tmp/zircon-m05-leave-r19`（修复后）；普通 `QaDecA`/`QaDecB`、默认 legacy EI UI、`Xvfb :223/:224` 与 `:225/:226`。
+- **复现步骤（修复前）**：A 邀请 B 组成两人队伍；B 在组队窗点击“离队”。
+- **预期结果**：B 的组队窗不再显示 A（队伍已解散）。
+- **实际结果（修复前）**：B 收到自身 `GroupRemove`，但组队窗成员列表仍显示 `QaDecA`；服务端已解散队伍。
+- **修复**：`GameScene.OnGroupRemove` 在移除对象 ID 等于本地 `_playerObjectID` 时调用新增的 `GroupDialog.ClearMembers()` 并清空 `GroupHealthPanel`。
+- **复测结果**：修复后同一流程中 B 收到 `GroupRemove` 后组队窗不再出现 `QaDecA`（列表仅剩自身行），A 端窗口随解散收起；A/B 各收到 1/2 条 `GroupRemove`，与 `GroupLeave` 逻辑一致。构建 0 errors/6 warnings。
+- **证据路径**：`/tmp/qa-m05-leave-r18-b-after-leaveclick.png`（修复前残留 QaDecA）、`/tmp/qa-m05-leave-r19-b-after-leave.png`（修复后无 QaDecA）、`/tmp/qa-m05-leave-r19-client-A.log`、`/tmp/qa-m05-leave-r19-client-B.log`、`/tmp/qa-m05-leave-r19-hashes.txt`。

@@ -48,3 +48,12 @@ r14 尝试走 legacy 组队窗内的邀请输入：裸 `G` 打开“队伍”窗
 仍 `BLOCKED`：拒绝邀请的对端提示、邀请超时/撤销、成员离开/踢人/队长转移、组队频道与经验分配、LFG 编辑器、实例限制。未使用 GM、协议注入或人工改库。`dotnet build GodotClient/ZirconClient.csproj` 0 errors/6 warnings；结束 `System.db` `511595c3…dda865`、一次性 `Users.db` `5d5728fb…5167bd4e`；服务、双客户端、Xvfb 与目标端口清理，双端退出码 0（B 退出前需先关闭组队窗再 Alt+Q，已记录）。
 
 证据：`/tmp/qa-m05-party-r15-a-after-ctrlg.png`、`/tmp/qa-m05-party-r15-b-group-open.png`、`/tmp/qa-m05-party-r15-b-allow-click.png`、`/tmp/qa-m05-party-r15-b-invite2.png`、`/tmp/qa-m05-party-r15-b-after-accept.png`、`/tmp/qa-m05-party-r15-a-after-accept.png`、`/tmp/qa-m05-party-r15-run.txt`、`/tmp/qa-m05-party-r15-server.strace`、`/tmp/qa-m05-party-r15-server.log`、`/tmp/qa-m05-party-r15-client-A.log`、`/tmp/qa-m05-party-r15-client-B.log`、`/tmp/qa-m05-party-r15-hashes.txt`.
+## hx90 组队成员离队与解散复核 r18–r19（2026-12-10）
+
+`/tmp/zircon-m05-leave-r18`（`System.db` canonical、`Users.db` 取自 M09 快照）与 `/tmp/zircon-m05-leave-r19`（修复后）各启动唯一 loopback ServerCore，运行 DLL 位于各自目录，`strace` 记录本目录数据库、仅监听 `127.0.0.1:17000/17001`。普通 QaDecA/B 默认 legacy EI UI、独立 Xvfb 登录。
+
+两轮均以 A 悬停 B 按 Ctrl+G 邀请（B 先点组队窗权限热区开启 `AllowGroup`），B 接受后双方各收两条 `GroupMember`。r18 中 B 点击组队窗“离队”热区：A/B 分别收到 2/1 条 `GroupRemove`，但 B 的组队窗仍显示 `QaDecA`（服务端已解散队伍）——登记 BUG-013。修复 `OnGroupRemove` 对本地 `_playerObjectID` 的移除后，r19 同样操作 B 窗口不再出现 `QaDecA`，A 窗口收起。
+
+结论：组队“成员离队 → 双方 GroupRemove → 队伍解散”链路与本地列表清理取得直接证据，记窄范围 `PASS`；BUG-013 `FIXED_VERIFIED`。仍 `BLOCKED`：队长踢人、队长转移、离队提示文本、邀请超时/撤销、组队频道与经验分配、LFG、实例限制。未使用 GM、协议注入或人工改库；两轮结束 `System.db` 均为 `511595c3…dda865`，r19 一次性 `Users.db` 为 `f7e2a7a4…2cf1601b`；服务、双客户端、Xvfb 与目标端口清理，双端退出码 0。
+
+证据：`/tmp/qa-m05-leave-r18-client-A.log`、`/tmp/qa-m05-leave-r18-client-B.log`、`/tmp/qa-m05-leave-r18-b-after-leaveclick.png`、`/tmp/qa-m05-leave-r19-b-invite2.png`、`/tmp/qa-m05-leave-r19-b-after-leave.png`、`/tmp/qa-m05-leave-r19-client-A.log`、`/tmp/qa-m05-leave-r19-client-B.log`、`/tmp/qa-m05-leave-r19-server.strace`、`/tmp/qa-m05-leave-r19-hashes.txt`.

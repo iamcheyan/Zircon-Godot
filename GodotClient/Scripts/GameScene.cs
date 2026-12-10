@@ -2978,6 +2978,13 @@ public partial class GameScene : Control
     {
         _groupDialog?.RemoveMember(objectId);
         _groupHealthPanel?.RemoveMember(objectId);
+        // 自己离队时服务端只发自己的 GroupRemove；若队伍因此解散，
+        // 本地列表会残留其他成员，原版离队后队伍界面清空。
+        if (_player != null && objectId == _playerObjectID)
+        {
+            _groupDialog?.ClearMembers();
+            _groupHealthPanel?.ClearMembers();
+        }
     }
     private void OnGroupLfg(S.GroupLFG packet) => _groupDialog?.SetLfg(packet?.List);
     private void OnGroupInvite(S.GroupInvite packet) => _groupDialog?.ShowInvite(packet?.Name);

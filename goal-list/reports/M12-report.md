@@ -1,8 +1,8 @@
 # M12 hx90 生活系统、坐骑、副本与并发验收记录
 
-## 当前结果（2026-12-08）
+## 当前结果（2026-12-10）
 
-M12 保持 `IN_PROGRESS`。本地进度矩阵为 PASS 4、EXPECTED_REJECT 1、KNOWN_LIMIT 3、BUG 1、BLOCKED 3。
+M12 保持 `IN_PROGRESS`。本地进度矩阵为 PASS 5、EXPECTED_REJECT 1、KNOWN_LIMIT 4、BUG 1、BLOCKED 3。
 
 - **T-04 Dungeon Finder**：客户端 `DungeonEnabled = false`；组队窗口、HUD 和 legacy 默认键位均没有可用的 Dungeon Finder 入口。现代 `DungeonFinderDialog` 类存在，但入口条件被关闭，不能作为当前 legacy 普通 UI 可达证据。未打开隐藏窗口、未发送 `JoinInstance`，副本列表、实例计时和退出回主世界未验收。
 - **T-05 Crafting**：客户端源码没有 `CraftingDialog`、`CraftingStart` UI 发送入口或 Crafting 控件；服务端仍保留 Crafting 状态、协议处理和 `PlayerObject.Crafting`。按目标卡记录为前端尚未移植的 `KNOWN_LIMIT`，不登记现有 UI BUG。
@@ -78,3 +78,12 @@ QaDecA 普通账号在专用隔离副本按 `A` 打开自动药水窗口，第�
 只读静态交叉核对：探针副本 `ItemInfo` 中矿锄索引为 `816/817`；`D202` 地图索引 `137`、`CanMine=true`，`D203` 的 `CanMine=false`；`MineInfo` 仅有 4 行且全部指向 `D202`，`FishingInfo` 为 0 行。该数据说明目标前置，但不替代普通玩家实际到达矿区和挖矿证据。
 
 本轮将 M12 T-01 挖矿子项保持 `BLOCKED`：普通角色当前未取得可确认的矿锄，且未处于有效矿区。证据：`/tmp/qa-m12-mining-login.png`、`/tmp/qa-m12-mining-inventory-w4.png`、`/tmp/qa-m12-mining-run.txt`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m12-mining-r1.log`。运行后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `12adca54e3d603c7e97d109c2ffdd18b649664a801e5985586824b174eff26c5`；17000/17001、7000/3000 和本轮客户端/ServerCore/Xvfb 均已释放。
+## hx90 隔离副本自动药水 HP 阈值跨服务与客户端重启回读复核 r2（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`；两次启动的 `strace` 均直接记录隔离 `Database/System.db` 与 `Database/Users.db`。普通 `QaDecA`（`Admin=False`）使用默认 legacy EI UI、`Xvfb :171`、独立且两阶段共用的 `XDG_DATA_HOME=/tmp/qa-m12-potion-persist-r2-data` 登录，首轮 `StartGame=Success`，进入位置 `(318,302)`。
+
+第一阶段正常按 `A` 打开自动药水窗口，截图确认第一行 HP/MP 为 `0/0`、物品槽为空。通过普通窗口点击将 HP 调到 `100`，配置截图显示 `HP:100`、`MP:0`；物品槽仍为空，启用状态不作为本轮持久化断言。按正常 `Alt+Q` 打开退出确认并点击 YES，客户端监督进程退出码 0；随后停止第一实例 ServerCore，再以相同隔离数据库重启 ServerCore，并用同一 XDG 用户目录重启普通 QaDecA。第二阶段 `StartGame=Success`，正常按 `A` 打开窗口，截图再次显示第一行 `HP:100`、`MP:0`，物品槽为空、启用框未勾选。隔离 `Users.db` 在首轮配置完成后 hash 为 `838e4482…bfc6`，正常退出后及重启回读后均为 `dd369b77…8098`，System.db 未变化。
+
+结论：新增窄范围 `PASS 1`：空槽第一行 HP 阈值数值 `100` 经正常 UI 更新后，跨客户端与服务端完整重启回读仍为 `100`。这不证明物品链接、启用状态、实际自动用药、阈值触发或消耗持久化；既有“回读 HP:0”轮次与本轮配置对象/字段不完全相同，本结果只覆盖本轮直接操作的 HP 数值。M12 其它 BLOCKED/KNOWN_LIMIT 保持未验收；未使用 GM、协议注入、自动审计参数或人工改库。结束后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，ServerCore、两阶段客户端、Xvfb 和 `17000/17001` 均清理。
+
+证据：`/tmp/qa-m12-potion-persist-r2-world.png`、`/tmp/qa-m12-potion-persist-r2-open.png`、`/tmp/qa-m12-potion-persist-r2-hp100-corrected.png`、`/tmp/qa-m12-potion-persist-r2-configured.png`、`/tmp/qa-m12-potion-persist-r2-readback-world.png`、`/tmp/qa-m12-potion-persist-r2-readback-open.png`、`/tmp/qa-m12-potion-persist-r2-readback-exit.png`、`/tmp/qa-m12-potion-persist-r2-server.strace`、`/tmp/qa-m12-potion-persist-r2-readback-server.strace`、`/tmp/qa-m12-potion-persist-r2-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m12-potion-persist-r2-users-after-config.txt`、`/tmp/qa-m12-potion-persist-r2-users-after-config-exit.txt`、`/tmp/qa-m12-potion-persist-r2-users-after-readback.txt`。

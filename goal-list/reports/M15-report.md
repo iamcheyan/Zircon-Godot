@@ -91,3 +91,9 @@ QaDecA 的客户端日志记录 Level 1、HP `52/52`、MP `17/17`、包袱负重
 在 `/tmp/zircon-class-r55.f4TyLp` 完整隔离副本中，普通 QaDecC 通过角色创建界面选择法师，客户端出现创建成功提示并收到 `NewCharacter`；随后从原角色注销、选择新角色进入，收到 `StartGame=Success`。同连接新角色界面日志仍为 `LEVEL=0, HP=0/0, MP=0/0`，无法与 Wizard/Lv1 基准比较；尚不能排除重登状态缓冲问题，不能判法师属性错误或记 PASS。
 
 运行前核验 CWD、loopback 监听和实际数据库路径；客户端退出码 0、服务及端口清理。System.db `511595c3…dda865`，Users.db `4cdce13c…ace7a8b2`。证据：`/tmp/qa-class-r55-isolation.txt`、`/tmp/qa-class-r55-create2.png`、`/tmp/qa-class-r55-result3.png`、`/tmp/qa-class-r55-wizard-stats.png`、`/tmp/qa-class-r55-client.log`、`/tmp/qa-class-r55-server.strace`、`/tmp/qa-class-r55-hashes.txt`。
+
+## hx90 法师独立进程进入属性观察 r56（2026-12-11）
+
+复制 r55 一次性数据库，在 `/tmp/zircon-wizard-r56.ss8i1t` 使用新客户端进程进入新建法师。客户端日志出现最大 HP 50、MP 21、包袱上限 51，与 canonical Wizard/Lv1 BaseStat 一致；但同轮日志也出现 LEVEL=0、当前 HP/MP=0，尚不能确认完整面板及当前值，不新增 PASS。此前同连接切角显示 0/0 的现象仍需单独诊断。
+
+运行前保存 CWD、loopback 监听与实际数据库打开路径；客户端退出码 0、服务及端口清理。System.db `511595c3…dda865`，Users.db `4cdce13c…ace7a8b2`。证据：`/tmp/qa-wizard-r56-isolation.txt`、`/tmp/qa-wizard-r56-client.log`、`/tmp/qa-wizard-r56-stats.png`、`/tmp/qa-wizard-r56-server.strace`、`/tmp/qa-wizard-r56-hashes.txt`。

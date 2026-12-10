@@ -62,3 +62,13 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 结论：M06 “相邻对向 + 目标允许交易 + 放入物品 + 双方确认”的物品转移链路取得直接证据，记窄范围 `PASS`；物品名称未在两端 tooltip 中逐字对照（仅按图标与数量核对），金币交换、防骗二次确认/解锁时序、距离与朝向拒绝矩阵、断线清理仍未验收。未使用 GM、协议注入或人工改库。运行后 `System.db` 仍为 `511595c3…dda865`，一次性 `Users.db` 为 `e0d812b5…fe431c0`；服务、双客户端、Xvfb 与目标端口清理，双端退出码 0。
 
 证据：`/tmp/qa-m06-item-r20-a-inventory-trade.png`、`/tmp/qa-m06-item-r20-a-item-routed2.png`、`/tmp/qa-m06-item-r20-a-after-confirm.png`、`/tmp/qa-m06-item-r20-b-after-confirm.png`、`/tmp/qa-m06-item-r20-a-inventory-after.png`、`/tmp/qa-m06-item-r20-b-inventory.png`、`/tmp/qa-m06-item-r20-client-A.log`、`/tmp/qa-m06-item-r20-client-B.log`、`/tmp/qa-m06-item-r20-server.strace`、`/tmp/qa-m06-item-r20-hashes.txt`.
+
+## hx90 交易金币来源试探：普通击杀牛与掉落观察 r31（2026-12-10）
+
+金币交易需要双方金币 > 0，而 `QaDecA/B` 均为 0；本轮尝试用普通游玩获取金币。`/tmp/zircon-m06-gold-r31`（`System.db` canonical、`Users.db` 取自 r27 快照）唯一 loopback ServerCore，普通 `QaDecA` legacy EI UI、`Xvfb :249`。
+
+客户端日志显示附近 `牛` 于 `(401,349)`；A 由 `(402,344)` 方向键移动到 `(401,348)` 相邻后，悬停牛格按住 Shift+左键攻击：9 条 `ObjectAttack` 后收到 `ObjectDied`，牛死亡。随后对尸体与周围地面做 `Space`×4、`Tab`×4 与点击尝试，客户端始终没有 `ObjectItem`/`ItemsGained`/`ItemMove`/金币变化事件，击杀前后背包内容无新增（日志 `添加物体` 只有怪物/NPC，无地面物品）。
+
+结论：本轮证明“普通玩家可用木剑击杀城镇牛”，但该次击杀未产生地面掉落或金币，金币交易仍因双方 0 金币 `BLOCKED`。不判掉落缺陷（掉落为概率/配置，单次击杀不足以判定）。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`0695e7bf…cfccc1`）；服务、客户端、Xvfb 与端口清理，`Alt+Q`/YES `(406,286)` 退出码 0。
+
+证据：`/tmp/qa-m06-gold-r31-a-cow-hover.png`、`/tmp/qa-m06-gold-r31-a-after.png`、`/tmp/qa-m06-gold-r31-a-drops.png`、`/tmp/qa-m06-gold-r31-client-A.log`（`ObjectDied`、无 `ObjectItem`）、`/tmp/qa-m06-gold-r31-server.strace`、`/tmp/qa-m06-gold-r31-hashes.txt`。

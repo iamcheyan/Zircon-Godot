@@ -183,3 +183,13 @@ System.db hash 保持 `511595c3…dda865`；Users.db 本轮结束为 `a3c0444a�
 源码真值为 `B=MapBigWindow`、`Tab=ItemPickUp`。在真实窗口焦点下按普通 `B` 一次，截图仍为比奇世界/HUD，没有大地图覆盖层、地图标题、玩家标记或灰块；客户端没有 `[BigMap]` 打开/关闭事件。未点击世界地图或覆盖层内容、未引发移动/自动寻路/传送戒指请求，也未操作资产。当前结果无法证明 B 输入进入大地图分支，故 M01 T-04 大地图入口与焦点互斥继续 BLOCKED，不登记 BUG、不新增统计。
 
 正常 `Alt+Q`/YES 退出，客户端监督进程退出码0；ServerCore、客户端、Xvfb 与 `17000/17001` 均清理。隔离 System.db hash 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`。证据：`/tmp/qa-m01-bigmap-focus-r1-screens/b-before.png`、`b-open.png`、`exit-confirm.png`、`exit-hover-406.png`、`/tmp/qa-m01-bigmap-focus-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m01-bigmap-focus-r1-server.strace`、`/tmp/qa-m01-bigmap-focus-r1-db-hashes.txt`。
+
+## hx90 地图点选移动入口复核 r28（2026-12-10）
+
+用 `/tmp/zircon-m01-click-r28`（`System.db` canonical、`Users.db` 取自 r27 退出快照）启动唯一 loopback ServerCore；普通 `QaDecA`（`402,344`）legacy EI UI、`Xvfb :246`，`strace` 记录本目录数据库、仅监听 `127.0.0.1:17000/17001`。
+
+在地图区域（窗口坐标 `(600,250)`，避开底部 HUD）分别做一次普通左键与一次右键点击，各等待 2 秒后把鼠标移回玩家格读取光标坐标：两次仍为 `[402,344]`，客户端无 `ObjectMove`/`AutoPathChanged`，玩家未移动。方向键移动此前已多次 PASS，因此本轮只记录“地图点选移动未触发”的边界，不判缺陷（可能受 HUD 命中、输入焦点或点选移动未实现影响，需单独定位）。
+
+结论：M01 不动、计数不变；右键跑步/点选移动仍 `BLOCKED`。未使用 GM、协议注入或人工改库；运行后 `System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`0695e7bf…cfccc1`）；服务、客户端、Xvfb 与端口清理，`Alt+Q`/YES `(406,286)` 退出码 0。
+
+证据：`/tmp/qa-m01-click-r28-pos1.png`、`/tmp/qa-m01-click-r28-pos2.png`、`/tmp/qa-m01-click-r28-client-A.log`、`/tmp/qa-m01-click-r28-server.strace`、`/tmp/qa-m01-click-r28-hashes.txt`。

@@ -51,3 +51,14 @@ A 再次按 `C`，B 客户端收到 `[Net] 入队: TradeRequest`，但（修复�
 `dotnet build GodotClient/ZirconClient.csproj`：0 errors、6 warnings。各轮结束 `System.db` 均为 `511595c3…dda865`；最终一次性 `Users.db` 为 `e0d812b5…fe431c0`；服务、双客户端、Xvfb 与 17000/17001 均清理，双端退出码 0。
 
 证据：`/tmp/qa-m06-trade-r10-b-request.png`（修复前无面板）、`/tmp/qa-m06-trade-r11-b-request.png`（面板可见）、`/tmp/qa-m06-trade-r13-b-request.png`、`/tmp/qa-m06-trade-r13-b-after-decline.png`、`/tmp/qa-m06-trade-r13-a-open.png`、`/tmp/qa-m06-trade-r13-b-open.png`、`/tmp/qa-m06-trade-r12-b-after-esc.png`、`/tmp/qa-m06-trade-r13-a-closed.png`、`/tmp/qa-m06-trade-r13-b-closed.png`、`/tmp/qa-m06-trade-r13-run.txt`、`/tmp/qa-m06-trade-r13-server.strace`、`/tmp/qa-m06-trade-r13-server.log`、`/tmp/qa-m06-trade-r13-client-A.log`、`/tmp/qa-m06-trade-r13-client-B.log`、`/tmp/qa-m06-trade-r13-hashes.txt`.
+## hx90 相邻交易物品转移与双方确认 r20（2026-12-10）
+
+用 `/tmp/zircon-m06-item-r20`（`System.db` canonical、`Users.db` 取自 r13 快照，含 B 已允许交易与相邻站位）启动唯一 loopback ServerCore；运行 DLL 位于该目录，`strace` 记录本目录数据库、仅监听 `127.0.0.1:17000/17001`。普通 QaDecA/B 默认 legacy EI UI、独立 `Xvfb :227/:228` 登录，位置 A `(402,344)`、B `(402,345)`。
+
+A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A 按 `Q` 打开背包（负重 11/51，一格内有物品）。按源码 `DXItemCell` 右键路由规则，右键点击该物品使 `GameScene.TryRouteItemToTradeOrConsign` 把它移入交易“用户”格：A 收到 `S.TradeAddItem`，交易窗用户格出现该物品，背包总重变为 0/51。
+
+随后 A、B 各点击 legacy 交易窗底部确认热区（原版 F1050 的 accept 区域，窗口 local `(185,332)` 48×20）。两端均收到 `TradeClose`、`ItemsChanged`（Success）与 `WeightUpdate`；A 背包为空，B 背包出现该物品，B 端无交易窗残留。金币两侧始终为 0，未发生金币转移或额外物品事件，物品总数由 1 保持为 1。
+
+结论：M06 “相邻对向 + 目标允许交易 + 放入物品 + 双方确认”的物品转移链路取得直接证据，记窄范围 `PASS`；物品名称未在两端 tooltip 中逐字对照（仅按图标与数量核对），金币交换、防骗二次确认/解锁时序、距离与朝向拒绝矩阵、断线清理仍未验收。未使用 GM、协议注入或人工改库。运行后 `System.db` 仍为 `511595c3…dda865`，一次性 `Users.db` 为 `e0d812b5…fe431c0`；服务、双客户端、Xvfb 与目标端口清理，双端退出码 0。
+
+证据：`/tmp/qa-m06-item-r20-a-inventory-trade.png`、`/tmp/qa-m06-item-r20-a-item-routed2.png`、`/tmp/qa-m06-item-r20-a-after-confirm.png`、`/tmp/qa-m06-item-r20-b-after-confirm.png`、`/tmp/qa-m06-item-r20-a-inventory-after.png`、`/tmp/qa-m06-item-r20-b-inventory.png`、`/tmp/qa-m06-item-r20-client-A.log`、`/tmp/qa-m06-item-r20-client-B.log`、`/tmp/qa-m06-item-r20-server.strace`、`/tmp/qa-m06-item-r20-hashes.txt`.

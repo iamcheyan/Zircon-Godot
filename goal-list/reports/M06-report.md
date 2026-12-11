@@ -166,3 +166,9 @@ B 端截图定位交易确认框，点击「接受」；双方客户端均收到
 普通 QaDecA/B 相邻进入后，B 先上移两格离开 A 的正前方；A 按 `T` 发起交易。B 端未收到 `TradeRequest`，A 端只收到一条系统 `Chat`，交易窗未出现。
 
 该轮验证服务端对“正前方无玩家”的距离/站位拒绝，记窄 `EXPECTED_REJECT`；聊天 HUD 未显示可读文案，未覆盖同格、斜角与目标背向等不同朝向分支，M06 EXPECTED_REJECT 计数 +1。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradefar-r156-isolation.txt`、`/tmp/qa-tradefar-r156-a.log`、`/tmp/qa-tradefar-r156-b.log`、`/tmp/qa-tradefar-r156-server.strace`、`/tmp/qa-tradefar-r156-hashes.txt`。
+
+## hx90 交易窗取消关闭 r162（2026-12-11）
+
+按 r147 精确相向站位使 A 发出 `TradeRequest`，B 点击「接受」后双方收到 `TradeOpen`，交易窗打开但未放入任何物品或金币。随后 B 按 `Escape`，A、B 两端均收到 `TradeClose`，交易状态结束，金币与背包未变化。
+
+该轮补充了交易窗取消/关闭链路，记窄 `PASS`；未覆盖点击关闭按钮、对方掉线时自动关闭与交易中移动，M06 计数 +1。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradeclose-r162-isolation.txt`、`/tmp/qa-tradeclose-r162-request.png`、`/tmp/qa-tradeclose-r162-after.png`、`/tmp/qa-tradeclose-r162-a.log`、`/tmp/qa-tradeclose-r162-b.log`、`/tmp/qa-tradeclose-r162-server.strace`、`/tmp/qa-tradeclose-r162-hashes.txt`。

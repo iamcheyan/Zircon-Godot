@@ -252,3 +252,11 @@ r87/r88 均使用 r46 同源一次性副本，普通 QaDecA 现代界面打开�
 普通 QaDecA/B 在 r46 同源一次性副本以默认 legacy 界面相邻进入，计划由 A 丢 1 金币后等待超过 10 分钟再由 B 拾取。A 打开背包后点击疑似金币区域与背包格，再用 Shift 点击地面，客户端均无 `CurrencyChanged`/`ItemRemove`，B 也未收到 `ObjectItem`；金币未曾落地，未进入等待与到期验证。
 
 本轮为前置操作未成立，不判保护期规则缺陷，M02 计数不变；到期拾取仍需在可稳定选中金币的界面上重做。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-protect10-r133-isolation.txt`、`/tmp/qa-protect10-r133-a-inv3.png`、`/tmp/qa-protect10-r133-a.log`、`/tmp/qa-protect10-r133-b.log`、`/tmp/qa-protect10-r133-server.strace`、`/tmp/qa-protect10-r133-hashes.txt`。
+
+## hx90 物品掉落保护与地面清理竞态 r134（2026-12-11）
+
+普通 QaDecA/B 在 r46 同源一次性副本以现代界面相邻进入。A 打开背包选中猪肉（`Pork`）后普通点击地面，在数量框回车确认；双方客户端均收到 `ObjectItem`/`DataObjectItem`。B 立即点击地面物品，客户端无 `ItemsGained`/`ObjectRemove`，符合保护期拒绝。
+
+等待约 11 分 20 秒后 B 再次点击同一位置，客户端只收到 `ObjectRemove`/`DataObjectRemove`，没有 `ItemsGained` 或 `ItemsChanged`；停止服务后一次性副本中 A、B 均无该 Pork 条目。说明地面物品在保护期到期前后的清理中已被移除，B 未曾拾取，本轮无法区分“到期放行”与“先被清理”。
+
+因此不判保护规则缺陷，M02 计数不变；需要在清理周期内改用更早到期观察（如通过队友 2 分钟）或读服务端清理参数后再测。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-itemprotect-r134-isolation.txt`、`/tmp/qa-itemprotect-r134-b-world.png`、`/tmp/qa-itemprotect-r134-b-early.png`、`/tmp/qa-itemprotect-r134-b-late.png`、`/tmp/qa-itemprotect-r134-a.log`、`/tmp/qa-itemprotect-r134-b.log`、`/tmp/qa-itemprotect-r134-readback.txt`、`/tmp/qa-itemprotect-r134-server.strace`、`/tmp/qa-itemprotect-r134-hashes.txt`。

@@ -403,3 +403,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 以 r148 保存副本（A 已屏蔽 QaDecB）启动，普通 QaDecA/B 同时在线。B 在聊天框输入 `/QaDecA blockedpm` 发送私聊，B 端收到一条长度 13 的系统 `Chat`；A 端日志无 `WhisperIn` 记录，消息未送达。
 
 该轮记窄 `EXPECTED_REJECT`；聊天 HUD 未显示可读文案，未覆盖组队/交易频道、解除屏蔽后恢复与离线上线边界，M04 EXPECTED_REJECT 计数 +1。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-blockpm-r152-isolation.txt`、`/tmp/qa-blockpm-r152-a.log`、`/tmp/qa-blockpm-r152-b.log`、`/tmp/qa-blockpm-r152-server.strace`、`/tmp/qa-blockpm-r152-hashes.txt`。
+
+## hx90 收件箱多行与发信间隔 r164–r166（2026-12-11）
+
+r164/r165 在 1–2 秒内连发两封邮件时，服务端只落库第一封，第二封既无 Chat 反馈也不写入；静态阅读 `PlayerObject.MailSend` 发现 `MailTime` 将发信间隔限制为 10 秒，超频时静默 `return`，可解释两次尝试。
+
+r166 间隔 11 秒后再发第二封，B 端收到两次 `MailNew`；legacy 收件箱显示两行，最新 `MailTwo` 在顶部、`MailOne` 在下方；点击第二行后详情 sender=`QaDecA`、subject=`MailOne`、body=`body MailOne`、金币 0 均正确。该轮证明多行收件箱与行选择，记窄 `PASS`，M04 计数 +1；发信 10 秒静默限频作为观察记录，未登记为缺陷。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；r166 未等待周期保存，双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-twomail-r164-isolation.txt`、`/tmp/qa-multimail-r164-readback.txt`、`/tmp/qa-twomail-r166-isolation.txt`、`/tmp/qa-twomail-r166-b-inbox.png`、`/tmp/qa-twomail-r166-b-detail.png`、`/tmp/qa-twomail-r166-a.log`、`/tmp/qa-twomail-r166-b.log`、`/tmp/qa-twomail-r166-server.strace`、`/tmp/qa-twomail-r166-hashes.txt`。

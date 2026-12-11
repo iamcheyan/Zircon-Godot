@@ -120,3 +120,9 @@ r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完�
 复用含非绑定匕首的 r45 同源一次性副本，普通角色现代界面与杂货商对话。多次点击进入购买/商品说明页，但没有可靠确认出售页、没有选择匕首或提交出售；未进行成交后物品和金币读回，武器出售仍未验证，不新增 PASS。
 
 操作前记录 CWD、loopback 监听及实际数据库打开路径；客户端、服务和端口清理。证据：`/tmp/qa-weapon-sale-r66-isolation.txt`、`/tmp/qa-weapon-sale-r66-npc.png`、`/tmp/qa-weapon-sale-r66-sellpage.png`、`/tmp/qa-weapon-sale-r66-client.log`、`/tmp/qa-weapon-sale-r66-server.strace`、`/tmp/qa-weapon-sale-r66-hashes.txt`。
+
+## hx90 武器选择与实际药水出售 r67（2026-12-11）
+
+使用 r45 同源一次性副本，普通角色打开杂货商商品页，尝试选择木剑并点击背包操作区；客户端收到 `ItemsChanged` 与 `CurrencyChanged`。第一次保存副本仍为售前状态，不作为交易结果；等待之后一次周期保存完成再复制只读：金币 715→1127，Rejuvenation Potion 1→0、Mana Potion 1→0、Healing Potion 3→0，而非绑定 Wood Sword 和 Dagger 均仍为 1。实际消耗的是药水而非目标武器；无法据此确认各项选择状态或操作区语义，武器出售不计 PASS，需复核批量出售交互。
+
+运行前记录 CWD、loopback 监听及数据库打开路径；两次副本只读前后哈希不变，服务、客户端及端口清理。证据：`/tmp/qa-weapon-sale-r67-isolation.txt`、`/tmp/qa-weapon-sale-r67-selected2.png`、`/tmp/qa-weapon-sale-r67-after.png`、`/tmp/qa-weapon-sale-r67-readback.txt`、`/tmp/qa-weapon-sale-r67-post-readback.txt`、`/tmp/qa-weapon-sale-r67-server.strace`、`/tmp/qa-weapon-sale-r67-hashes.txt`。

@@ -158,3 +158,11 @@ r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完�
 复制 r71 周期保存副本，普通角色现代界面悬停确认治疗药 3 个，Shift+左键打开拆分数量框，按 Escape 后对话框关闭、背包仍可见。操作后周期保存副本只读仍为治疗药单堆 3；客户端未记录 `ItemSplit`。该次取消并保持堆叠记窄 PASS，不外推其他窗口关闭方式或并发状态。
 
 操作前记录 CWD、loopback 监听和数据库打开路径；保存副本只读前后哈希不变，客户端退出码 0，服务及端口清理。证据：`/tmp/qa-split-cancel-r72-isolation.txt`、`/tmp/qa-split-cancel-r72-hover.png`、`/tmp/qa-split-cancel-r72-dialog.png`、`/tmp/qa-split-cancel-r72-after.png`、`/tmp/qa-split-cancel-r72-client.log`、`/tmp/qa-split-cancel-r72-readback.txt`、`/tmp/qa-split-cancel-r72-server.strace`、`/tmp/qa-split-cancel-r72-hashes.txt`。
+
+## hx90 武器出售路线与文本菜单点击 r85（2026-12-11）
+
+从含非绑定匕首、木剑且金币 1127 的 r67 保存副本启动隔离服务，普通 QaDecA 由出生点普通移动至市场区。只读 System.db 确认啊康武器店的 BuySell 页包含木剑、匕首、青铜剑等 Weapon 类商品；但本轮未能可靠到达啊康店前，也未打开其出售页。
+
+途中普通点击肉商金氏与杂货商，分别收到 `NPCLegacy` 调用与 `NPCResponse`；金氏页显示「买肉/卖肉/对今日任务进行了解/结束」，杂货商页显示「购买物品/出售物品/询问有关商品的事/对今日任务进行了解/结束」。对“卖肉/出售物品”文本行做多次普通点击，只有任务信息与结束按钮产生 `NPCLegacy button` 日志，出售项未形成按钮回执或新页面。该结果只说明本轮合成点击未命中文本链接，不判客户端缺陷；武器出售仍未验证。
+
+未发生购买、出售或物品转移。停服后一次性副本只读 QaDecA 金币仍 1127，匕首、非绑定木剑、Pork 均存在；服务、客户端、显示器和端口清理。证据：`/tmp/qa-weaponsale-r85-isolation.txt`、`/tmp/qa-weaponsale-r85-holdwalk.png`、`/tmp/qa-weaponsale-r85-meatsell.png`、`/tmp/qa-weaponsale-r85-sellpage.png`、`/tmp/qa-weaponsale-r85-client.log`、`/tmp/qa-weaponsale-r85-assets.txt`、`/tmp/qa-weaponsale-r85-server.strace`、`/tmp/qa-weaponsale-r85-hashes.txt`。

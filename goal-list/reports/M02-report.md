@@ -268,3 +268,9 @@ r87/r88 均使用 r46 同源一次性副本，普通 QaDecA 现代界面打开�
 周期保存后停止服务，一次性副本显示 A 的 `Wood Sword` 位于装备槽 `1000`。该轮证明换武器后外观更新能实时广播到相邻客户端并持久化，记窄 `PASS`；未覆盖护甲/发型/变身、视野外加入时同步与不同性别模型，M02 计数 +1。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-appear2-r136-isolation.txt`、`/tmp/qa-appear2-r136-a-inv.png`、`/tmp/qa-appear2-r136-b-after.png`、`/tmp/qa-appear2-r136-a.log`、`/tmp/qa-appear2-r136-b.log`、`/tmp/qa-appear2-r136-readback.txt`、`/tmp/qa-appear2-r136-server.strace`、`/tmp/qa-appear2-r136-hashes.txt`。
+
+## hx90 锁定物品交易校验静态发现 BUG-020（2026-12-11）
+
+核对锁定相关服务端路径时发现不对称：丢弃（约 8646 行）、`NPCSell`（约 10566 行）、分解（约 10672 行）与 `ItemDelete`（约 8332 行）均显式拒绝 `UserItemFlags.Locked`，但 `TradeAddItem`（约 10029–10036 行）只拒绝 `Bound`、`!Info.CanTrade` 与 `Marriage`，没有锁定判断。
+
+据此登记 **BUG-020 OPEN**（P2，服务端校验缺口，静态路径）。按本轮不做疑似漏洞利用的约束，未实际把锁定物品放入交易或成交，也未验证客户端是否先行拦截；M02 BUG 计数 +1，PASS 不变。证据：`ServerLibrary/Models/PlayerObject.cs` 上述路径；无运行期证据。

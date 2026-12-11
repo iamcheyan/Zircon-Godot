@@ -28,6 +28,7 @@
 | BUG-007 | P2 | M16 NPC 对账 | 数据层（待决） | 230 个 NPC 索引与地图代码命中；3 个官网坐标与副本 PointRegion 中心不一致 | `NEEDS_DB_DECISION` | 2026-12-06 |
 | BUG-014 | P2 | M10 排行榜 | 客户端网络事件未接线 | 按名搜索返回的 `S.RankSearch` 无订阅者，搜索结果行永不显示 | `FIXED_VERIFIED` | 2026-12-10 |
 | BUG-019 | P2 | M04 屏蔽名单 | 客户端网络事件生命周期 | 登录包携带的屏蔽名单在 GameScene 订阅前发出，重登后屏蔽页为空，无法查看或移除已有屏蔽 | `OPEN` | 2026-12-11 |
+| BUG-020 | P2 | M02 物品锁定 | 服务端校验缺口（静态） | 交易加入物品只校验绑定/可交易，不校验 `Locked`，而丢弃、出售、分解与删除均拒绝锁定物品 | `OPEN` | 2026-12-11 |
 
 ---
 
@@ -277,3 +278,16 @@
 - **实际结果**：列表为空，客户端日志没有独立的屏蔽列表处理记录；副本中屏蔽关系仍存在，且 r149 证明服务端仍按该关系拒绝屏蔽邮件。
 - **范围限制**：未修复、未回归；仅验证 legacy 通信窗口，未验证现代皮肤、好友列表是否同样受登录时序影响，也未注入协议。
 - **证据路径**：`/tmp/qa-blockdel-r150-isolation.txt`、`/tmp/qa-blockdel-r150-tab.png`、`/tmp/qa-blockdel-r150-client.log`、`/tmp/qa-blockdel-r150-server.strace`、`/tmp/qa-blockdel-r150-hashes.txt`、`/tmp/qa-block-r148-readback.txt`。
+
+### BUG-020 [P2] [M02] 锁定物品可能仍可加入交易
+- **状态**：`OPEN`（静态路径发现，未做资产转移实测）
+- **所属模块与用例**：`M02 / 物品锁定`（锁定物品的出售、交易与仓库存入服务端二次校验）
+- **根因层（静态）**：`ServerLibrary/Models/PlayerObject.cs` 中 `TradeAddItem` 路径（约 10029–10036 行）只拒绝 `Bound`、`!CanTrade` 与 `Marriage`，没有检查 `UserItemFlags.Locked`；同一文件的丢弃（约 8646 行）、`NPCSell`（约 10566 行）、分解（约 10672 行）与 `ItemDelete`（约 8332 行）都显式拒绝锁定物品，形成不对称校验。
+- **环境与角色**：静态阅读当前 hx90 工作树源码；未启动服务端、未登录、未修改数据库。
+- **复现步骤**：
+  1. 阅读 `TradeAddItem` 对 `fromItem` 的校验条件。
+  2. 对照丢弃、出售、分解与删除路径的 `Locked` 判断。
+- **预期结果**：锁定物品与出售/丢弃一致，在交易加入时被拒绝。
+- **实际结果**：交易加入路径未检查锁定标志，理论上可把锁定物品放入交易格；客户端是否阻止该操作、以及成交后锁定是否被解除，均未实测。
+- **范围限制**：未执行交易或任何资产转移（按本轮约束不做疑似漏洞利用）；未验证客户端 UI、成交确认、锁定标志在成交后的去向，也未覆盖仓库存入。
+- **证据路径**：`ServerLibrary/Models/PlayerObject.cs`（`TradeAddItem`、`DropItem`、`NPCSell`、`Fragment`、`ItemDelete` 相关行）；无运行期证据。

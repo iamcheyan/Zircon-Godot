@@ -157,3 +157,9 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 以 r52 保存的 HP=0 副本复制到 `/tmp/zircon-revive-r57.aMo19n`；独立客户端进程进入后收到 `ObjectRevive`，客户端 HUD 日志为当前 HP 0、最大 HP 52。等待服务端周期保存后读取本轮数据库副本，QaDecA `CurrentHP=52, CurrentMP=17, Location=(457,397)`；证明保存状态已恢复满血，但客户端显示与其不一致。未记录包内容，不能确定唯一根因。
 
 操作前保存 CWD、loopback 监听与数据库打开路径；客户端退出码 0、服务与端口清理。System.db `511595c3…dda865`，Users.db `12b8976e…7487626c`。证据：`/tmp/qa-revive-r57-isolation.txt`、`/tmp/qa-revive-r57-client-A.log`、`/tmp/qa-revive-r57-hp.png`、`/tmp/qa-revive-r57-readback.txt`、`/tmp/qa-revive-r57-server.strace`、`/tmp/qa-revive-r57-hashes.txt`。
+
+## hx90 主动复活前置尝试 r64（2026-12-11）
+
+从 r57 周期保存的存活角色副本启动普通角色，移动至卫士附近并尝试普通交战；日志显示角色 HP 最低 49/52，随后恢复至 52/52，未证明角色死亡。本轮不能验证主动复活或自动复活，不新增 PASS。收到的 `ObjectDied` 未确认属于玩家，不能当作玩家死亡证据。
+
+源码静态检查：Godot 中 `SendTownRevive` 发送方法存在，未找到普通 UI 调用；服务端配置默认自动复活延迟 10 分钟。该静态线索不替代游戏内实测，也不改变 BUG-015 状态。实际 CWD、loopback 监听和数据库打开路径均已记录；客户端退出码 0，服务及端口清理。证据：`/tmp/qa-revive-r64-isolation.txt`、`/tmp/qa-revive-r64-client.log`、`/tmp/qa-revive-r64-attack.png`、`/tmp/qa-revive-r64-server.strace`、`/tmp/qa-revive-r64-hashes.txt`。

@@ -134,3 +134,9 @@ r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完�
 以含非绑定装备的 r45 同源一次性副本进入比奇普通角色，尝试从杂货商附近前往已有出售页证据的防具商；期间打开杂货商对话并关闭，截图显示普通移动至约 `(448,412)`，未可靠到达防具商，未提交出售。武器商出售页和实际出售仍未验证，不新增 PASS。
 
 运行前记录实际 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务及端口清理。证据：`/tmp/qa-armor-sale-r68-isolation.txt`、`/tmp/qa-armor-sale-r68-afterclose.png`、`/tmp/qa-armor-sale-r68-client.log`、`/tmp/qa-armor-sale-r68-server.strace`、`/tmp/qa-armor-sale-r68-hashes.txt`。
+
+## hx90 普通治疗药堆叠拆分 r69（2026-12-11）
+
+使用 r45 同源一次性副本，普通角色现代界面背包悬停确认治疗药 `3/750`，Shift+左键打开数量框并确认 1；客户端收到 `ItemSplit`。操作后的服务端周期保存副本只读显示同一治疗药分为 `2` 与 `1` 两堆，总量仍为 3；记单次拆分及保存窄 PASS，不外推合堆、其他数量、满背包或重启后界面。
+
+操作前记录 CWD、loopback 监听及实际数据库打开路径；保存副本读回前后哈希不变，客户端退出码 0，服务及端口清理。证据：`/tmp/qa-split-r69-isolation.txt`、`/tmp/qa-split-r69-hover.png`、`/tmp/qa-split-r69-dialog.png`、`/tmp/qa-split-r69-after.png`、`/tmp/qa-split-r69-client.log`、`/tmp/qa-split-r69-readback.txt`、`/tmp/qa-split-r69-server.strace`、`/tmp/qa-split-r69-hashes.txt`。

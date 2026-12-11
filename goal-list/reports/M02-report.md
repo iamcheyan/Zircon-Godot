@@ -214,3 +214,9 @@ r87/r88 均使用 r46 同源一次性副本，普通 QaDecA 现代界面打开�
 再次中键点击同一槽位，客户端再收 `ItemLock`；第二次周期保存并停止服务后只读副本显示 `Pork flags=None`，解锁状态同样持久化。该证据只覆盖客户端面对已锁物品的普通丢弃入口，未尝试任何绕过，也未覆盖锁定物品出售/交易/仓库存入等服务端二次校验。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-lock-r100-isolation.txt`、`/tmp/qa-lock-r100-locked.png`、`/tmp/qa-lock-r100-client.log`、`/tmp/qa-lock-r100-readback-locked.txt`、`/tmp/qa-lock-r100-readback-unlocked.txt`、`/tmp/qa-lock-r100-server.strace`、`/tmp/qa-lock-r100-hashes.txt`。
+
+## hx90 双端外观同步前置未成立 r105（2026-12-11）
+
+普通 QaDecA/B 以 legacy 界面在同一隔离副本相邻进入，B 的 `PlayerView` 首帧诊断记录 A `ArmourFrame=40`，可作为外观基线。随后在 A 的背包/角色窗口内按截图坐标对疑似平民布衣执行右键与双击，A 客户端均未出现 `ItemMove` 或属性变化，无法确认命中真实背包格；因此没有产生装备状态变化。
+
+因装备未改变，本轮未观察到 B 的 `ObjectPlayer` 更新或装甲帧变化，不能裁断“双端外观同步”是否存在，也不判缺陷；M02 计数不变。strace 复核确认服务只打开本副本的 `Database/System.db`、`Users.db` 并绑定 `127.0.0.1:17000/17001`；本轮未在停服前保留 `/proc/<pid>/cwd` 快照，CWD 仅有启动命令保证，不作为已核验证据。双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-appearance-r105-a-inv.png`、`/tmp/qa-appearance-r105-a-hover.png`、`/tmp/qa-appearance-r105-a.log`、`/tmp/qa-appearance-r105-b.log`、`/tmp/qa-appearance-r105-server.strace`、`/tmp/qa-appearance-r105-hashes.txt`。

@@ -373,3 +373,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 周期保存后停止服务，一次性副本显示 A 账号的屏蔽关系为 `accountIndex=2 name=QaDecB`。该轮证明屏蔽添加与持久化有效，记窄 `PASS`；未覆盖屏蔽后的私聊/邮件/交易拒绝、删除屏蔽与会话内即时生效，M04 计数 +1。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-block-r148-isolation.txt`、`/tmp/qa-block-r148-tab.png`、`/tmp/qa-block-r148-added3.png`、`/tmp/qa-block-r148-client.log`、`/tmp/qa-block-r148-readback.txt`、`/tmp/qa-block-r148-server.strace`、`/tmp/qa-block-r148-hashes.txt`。
+
+## hx90 屏蔽后寄信拒绝 r149（2026-12-11）
+
+以 r148 已落库屏蔽关系的副本启动，普通 QaDecB 在 legacy 通信窗口写邮件给 `QaDecA`（主题 `BlockMail`、正文 `should be blocked`、金币 0）并点击发送；客户端收到 `MailSend` 与一条长度 9 的系统 `Chat`，未收到 `ItemsChanged`。
+
+周期保存后停止服务，一次性副本中 QaDecA 与 QaDecB 账户邮件数均为 0，屏蔽邮件未投递。该轮记窄 `EXPECTED_REJECT`；聊天 HUD 未显示可读文案，未覆盖屏蔽后的私聊/交易拒绝、删除屏蔽后重试与金币/附件邮件，M04 EXPECTED_REJECT 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-blockmail-r149-isolation.txt`、`/tmp/qa-blockmail-r149-client.log`、`/tmp/qa-blockmail-r149-readback.txt`、`/tmp/qa-blockmail-r149-server.strace`、`/tmp/qa-blockmail-r149-hashes.txt`。

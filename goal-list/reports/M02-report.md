@@ -128,3 +128,9 @@ r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完�
 运行前记录 CWD、loopback 监听及数据库打开路径；两次副本只读前后哈希不变，服务、客户端及端口清理。证据：`/tmp/qa-weapon-sale-r67-isolation.txt`、`/tmp/qa-weapon-sale-r67-selected2.png`、`/tmp/qa-weapon-sale-r67-after.png`、`/tmp/qa-weapon-sale-r67-readback.txt`、`/tmp/qa-weapon-sale-r67-post-readback.txt`、`/tmp/qa-weapon-sale-r67-server.strace`、`/tmp/qa-weapon-sale-r67-hashes.txt`。
 
 静态复核：`GodotClient/Controls/InventoryDialog.cs` 的 `SellSelected()` 在未选中任何格子时提交该商人接受的全部可售物品；选中时只提交已选格子。出售模式下右键才切换出售选中，类型不匹配会拒绝。r67 杂货商页面配置接受消耗品和火把，不能据该次尝试外推武器出售；这一规则与药水消失的结果相符，但未记录的实际选中状态仍不能确定。下一次必须先确认武器商出售页面、单件选中高亮和非零估价，再提交；数据准备或普通路线不满足时保持未验。
+
+## hx90 防具商路线尝试 r68（2026-12-11）
+
+以含非绑定装备的 r45 同源一次性副本进入比奇普通角色，尝试从杂货商附近前往已有出售页证据的防具商；期间打开杂货商对话并关闭，截图显示普通移动至约 `(448,412)`，未可靠到达防具商，未提交出售。武器商出售页和实际出售仍未验证，不新增 PASS。
+
+运行前记录实际 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务及端口清理。证据：`/tmp/qa-armor-sale-r68-isolation.txt`、`/tmp/qa-armor-sale-r68-afterclose.png`、`/tmp/qa-armor-sale-r68-client.log`、`/tmp/qa-armor-sale-r68-server.strace`、`/tmp/qa-armor-sale-r68-hashes.txt`。

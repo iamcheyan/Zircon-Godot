@@ -144,3 +144,11 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 只读复核 `ServerLibrary/Models/PlayerObject.cs`：`TradeAddGold()` 在改价后只更新 `TradeGold` 并向对方发送 `S.TradeGoldAdded`，不重置 `TradePartner.TradeConfirmed`，也没有 `S.TradeUnlock`；`TradeAddItem()` 同样只发 `S.TradeItemAdded`。`TradeConfirm()` 的成交条件仅检查双方 `TradeConfirmed`，所以已确认方在对方改价或加物品后仍保持确认，对方再确认即可按新报价值成交。
 
 这把 BUG-016 从“缺少解锁回执”的运行时观察提升为确认的服务端路径缺陷，并把影响面扩展到物品改动；仍未在游戏内完成该成交（避免在未修复状态制造资产转移），BUG-016 保持 `OPEN`。本轮未启动服务、未改运行数据。
+
+## hx90 交易请求朝向语义与复测边界 r139–r140（2026-12-11）
+
+静态复核 `ServerLibrary/Models/PlayerObject.cs` 的 `TradeRequest()`：服务端不读取鼠标目标，而是取 `Functions.Move(CurrentLocation, Direction)` 的正前方格子，要求其中存在玩家且该玩家 `Direction` 正好是发起者的反方向，否则回 `TradeNeedFace`；对方已有交易或请求时还会分别回相应提示。因此仅把鼠标悬停在对方姓名牌/身体上按 `T` 不会成功，必须双方正交相邻且相向站立。
+
+运行时用普通 QaDecA/B 在 r46 同源一次性副本进行了悬停按 `T`（r139）以及多次移动对齐尝试（r140）：客户端只收到系统 `Chat`，B 端始终没有 `TradeRequest`，未出现交易确认框或交易窗。由于无法稳定判断双方格位与朝向，本轮仅确认了服务端朝向前提，不判交易功能缺陷，M06 计数不变；后续应在已知精确格子坐标的相邻站位下重试。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradereq-r139-isolation.txt`、`/tmp/qa-tradereq-r139-a-world.png`、`/tmp/qa-tradereq-r139-a.log`、`/tmp/qa-tradereq-r139-b.log`、`/tmp/qa-tradeface-r140-isolation.txt`、`/tmp/qa-tradeface-r140-a-pos2.png`、`/tmp/qa-tradeface-r140-b-pos2.png`、`/tmp/qa-tradeface-r140-a.log`、`/tmp/qa-tradeface-r140-b.log`、`/tmp/qa-tradeface-r140-server.strace`。

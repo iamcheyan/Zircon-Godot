@@ -245,3 +245,11 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 随后 A 关闭地图再按一次方向键上：B 端新增 4 条 `ObjectMove`，A 的姓名牌移到约 `(512,383)`，说明关闭地图后移动恢复正常并实时同步给相邻客户端。该对照记大地图焦点互斥窄 `PASS`；未覆盖地图内点击寻路、鼠标滚轮缩放与「回到中心」按钮，M01 计数 +1。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mapfocus-r146-isolation.txt`、`/tmp/qa-mapfocus-r146-open-up.png`、`/tmp/qa-mapfocus-r146-b0.png`、`/tmp/qa-mapfocus-r146-b1.png`、`/tmp/qa-mapfocus-r146-b2.png`、`/tmp/qa-mapfocus-r146-a.log`、`/tmp/qa-mapfocus-r146-b.log`、`/tmp/qa-mapfocus-r146-server.strace`、`/tmp/qa-mapfocus-r146-hashes.txt`。
+
+## hx90 点击地面自动移动 r155（2026-12-11）
+
+普通 QaDecA 在隔离副本现代界面从 `(447,411)` 出发，点击右下方远处地面（屏幕约 `700,500`），角色自动寻路移动；数秒后停止。周期保存后停止服务，一次性副本坐标为 `{X=450,Y=415}`，即向右 3 格、向下 4 格，方向与点击点一致。
+
+该轮证明点击地面可驱动自动移动并落盘，记窄 `PASS`；未走完全程（可能被怪物/NPC 或路径阻挡），未覆盖右键跑步、自动跑开关与不可达点反馈，M01 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-clickmove-r155-isolation.txt`、`/tmp/qa-clickmove-r155-after.png`、`/tmp/qa-clickmove-r155-client.log`、`/tmp/qa-clickmove-r155-readback.txt`、`/tmp/qa-clickmove-r155-server.strace`、`/tmp/qa-clickmove-r155-hashes.txt`。

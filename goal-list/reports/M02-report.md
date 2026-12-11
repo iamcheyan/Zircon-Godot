@@ -182,3 +182,11 @@ r87/r88 均使用 r46 同源一次性副本，普通 QaDecA 现代界面打开�
 随后在角色窗右键已装备武器，客户端再次收到 `ItemMove` 与 `StatsUpdate`，DC 回到 `1–1`；周期保存后副本只读显示 `slot=1000` 已清空，非绑定木剑回到背包 `slot=15`，金币与其余物品不变，记卸下及保存窄 PASS。
 
 本轮未执行双端外观同步、跨职业/等级/性别拒绝或拖拽等价路径；这些仍待验收。操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-equip-r89-isolation.txt`、`/tmp/qa-equip-r89-inv.png`、`/tmp/qa-equip-r89-hover1.png`、`/tmp/qa-equip-r89-equipped.png`、`/tmp/qa-equip-r89-unequipped4.png`、`/tmp/qa-equip-r89-client.log`、`/tmp/qa-equip-r89-readback1.txt`、`/tmp/qa-equip-r89-readback2.txt`、`/tmp/qa-equip-r89-server.strace`、`/tmp/qa-equip-r89-hashes.txt`。
+
+## hx90 普通地面拾取 r90（2026-12-11）
+
+从 r46 同源一次性副本启动隔离服务，普通 QaDecA 现代界面打开背包，点击 Pork 后对地面执行普通点击，用数量框确认丢弃；该路径不会触发自动行走，客户端日志记录 `添加物体: Item '猪肉' ... Cell=(446,410)` 与地面首帧 `Pos=(440,334)`。随后按该屏幕位置点击地面物品，客户端连续收到 `ItemsGained`、`ItemChanged`、`WeightUpdate`、`ObjectRemove` 与 `DataObjectRemove`。
+
+等待周期保存后停止，一次性副本只读显示 Pork 已回到背包 `slot=0`。该往返记单件地面拾取窄 PASS；本轮只核对 Pork 回到背包，未逐项声明其他槽位不变，也未覆盖他人拾取、归属保护、金币拾取或防抢规则。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-pickup-r90-isolation.txt`、`/tmp/qa-pickup-r90-amount.png`、`/tmp/qa-pickup-r90-picked.png`、`/tmp/qa-pickup-r90-client.log`、`/tmp/qa-pickup-r90-readback.txt`、`/tmp/qa-pickup-r90-server.strace`、`/tmp/qa-pickup-r90-hashes.txt`。

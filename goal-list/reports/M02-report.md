@@ -174,3 +174,11 @@ r87/r88 均使用 r46 同源一次性副本，普通 QaDecA 现代界面打开�
 随后按地面物品屏幕位置点击、走上该格再点击，均未产生 `ItemsGained` 或 `ObjectRemove`，拾取未形成可归因回执。副本停服后临时地面物品不保留，拾取仍 `BLOCKED`；不外推他人拾取、归属保护、多件丢弃或金币丢弃。
 
 两轮均核验 CWD、loopback 监听和实际数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-drop-r87-isolation.txt`、`/tmp/qa-drop-r87-client.log`、`/tmp/qa-drop-r88-isolation.txt`、`/tmp/qa-drop-r88-client.log`、`/tmp/qa-drop-r88-readback.txt`、`/tmp/qa-drop-r88-server.strace`、`/tmp/qa-drop-r88-hashes.txt`。
+
+## hx90 普通木剑穿戴、卸下与保存 r89（2026-12-11）
+
+以 r46 同源一次性副本启动普通 QaDecA 现代界面。背包中非绑定木剑格子右键后，客户端收到 `ItemMove` 与 `StatsUpdate`，HUD DC 从 `1–1` 变为 `3–6`。等待服务端周期保存后，一次性副本只读显示非绑定木剑位于 `slot=1000`（装备武器槽），背包其余物品与金币不变，记穿戴及属性刷新窄 PASS。
+
+随后在角色窗右键已装备武器，客户端再次收到 `ItemMove` 与 `StatsUpdate`，DC 回到 `1–1`；周期保存后副本只读显示 `slot=1000` 已清空，非绑定木剑回到背包 `slot=15`，金币与其余物品不变，记卸下及保存窄 PASS。
+
+本轮未执行双端外观同步、跨职业/等级/性别拒绝或拖拽等价路径；这些仍待验收。操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-equip-r89-isolation.txt`、`/tmp/qa-equip-r89-inv.png`、`/tmp/qa-equip-r89-hover1.png`、`/tmp/qa-equip-r89-equipped.png`、`/tmp/qa-equip-r89-unequipped4.png`、`/tmp/qa-equip-r89-client.log`、`/tmp/qa-equip-r89-readback1.txt`、`/tmp/qa-equip-r89-readback2.txt`、`/tmp/qa-equip-r89-server.strace`、`/tmp/qa-equip-r89-hashes.txt`。

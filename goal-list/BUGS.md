@@ -20,7 +20,7 @@
 |---|---|---|---|---|---|---|
 | BUG-008 | P1 | M13 键位绑定 | 客户端输入路由 | 现代键位设置窗口选中条目后重绑定键被全局 GameScene 输入门控吞掉 | `FIXED_VERIFIED` | 2026-12-10 |
 | BUG-001 | P2 | M12 稳定性 | 服务端规则（广播节流） | 主循环每轮无条件 `CalculateLights()` → 浮点 `DayTime` 几乎每轮变化 → 每次 `Broadcast(S.DayChanged)`，全服持续收到昼夜更新 | `OPEN` | 2026-12-05 |
-| BUG-002 | P2 | M04 邮件 | 客户端 UI（闭包生命周期） | 切换通信页后发送回调读取已释放的 `LineEdit`，邮件请求未发出 | `IN_FIX` | 2026-12-05 |
+| BUG-002 | P2 | M04 邮件 | 客户端 UI（闭包生命周期） | 切换通信页后发送回调读取已释放的 `LineEdit`，邮件请求未发出 | `FIXED_VERIFIED` | 2026-12-11 |
 | BUG-003 | P2 | M16 技能对账 | 数据层（待决） | 非 live System.db 副本中的技能/技能书职业字段与官网道士分类出现候选冲突 | `NEEDS_DB_DECISION` | 2026-12-05 |
 | BUG-004 | P2 | M16 物品对账 | 数据层（待决） | 10 个 source-confirmed 白名单物品索引未出现在非 live ItemInfo 副本；live 等价未核实 | `NEEDS_DB_DECISION` | 2026-12-06 |
 | BUG-005 | P2 | M16 地图刷怪对账 | 数据层（待决） | 两个逐图刷新总量与非 live RespawnInfo 合计相差 21 | `NEEDS_DB_DECISION` | 2026-12-06 |
@@ -68,7 +68,7 @@
 - **修复与复测记录**：待处理。建议按时间边界或量化阈值节流（例如仅在 `TimeOfDay` 变化或光照变化超过 1/64 时广播）。
 
 ### BUG-002 [P2] [M04] 写邮件页切换后发送按钮访问已释放输入框
-- **状态**：`IN_FIX`
+- **状态**：`FIXED_VERIFIED`
 - **所属模块与用例**：`M04 / 邮件发送`（离开写邮件页再返回后发送）
 - **根因层（确认）**：客户端 UI / 发送按钮闭包捕获页内输入控件的生命周期
 - **环境与角色**：hx90 loopback `127.0.0.1:7000`，普通角色 `QaDecB`；A/B/C 三端保持在线
@@ -77,6 +77,7 @@
 - **实际结果**：`CommunicationDialog.IsMailSendValid` 读取已释放的 `Godot.LineEdit` 时抛 `ObjectDisposedException`；客户端 B 的 `MailSend` 入队数仍为 0。
 - **证据路径**：运行时异常摘要见 [M04 r06](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r06/README.md)；修复构建状态见 [M04 r07](https://github.com/iamcheyan/mir2ei-test-reports/blob/main/reports/zircon/m04-followup/2026-12-05-hx90-r07/README.md)。源码：`ShowPage()` 释放页控件；发送回调改为读取当前 `_gold` 字段，不再捕获已释放的局部控件。
 - **修复与复测记录**：提交 `bc34a7e6e8f14f537070b4249d1be5124e50b825`；`dotnet build GodotClient/ZirconClient.csproj` 成功（0 errors，6 warnings）。QaDecB 尚未重启，运行时复测待受保护的重登来源；保持 `IN_FIX`。
+- **复测（2026-12-11，r131）**：普通 QaDecA 隔离副本打开通信窗口写邮件页，切到收件箱再切回写邮件，填写收件人 `QaDecB`、主题 `TabBug`、正文后点击发送；客户端 `MailSend` 正常入队，周期保存副本中 B 账户出现 `subject=TabBug opened=False` 邮件，未再出现释放控件异常。按 legacy 通信窗口路径标记 `FIXED_VERIFIED`；现代皮肤同页未单独复测。
 
 ### BUG-003 [P2] [M16] 技能职业与技能书候选映射待数据决策
 - **状态**：`NEEDS_DB_DECISION`

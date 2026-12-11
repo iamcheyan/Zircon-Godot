@@ -357,3 +357,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 周期保存后停止服务，一次性副本显示发件账户 `gold=715`、`mailCount=0`；未产生自寄邮件，也未扣金币。该结果记窄 `EXPECTED_REJECT`；客户端聊天 HUD 未显示可读的拒绝文案，因此未确认提示内容，也未覆盖自寄带金币/附件、临时管理员例外与黑名单分支。M04 EXPECTED_REJECT 计数 +1。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailself-r127-isolation.txt`、`/tmp/qa-mailself-r127-sent.png`、`/tmp/qa-mailself-r127-client.log`、`/tmp/qa-mailself-r127-readback.txt`、`/tmp/qa-mailself-r127-server.strace`、`/tmp/qa-mailself-r127-hashes.txt`。
+
+## hx90 聊天历史跨会话与写邮件页切换复测 r131（2026-12-11）
+
+普通 QaDecA 在 legacy 默认界面发送 `persistcheck`，屏幕显示 `QaDecA: persistcheck`；按正常流程退出并重启同一客户端数据目录后重登，聊天区只剩登录公告，上一行不再显示，说明聊天记录为会话内数据、跨会话不保留；该行为按观察记录，不判定缺陷。
+
+同一会话随后打开通信窗口写邮件页，切到收件箱再切回写邮件，填写收件人 `QaDecB`、主题 `TabBug`、正文并发送：客户端 `MailSend` 入队，周期保存副本中 B 账户出现 `subject=TabBug opened=False items=0`，未出现已释放控件异常。该路径覆盖 BUG-002 的复现步骤，记录为 `FIXED_VERIFIED`（legacy 通信窗口；现代皮肤同页未单独复测），M04 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-chathist-r131-isolation.txt`、`/tmp/qa-chathist-r131-before.png`、`/tmp/qa-chathist-r131-after-open.png`、`/tmp/qa-chathist-r131-client.log`、`/tmp/qa-chathist-r131-readback.txt`、`/tmp/qa-chathist-r131-server.strace`、`/tmp/qa-chathist-r131-hashes.txt`。

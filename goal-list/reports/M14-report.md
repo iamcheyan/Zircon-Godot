@@ -217,3 +217,11 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 普通 QaDecA 在隔离副本以现代界面登录，点击杂货商对象后出现对话框，包含买/卖等选项。尝试单击、双击、悬停后单击及回车，均为 `(34,88)` 附近选项，客户端始终未出现商店物品列表面板，`GameStore` 日志没有新增列表记录；背包与金币未变化。
 
 该结果说明当前窗口坐标下菜单选项没有触发商店界面，与 r103 的热键路径不同但仍属交互阻塞，不判出售功能缺陷，M14 计数不变。操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-sellui2-r129-isolation.txt`、`/tmp/qa-sellui2-r129-buy3.png`、`/tmp/qa-sellui2-r129-client.log`、`/tmp/qa-sellui2-r129-server.strace`、`/tmp/qa-sellui2-r129-hashes.txt`。
+
+## hx90 数量框直接键入 3 购买 r132（2026-12-11）
+
+普通 QaDecA 现代界面点击杂货商，选择购买物品后点击「自由通行证」行与「购买」，弹出「选择数量」对话框；在数量输入框 `Ctrl+A` 后直接键入 `3`，截图确认输入框显示 `3`，按回车确认。客户端收到 `CurrencyChanged` 与 `ItemsGained`。
+
+周期保存后只读副本显示金币 `715→565`、`Freedom Pass slot=15 count=3 flags=Locked`，与 3×50 定价一致。该轮证明数量文本输入→回车确认路径可用，记窄 `PASS`，M14 计数 +1；未覆盖数值上限、非数字输入、金币不足与确认按钮点击路径（本轮点「确定」坐标未生效，回车可用）。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-qtytext-r132-isolation.txt`、`/tmp/qa-qtytext-r132-qty3.png`、`/tmp/qa-qtytext-r132-readback.txt`、`/tmp/qa-qtytext-r132-client.log`、`/tmp/qa-qtytext-r132-server.strace`、`/tmp/qa-qtytext-r132-hashes.txt`。

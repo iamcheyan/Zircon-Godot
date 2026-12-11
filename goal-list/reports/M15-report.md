@@ -109,3 +109,9 @@ QaDecA 的客户端日志记录 Level 1、HP `52/52`、MP `17/17`、包袱负重
 复制 r56 一次性数据库，用独立现代界面客户端进入普通法师。截图 HUD 显示法师、等级 0、HP 50/50、MP 21/21；服务端完成周期保存后复制数据库，只读结果为 Wizard、等级 1、CurrentHP 50、CurrentMP 21。当前血蓝与 Wizard/Lv1 的 HP 50、MP 21 基准及保存值一致；等级显示与保存值不一致。截图数字较小，结论限于此次显示与保存值对比，完整职业属性和成因未确认，不新增完整 M15 PASS。
 
 操作前记录 CWD、loopback 监听及实际数据库打开路径；周期保存完成后副本只读前后 SHA-256 不变。客户端退出码 0，服务与端口清理。证据：`/tmp/qa-wizard-r63-isolation.txt`、`/tmp/qa-wizard-r63-stats.png`、`/tmp/qa-wizard-r63-client.log`、`/tmp/qa-wizard-r63-server.strace`、`/tmp/qa-wizard-r63-readback.txt`、`/tmp/qa-wizard-r63-copy-before.sha256`、`/tmp/qa-wizard-r63-hashes.txt`。
+
+## hx90 已保存一级法师新进程重入 r73（2026-12-11）
+
+复制 r63 周期保存后只读确认 Wizard 等级 1 的一次性副本，新服务和现代界面客户端进入同一角色。两次截图识别 HUD 等级均为 1；血蓝数字识别互相矛盾，不据截图判血蓝。与 r63 同角色首次保存前 HUD 等级 0 的观察相比，已保存状态新进程进入后等级显示恢复；截图字体较小，结论限该次对照，不判完整职业属性 PASS。
+
+源码中 `StartGame` 快照与新角色 `LevelChanged` 的处理顺序可能影响首次进入，但本轮未记录包内容，不能确认根因。操作前记录 CWD、loopback 监听及实际数据库打开路径；客户端退出码 0，服务及端口清理。证据：`/tmp/qa-wizard-r63-readback.txt`、`/tmp/qa-wizard-r73-isolation.txt`、`/tmp/qa-wizard-r73-world.png`、`/tmp/qa-wizard-r73-character.png`、`/tmp/qa-wizard-r73-client.log`、`/tmp/qa-wizard-r73-server.strace`、`/tmp/qa-wizard-r73-hashes.txt`。

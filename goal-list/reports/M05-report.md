@@ -96,4 +96,10 @@ A 按 `Enter` 打开聊天输入，输入原版组队前缀 `!!M05GROUP22` 并�
 
 普通 QaDecA 在 legacy 组队窗点击底部「寻找队伍」按钮，弹出 LFG 编辑器（含队伍名称、说明文本框与确定/取消/开关按钮）；名称字段预填一个随机队伍名。点击「确定」后，客户端收到 `GroupLFG` 列表更新，组队窗 LFG 区域出现一行条目，说明发布请求已被服务端接受并回传。
 
-该轮证明 LFG 编辑器可打开、提交可发出并刷新到列表，记窄 `PASS`；条目名称小字未能逐字核对，未验证加入 LFG 队伍、取消发布、跨客户端可见性与刷新时序，M05 计数 +1。操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-lfg-r159-isolation.txt`、`/tmp/qa-lfg-r159-group.png`、`/tmp/qa-lfg-r159-root.png`、`/tmp/qa-lfg-r159-after.png`、`/tmp/qa-lfg-r159-client.log`、`/tmp/qa-lfg-r159-server.strace`、`/tmp/qa-lfg-r159-hashes.txt`。
+~~该轮记窄 `PASS`~~ — **r160 复测否定**：相同步骤下服务端没有发送 LFG 启用提示（`UpdateLFGStatus` 成功时会发 `GroupLFGEnabled` 系统消息），A/B 组队窗 LFG 列表均为空，r159 截图中被认作 LFG 的行无法复现。因此 r159 不计 PASS，仅保留“编辑器可打开、可点击确定”的 UI 观察。
+
+## hx90 LFG 发布复测未成立 r160（2026-12-11）
+
+普通 QaDecA/B 同时在线。A 打开组队窗点击「寻找队伍」，在 LFG 编辑器点击「确定」；随后 A 与 B 分别打开组队窗：两边 LFG 列表均为空，客户端没有收到服务端 LFG 启用提示，B 端仅收到登录时的 `GroupLFG` 列表包。说明本次提交流程未真正启用 LFG，或「确定」按钮被误判为取消。
+
+该轮否定了 r159 的窄 PASS，不判 LFG 功能缺陷，M05 计数恢复为 +0；需要按编辑器源码核对「确定/开关」按钮实际语义后重做。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-lfg2-r160-isolation.txt`、`/tmp/qa-lfg2-r160-a-group.png`、`/tmp/qa-lfg2-r160-b-group.png`、`/tmp/qa-lfg2-r160-a.log`、`/tmp/qa-lfg2-r160-b.log`、`/tmp/qa-lfg2-r160-server.strace`、`/tmp/qa-lfg2-r160-hashes.txt`。

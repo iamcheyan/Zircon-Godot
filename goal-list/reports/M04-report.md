@@ -411,3 +411,9 @@ r164/r165 在 1–2 秒内连发两封邮件时，服务端只落库第一封，
 r166 间隔 11 秒后再发第二封，B 端收到两次 `MailNew`；legacy 收件箱显示两行，最新 `MailTwo` 在顶部、`MailOne` 在下方；点击第二行后详情 sender=`QaDecA`、subject=`MailOne`、body=`body MailOne`、金币 0 均正确。该轮证明多行收件箱与行选择，记窄 `PASS`，M04 计数 +1；发信 10 秒静默限频作为观察记录，未登记为缺陷。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；r166 未等待周期保存，双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-twomail-r164-isolation.txt`、`/tmp/qa-multimail-r164-readback.txt`、`/tmp/qa-twomail-r166-isolation.txt`、`/tmp/qa-twomail-r166-b-inbox.png`、`/tmp/qa-twomail-r166-b-detail.png`、`/tmp/qa-twomail-r166-a.log`、`/tmp/qa-twomail-r166-b.log`、`/tmp/qa-twomail-r166-server.strace`、`/tmp/qa-twomail-r166-hashes.txt`。
+
+## hx90 不存在角色错误提示 r168（2026-12-11）
+
+仅普通 QaDecA 在线。聊天框输入 `/NoSuchPlayer hi` 发送后，A 收到 `LegacyChat receive type=System`，HUD 第二条为「无法找到角色:NoSuchPlayer」。随后打开通信窗口写邮件，收件人 `NoSuchPlayer`，发送后客户端收到两条系统提示「无法找到角色 NoSuchPlayer」与「NoSuchPlayer 不存在」，邮件未创建。
+
+该轮验证私聊与寄信对不存在角色的错误反馈，均记窄 `EXPECTED_REJECT`（合计 +2）；收件人字段在快速点击后首字符丢失属输入操作问题，未计入缺陷。操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-badsocial-r168-isolation.txt`、`/tmp/qa-badsocial-r168-whisper.png`、`/tmp/qa-badsocial-r168-mail.png`、`/tmp/qa-badsocial-r168-a.log`、`/tmp/qa-badsocial-r168-server.strace`、`/tmp/qa-badsocial-r168-hashes.txt`。

@@ -91,3 +91,9 @@ A 按 `Enter` 打开聊天输入，输入原版组队前缀 `!!M05GROUP22` 并�
 重复 r99 配方：普通 QaDecA/B 默认 legacy 界面相邻进入，B 按 `G` 并点击权限热区，客户端记录 `GroupSwitch`；A 用截图定位 B 姓名牌 `QaDecB` 中心约 `(545,337)`，分别在该点及上下相邻点位悬停后按 `Ctrl+G`，B 端始终未收到 `GroupInvite`，双方也没有 `GroupMember`。
 
 因队伍未建立，未执行击杀与经验观察；不判邀请或经验功能缺陷，M05 计数不变。操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-groupexp2-r128-isolation.txt`、`/tmp/qa-groupexp2-r128-a-world.png`、`/tmp/qa-groupexp2-r128-a.log`、`/tmp/qa-groupexp2-r128-b.log`、`/tmp/qa-groupexp2-r128-server.strace`、`/tmp/qa-groupexp2-r128-hashes.txt`。
+
+## hx90 组队窗 LFG 发布 r159（2026-12-11）
+
+普通 QaDecA 在 legacy 组队窗点击底部「寻找队伍」按钮，弹出 LFG 编辑器（含队伍名称、说明文本框与确定/取消/开关按钮）；名称字段预填一个随机队伍名。点击「确定」后，客户端收到 `GroupLFG` 列表更新，组队窗 LFG 区域出现一行条目，说明发布请求已被服务端接受并回传。
+
+该轮证明 LFG 编辑器可打开、提交可发出并刷新到列表，记窄 `PASS`；条目名称小字未能逐字核对，未验证加入 LFG 队伍、取消发布、跨客户端可见性与刷新时序，M05 计数 +1。操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-lfg-r159-isolation.txt`、`/tmp/qa-lfg-r159-group.png`、`/tmp/qa-lfg-r159-root.png`、`/tmp/qa-lfg-r159-after.png`、`/tmp/qa-lfg-r159-client.log`、`/tmp/qa-lfg-r159-server.strace`、`/tmp/qa-lfg-r159-hashes.txt`。

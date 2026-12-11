@@ -146,3 +146,9 @@ r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完�
 复制 r69 周期保存副本，普通角色现代界面背包分别悬停确认治疗药 `1/750` 和 `2`；依次左键点击两堆，客户端收到 `ItemMove`。之后保存副本只读为治疗药单堆 `3`，总量保持 3；记单次合堆与保存窄 PASS，不外推堆叠上限、不同物品或满背包情况。
 
 操作前记录 CWD、loopback 监听和数据库打开路径；`Users.db` 保存时间晚于操作后截图，strace 记录临时文件重命名，副本读回前后哈希不变。客户端退出码 0，服务及端口清理。保存监视器因启动时该次保存已完成而等待下一次并超时，不作为保存证据。证据：`/tmp/qa-merge-r70-isolation.txt`、`/tmp/qa-merge-r70-hover1.png`、`/tmp/qa-merge-r70-hover2.png`、`/tmp/qa-merge-r70-after.png`、`/tmp/qa-merge-r70-client.log`、`/tmp/qa-merge-r70-readback.txt`、`/tmp/qa-merge-r70-server.strace`、`/tmp/qa-merge-r70-hashes.txt`。
+
+## hx90 拆分数量零边界 r71（2026-12-11）
+
+从 r70 保存副本启动普通角色，现代界面悬停确认治疗药 `3/750`，Shift+左键打开拆分框，全选输入 0 并按 Enter。截图识别为 0、对话框仍可见；客户端日志未记录 `ItemSplit`。操作后的周期保存副本只读仍为治疗药单堆 3。截图数字曾出现一次识别冲突，日志仅记录入队事件、不能单独证明出站包，因此记为零输入未形成拆分的窄范围观察，不将完整边界矩阵判通过。
+
+操作前记录 CWD、loopback 监听和数据库打开路径；保存副本读回前后哈希不变，客户端退出码 0，服务及端口清理。证据：`/tmp/qa-split-zero-r71-isolation.txt`、`/tmp/qa-split-zero-r71-hover.png`、`/tmp/qa-split-zero-r71-zero.png`、`/tmp/qa-split-zero-r71-after.png`、`/tmp/qa-split-zero-r71-client.log`、`/tmp/qa-split-zero-r71-readback.txt`、`/tmp/qa-split-zero-r71-server.strace`、`/tmp/qa-split-zero-r71-hashes.txt`。

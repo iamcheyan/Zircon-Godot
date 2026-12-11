@@ -152,3 +152,11 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 运行时用普通 QaDecA/B 在 r46 同源一次性副本进行了悬停按 `T`（r139）以及多次移动对齐尝试（r140）：客户端只收到系统 `Chat`，B 端始终没有 `TradeRequest`，未出现交易确认框或交易窗。由于无法稳定判断双方格位与朝向，本轮仅确认了服务端朝向前提，不判交易功能缺陷，M06 计数不变；后续应在已知精确格子坐标的相邻站位下重试。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradereq-r139-isolation.txt`、`/tmp/qa-tradereq-r139-a-world.png`、`/tmp/qa-tradereq-r139-a.log`、`/tmp/qa-tradereq-r139-b.log`、`/tmp/qa-tradeface-r140-isolation.txt`、`/tmp/qa-tradeface-r140-a-pos2.png`、`/tmp/qa-tradeface-r140-b-pos2.png`、`/tmp/qa-tradeface-r140-a.log`、`/tmp/qa-tradeface-r140-b.log`、`/tmp/qa-tradeface-r140-server.strace`。
+
+## hx90 相向站位交易请求与接受 r147（2026-12-11）
+
+普通 QaDecA/B 在 r46 同源一次性副本相邻进入（A 在 `(447,411)`、B 在 `(447,410)`）。按服务端朝向前提先重排站位：B 连续上移两格到 `(447,408)`，A 上移一格到 `(447,410)`，B 下移一格到 `(447,409)` 正对 A；此时 A 面向 Up、B 面向 Down。A 按 `T` 后，B 端收到 `TradeRequest`，A 端只收到系统 `Chat`。
+
+B 端截图定位交易确认框，点击「接受」；双方客户端均收到 `TradeOpen`，交易窗口打开。该轮首次在普通操作下完成交易请求→接受→交易窗打开，记窄 `PASS`；未进行物品/金币放入与成交，BUG-016 的改价后确认状态仍未复测，M06 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradefinal-r147-isolation.txt`、`/tmp/qa-tradefinal-r147-a-world.png`、`/tmp/qa-tradefinal-r147-b-request.png`、`/tmp/qa-tradefinal-r147-b-tradeopen.png`、`/tmp/qa-tradefinal-r147-a.log`、`/tmp/qa-tradefinal-r147-b.log`、`/tmp/qa-tradefinal-r147-server.strace`、`/tmp/qa-tradefinal-r147-hashes.txt`。

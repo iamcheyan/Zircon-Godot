@@ -198,3 +198,11 @@ r87/r88 均使用 r46 同源一次性副本，普通 QaDecA 现代界面打开�
 该结果记女性布衣在男性角色上的穿戴被拦截为窄 `EXPECTED_REJECT`；未捕获明确拒绝文案，无法区分客户端预检与服务端拒绝，也未覆盖等级不足或跨职业限制。周期保存副本确认女性布衣仍在背包 `slot=5`，男性布衣在 `slot=1001`，金币与其余物品未变。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-gender-r94-isolation.txt`、`/tmp/qa-gender-r94-inv.png`、`/tmp/qa-gender-r94-selected.png`、`/tmp/qa-gender-r94-male.png`、`/tmp/qa-gender-r94-client.log`、`/tmp/qa-gender-r94-readback.txt`、`/tmp/qa-gender-r94-server.strace`、`/tmp/qa-gender-r94-hashes.txt`。
+
+## hx90 地面金币丢弃与拾取 r98（2026-12-11）
+
+普通 QaDecA 现代界面打开背包，点击金币标签选中货币后 Shift+点击地面，客户端收到 `CurrencyChanged` 与 `ObjectItem`，日志记录地面物 `Item 'Gold' ... Cell=(446,410)`、首帧 `Pos=(440,334)`；随后按该屏幕位置点击，客户端再次收到 `CurrencyChanged`，并收到 `ObjectRemove`/`DataObjectRemove`。
+
+周期保存后一次性副本只读显示 QaDecA 金币仍为 715，证明本次丢 1、拾 1 的往返净变化为零；中间 714 状态未单独保存读回。该往返记单次金币丢弃与拾取窄 PASS，未覆盖丢弃多个/全部金币、他人拾取或归属保护。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-golddrop-r98-isolation.txt`、`/tmp/qa-golddrop-r98-inv.png`、`/tmp/qa-golddrop-r98-dropped.png`、`/tmp/qa-golddrop-r98-picked.png`、`/tmp/qa-golddrop-r98-client.log`、`/tmp/qa-golddrop-r98-readback.txt`、`/tmp/qa-golddrop-r98-server.strace`、`/tmp/qa-golddrop-r98-hashes.txt`。

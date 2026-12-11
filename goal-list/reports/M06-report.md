@@ -124,3 +124,11 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 使用 r46 同源一次性副本启动隔离服务，普通 QaDecA/B 同屏；先以默认 legacy UI 尝试 `C`/`Ctrl+C`，客户端只记录 `Chat`，未出 `TradeRequest`；随后同一服务上以现代界面重启两端，A 转向相邻 B 后按 `T`，仍未出现 `TradeRequest`/`TradeNeedFace`，两端均未打开交易窗。
 
 由于交易未建立，本轮没有执行“交易中移动”步骤，也未发生金币或物品变化；不判交易距离/朝向或移动中断缺陷，M06 计数不变。操作前核验 CWD、loopback 监听和数据库打开路径；客户端与服务、显示器、端口清理。证据：`/tmp/qa-trademove-r93-isolation.txt`、`/tmp/qa-trademove-r93-a.log`、`/tmp/qa-trademove-r93-b2.log`、`/tmp/qa-trademove-r93-server.strace`、`/tmp/qa-trademove-r93-hashes.txt`。
+
+## hx90 交易已建立但窗口内未移动 r95（2026-12-11）
+
+改用 r81 同源一次性副本（A=615、B=100），普通 QaDecA/B 默认 legacy 界面进入后保持相邻朝向（A `(447,411)` 朝上、B `(447,410)` 朝下）。A 按 `C` 后 B 收到 `TradeRequest`，B 点击接受，双方收到 `TradeOpen` 并显示交易窗。
+
+随后在交易窗开启状态下分别尝试 A 的 `Down`、地图点击与 B 的 `Down`；双方日志出现 `AutoPathChanged`/`ObjectMove`，但周期保存副本坐标仍为 A `(447,411)`、B `(447,410)`，可确认两名角色均未实际移动。因此没有触发 `OnLocationChanged`，双方均未收到 `TradeClose`，本轮不能判断移动中断行为，也不判缺陷；金币与物品未变化。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-trademove-r95-isolation.txt`、`/tmp/qa-trademove-r95-b-request.png`、`/tmp/qa-trademove-r95-a-final.png`、`/tmp/qa-trademove-r95-b-final.png`、`/tmp/qa-trademove-r95-a.log`、`/tmp/qa-trademove-r95-b.log`、`/tmp/qa-trademove-r95-server.strace`、`/tmp/qa-trademove-r95-hashes.txt`。

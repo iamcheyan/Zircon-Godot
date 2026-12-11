@@ -228,3 +228,11 @@ r87/r88 均使用 r46 同源一次性副本，普通 QaDecA 现代界面打开�
 周期保存后只读副本显示 A 金币 `715→714`、B 金币仍 0，与金币仍留在地面一致；A 本轮未执行拾回，714 不是丢失。该结果证明掉落未满保护期时其他普通角色不能拾取，记窄 `PASS`；源码中 `Config.DropVisibleOtherPlayers` 的 10 分钟/同公会 5 分钟/同队伍 2 分钟解锁规则未逐项实测。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-goldother-r107-isolation.txt`、`/tmp/qa-goldother-r107-a-inv.png`、`/tmp/qa-goldother-r107-a-afterdrop.png`、`/tmp/qa-goldother-r107-b-picked.png`、`/tmp/qa-goldother-r107-a.log`、`/tmp/qa-goldother-r107-b.log`、`/tmp/qa-goldother-r107-readback.txt`、`/tmp/qa-goldother-r107-server.strace`、`/tmp/qa-goldother-r107-hashes.txt`。
+
+## hx90 护甲右键穿脱槽位未对齐 r116（2026-12-11）
+
+普通 QaDecA 现代界面在隔离副本打开背包，对截图中的平民布衣格右键，客户端收到 `ItemMove`；随后在角色窗右键疑似的护甲格，客户端再次收到 `ItemMove` 与 `StatsUpdate`。
+
+周期保存后只读副本显示两件男性布衣分布在 `slot=6`（`Bound, Worthless`）与装备槽 `slot=1001`（`flags=None`），女性布衣仍在 `slot=5`。该分布无法与“点击了哪一格、先穿后脱”一一对应，无法确认第二次操作是卸下还是其他移动，故本轮不判穿脱失败或缺陷；M02 计数不变。后续需先逐格悬停确认坐标，再分开穿、脱两轮读回。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-armor-r116-isolation.txt`、`/tmp/qa-armor-r116-char.png`、`/tmp/qa-armor-r116-unequipped.png`、`/tmp/qa-armor-r116-client.log`、`/tmp/qa-armor-r116-readback.txt`、`/tmp/qa-armor-r116-server.strace`、`/tmp/qa-armor-r116-hashes.txt`。

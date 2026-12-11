@@ -206,3 +206,11 @@ r87/r88 均使用 r46 同源一次性副本，普通 QaDecA 现代界面打开�
 周期保存后一次性副本只读显示 QaDecA 金币仍为 715，证明本次丢 1、拾 1 的往返净变化为零；中间 714 状态未单独保存读回。该往返记单次金币丢弃与拾取窄 PASS，未覆盖丢弃多个/全部金币、他人拾取或归属保护。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-golddrop-r98-isolation.txt`、`/tmp/qa-golddrop-r98-inv.png`、`/tmp/qa-golddrop-r98-dropped.png`、`/tmp/qa-golddrop-r98-picked.png`、`/tmp/qa-golddrop-r98-client.log`、`/tmp/qa-golddrop-r98-readback.txt`、`/tmp/qa-golddrop-r98-server.strace`、`/tmp/qa-golddrop-r98-hashes.txt`。
+
+## hx90 物品加锁、锁定丢弃拦截与解锁 r100（2026-12-11）
+
+普通 QaDecA 现代界面打开背包，对 `Pork` 槽位做鼠标中键点击，客户端收到 `ItemLock`；周期保存后一次性副本只读显示该物品 `slot=0`、`flags=Locked`，锁定状态已持久化。随后左键选中该物品并 Shift+点击地面，客户端未产生 `ObjectItem` 或 `ItemChanged` 发送，物品仍在背包，记锁定物品丢弃被拦截的窄 `PASS`。
+
+再次中键点击同一槽位，客户端再收 `ItemLock`；第二次周期保存并停止服务后只读副本显示 `Pork flags=None`，解锁状态同样持久化。该证据只覆盖客户端面对已锁物品的普通丢弃入口，未尝试任何绕过，也未覆盖锁定物品出售/交易/仓库存入等服务端二次校验。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-lock-r100-isolation.txt`、`/tmp/qa-lock-r100-locked.png`、`/tmp/qa-lock-r100-client.log`、`/tmp/qa-lock-r100-readback-locked.txt`、`/tmp/qa-lock-r100-readback-unlocked.txt`、`/tmp/qa-lock-r100-server.strace`、`/tmp/qa-lock-r100-hashes.txt`。

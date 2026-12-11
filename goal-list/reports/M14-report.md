@@ -173,3 +173,11 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 结论：M14 新增一项窄 `PASS`——“啊康武器店对话/商品页”；怡美“对话入口”此前已计 PASS，本轮的变卖页与绑定物品拒绝视为该项的证据补强（不重复计数）。NPC 出售成交仍受绑定物品限制（见 M02 r24），店员/图书管理员映射、关闭不穿透等仍未验收。未使用 GM、协议注入或人工改库；两轮 `System.db` 均为 `511595c3…dda865`。
 
 证据：`/tmp/qa-m02-sale-r23-a-shop-current.png`（啊康商店列表）、`/tmp/qa-m02-sale-r23-b-menu.png`（怡美菜单）、`/tmp/qa-m02-sale-r24-b-sellpage.png` 与 `b-selected.png`（变卖页与拒绝提示）、`/tmp/qa-m02-sale-r23-client-A/B.log`、`/tmp/qa-m02-sale-r24-client-B.log`、`/tmp/qa-m02-sale-r23-hashes.txt`、`/tmp/qa-m02-sale-r24-hashes.txt`。
+
+## hx90 杂货商购买自由通行证 r92（2026-12-11）
+
+以 r46 同源一次性副本启动隔离服务，普通 QaDecA 进入比奇后对已知杂货商位置执行普通点击，客户端记录 `NPCLegacy call object=37` 与 `NPCResponse`；点击「购买物品」后收到 `button id=1` 与新 `NPCResponse`，商店页列出「自由通行证 50」「随机传送卷 100」。选中自由通行证并点击购买按钮，数量框默认确认 1，客户端随后收到 `CurrencyChanged` 与 `ItemsGained`。
+
+等待服务端周期保存后停止，一次性副本只读显示 QaDecA 金币 `715→665`（精确扣除 50），背包新增 `Freedom Pass ×1`（`slot=15`，`Locked`），其余物品与金币外资产未见变化。该次单件普通购买记窄 PASS；未覆盖金币不足、购买数量大于 1、随机传送卷或其它 NPC 商店。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-buy-r92-isolation.txt`、`/tmp/qa-buy-r92-dialog.png`、`/tmp/qa-buy-r92-shop.png`、`/tmp/qa-buy-r92-bought.png`、`/tmp/qa-buy-r92-client.log`、`/tmp/qa-buy-r92-readback.txt`、`/tmp/qa-buy-r92-server.strace`、`/tmp/qa-buy-r92-hashes.txt`。

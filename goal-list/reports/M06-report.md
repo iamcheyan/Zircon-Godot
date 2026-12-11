@@ -184,3 +184,11 @@ B 端截图定位交易确认框，点击「接受」；双方客户端均收到
 相向站位完成 `TradeRequest`→接受→双方 `TradeOpen` 后，A 在交易窗保持打开时按 `Left` 方向键。A 端此后没有新的 `ObjectMove`，也没有 `TradeClose`，交易窗保持打开；客户端日志在 `TradeOpen` 之后无移动相关入队。
 
 该轮证明交易窗打开期间方向键移动被拦截，记窄 `PASS`，M06 计数 +1；未覆盖鼠标点击地面移动、交易过期中移动、强制断网和 BUG-016 成交复测。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-trademove-r167-isolation.txt`、`/tmp/qa-trademove-r167-a-after.png`、`/tmp/qa-trademove-r167-a.log`、`/tmp/qa-trademove-r167-b.log`、`/tmp/qa-trademove-r167-server.strace`、`/tmp/qa-trademove-r167-hashes.txt`。
+
+## hx90 交易放入物品后取消 r172（2026-12-11）
+
+现代界面相向站位完成交易打开后，A 按 `W` 打开背包，右键首格 `Pork`，A/B 均收到 `TradeAddItem`；交易窗左侧用户格显示该物品。随后 A 两次 `Escape`（先关背包、再关交易），双方均收到 `TradeClose`。
+
+等待周期保存后停止服务并只读：A 仍为 16 件物品、`gold=715`，`slot=0 count=1 name=Pork type=Meat` 仍在背包；B 仍为 3 件物品、金币 0。该轮证明放入物品后取消不会转移或吞掉物品，记窄 `PASS`，M06 计数 +1；金币输入框本轮点击未生效（保持 0），金币+物品组合、确认成交与 BUG-016 改价复测仍未覆盖。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradecancel-r172-isolation.txt`、`/tmp/qa-tradecancel-r172-a-added.png`、`/tmp/qa-tradecancel-r172-a-afteresc.png`、`/tmp/qa-tradecancel-r172-a.log`、`/tmp/qa-tradecancel-r172-b.log`、`/tmp/qa-tradecancel-r172-readback.txt`、`/tmp/qa-tradecancel-r172-server.strace`、`/tmp/qa-tradecancel-r172-hashes.txt`。

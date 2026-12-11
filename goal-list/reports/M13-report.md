@@ -332,3 +332,11 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 结论：M13 的 legacy `K` 聊天记录入口与 `F10` HUD 开关在本轮普通客户端上均未触发，记入口/键位 `BLOCKED`，不判缺陷、计数不变。分辨率/UI scale、过滤、货币、技能条、穿点等仍未验收。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`0695e7bf…cfccc1`）；服务、客户端、Xvfb 与端口清理，`Alt+Q`/YES `(406,286)` 退出码 0。
 
 证据：`/tmp/qa-m13-chat-r30-a-k.png`、`/tmp/qa-m13-chat-r30-a-f10a.png`、`/tmp/qa-m13-chat-r30-a-f10b.png`、`/tmp/qa-m13-chat-r30-client-A.log`、`/tmp/qa-m13-chat-r30-server.strace`、`/tmp/qa-m13-chat-r30-hashes.txt`。
+
+## hx90 强制 UI scale 2 的背包点击映射 r106（2026-12-11）
+
+普通 QaDecA 现代界面在隔离副本以 `ZIRCON_UI_SCALE=2`、`--window=800x600` 启动；客户端日志记录 `force=2`、`scale=2`、逻辑视口 `1024x768`，实际 X 窗口被调整为 1024x768。打开背包后按截图坐标对首个背包格做鼠标中键，客户端收到 `ItemLock`；周期保存后只读副本显示 `Pork slot=0 flags=Locked`，证明缩放 2 下的槽位命中与锁定落库有效，记窄 `PASS`。
+
+同轮截图显示背包窗口右缘贴住 1024 边界、下缘疑似越过 768，设备槽与底部内容有裁切；该视口是否属于 `ZIRCON_UI_SCALE` 支持范围未定义，本轮不据此登记缺陷，布局完整性仍未验收。M13 计数 +1（该窄项），分辨率切换与设置界面持久化仍未覆盖。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-uiscale-r106-isolation.txt`、`/tmp/qa-uiscale-r106-inv.png`、`/tmp/qa-uiscale-r106-inv-crop.png`、`/tmp/qa-uiscale-r106-locked.png`、`/tmp/qa-uiscale-r106-client.log`、`/tmp/qa-uiscale-r106-readback.txt`、`/tmp/qa-uiscale-r106-server.strace`、`/tmp/qa-uiscale-r106-hashes.txt`。

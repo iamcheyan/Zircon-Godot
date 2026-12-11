@@ -71,3 +71,11 @@ T-01 求婚/拒绝/接受与婚戒、T-02 外观编辑、T-03 排行榜和 Inspe
 使用 r63 同源一次性副本，唯一普通 QaDecA 在线并打开现代排行榜，职业选择战士。截图识别全部列表四行；点击在线筛选后客户端收到 `Rankings`，列表只显示一行及绿色状态图标，截图识别为 QaDecA（小字大小写有歧义）；再次点击恢复后收到新 `Rankings`，四行重新出现。该轮仅证明界面及列表在当前单在线角色场景的窄往返观察；未独立解码包内容或逐个核实离线角色状态，不增加 PASS。
 
 操作前记录 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务及端口清理。证据：`/tmp/qa-rank-online-r77-isolation.txt`、`/tmp/qa-rank-online-r77-all.png`、`/tmp/qa-rank-online-r77-online.png`、`/tmp/qa-rank-online-r77-restored.png`、`/tmp/qa-rank-online-r77-client.log`、`/tmp/qa-rank-online-r77-server.strace`、`/tmp/qa-rank-online-r77-hashes.txt`。
+
+## hx90 排行界面、筛选与观察面板 r130（2026-12-11）
+
+普通 QaDecA 在隔离副本以现代界面登录，按 `R` 打开排行榜。窗口显示职业筛选、在线筛选、按名搜索与观察按钮；点击职业按钮后标签变为「战士」，点击在线按钮后标签变为「显示全部」，列表收到 `Rankings` 并显示 `Lv.1 QaDecA` 一行。选中该行后点击「观察」，窗口展开右侧观察面板，显示角色模型、装备格与 `Lv 1`、`FP 0`、`CP 0`、`AC 0-0`、`DC 3-6`、`MAC 0-0` 等数据。
+
+该轮验证了排行窗口、两个筛选按钮、列表选择与观察面板的完整普通路径，记窄 `PASS`；未覆盖多页滚动、搜索联调、观战与婚姻/师徒外观分支，M10 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-rank-r130-isolation.txt`、`/tmp/qa-rank-r130-window.png`、`/tmp/qa-rank-r130-filters.png`、`/tmp/qa-rank-r130-inspect.png`、`/tmp/qa-rank-r130-client.log`、`/tmp/qa-rank-r130-server.strace`、`/tmp/qa-rank-r130-hashes.txt`。

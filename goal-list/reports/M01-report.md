@@ -207,3 +207,11 @@ r42 中攻击后观察到多条 `UserLocation`，但日志未提供每次事件�
 基线为 r45 同源隔离副本普通 QaDecA `(447,411)`。r79 使用普通方向键 `Down` 后客户端位置日志为 `(447,412)`，并记录 `ObjectMove`/`DataObjectLocation`；周期保存副本只读得到 `(447,412)`。将该保存副本复制到全新隔离服务目录 r80，普通 QaDecA 独立进程再次 `StartGame=Success`；新服务周期保存后只读仍为 `(447,412)`。一格方向键移动位置经周期保存并跨进程重入保持，记窄范围 PASS；不外推连续长距离、多端同步或地图切换后坐标。
 
 r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用一次性 Users.db 副本；r79 客户端退出码 0，r80 Alt+Q 未可靠退出，由监督器停止。服务、显示器和端口均清理。证据：`/tmp/qa-gold-r54-before.txt`（起点）、`/tmp/qa-move-persist-r79-isolation.txt`、`/tmp/qa-move-persist-r79-client.log`、`/tmp/qa-move-persist-r79-readback.txt`、`/tmp/qa-move-persist-r79-server.strace`、`/tmp/qa-move-reload-r80-isolation.txt`、`/tmp/qa-move-reload-r80-client.log`、`/tmp/qa-move-reload-r80-readback.txt`、`/tmp/qa-move-reload-r80-server.strace`、`/tmp/qa-move-reload-r80-hashes.txt`。
+
+## hx90 随机传送卷购买与使用 r114（2026-12-11）
+
+普通 QaDecA 现代界面在隔离副本向杂货商购买 `100` 金币的随机传送卷（金币 `715→615`，收到 `CurrencyChanged`、`ItemsGained`）。背包新格悬停确认 `随机传送卷 1/750`；右键点击未产生使用事件，随后左键双击该格，客户端收到 `ItemChanged` 并播放 `TeleportOut`/`TeleportIn`。
+
+周期保存后停止服务，一次性副本只读显示 QaDecA 金币 615、位置 `(447,411)→(706,64)`，背包已无随机传送卷。证明普通购买、双击消耗与随机传送（位置变化）链路成立，记窄 `PASS`；未覆盖目标地图名称、落点合法性/卡点、传送失败保护及回城卷差异。M01 计数 +1。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-scroll-r114-isolation.txt`、`/tmp/qa-scroll-r114-shop.png`、`/tmp/qa-scroll-r114-inv.png`、`/tmp/qa-scroll-r114-hover.png`、`/tmp/qa-scroll-r114-used2.png`、`/tmp/qa-scroll-r114-client.log`、`/tmp/qa-scroll-r114-readback.txt`、`/tmp/qa-scroll-r114-server.strace`、`/tmp/qa-scroll-r114-hashes.txt`。

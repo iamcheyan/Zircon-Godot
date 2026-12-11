@@ -284,3 +284,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 重登 B 后收件箱出现多行，但行内主题/日期在截图与放大裁剪中均无法稳定读取（OCR 给出空白或不可靠字符），无法确认 r108 那封邮件的收件端展示、打开与已读回执。未修改客户端源码（临时诊断打印已还原并重建），本轮不判缺陷；收件端展示/已读、附件与金币仍未验收，M04 计数不变。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailread-r109-isolation.txt`、`/tmp/qa-mailread-r109-open.png`、`/tmp/qa-mailread-r109-inbox.png`、`/tmp/qa-mailread-r109-b-live.png`、`/tmp/qa-mailread-r109-b2-inbox.png`、`/tmp/qa-mailread-r109-a.log`、`/tmp/qa-mailread-r109-b.log`、`/tmp/qa-mailread-r109-b2.log`、`/tmp/qa-mailread-r109-server.strace`、`/tmp/qa-mailread-r109-hashes.txt`。
+
+## hx90 登录后收件箱缺失已落库邮件 r110（2026-12-11）
+
+以 r109 保存副本再取一次性副本启动隔离服务。只读读回确认 QaDecB 账户下已有两封 `opened=False` 邮件：`QA-R108`（18:05）与 `Live-R109`（18:17）。普通 QaDecB 登录并进入游戏，按 `.` 打开通信窗口切换到收件箱：列表区域为空，未显示任何可见邮件行；按列表首行位置点击也未进入详情。
+
+这与 r109 的首次登录表现一致，而 r109 同轮在线收到的新邮件 `Live-R109` 能立即显示，故不是收件箱整体不可用，而是登录时的 `MailList` 未反映到列表。登记 [BUG-017](BUGS.md) `OPEN`（P2，M04），根因与包内容待抓取；本轮不新增 PASS，M04 计数不变、BUG 计数 +1。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailopen-r110-isolation.txt`、`/tmp/qa-mailopen-r110-inbox.png`、`/tmp/qa-mailopen-r110-detail.png`、`/tmp/qa-mailopen-r110-server.strace`、`/tmp/qa-mailopen-r110-hashes.txt`。

@@ -232,3 +232,18 @@
 - **实际结果**：B 改价后 A 收到 `TradeGoldAdded`，两端日志未见 `TradeUnlock`。为避免在未解锁状态下继续交易，未让 B 再确认；随后 B 按普通 Escape 关闭交易，双端均收到 `TradeClose`。交易未完成，未出现 `CurrencyChanged`，停服后一次性副本余额仍为 A=615、B=100。
 - **范围限制**：直接观察到改价后缺少预期解锁回执；未执行第二方确认，因此尚未验证这会否导致未重新确认即成交，也未验证物品改动路径。
 - **证据路径**：`/tmp/qa-trade-unlock-r81-isolation.txt`、`/tmp/qa-trade-unlock-r81-a-confirmed.png`、`/tmp/qa-trade-unlock-r81-b-amount50.png`、`/tmp/qa-trade-unlock-r81-b-modified.png`、`/tmp/qa-trade-unlock-r81-a-after-increase.png`、`/tmp/qa-trade-unlock-r81-a.log`、`/tmp/qa-trade-unlock-r81-b.log`、`/tmp/qa-trade-unlock-r81-readback.txt`、`/tmp/qa-trade-unlock-r81-server.strace`、`/tmp/qa-trade-unlock-r81-hashes.txt`。
+
+### BUG-017 [P2] [M04] 登录后收件箱不显示已落库未读邮件
+- **状态**：`OPEN`
+- **所属模块与用例**：`M04`（邮件收件/已读）
+- **根因层（待验证）**：登录 `S.MailList` 与客户端 `CommunicationDialog.SetMails` 之间未找到确定断点；同一会话内 `S.MailNew` 插入的新邮件能正常显示，说明列表渲染与实时新增路径可用，问题集中在登录时列表的接收/应用时序。
+- **环境与角色**：一次性副本 `/tmp/zircon-mailread-r109.xJwQDF`、`/tmp/zircon-mailopen-r110.PvqGqA` 的唯一 loopback ServerCore（strace 显示只打开本目录数据库，仅监听 127.0.0.1:17000/17001）；普通 `QaDecB`；现代 UI；`Xvfb :348`、`:350`。
+- **复现步骤**：
+  1. 用已保存副本启动隔离服务，副本中 QaDecB 账户已有 `QA-R108`、`Live-R109` 两封 `opened=False` 邮件（只读读回确认）。
+  2. 普通 QaDecB 登录并进入游戏。
+  3. 按 `.` 打开通信窗口，点击「收件箱」。
+  4. 对照：另开 QaDecA 在同一服务内发新邮件，B 收到 `MailNew` 后收件箱立即出现可见主题行。
+- **预期结果**：登录后收件箱列出副本中已存在的未读邮件。
+- **实际结果**：r109 与 r110 两轮登录后收件箱均未见可见邮件行；放大裁剪仍为空。r109 中同会话新邮件 `Live-R109` 可显示，证明并非整体收件箱 UI 失效。
+- **范围限制**：行文本像素小、OCR 不可靠，未以截图逐字核对既有邮件主题；未抓取 `S.MailList` 包内容，根因未定；未验证同一账号在小退而非进程重登时的表现。
+- **证据路径**：`/tmp/qa-mailread-r109-isolation.txt`、`/tmp/qa-mailread-r109-inbox.png`、`/tmp/qa-mailread-r109-inbox-crop.png`、`/tmp/qa-mailread-r109-b-live.png`、`/tmp/qa-mailread-r109-b.log`、`/tmp/qa-mailopen-r110-isolation.txt`、`/tmp/qa-mailopen-r110-inbox.png`、`/tmp/qa-mailopen-r110-detail.png`、`/tmp/qa-mailopen-r110-server.strace`。

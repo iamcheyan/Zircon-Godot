@@ -197,3 +197,11 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 该次只能记为数量输入未按意图生效的边界；未捕获数量框内的实际文本，不能区分合成输入、控件默认值或服务端数量处理，不能据此判缺陷。购买数量>1 的验收仍未完成，M14 计数不变。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-buy2-r97-isolation.txt`、`/tmp/qa-buy2-r97-qty.png`、`/tmp/qa-buy2-r97-bought.png`、`/tmp/qa-buy2-r97-client.log`、`/tmp/qa-buy2-r97-readback.txt`、`/tmp/qa-buy2-r97-server.strace`、`/tmp/qa-buy2-r97-hashes.txt`。
+
+## hx90 数量按钮购买 3 个自由通行证 r102（2026-12-11）
+
+以 r46 同源一次性副本启动隔离服务，普通 QaDecA 点击杂货商对象 37 →「购买物品」→ 选中自由通行证 →「购买」，数量框初始显示 1。普通点击一次 ▲ 后数量框显示 3（该控件按总量五分之一步进），点击确认，客户端收到 `CurrencyChanged` 与 `ItemsGained`。
+
+周期保存后停止服务，一次性副本只读显示 QaDecA 金币 `715→565`（精确扣除 3×50）、背包新增 `Freedom Pass ×3`（`slot=15`，`Locked`），其余物品与金币未变。该次数量大于 1 的普通购买记窄 `PASS`；本轮使用数量框按钮而非文本输入，r97 的文本输入边界仍单独保留。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-buy3-r102-isolation.txt`、`/tmp/qa-buy3-r102-npc.png`、`/tmp/qa-buy3-r102-shop.png`、`/tmp/qa-buy3-r102-qty.png`、`/tmp/qa-buy3-r102-qty3.png`、`/tmp/qa-buy3-r102-bought.png`、`/tmp/qa-buy3-r102-client.log`、`/tmp/qa-buy3-r102-readback.txt`、`/tmp/qa-buy3-r102-server.strace`、`/tmp/qa-buy3-r102-hashes.txt`。

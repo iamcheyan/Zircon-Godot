@@ -235,5 +235,14 @@ r87/r88 均使用 r46 同源一次性副本，普通 QaDecA 现代界面打开�
 
 周期保存后只读副本显示两件男性布衣分布在 `slot=6`（`Bound, Worthless`）与装备槽 `slot=1001`（`flags=None`），女性布衣仍在 `slot=5`。该分布无法与“点击了哪一格、先穿后脱”一一对应，无法确认第二次操作是卸下还是其他移动，故本轮不判穿脱失败或缺陷；M02 计数不变。后续需先逐格悬停确认坐标，再分开穿、脱两轮读回。
 只读复核 `PlayerObject.ItemMove`：普通移动仅交换源/目标数组元素并更新 `Slot`，未发现改写 `Bound`/`Worthless` 或将装备复制一份的路径；`GridType.Equipment` 卸下要求目标格为空且从装备区移出时禁止同区移动。结合该代码，r116 的最终分布更可能是第二次右键命中了另一件背包布衣（绑定件无法穿戴后被移到空槽），而不是服务端复制。由于点击坐标未逐格悬停确认，仍不判 PASS 或缺陷，需按格重测。
-
+随后 r119 用临时 `MoveDiag` 日志复测并解释该分布：第一次右键为 `Inventory:2 → Equipment:1`；第二次点击实际落在背包 `Inventory:6 → Equipment:1`，服务端按交换语义把原装备退回 `slot=6`；真正的卸下为 `Equipment:1 → Inventory:2`。最终副本 `slot=2 None`、`slot=6 Bound` 与三步移动序列完全一致，未见复制或标记改写；该边界由 r119 的窄 PASS 取代。
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-armor-r116-isolation.txt`、`/tmp/qa-armor-r116-char.png`、`/tmp/qa-armor-r116-unequipped.png`、`/tmp/qa-armor-r116-client.log`、`/tmp/qa-armor-r116-readback.txt`、`/tmp/qa-armor-r116-server.strace`、`/tmp/qa-armor-r116-hashes.txt`。
+
+
+## hx90 护甲穿脱槽位确认 r119（2026-12-11）
+
+普通 QaDecA 现代界面在隔离副本打开背包，对 `slot=2` 的绑定男性布衣右键：临时客户端日志记录 `Inventory:2 -> Equipment:1`，装备成功。随后点击背包 `slot=6` 的另一件男性布衣，日志记录 `Inventory:6 -> Equipment:1`，服务端按交换语义把原装备退回 `slot=6`；再在角色窗护甲位右键，日志记录 `Equipment:1 -> Inventory:2`，当前装备回到背包。
+
+周期保存后停止服务，一次性副本只读为 `slot=2 flags=None`、`slot=6 flags=Bound, Worthless`、女性布衣仍在 `slot=5`，与三步移动序列一致；未出现重复物品，绑定标记随原物品移动。记护甲穿戴、装备交换与卸下窄 `PASS`；未覆盖等级/职业/性别拒绝、拖拽等价路径与双端外观。诊断打印已还原，`--no-incremental` 重建后程序集不含 `MoveDiag`。M02 计数 +1。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-armormove-r119-isolation.txt`、`/tmp/qa-armormove-r119-hover.png`、`/tmp/qa-armormove-r119-armorhover.png`、`/tmp/qa-armormove-r119-client.log`、`/tmp/qa-armormove-r119-readback.txt`、`/tmp/qa-armormove-r119-server.strace`、`/tmp/qa-armormove-r119-hashes.txt`。

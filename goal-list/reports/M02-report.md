@@ -166,3 +166,11 @@ r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完�
 途中普通点击肉商金氏与杂货商，分别收到 `NPCLegacy` 调用与 `NPCResponse`；金氏页显示「买肉/卖肉/对今日任务进行了解/结束」，杂货商页显示「购买物品/出售物品/询问有关商品的事/对今日任务进行了解/结束」。对“卖肉/出售物品”文本行做多次普通点击，只有任务信息与结束按钮产生 `NPCLegacy button` 日志，出售项未形成按钮回执或新页面。该结果只说明本轮合成点击未命中文本链接，不判客户端缺陷；武器出售仍未验证。
 
 未发生购买、出售或物品转移。停服后一次性副本只读 QaDecA 金币仍 1127，匕首、非绑定木剑、Pork 均存在；服务、客户端、显示器和端口清理。证据：`/tmp/qa-weaponsale-r85-isolation.txt`、`/tmp/qa-weaponsale-r85-holdwalk.png`、`/tmp/qa-weaponsale-r85-meatsell.png`、`/tmp/qa-weaponsale-r85-sellpage.png`、`/tmp/qa-weaponsale-r85-client.log`、`/tmp/qa-weaponsale-r85-assets.txt`、`/tmp/qa-weaponsale-r85-server.strace`、`/tmp/qa-weaponsale-r85-hashes.txt`。
+
+## hx90 普通猪肉地面丢弃 r87–r88（2026-12-11）
+
+r87/r88 均使用 r46 同源一次性副本，普通 QaDecA 现代界面打开背包，点击 Pork 后 Shift+点击地面。客户端收到 `ObjectItem`/`DataObjectItem` 与 `ItemChanged`/`WeightUpdate`，日志记录 `添加物体: Item '猪肉' ... Cell=(446,410)` 及地面首帧诊断 `Pos=(445.04,330.64)`；说明物品由背包落到地面并向本客户端广播。r88 等待服务端周期保存后停止，一次性副本只读显示 Pork 已从背包消失，其余装备、药水与金币均保持，记单件地面丢弃及保存窄 PASS。
+
+随后按地面物品屏幕位置点击、走上该格再点击，均未产生 `ItemsGained` 或 `ObjectRemove`，拾取未形成可归因回执。副本停服后临时地面物品不保留，拾取仍 `BLOCKED`；不外推他人拾取、归属保护、多件丢弃或金币丢弃。
+
+两轮均核验 CWD、loopback 监听和实际数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-drop-r87-isolation.txt`、`/tmp/qa-drop-r87-client.log`、`/tmp/qa-drop-r88-isolation.txt`、`/tmp/qa-drop-r88-client.log`、`/tmp/qa-drop-r88-readback.txt`、`/tmp/qa-drop-r88-server.strace`、`/tmp/qa-drop-r88-hashes.txt`。

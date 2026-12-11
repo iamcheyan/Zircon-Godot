@@ -252,3 +252,11 @@ r83 使用一次性副本建立双向好友：普通 QaDecA/B 同时在线，A �
 r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显示在线。直接停止 A 客户端后，B 未重开窗口即收到 `S.FriendUpdate`，同一行变为 `[离线]`；重新启动普通 QaDecA 客户端并进入世界后，B 再次收到 `S.FriendUpdate`，行恢复 `[在线]`。该往返证明好友在线状态变化可在已打开窗口实时同步，记窄 PASS；未覆盖 Busy/Away 自定义状态、跨图显示或每条更新都逐包解码。
 
 两轮均核验 CWD、loopback 监听和数据库打开路径；服务、客户端、显示器和端口清理。r84 保存副本中 A→B、B→A 两条好友关系仍存在。证据：`/tmp/qa-friend-r83-isolation.txt`、`/tmp/qa-friend-r83-a-comm.png`、`/tmp/qa-friend-r83-a-typed.png`、`/tmp/qa-friend-r83-a-added.png`、`/tmp/qa-friend-r83-b-added.png`、`/tmp/qa-friend-r84-isolation.txt`、`/tmp/qa-friend-r84-b-baseline.png`、`/tmp/qa-friend-r84-b-aoffline.png`、`/tmp/qa-friend-r84-b-aonline.png`、`/tmp/qa-friend-r84-b.log`、`/tmp/qa-friend-r84-readback.txt`、`/tmp/qa-friend-r84-server.strace`、`/tmp/qa-friend-r84-hashes.txt`。
+
+## hx90 普通纯文本邮件再试与输入焦点 r86（2026-12-11）
+
+复制 r46 同源一次性副本，普通 QaDecA/B 以现代界面同时进入同一隔离服务。A 按普通 `,` 打开通信窗并切到写邮件页；点击收件人、主题、正文后以按键事件输入，截图与放大图仍显示收件人字符错位或不可读，发送按钮点击后客户端没有 `MailSend`，B 没有 `MailNew`/新收件条目，服务端周期保存副本中也没有新邮件。
+
+本轮只增加“写邮件页与字段布局可达、但合成点击未使输入框取得可靠焦点”的边界证据；BUG-002 的运行时复测、投递、已读和持久化仍未完成，不判缺陷。未使用 GM、协议注入或人工改库；停服后一次性副本 A 金币仍 715、B 金币 0，无邮件记录；服务、双客户端、显示器和端口清理。
+
+证据：`/tmp/qa-mail-r86-isolation.txt`、`/tmp/qa-mail-r86-a-comm.png`、`/tmp/qa-mail-r86-a-compose2.png`、`/tmp/qa-mail-r86-a-sent.png`、`/tmp/qa-mail-r86-a.log`、`/tmp/qa-mail-r86-b.log`、`/tmp/qa-mail-r86-readback.txt`、`/tmp/qa-mail-r86-server.strace`、`/tmp/qa-mail-r86-hashes.txt`。

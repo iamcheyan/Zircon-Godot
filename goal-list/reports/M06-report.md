@@ -200,3 +200,11 @@ B 端截图定位交易确认框，点击「接受」；双方客户端均收到
 周期保存后只读：A 仍 16 件物品、`Pork slot=0`、`gold=715`；B 仍 3 件、金币 0。该轮补齐金币输入框路径并证明取消后金币与物品均不变，记窄 `PASS`，M06 计数 +1；双方确认成交、金币+物品同时转移与 BUG-016 改价复测仍未覆盖。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradegold2-r173-isolation.txt`、`/tmp/qa-tradegold2-r173-trade.png`、`/tmp/qa-tradegold2-r173-amount.png`、`/tmp/qa-tradegold2-r173-a.log`、`/tmp/qa-tradegold2-r173-b.log`、`/tmp/qa-tradegold2-r173-readback.txt`、`/tmp/qa-tradegold2-r173-server.strace`、`/tmp/qa-tradegold2-r173-hashes.txt`。
+
+## hx90 交易物品+金币同时报价后取消 r174（2026-12-11）
+
+现代界面开交易后 A 右键 `Pork` 入左侧用户格（双方 `TradeAddItem`），再点金币值输入 1（服务端回 `TradeAddGold`，B 收 `TradeGoldAdded`）。随后两次 `Escape` 关闭背包与交易，双方收到 `TradeClose`。
+
+周期保存后只读：A 仍 16 件物品、`Pork slot=0`、`gold=715`；B 仍 3 件、金币 0。该轮证明物品与金币同时报价后取消同样不改变双方资产，记窄 `PASS`，M06 计数 +1；「确认交易」按钮多次点击未产生确认包（尝试了截图中文字中心与 1.25 缩放位置），成交执行路径本轮未取得，BUG-016 复测仍未覆盖。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradecombo-r174-isolation.txt`、`/tmp/qa-tradecombo-r174-a-items.png`、`/tmp/qa-tradecombo-r174-a-confirmed.png`、`/tmp/qa-tradecombo-r174-a.log`、`/tmp/qa-tradecombo-r174-b.log`、`/tmp/qa-tradecombo-r174-readback.txt`、`/tmp/qa-tradecombo-r174-server.strace`、`/tmp/qa-tradecombo-r174-hashes.txt`。

@@ -132,3 +132,9 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 随后在交易窗开启状态下分别尝试 A 的 `Down`、地图点击与 B 的 `Down`；双方日志出现 `AutoPathChanged`/`ObjectMove`，但周期保存副本坐标仍为 A `(447,411)`、B `(447,410)`，可确认两名角色均未实际移动。因此没有触发 `OnLocationChanged`，双方均未收到 `TradeClose`，本轮不能判断移动中断行为，也不判缺陷；金币与物品未变化。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-trademove-r95-isolation.txt`、`/tmp/qa-trademove-r95-b-request.png`、`/tmp/qa-trademove-r95-a-final.png`、`/tmp/qa-trademove-r95-b-final.png`、`/tmp/qa-trademove-r95-a.log`、`/tmp/qa-trademove-r95-b.log`、`/tmp/qa-trademove-r95-server.strace`、`/tmp/qa-trademove-r95-hashes.txt`。
+
+## hx90 断线清理前置未成立 r113（2026-12-11）
+
+普通 QaDecA/B 以 legacy 界面在隔离副本相邻进入（A `(447,411)`、B `(447,410)`）。A 先用方向键转向 B，再按绑定表中的交易请求键 `T` 与旧报告中使用的 `C`；B 端均未收到 `TradeRequest`，双端也没有 `TradeOpen`。反向由 B 按 `T` 同样无请求。点击地面尝试取消可能存在的输入焦点后重试仍无结果。
+
+由于交易未建立，本轮没有执行强制断开或余额核对，不能判断断线清理；不判交易请求或朝向缺陷，M06 计数不变。操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradedc-r113-isolation.txt`、`/tmp/qa-tradedc-r113-a-try.png`、`/tmp/qa-tradedc-r113-b-state.png`、`/tmp/qa-tradedc-r113-a.log`、`/tmp/qa-tradedc-r113-b.log`、`/tmp/qa-tradedc-r113-server.strace`、`/tmp/qa-tradedc-r113-hashes.txt`。

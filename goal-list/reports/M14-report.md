@@ -181,3 +181,11 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 等待服务端周期保存后停止，一次性副本只读显示 QaDecA 金币 `715→665`（精确扣除 50），背包新增 `Freedom Pass ×1`（`slot=15`，`Locked`），其余物品与金币外资产未见变化。该次单件普通购买记窄 PASS；未覆盖金币不足、购买数量大于 1、随机传送卷或其它 NPC 商店。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-buy-r92-isolation.txt`、`/tmp/qa-buy-r92-dialog.png`、`/tmp/qa-buy-r92-shop.png`、`/tmp/qa-buy-r92-bought.png`、`/tmp/qa-buy-r92-client.log`、`/tmp/qa-buy-r92-readback.txt`、`/tmp/qa-buy-r92-server.strace`、`/tmp/qa-buy-r92-hashes.txt`。
+
+## hx90 杂货商金币不足拒绝 r96（2026-12-11）
+
+以 r46 同源一次性副本启动隔离服务，普通 QaDecB（金币 0）点击杂货商对象 37，打开「购买物品」商品页，选择 100 金币的随机传送卷并点击购买。客户端未弹数量框，底部系统消息显示「你没有足够的 Gold 来购买随机传送卷。」；日志没有 `ItemsGained` 或 `CurrencyChanged`。
+
+停服后一次性副本只读确认 QaDecB 金币仍 0，背包没有随机传送卷，既有绑定物品不变。该次超余额购买记窄 `EXPECTED_REJECT`；与 NPC r01 的零金币拒绝同类，不重复计数。未覆盖边界金额、数量大于 1 或金币刚好等于价格的情况。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-nogold-r96-isolation.txt`、`/tmp/qa-nogold-r96-dialog.png`、`/tmp/qa-nogold-r96-shop.png`、`/tmp/qa-nogold-r96-confirm.png`、`/tmp/qa-nogold-r96-client.log`、`/tmp/qa-nogold-r96-readback.txt`、`/tmp/qa-nogold-r96-server.strace`、`/tmp/qa-nogold-r96-hashes.txt`。

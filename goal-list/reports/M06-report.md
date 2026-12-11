@@ -118,3 +118,9 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 为避免在确认状态未解除时继续交易，本轮未让 B 点击确认、未完成交易、未出现 `CurrencyChanged`。随后 B 按普通 Escape 关闭交易，双端均收到 `TradeClose`。停服后从本轮副本只读读回 QaDecA=615、QaDecB=100，资产未变化。源码复核发现服务端 `TradeAddGold()` 更新 `TradeGold` 并发送 `TradeGoldAdded`，未见清除对方 `TradeConfirmed` 或发送 `TradeUnlock`；由于本轮未完成交易，不推断旧确认可直接成交，最终影响仍需经修复后安全复测。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；双客户端退出码 0，服务及端口清理。交易窗口以普通 Escape 关闭并收到双端 `TradeClose`；一次性副本余额只读为 A=615、B=100。证据：`/tmp/qa-trade-unlock-r81-isolation.txt`、`/tmp/qa-trade-unlock-r81-a-confirmed.png`、`/tmp/qa-trade-unlock-r81-b-amount50.png`、`/tmp/qa-trade-unlock-r81-b-modified.png`、`/tmp/qa-trade-unlock-r81-a-after-increase.png`、`/tmp/qa-trade-unlock-r81-a.log`、`/tmp/qa-trade-unlock-r81-b.log`、`/tmp/qa-trade-unlock-r81-readback.txt`、`/tmp/qa-trade-unlock-r81-server.strace`、`/tmp/qa-trade-unlock-r81-hashes.txt`。
+
+## hx90 交易中移动前输入未形成交易 r93（2026-12-11）
+
+使用 r46 同源一次性副本启动隔离服务，普通 QaDecA/B 同屏；先以默认 legacy UI 尝试 `C`/`Ctrl+C`，客户端只记录 `Chat`，未出 `TradeRequest`；随后同一服务上以现代界面重启两端，A 转向相邻 B 后按 `T`，仍未出现 `TradeRequest`/`TradeNeedFace`，两端均未打开交易窗。
+
+由于交易未建立，本轮没有执行“交易中移动”步骤，也未发生金币或物品变化；不判交易距离/朝向或移动中断缺陷，M06 计数不变。操作前核验 CWD、loopback 监听和数据库打开路径；客户端与服务、显示器、端口清理。证据：`/tmp/qa-trademove-r93-isolation.txt`、`/tmp/qa-trademove-r93-a.log`、`/tmp/qa-trademove-r93-b2.log`、`/tmp/qa-trademove-r93-server.strace`、`/tmp/qa-trademove-r93-hashes.txt`。

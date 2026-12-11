@@ -205,3 +205,9 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 周期保存后停止服务，一次性副本只读显示 QaDecA 金币 `715→565`（精确扣除 3×50）、背包新增 `Freedom Pass ×3`（`slot=15`，`Locked`），其余物品与金币未变。该次数量大于 1 的普通购买记窄 `PASS`；本轮使用数量框按钮而非文本输入，r97 的文本输入边界仍单独保留。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-buy3-r102-isolation.txt`、`/tmp/qa-buy3-r102-npc.png`、`/tmp/qa-buy3-r102-shop.png`、`/tmp/qa-buy3-r102-qty.png`、`/tmp/qa-buy3-r102-qty3.png`、`/tmp/qa-buy3-r102-bought.png`、`/tmp/qa-buy3-r102-client.log`、`/tmp/qa-buy3-r102-readback.txt`、`/tmp/qa-buy3-r102-server.strace`、`/tmp/qa-buy3-r102-hashes.txt`。
+
+## hx90 杂货商出售入口边界 r103（2026-12-11）
+
+普通 QaDecA 在隔离副本点击杂货商对象 37，`NPCLegacy call` 正常；依次点击对话中的「购买物品」与「出售物品」热区。购买入口回 `button id=1` 并打开商品页；出售热区回 `button id=2`，服务端返回 19 字节 `NPCResponse` 与同一段商品介绍（“这里有蜡烛，随机传送卷…”），客户端没有出现可放入物品的变卖页或出售按钮。
+
+这与既有 r24「啊康有变卖页」不矛盾：本轮只能说明杂货商对话的第二个入口不是变卖页，未覆盖收取武器/杂货的收购 NPC。武器出售仍受可到达收购 NPC 限制，M02/M14 计数不变，不判缺陷。运行前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-sellweapon-r103-isolation.txt`、`/tmp/qa-sellweapon-r103-npc.png`、`/tmp/qa-sellweapon-r103-sellpage.png`、`/tmp/qa-sellweapon-r103-after-sell.png`、`/tmp/qa-sellweapon-r103-client.log`、`/tmp/qa-sellweapon-r103-server.strace`、`/tmp/qa-sellweapon-r103-hashes.txt`。

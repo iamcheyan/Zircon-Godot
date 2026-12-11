@@ -340,3 +340,11 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 同轮截图显示背包窗口右缘贴住 1024 边界、下缘疑似越过 768，设备槽与底部内容有裁切；该视口是否属于 `ZIRCON_UI_SCALE` 支持范围未定义，本轮不据此登记缺陷，布局完整性仍未验收。M13 计数 +1（该窄项），分辨率切换与设置界面持久化仍未覆盖。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-uiscale-r106-isolation.txt`、`/tmp/qa-uiscale-r106-inv.png`、`/tmp/qa-uiscale-r106-inv-crop.png`、`/tmp/qa-uiscale-r106-locked.png`、`/tmp/qa-uiscale-r106-client.log`、`/tmp/qa-uiscale-r106-readback.txt`、`/tmp/qa-uiscale-r106-server.strace`、`/tmp/qa-uiscale-r106-hashes.txt`。
+
+## hx90 设置界面音效项跨客户端重启持久化 r142（2026-12-11）
+
+普通 QaDecA 现代界面按 `O` 打开配置窗口，切到「声音」页：将「后台播放声音」由勾选改为未勾选，并把音乐音量滑块拖到约 63%。客户端目录 `Zircon.ini` 立即写入 `SoundInBackground=false`、`MusicVolume=63`。
+
+退出客户端后用同一数据目录重启并重新登录，再次打开配置→声音页：勾选框保持未勾选，音乐音量滑块位于约 60% 位置，`Zircon.ini` 仍为 `SoundInBackground=false`、`MusicVolume=63`。该轮证明两项设置写入与跨进程读取有效，记窄 `PASS`；未验证实际音量输出、静音项、分辨率与全屏切换，M13 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-settings-r142-isolation.txt`、`/tmp/qa-settings-r142-sound.png`、`/tmp/qa-settings-r142-after-restart.png`、`/tmp/qa-settings-r142-before-restart.ini`、`/tmp/qa-settings-r142-client.log`、`/tmp/qa-settings-r142-server.strace`、`/tmp/qa-settings-r142-hashes.txt`。

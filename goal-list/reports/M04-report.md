@@ -349,3 +349,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 周期保存后停止服务，一次性副本显示 `QaDecA gold=635`（665→635）、`QaDecB gold=30`，邮件 `GoldClaim opened=True items=`，而 r125 的 `GoldMail` 仍为 `opened=False items=Goldx50@0`。证明金币邮件发送扣款→收件端领取→余额增加链路成立，记窄 `PASS`；未覆盖余额不足、自寄/黑名单/满仓、并发领取与重复领取。M04 计数 +1。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailgoldclaim-r126-isolation.txt`、`/tmp/qa-mailgoldclaim-r126-b-detail.png`、`/tmp/qa-mailgoldclaim-r126-a.log`、`/tmp/qa-mailgoldclaim-r126-b.log`、`/tmp/qa-mailgoldclaim-r126-readback.txt`、`/tmp/qa-mailgoldclaim-r126-server.strace`、`/tmp/qa-mailgoldclaim-r126-hashes.txt`。
+
+## hx90 邮件自寄拒绝 r127（2026-12-11）
+
+普通 QaDecA 在隔离副本打开写邮件页，收件人填写自己 `QaDecA`，主题 `SelfMail`、正文 `self reject`，金币 0，点击发送。客户端收到 `MailSend`、`ItemsChanged` 与一条服务端 `Chat`，表单保持打开、未清空。
+
+周期保存后停止服务，一次性副本显示发件账户 `gold=715`、`mailCount=0`；未产生自寄邮件，也未扣金币。该结果记窄 `EXPECTED_REJECT`；客户端聊天 HUD 未显示可读的拒绝文案，因此未确认提示内容，也未覆盖自寄带金币/附件、临时管理员例外与黑名单分支。M04 EXPECTED_REJECT 计数 +1。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailself-r127-isolation.txt`、`/tmp/qa-mailself-r127-sent.png`、`/tmp/qa-mailself-r127-client.log`、`/tmp/qa-mailself-r127-readback.txt`、`/tmp/qa-mailself-r127-server.strace`、`/tmp/qa-mailself-r127-hashes.txt`。

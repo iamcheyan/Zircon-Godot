@@ -103,3 +103,11 @@ A 按 `Enter` 打开聊天输入，输入原版组队前缀 `!!M05GROUP22` 并�
 普通 QaDecA/B 同时在线。A 打开组队窗点击「寻找队伍」，在 LFG 编辑器点击「确定」；随后 A 与 B 分别打开组队窗：两边 LFG 列表均为空，客户端没有收到服务端 LFG 启用提示，B 端仅收到登录时的 `GroupLFG` 列表包。说明本次提交流程未真正启用 LFG，或「确定」按钮被误判为取消。
 
 该轮否定了 r159 的窄 PASS，不判 LFG 功能缺陷，M05 计数恢复为 +0；需要按编辑器源码核对「确定/开关」按钮实际语义后重做。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-lfg2-r160-isolation.txt`、`/tmp/qa-lfg2-r160-a-group.png`、`/tmp/qa-lfg2-r160-b-group.png`、`/tmp/qa-lfg2-r160-a.log`、`/tmp/qa-lfg2-r160-b.log`、`/tmp/qa-lfg2-r160-server.strace`、`/tmp/qa-lfg2-r160-hashes.txt`。
+
+## hx90 legacy 无 LFG 编辑器、现代启用未复现 r171（2026-12-11）
+
+核对 `GroupDialog.ApplyLegacyEiLayout`：legacy 模式下第三个动作热区被重新绑定到 `OnLegacyLeaveClick`，源码注释明确「EI 没有 LFG 编辑器」，三个动作按钮同时被设为透明。因此 r159–r161 在 legacy 组队窗点击的位置实际触发离队动作，之前观察到的窗口不是 LFG 编辑器，LFG 发布在 legacy 皮肤下不可达。
+
+改用 `--zircon-ui` 现代界面：`P` 打开组队窗（`G` 在现代界面是行会），组队窗约 `(392,172)–(632,596)`；点击 LFG 图标后「寻找队伍」编辑器出现（源码尺寸 318×196，诊断日志 `LfgDbg global=(0,0) size=(318,196)`）。按截图上 Enable 文字位置及其窗口偏移多次点击均未触发服务端启用提示，编辑器保持打开，未能确认提交。该轮只确认 legacy 限制与编辑器可达性，不新增 PASS 或 BUG，M05 计数不变；现代界面按钮命中仍待用窗口树坐标重做。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；诊断打印已还原并重新构建，`git diff` 为空；客户端与 10 分钟前的 legacy 客户端均退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-lfggen-r171-isolation.txt`、`/tmp/qa-lfggen-r171-editor.png`、`/tmp/qa-lfggen-r171-m-lfgedit.png`、`/tmp/qa-lfggen-r171-m-tab3.png`、`/tmp/qa-lfggen-r171-am4.log`、`/tmp/qa-lfggen-r171-server.strace`、`/tmp/qa-lfggen-r171-hashes.txt`。

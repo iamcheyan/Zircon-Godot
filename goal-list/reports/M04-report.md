@@ -292,3 +292,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 这与 r109 的首次登录表现一致，而 r109 同轮在线收到的新邮件 `Live-R109` 能立即显示，故不是收件箱整体不可用，而是登录时的 `MailList` 未反映到列表。登记 [BUG-017](BUGS.md) `OPEN`（P2，M04），根因与包内容待抓取；本轮不新增 PASS，M04 计数不变、BUG 计数 +1。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailopen-r110-isolation.txt`、`/tmp/qa-mailopen-r110-inbox.png`、`/tmp/qa-mailopen-r110-detail.png`、`/tmp/qa-mailopen-r110-server.strace`、`/tmp/qa-mailopen-r110-hashes.txt`。
+
+## hx90 BUG-017 根因定位 r111（2026-12-11）
+
+在同一保存副本上临时给 `ServerConnection.Process(S.MailList)`、`GameScene.OnMailList` 与 `CommunicationDialog.RebuildReceived` 加诊断打印，用 `--no-incremental` 重建后重登 QaDecB。登录期日志记录 `[MailDiag] process count=2 subscribers=False`：服务端确实发来两封邮件，但 `MailListEvent` 在包处理时没有订阅者，事件被跳过；随后没有 `OnMailList`/`RebuildReceived` 诊断行。
+
+据此确认 BUG-017 根因是登录响应中的 `MailList` 早于 GameScene 的事件订阅而被丢弃，而非服务端缺数据或列表渲染失败；同会话 `MailNew` 正常。诊断改动已全部还原，`git diff` 为空，`--no-incremental` 重建后程序集不含诊断符号。未修复代码，BUG-017 保持 `OPEN`。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-maildiag-r111-isolation.txt`、`/tmp/qa-maildiag-r111-client.log`、`/tmp/qa-maildiag-r111-server.strace`、`/tmp/qa-maildiag-r111-hashes.txt`。

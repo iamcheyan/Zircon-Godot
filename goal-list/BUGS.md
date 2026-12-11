@@ -236,7 +236,7 @@
 ### BUG-017 [P2] [M04] 登录后收件箱不显示已落库未读邮件
 - **状态**：`OPEN`
 - **所属模块与用例**：`M04`（邮件收件/已读）
-- **根因层（待验证）**：登录 `S.MailList` 与客户端 `CommunicationDialog.SetMails` 之间未找到确定断点；同一会话内 `S.MailNew` 插入的新邮件能正常显示，说明列表渲染与实时新增路径可用，问题集中在登录时列表的接收/应用时序。
+- **根因层（已定位，未修复）**：临时诊断确认登录响应中的 `S.MailList` 到达时 `MailListEvent` 尚未有订阅者（日志 `[MailDiag] process count=2 subscribers=False`），包被直接丢弃；GameScene 之后才订阅该事件。同会话 `S.MailNew` 在订阅完成后到达，因此能正常插入并显示。诊断打印已全部还原并 `--no-incremental` 重建确认程序集无诊断符号。
 - **环境与角色**：一次性副本 `/tmp/zircon-mailread-r109.xJwQDF`、`/tmp/zircon-mailopen-r110.PvqGqA` 的唯一 loopback ServerCore（strace 显示只打开本目录数据库，仅监听 127.0.0.1:17000/17001）；普通 `QaDecB`；现代 UI；`Xvfb :348`、`:350`。
 - **复现步骤**：
   1. 用已保存副本启动隔离服务，副本中 QaDecB 账户已有 `QA-R108`、`Live-R109` 两封 `opened=False` 邮件（只读读回确认）。
@@ -245,5 +245,5 @@
   4. 对照：另开 QaDecA 在同一服务内发新邮件，B 收到 `MailNew` 后收件箱立即出现可见主题行。
 - **预期结果**：登录后收件箱列出副本中已存在的未读邮件。
 - **实际结果**：r109 与 r110 两轮登录后收件箱均未见可见邮件行；放大裁剪仍为空。r109 中同会话新邮件 `Live-R109` 可显示，证明并非整体收件箱 UI 失效。
-- **范围限制**：行文本像素小、OCR 不可靠，未以截图逐字核对既有邮件主题；未抓取 `S.MailList` 包内容，根因未定；未验证同一账号在小退而非进程重登时的表现。
-- **证据路径**：`/tmp/qa-mailread-r109-isolation.txt`、`/tmp/qa-mailread-r109-inbox.png`、`/tmp/qa-mailread-r109-inbox-crop.png`、`/tmp/qa-mailread-r109-b-live.png`、`/tmp/qa-mailread-r109-b.log`、`/tmp/qa-mailopen-r110-isolation.txt`、`/tmp/qa-mailopen-r110-inbox.png`、`/tmp/qa-mailopen-r110-detail.png`、`/tmp/qa-mailopen-r110-server.strace`。
+- **范围限制**：根因已由 r111 诊断定位（包到达时无订阅者），但未修复、未回归；未逐字核对邮件行文本；未验证小退/角色切换路径，也未验证修复后已读回执。
+- **证据路径**：`/tmp/qa-mailread-r109-isolation.txt`、`/tmp/qa-mailread-r109-inbox.png`、`/tmp/qa-mailread-r109-inbox-crop.png`、`/tmp/qa-mailread-r109-b-live.png`、`/tmp/qa-mailread-r109-b.log`、`/tmp/qa-mailopen-r110-isolation.txt`、`/tmp/qa-mailopen-r110-inbox.png`、`/tmp/qa-mailopen-r110-detail.png`、`/tmp/qa-mailopen-r110-server.strace`、`/tmp/qa-maildiag-r111-isolation.txt`、`/tmp/qa-maildiag-r111-client.log`、`/tmp/qa-maildiag-r111-server.strace`、`/tmp/qa-maildiag-r111-hashes.txt`。

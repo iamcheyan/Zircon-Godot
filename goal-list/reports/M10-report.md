@@ -59,3 +59,9 @@ T-01 求婚/拒绝/接受与婚戒、T-02 外观编辑、T-03 排行榜和 Inspe
 结论：M10 新增窄 `PASS`——“普通玩家按名搜索后，排行榜列表显示目标角色名次行（A/C 各一）”；BUG-014 更新为 `FIXED_VERIFIED`。职业/在线筛选、Inspect、婚姻、外观、观战、师徒仍未验收；现代 UI 退出确认仍未出现，客户端由监督器停止。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`0695e7bf…cfccc1`）；服务、Xvfb 与端口清理。
 
 证据：`/tmp/qa-m10-rank-r35-a-typed.png`（输入 `QaDecB`）、`/tmp/qa-m10-rank-r35-a-rowA.png`（QaDecA 行）、`/tmp/qa-m10-rank-r35-a-rowC.png`（QaDecC 行）、`/tmp/qa-m10-rank-r35-a-typedB2.png`、`/tmp/qa-m10-rank-r35-client-A.log`（`入队: RankSearch`、73 字节回包）、`/tmp/qa-m10-rank-r35-server.strace`、`/tmp/qa-m10-rank-r35-hashes.txt`；注入脚本 `/tmp/xtest_type.py`（一次性工具，未入库）。
+
+## hx90 排行职业筛选观察 r76（2026-12-11）
+
+使用 r63 含普通法师的保存副本，普通 QaDecA 现代界面打开排行榜，依次点击职业筛选至战士、法师，客户端收到两次 `Rankings`。截图识别战士页显示四名角色，法师页显示一条一级法师；法师身份与 r63 保存副本中的角色相符。该轮仅观察两个职业和当前副本，不外推在线过滤、其他职业或分页；截图中的小字尚未独立逐项核验，记窄观察，不增加 PASS。
+
+操作前记录 CWD、loopback 监听与数据库打开路径；客户端退出码 0，服务及端口清理。证据：`/tmp/qa-rank-filter-r76-isolation.txt`、`/tmp/qa-rank-filter-r76-all.png`、`/tmp/qa-rank-filter-r76-warrior.png`、`/tmp/qa-rank-filter-r76-wizard.png`、`/tmp/qa-rank-filter-r76-client.log`、`/tmp/qa-rank-filter-r76-server.strace`、`/tmp/qa-rank-filter-r76-hashes.txt`。

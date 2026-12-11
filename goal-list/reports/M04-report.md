@@ -300,3 +300,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 据此确认 BUG-017 根因是登录响应中的 `MailList` 早于 GameScene 的事件订阅而被丢弃，而非服务端缺数据或列表渲染失败；同会话 `MailNew` 正常。诊断改动已全部还原，`git diff` 为空，`--no-incremental` 重建后程序集不含诊断符号。未修复代码，BUG-017 保持 `OPEN`。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-maildiag-r111-isolation.txt`、`/tmp/qa-maildiag-r111-client.log`、`/tmp/qa-maildiag-r111-server.strace`、`/tmp/qa-maildiag-r111-hashes.txt`。
+
+## hx90 实时邮件打开与已读落库 r112（2026-12-11）
+
+普通 QaDecA/B 在同一隔离副本进入，B 先按 `.` 打开收件箱。A 随后发送 `ReadTest` 邮件，B 收到 `MailNew`，收件箱顶行显示 `ReadTest 12/11`。B 点击该行后详情显示发件人 `QaDecA`、主题 `ReadTest`、日期与正文 `open me now`、金币 0。
+
+周期保存后停止服务，一次性副本只读显示三封邮件，其中 `ReadTest opened=True`，另两封仍为 `False`。证明实时投递、打开详情与已读落库链路成立，记窄 `PASS`；该结果不改变 BUG-017（登录 `MailList` 早于订阅被丢弃），登录后既有邮件仍不显示；附件与金币转账、自寄/黑名单/满仓拒绝仍未覆盖。M04 计数 +1。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailreadlive-r112-isolation.txt`、`/tmp/qa-mailreadlive-r112-b-inbox.png`、`/tmp/qa-mailreadlive-r112-b-detail.png`、`/tmp/qa-mailreadlive-r112-a.log`、`/tmp/qa-mailreadlive-r112-b.log`、`/tmp/qa-mailreadlive-r112-readback.txt`、`/tmp/qa-mailreadlive-r112-server.strace`、`/tmp/qa-mailreadlive-r112-hashes.txt`。

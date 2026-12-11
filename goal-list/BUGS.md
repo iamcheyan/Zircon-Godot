@@ -247,3 +247,17 @@
 - **实际结果**：r109 与 r110 两轮登录后收件箱均未见可见邮件行；放大裁剪仍为空。r109 中同会话新邮件 `Live-R109` 可显示，证明并非整体收件箱 UI 失效。
 - **范围限制**：根因已由 r111 诊断定位（包到达时无订阅者），但未修复、未回归；未逐字核对邮件行文本；未验证小退/角色切换路径，也未验证修复后已读回执。
 - **证据路径**：`/tmp/qa-mailread-r109-isolation.txt`、`/tmp/qa-mailread-r109-inbox.png`、`/tmp/qa-mailread-r109-inbox-crop.png`、`/tmp/qa-mailread-r109-b-live.png`、`/tmp/qa-mailread-r109-b.log`、`/tmp/qa-mailopen-r110-isolation.txt`、`/tmp/qa-mailopen-r110-inbox.png`、`/tmp/qa-mailopen-r110-detail.png`、`/tmp/qa-mailopen-r110-server.strace`、`/tmp/qa-maildiag-r111-isolation.txt`、`/tmp/qa-maildiag-r111-client.log`、`/tmp/qa-maildiag-r111-server.strace`、`/tmp/qa-maildiag-r111-hashes.txt`。
+
+### BUG-018 [P2] [M04] 邮件附件界面显示已附加，但发送后附件与物品均未转移
+- **状态**：`OPEN`
+- **所属模块与用例**：`M04`（邮件附件发送）
+- **根因层（待确认）**：客户端 `GetSendLinks()` 只收集 `LinkedSourceSlot >= 0` 的附件格；三次操作都能在附件格看到猪肉图标并收到 `MailSend`/`ItemsChanged`，但落库邮件 `items` 为空、猪肉仍在背包 `slot=0`。尚未确认是链接未写入、发送前被清除，还是服务端 `ParseLinks` 拒绝；需在链接与发送点加临时日志。
+- **环境与角色**：一次性副本 `/tmp/zircon-mailattach-r120.MhkwXS`、`/tmp/zircon-mailattach2-r121.rVrO8e`、`/tmp/zircon-mailattach3-r122.Dk0wze` 的唯一 loopback ServerCore（只监听 `127.0.0.1:17000/17001`，只打开本目录数据库）；普通 `QaDecA`、现代 UI、`Xvfb :361/:362/:363`。
+- **复现步骤**：
+  1. 普通 QaDecA 在比奇正常位置打开 `.` 写邮件与背包。
+  2. 分别用「拖拽猪肉到附件格」「先选中猪肉再点附件格」「先填完字段再放置附件并立即发送」三种普通操作把 Pork 放入第一附件格。
+  3. 填写收件人 `QaDecB`、主题与正文后点击「发送」。
+- **预期结果**：附件格物品随邮件一起从背包扣除，收件账户邮件包含该物品。
+- **实际结果**：三种方式都显示附件格内有猪肉，发送收到 `MailSend` 与 `ItemsChanged`；停服后一次性副本中 `QaDecA porkSlot=0` 仍在背包，三封邮件 `items` 均为空。r120/r121/r122 主题依次为 `AttachTest`、`Attach2`、`Attach3`。
+- **范围限制**：未注入协议或改库；未确认附件格图标是否等同有效链接，也未抓取 `C.MailSend.Links`；金币附件、收件端领取与拒绝分支未覆盖。
+- **证据路径**：`/tmp/qa-mailattach-r120-isolation.txt`、`/tmp/qa-mailattach-r120-dragged.png`、`/tmp/qa-mailattach-r120-readback.txt`、`/tmp/qa-mailattach2-r121-isolation.txt`、`/tmp/qa-mailattach2-r121-placed.png`、`/tmp/qa-mailattach2-r121-readback.txt`、`/tmp/qa-mailattach3-r122-isolation.txt`、`/tmp/qa-mailattach3-r122-ready.png`、`/tmp/qa-mailattach3-r122-sent.png`、`/tmp/qa-mailattach3-r122-readback.txt`、`/tmp/qa-mailattach3-r122-server.strace`。

@@ -308,3 +308,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 周期保存后停止服务，一次性副本只读显示三封邮件，其中 `ReadTest opened=True`，另两封仍为 `False`。证明实时投递、打开详情与已读落库链路成立，记窄 `PASS`；该结果不改变 BUG-017（登录 `MailList` 早于订阅被丢弃），登录后既有邮件仍不显示；附件与金币转账、自寄/黑名单/满仓拒绝仍未覆盖。M04 计数 +1。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailreadlive-r112-isolation.txt`、`/tmp/qa-mailreadlive-r112-b-inbox.png`、`/tmp/qa-mailreadlive-r112-b-detail.png`、`/tmp/qa-mailreadlive-r112-a.log`、`/tmp/qa-mailreadlive-r112-b.log`、`/tmp/qa-mailreadlive-r112-readback.txt`、`/tmp/qa-mailreadlive-r112-server.strace`、`/tmp/qa-mailreadlive-r112-hashes.txt`。
+
+## hx90 邮件附件三次尝试均未转移 r120–r122（2026-12-11）
+
+普通 QaDecA 在三个一次性副本中分别尝试：拖拽猪肉到第一附件格（r120）、先选中猪肉再点附件格（r121）、先填完收件人/主题/正文再放置附件并立即发送（r122）。三种方式截图都能看到附件格内有猪肉，发送后客户端均收到 `MailSend` 与 `ItemsChanged`，表单清空。
+
+每轮周期保存后停止服务，一次性副本均显示 `QaDecA porkSlot=0`（猪肉仍在背包），收件账户三封邮件 `items` 为空。客户端 `GetSendLinks()` 只收集 `LinkedSourceSlot >= 0` 的格，问题可能在链接未写入/发送前被清除，或服务端 `ParseLinks` 拒绝；本轮未抓取 `C.MailSend.Links`，登记 [BUG-018](BUGS.md) `OPEN`（P2），不新增 PASS，M04 BUG 计数 +1。
+
+三轮均核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailattach-r120-isolation.txt`、`/tmp/qa-mailattach-r120-dragged.png`、`/tmp/qa-mailattach-r120-readback.txt`、`/tmp/qa-mailattach2-r121-isolation.txt`、`/tmp/qa-mailattach2-r121-placed.png`、`/tmp/qa-mailattach2-r121-readback.txt`、`/tmp/qa-mailattach3-r122-isolation.txt`、`/tmp/qa-mailattach3-r122-ready.png`、`/tmp/qa-mailattach3-r122-sent.png`、`/tmp/qa-mailattach3-r122-readback.txt`、`/tmp/qa-mailattach3-r122-server.strace`。

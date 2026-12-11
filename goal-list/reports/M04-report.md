@@ -260,3 +260,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 本轮只增加“写邮件页与字段布局可达、但合成点击未使输入框取得可靠焦点”的边界证据；BUG-002 的运行时复测、投递、已读和持久化仍未完成，不判缺陷。未使用 GM、协议注入或人工改库；停服后一次性副本 A 金币仍 715、B 金币 0，无邮件记录；服务、双客户端、显示器和端口清理。
 
 证据：`/tmp/qa-mail-r86-isolation.txt`、`/tmp/qa-mail-r86-a-comm.png`、`/tmp/qa-mail-r86-a-compose2.png`、`/tmp/qa-mail-r86-a-sent.png`、`/tmp/qa-mail-r86-a.log`、`/tmp/qa-mail-r86-b.log`、`/tmp/qa-mail-r86-readback.txt`、`/tmp/qa-mail-r86-server.strace`、`/tmp/qa-mail-r86-hashes.txt`。
+
+## hx90 好友自定义在线状态同步 r91（2026-12-11）
+
+从 r84 已建立双向好友的保存副本启动隔离服务，普通 QaDecA/B 同时进入。B 打开好友页后，A 在好友页依次点击自己的“在线”状态控件：客户端状态按 `在线→忙碌→离开→在线` 循环，B 未重开窗口即依次收到 `S.FriendUpdate`，同一好友行显示 `[忙碌]`、`[离开]`，最后恢复 `[在线]`。
+
+该往返证明自定义在线状态可实时同步到已打开的好友页，记窄 PASS；首次打开时 B 行曾短暂显示离线，随后状态变更正常推送，未单独归因。未覆盖跨图好友页、重登后状态值或离线状态持久化。操作前核验 CWD、loopback 监听和数据库打开路径；双客户端退出码 0，服务、显示器和端口清理。
+
+证据：`/tmp/qa-status-r91-isolation.txt`、`/tmp/qa-status-r91-b-baseline.png`、`/tmp/qa-status-r91-b-afterbusy.png`、`/tmp/qa-status-r91-b-afteraway.png`、`/tmp/qa-status-r91-b-afteronline.png`、`/tmp/qa-status-r91-b.log`、`/tmp/qa-status-r91-server.strace`、`/tmp/qa-status-r91-hashes.txt`。

@@ -160,3 +160,9 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 B 端截图定位交易确认框，点击「接受」；双方客户端均收到 `TradeOpen`，交易窗口打开。该轮首次在普通操作下完成交易请求→接受→交易窗打开，记窄 `PASS`；未进行物品/金币放入与成交，BUG-016 的改价后确认状态仍未复测，M06 计数 +1。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradefinal-r147-isolation.txt`、`/tmp/qa-tradefinal-r147-a-world.png`、`/tmp/qa-tradefinal-r147-b-request.png`、`/tmp/qa-tradefinal-r147-b-tradeopen.png`、`/tmp/qa-tradefinal-r147-a.log`、`/tmp/qa-tradefinal-r147-b.log`、`/tmp/qa-tradefinal-r147-server.strace`、`/tmp/qa-tradefinal-r147-hashes.txt`。
+
+## hx90 非相邻交易请求拒绝 r156（2026-12-11）
+
+普通 QaDecA/B 相邻进入后，B 先上移两格离开 A 的正前方；A 按 `T` 发起交易。B 端未收到 `TradeRequest`，A 端只收到一条系统 `Chat`，交易窗未出现。
+
+该轮验证服务端对“正前方无玩家”的距离/站位拒绝，记窄 `EXPECTED_REJECT`；聊天 HUD 未显示可读文案，未覆盖同格、斜角与目标背向等不同朝向分支，M06 EXPECTED_REJECT 计数 +1。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradefar-r156-isolation.txt`、`/tmp/qa-tradefar-r156-a.log`、`/tmp/qa-tradefar-r156-b.log`、`/tmp/qa-tradefar-r156-server.strace`、`/tmp/qa-tradefar-r156-hashes.txt`。

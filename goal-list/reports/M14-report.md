@@ -189,3 +189,11 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 停服后一次性副本只读确认 QaDecB 金币仍 0，背包没有随机传送卷，既有绑定物品不变。该次超余额购买记窄 `EXPECTED_REJECT`；与 NPC r01 的零金币拒绝同类，不重复计数。未覆盖边界金额、数量大于 1 或金币刚好等于价格的情况。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-nogold-r96-isolation.txt`、`/tmp/qa-nogold-r96-dialog.png`、`/tmp/qa-nogold-r96-shop.png`、`/tmp/qa-nogold-r96-confirm.png`、`/tmp/qa-nogold-r96-client.log`、`/tmp/qa-nogold-r96-readback.txt`、`/tmp/qa-nogold-r96-server.strace`、`/tmp/qa-nogold-r96-hashes.txt`。
+
+## hx90 购买数量输入边界 r97（2026-12-11）
+
+普通 QaDecA 在杂货商购买自由通行证，数量框意图输入 2 并确认；客户端收到 `CurrencyChanged` 与 `ItemsGained`。周期保存后一次性副本只读显示金币 `715→15`、背包 `Freedom Pass×14`（`slot=15`，`Locked`），即实际按 14 个成交，与意图数量不一致。
+
+该次只能记为数量输入未按意图生效的边界；未捕获数量框内的实际文本，不能区分合成输入、控件默认值或服务端数量处理，不能据此判缺陷。购买数量>1 的验收仍未完成，M14 计数不变。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-buy2-r97-isolation.txt`、`/tmp/qa-buy2-r97-qty.png`、`/tmp/qa-buy2-r97-bought.png`、`/tmp/qa-buy2-r97-client.log`、`/tmp/qa-buy2-r97-readback.txt`、`/tmp/qa-buy2-r97-server.strace`、`/tmp/qa-buy2-r97-hashes.txt`。

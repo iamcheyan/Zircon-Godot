@@ -231,3 +231,9 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 周期保存后停止服务，一次性副本显示金币 `715→615`、地图 `0`、坐标 `{X=622,Y=305}`，背包无剩余传送卷。该轮补充了随机传送卷跨地图落点与存档持久化的窄 `PASS`；回城卷仍未命中（商品行号与预期不符），卷轴消耗后目标绑定复活点与失败回退仍未覆盖。M01 计数 +1。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-townscroll-r138-isolation.txt`、`/tmp/qa-townscroll-r138-inv.png`、`/tmp/qa-townscroll-r138-after.png`、`/tmp/qa-townscroll-r138-client.log`、`/tmp/qa-townscroll-r138-readback.txt`、`/tmp/qa-townscroll-r138-server.strace`、`/tmp/qa-townscroll-r138-hashes.txt`。
+
+## hx90 大地图打开期间移动输入观察 r145（2026-12-11）
+
+普通 QaDecA 在隔离副本现代界面按 `B` 打开「Bichon Town」大地图（覆盖大部分屏幕，含关闭与「回到中心」按钮）。在地图打开时按一次方向键上，再按 `B` 关闭并再按一次方向键上；周期保存后一次性副本坐标为 `{X=447,Y=409}`，相对初始 `(447,411)` 共上移两格。
+
+这说明至少有一次按键在地图打开时仍驱动角色移动，或地图并未拦截方向键；由于无法区分两次按键各自的效果，本轮只记观察，不判缺陷也不增加 PASS。需要逐次单键并读回位置的独立测试来裁定焦点互斥，T-04 仍待验。操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-bigmap-r145-isolation.txt`、`/tmp/qa-bigmap-r145-open.png`、`/tmp/qa-bigmap-r145-client.log`、`/tmp/qa-bigmap-r145-readback.txt`、`/tmp/qa-bigmap-r145-server.strace`、`/tmp/qa-bigmap-r145-hashes.txt`。

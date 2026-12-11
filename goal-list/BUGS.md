@@ -27,6 +27,7 @@
 | BUG-006 | P2 | M16 怪物对账 | 数据层（待决） | 三个官网怪物条目没有直接 zircon_index；候选映射不完整 | `NEEDS_DB_DECISION` | 2026-12-06 |
 | BUG-007 | P2 | M16 NPC 对账 | 数据层（待决） | 230 个 NPC 索引与地图代码命中；3 个官网坐标与副本 PointRegion 中心不一致 | `NEEDS_DB_DECISION` | 2026-12-06 |
 | BUG-014 | P2 | M10 排行榜 | 客户端网络事件未接线 | 按名搜索返回的 `S.RankSearch` 无订阅者，搜索结果行永不显示 | `FIXED_VERIFIED` | 2026-12-10 |
+| BUG-019 | P2 | M04 屏蔽名单 | 客户端网络事件生命周期 | 登录包携带的屏蔽名单在 GameScene 订阅前发出，重登后屏蔽页为空，无法查看或移除已有屏蔽 | `OPEN` | 2026-12-11 |
 
 ---
 
@@ -262,3 +263,17 @@
 - **实际结果**：三种方式都显示附件格内有猪肉，发送收到 `MailSend` 与 `ItemsChanged`；停服后一次性副本中 `QaDecA porkSlot=0` 仍在背包，三封邮件 `items` 均为空。r120/r121/r122 主题依次为 `AttachTest`、`Attach2`、`Attach3`。
 - **范围限制**：未注入协议或改库；未确认附件格图标是否等同有效链接，也未抓取 `C.MailSend.Links`；金币附件、收件端领取与拒绝分支未覆盖。
 - **证据路径**：`/tmp/qa-mailattach-r120-isolation.txt`、`/tmp/qa-mailattach-r120-dragged.png`、`/tmp/qa-mailattach-r120-readback.txt`、`/tmp/qa-mailattach2-r121-isolation.txt`、`/tmp/qa-mailattach2-r121-placed.png`、`/tmp/qa-mailattach2-r121-readback.txt`、`/tmp/qa-mailattach3-r122-isolation.txt`、`/tmp/qa-mailattach3-r122-ready.png`、`/tmp/qa-mailattach3-r122-sent.png`、`/tmp/qa-mailattach3-r122-readback.txt`、`/tmp/qa-mailattach3-r122-server.strace`。
+
+### BUG-019 [P2] [M04] 重登后屏蔽名单不显示
+- **状态**：`OPEN`
+- **所属模块与用例**：`M04 / 屏蔽名单`（登录后查看/移除已有屏蔽）
+- **根因层（已定位）**：客户端网络事件生命周期。`ServerConnection.Process(S.Login)` 在登录成功时同步调用 `BlockListEvent?.Invoke(p.BlockList)`，而 `GameScene` 直到进入游戏世界后才订阅该事件；因此登录包中的屏蔽列表没有接收方，通信窗口重建时 `_blocks` 为空。
+- **环境与角色**：一次性副本 `/tmp/zircon-blockdel-r150.QdsDdI`（源自 r148 保存副本，A 已屏蔽 QaDecB）；唯一 loopback ServerCore（只监听 `127.0.0.1:17000/17001`，只打开本目录数据库）；普通 `QaDecA`、legacy UI、`Xvfb :404`。
+- **复现步骤**：
+  1. 使用 r148 保存副本启动隔离服务，普通 QaDecA 登录进入游戏。
+  2. 按 `.` 打开通信窗口，切到「屏蔽」页。
+  3. 观察列表；对照一次性副本中 `BlockingList` 指向 `QaDecB`。
+- **预期结果**：屏蔽页列出已屏蔽的 `QaDecB`，可选中移除。
+- **实际结果**：列表为空，客户端日志没有独立的屏蔽列表处理记录；副本中屏蔽关系仍存在，且 r149 证明服务端仍按该关系拒绝屏蔽邮件。
+- **范围限制**：未修复、未回归；仅验证 legacy 通信窗口，未验证现代皮肤、好友列表是否同样受登录时序影响，也未注入协议。
+- **证据路径**：`/tmp/qa-blockdel-r150-isolation.txt`、`/tmp/qa-blockdel-r150-tab.png`、`/tmp/qa-blockdel-r150-client.log`、`/tmp/qa-blockdel-r150-server.strace`、`/tmp/qa-blockdel-r150-hashes.txt`、`/tmp/qa-block-r148-readback.txt`。

@@ -381,3 +381,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 周期保存后停止服务，一次性副本中 QaDecA 与 QaDecB 账户邮件数均为 0，屏蔽邮件未投递。该轮记窄 `EXPECTED_REJECT`；聊天 HUD 未显示可读文案，未覆盖屏蔽后的私聊/交易拒绝、删除屏蔽后重试与金币/附件邮件，M04 EXPECTED_REJECT 计数 +1。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-blockmail-r149-isolation.txt`、`/tmp/qa-blockmail-r149-client.log`、`/tmp/qa-blockmail-r149-readback.txt`、`/tmp/qa-blockmail-r149-server.strace`、`/tmp/qa-blockmail-r149-hashes.txt`。
+
+## hx90 重登后屏蔽名单不显示 r150（2026-12-11）
+
+以 r148 保存副本（A 已屏蔽 QaDecB）启动新服务，普通 QaDecA 登录进入游戏后打开通信窗口「屏蔽」页：列表为空，未显示已有屏蔽。客户端日志没有任何屏蔽列表处理记录；一次性副本中 `BlockingList` 仍指向 `QaDecB`，且 r149 已证明服务端继续按该关系拒绝屏蔽邮件。
+
+只读复核 `ServerConnection.Process(S.Login)`：登录包到达时同步触发 `BlockListEvent`，而 `GameScene` 在进入游戏世界后才订阅该事件，因此屏蔽列表在订阅前被丢弃；通信窗口重建时 `_blocks` 为空，用户也无法通过点击行移除。登记 **BUG-019 OPEN**（P2，客户端事件生命周期），本轮不修复、不回归，M04 BUG 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-blockdel-r150-isolation.txt`、`/tmp/qa-blockdel-r150-tab.png`、`/tmp/qa-blockdel-r150-client.log`、`/tmp/qa-blockdel-r150-server.strace`、`/tmp/qa-blockdel-r150-hashes.txt`、`/tmp/qa-block-r148-readback.txt`。

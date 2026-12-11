@@ -356,3 +356,11 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 随后按 `Ctrl+F` 打开掉落过滤窗口，窗口含「Filter 1」至「Filter 10」十个输入框与「保存」按钮；在 Filter 1 键入 `Pork` 后点击保存，窗口文本保留，但客户端目录 `Zircon.ini` 未出现对应条目。因未确认过滤条目的落盘位置与实际掉落过滤效果，该部分只记观察，不增加 PASS；实际过滤行为、重启保留与清空操作仍未验收。M13 计数 +1。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-currencyfilter-r143-isolation.txt`、`/tmp/qa-currencyfilter-r143-currency.png`、`/tmp/qa-currencyfilter-r143-filter2.png`、`/tmp/qa-currencyfilter-r143-client.log`、`/tmp/qa-currencyfilter-r143-server.strace`、`/tmp/qa-currencyfilter-r143-hashes.txt`。
+
+## hx90 游戏分辨率切换与跨重启生效 r157（2026-12-11）
+
+普通 QaDecA 现代界面按 `O` 打开配置→游戏页，将「游戏分辨率」由 `1280 x 768` 改为 `1024 x 768`；窗口几何立即从 `1280x768` 变为 `1024x768`，客户端目录 `Zircon.ini` 写入 `GameSize=Vector2i(1024, 768)`。
+
+退出客户端后不带 `--window` 重启，仍以 `1024x768` 启动并进入游戏，`Zircon.ini` 保持相同值。该轮证明分辨率切换即时生效且跨进程持久化，记窄 `PASS`；未验证全屏/无边框组合、超出显示器高度的其他档位与缩放输入映射，M13 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-res-r157-isolation.txt`、`/tmp/qa-res-r157-game.png`、`/tmp/qa-res-r157-options.png`、`/tmp/qa-res-r157-before-restart.ini`、`/tmp/qa-res-r157-client.log`、`/tmp/qa-res-r157-server.strace`、`/tmp/qa-res-r157-hashes.txt`。

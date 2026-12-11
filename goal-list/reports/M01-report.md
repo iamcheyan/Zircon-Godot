@@ -223,3 +223,11 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 周期保存后停止服务，一次性副本只读仍为 `loc={X=706,Y=64}`，金币 615。证明随机传送后的位置在进程重启与登录后保持，记窄 `PASS`；未覆盖跨地图索引、绑定复活点与传送失败时的回退路径。M01 计数 +1。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tppos-r118-isolation.txt`、`/tmp/qa-tppos-r118-client.log`、`/tmp/qa-tppos-r118-readback.txt`、`/tmp/qa-tppos-r118-server.strace`、`/tmp/qa-tppos-r118-hashes.txt`。
+
+## hx90 随机传送跨地图与落点持久化 r138（2026-12-11）
+
+普通 QaDecA 在隔离副本的杂货商购买界面点击第二行（原计划回城卷），实际按 100 金币购得随机传送卷并确认数量 1；客户端收到 `CurrencyChanged`/`ItemsGained`。随后打开背包双击该卷，收到 `ItemChanged` 并播放 `TeleportOut`/`TeleportIn`，场景出现新地图怪物。
+
+周期保存后停止服务，一次性副本显示金币 `715→615`、地图 `0`、坐标 `{X=622,Y=305}`，背包无剩余传送卷。该轮补充了随机传送卷跨地图落点与存档持久化的窄 `PASS`；回城卷仍未命中（商品行号与预期不符），卷轴消耗后目标绑定复活点与失败回退仍未覆盖。M01 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-townscroll-r138-isolation.txt`、`/tmp/qa-townscroll-r138-inv.png`、`/tmp/qa-townscroll-r138-after.png`、`/tmp/qa-townscroll-r138-client.log`、`/tmp/qa-townscroll-r138-readback.txt`、`/tmp/qa-townscroll-r138-server.strace`、`/tmp/qa-townscroll-r138-hashes.txt`。

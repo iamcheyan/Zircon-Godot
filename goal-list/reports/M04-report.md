@@ -238,3 +238,9 @@ B 尝试私聊：在 legacy 聊天条键入 `/QaDecA M04BLOCK26`，输入行只�
 同一隔离服务中普通 QaDecA/B 分别进入现代界面；A 打开写邮件页，主题和正文可见。收件人多次普通键盘输入后截图识别与目标角色名不一致或不清晰，因而未点击发送；B 投递、已读及持久化均未验证，不新增 PASS，也不判服务端拒绝。
 
 操作前记录实际 CWD、loopback 监听及数据库打开路径；双客户端、服务及端口清理。证据：`/tmp/qa-mail-r74-isolation.txt`、`/tmp/qa-mail-r74-compose.png`、`/tmp/qa-mail-r74-filled.png`、`/tmp/qa-mail-r74-recipient4.png`、`/tmp/qa-mail-r74-a.log`、`/tmp/qa-mail-r74-b.log`、`/tmp/qa-mail-r74-server.strace`、`/tmp/qa-mail-r74-hashes.txt`。
+
+## hx90 邮件收件人输入复核 r75（2026-12-11）
+
+两普通角色同一隔离服务进入现代界面；A 打开写邮件页，用按键事件输入目标角色名。原图与放大图识别结果互相矛盾，无法可靠确认收件人，因此未提交发送；不判邮件投递或缺陷，计数不变。
+
+操作前记录 CWD、loopback 监听和数据库打开路径；双客户端、服务及端口清理。证据：`/tmp/qa-mail-r75-isolation.txt`、`/tmp/qa-mail-r75-recipient.png`、`/tmp/qa-mail-r75-recipient-zoom.png`、`/tmp/qa-mail-r75-recipient2-zoom.png`、`/tmp/qa-mail-r75-a.log`、`/tmp/qa-mail-r75-b.log`、`/tmp/qa-mail-r75-server.strace`、`/tmp/qa-mail-r75-hashes.txt`。

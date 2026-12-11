@@ -215,3 +215,11 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 周期保存后停止服务，一次性副本只读显示 QaDecA 金币 615、位置 `(447,411)→(706,64)`，背包已无随机传送卷。证明普通购买、双击消耗与随机传送（位置变化）链路成立，记窄 `PASS`；未覆盖目标地图名称、落点合法性/卡点、传送失败保护及回城卷差异。M01 计数 +1。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-scroll-r114-isolation.txt`、`/tmp/qa-scroll-r114-shop.png`、`/tmp/qa-scroll-r114-inv.png`、`/tmp/qa-scroll-r114-hover.png`、`/tmp/qa-scroll-r114-used2.png`、`/tmp/qa-scroll-r114-client.log`、`/tmp/qa-scroll-r114-readback.txt`、`/tmp/qa-scroll-r114-server.strace`、`/tmp/qa-scroll-r114-hashes.txt`。
+
+## hx90 随机传送后位置跨新进程持久化 r118（2026-12-11）
+
+以 r114 已保存副本（QaDecA 金币 615、位置 `(706,64)`、地图 1）复制到新隔离目录，启动新的 loopback ServerCore 与新客户端进程。登录完成后客户端记录 `进入游戏! 玩家: QaDecA, 位置: (706,64)`，未被放回出生点或旧位置。
+
+周期保存后停止服务，一次性副本只读仍为 `loc={X=706,Y=64}`，金币 615。证明随机传送后的位置在进程重启与登录后保持，记窄 `PASS`；未覆盖跨地图索引、绑定复活点与传送失败时的回退路径。M01 计数 +1。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tppos-r118-isolation.txt`、`/tmp/qa-tppos-r118-client.log`、`/tmp/qa-tppos-r118-readback.txt`、`/tmp/qa-tppos-r118-server.strace`、`/tmp/qa-tppos-r118-hashes.txt`。

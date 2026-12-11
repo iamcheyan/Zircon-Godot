@@ -341,3 +341,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 周期保存后停止服务，一次性副本显示 `QaDecA gold=665`（715→665，精确扣除 50）、`QaDecB gold=0`，B 账户邮件 `GoldMail items=Goldx50@0`。证明金币随邮件从发送方扣除并落库到收件邮件，记窄 `PASS`；未执行收件端领取金币、余额不足/自寄/黑名单/满仓拒绝与并发领取。M04 计数 +1。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailgold-r125-isolation.txt`、`/tmp/qa-mailgold-r125-filled.png`、`/tmp/qa-mailgold-r125-a.log`、`/tmp/qa-mailgold-r125-b.log`、`/tmp/qa-mailgold-r125-readback.txt`、`/tmp/qa-mailgold-r125-server.strace`、`/tmp/qa-mailgold-r125-hashes.txt`。
+
+## hx90 邮件金币收件端领取 r126（2026-12-11）
+
+以 r125 保存副本进入普通 QaDecA/B，B 先打开收件箱。A 发送 `GoldClaim` 邮件并在金币框填写 `30`，客户端收到 `MailSend`/`CurrencyChanged`；B 收到 `MailNew`，打开顶行详情后点击附件格，客户端收到 `CurrencyChanged` 与 `MailItemDelete`。
+
+周期保存后停止服务，一次性副本显示 `QaDecA gold=635`（665→635）、`QaDecB gold=30`，邮件 `GoldClaim opened=True items=`，而 r125 的 `GoldMail` 仍为 `opened=False items=Goldx50@0`。证明金币邮件发送扣款→收件端领取→余额增加链路成立，记窄 `PASS`；未覆盖余额不足、自寄/黑名单/满仓、并发领取与重复领取。M04 计数 +1。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailgoldclaim-r126-isolation.txt`、`/tmp/qa-mailgoldclaim-r126-b-detail.png`、`/tmp/qa-mailgoldclaim-r126-a.log`、`/tmp/qa-mailgoldclaim-r126-b.log`、`/tmp/qa-mailgoldclaim-r126-readback.txt`、`/tmp/qa-mailgoldclaim-r126-server.strace`、`/tmp/qa-mailgoldclaim-r126-hashes.txt`。

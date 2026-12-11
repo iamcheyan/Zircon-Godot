@@ -325,3 +325,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 周期保存后停止服务，一次性副本显示 `QaDecA porkSlot=-1`（猪肉已从背包扣除），收件账户邮件 `AttachOK items=Porkx1@0`。证明附件链接、发送与落库成立，记窄 `PASS`；附件数量上限、不可交易/绑定拒绝、收件端领取仍未覆盖。诊断打印已全部还原，`--no-incremental` 重建后程序集不含 `CellDiag/LinkDiag/MailDiag`。M04 计数 +1，BUG-018 不计入缺陷。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-maildiag2-r123-isolation.txt`、`/tmp/qa-maildiag2-r123-attached.png`、`/tmp/qa-maildiag2-r123-client.log`、`/tmp/qa-maildiag2-r123-readback.txt`、`/tmp/qa-maildiag2-r123-server.strace`、`/tmp/qa-maildiag2-r123-hashes.txt`。
+
+## hx90 邮件附件收件端领取 r124（2026-12-11）
+
+普通 QaDecA/B 在同一隔离副本进入，B 先切到收件箱。A 按正确附件格坐标把 Pork 放入 `SendMail:0`，填写收件人与正文后发送；B 收到 `MailNew`，顶行显示 `ClaimTest`。B 点击该行打开详情，再点击附件格，客户端收到 `ItemsGained` 与 `MailItemDelete`。
+
+周期保存后停止服务，一次性副本显示 `QaDecB pork=slot=3`、邮件 `ClaimTest opened=True items=`（附件已移除），A 背包已无 Pork。证明附件发送→收件端展示→领取入库链路成立，记窄 `PASS`；附件数量上限、不可交易/绑定拒绝、满仓与并发领取仍未覆盖。M04 计数 +1。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailclaim-r124-isolation.txt`、`/tmp/qa-mailclaim-r124-b-inbox.png`、`/tmp/qa-mailclaim-r124-b-detail.png`、`/tmp/qa-mailclaim-r124-a.log`、`/tmp/qa-mailclaim-r124-b.log`、`/tmp/qa-mailclaim-r124-readback.txt`、`/tmp/qa-mailclaim-r124-server.strace`、`/tmp/qa-mailclaim-r124-hashes.txt`。

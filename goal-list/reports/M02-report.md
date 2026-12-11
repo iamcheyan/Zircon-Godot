@@ -260,3 +260,11 @@ r87/r88 均使用 r46 同源一次性副本，普通 QaDecA 现代界面打开�
 等待约 11 分 20 秒后 B 再次点击同一位置，客户端只收到 `ObjectRemove`/`DataObjectRemove`，没有 `ItemsGained` 或 `ItemsChanged`；停止服务后一次性副本中 A、B 均无该 Pork 条目。说明地面物品在保护期到期前后的清理中已被移除，B 未曾拾取，本轮无法区分“到期放行”与“先被清理”。
 
 因此不判保护规则缺陷，M02 计数不变；需要在清理周期内改用更早到期观察（如通过队友 2 分钟）或读服务端清理参数后再测。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-itemprotect-r134-isolation.txt`、`/tmp/qa-itemprotect-r134-b-world.png`、`/tmp/qa-itemprotect-r134-b-early.png`、`/tmp/qa-itemprotect-r134-b-late.png`、`/tmp/qa-itemprotect-r134-a.log`、`/tmp/qa-itemprotect-r134-b.log`、`/tmp/qa-itemprotect-r134-readback.txt`、`/tmp/qa-itemprotect-r134-server.strace`、`/tmp/qa-itemprotect-r134-hashes.txt`。
+
+## hx90 武器更换双端外观同步 r136（2026-12-11）
+
+普通 QaDecA/B 在 r46 同源一次性副本以现代界面相邻进入。A 打开背包对 Wood Sword 槽位（背包第 2 格）右键，客户端收到 `ObjectPlayer`/`DataObjectPlayer`；B 端同一时刻也记录 A 的 `ObjectPlayer`/`DataObjectPlayer`，随后 A 的 PlayerView 武器由 `M-Weapon11.Zl` 变为 `M-Weapon1.Zl`，B 端截图可见手持武器变化。
+
+周期保存后停止服务，一次性副本显示 A 的 `Wood Sword` 位于装备槽 `1000`。该轮证明换武器后外观更新能实时广播到相邻客户端并持久化，记窄 `PASS`；未覆盖护甲/发型/变身、视野外加入时同步与不同性别模型，M02 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-appear2-r136-isolation.txt`、`/tmp/qa-appear2-r136-a-inv.png`、`/tmp/qa-appear2-r136-b-after.png`、`/tmp/qa-appear2-r136-a.log`、`/tmp/qa-appear2-r136-b.log`、`/tmp/qa-appear2-r136-readback.txt`、`/tmp/qa-appear2-r136-server.strace`、`/tmp/qa-appear2-r136-hashes.txt`。

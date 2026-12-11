@@ -222,15 +222,15 @@
 - **证据路径**：`/tmp/qa-revive-r52-isolation.txt`、`/tmp/qa-revive-r52-client-A.log`、`/tmp/qa-revive-r57-isolation.txt`、`/tmp/qa-revive-r57-client-A.log`、`/tmp/qa-revive-r57-readback.txt`、`/tmp/qa-revive-r57-hashes.txt`。
 - **修复与复测记录**：尚未修改代码。须先复测并核对服务端血量、启动包及客户端重登缓冲顺序，再选择修复方案。
 
-### BUG-016 [P1] [M06] 对方已确认后修改金币报价未解除确认状态
+### BUG-016 [P1] [M06] 对方已确认后修改金币或物品未解除确认状态
 - **状态**：`OPEN`
 - **所属模块与用例**：`M06 / T-02`（一方确认后，另一方修改金币/物品应向已确认方发送 `S.TradeUnlock`）
-- **根因层（静态线索）**：`ServerLibrary/Models/PlayerObject.cs` 的 `TradeAddGold()` 更新报价并发送 `S.TradeGoldAdded`，但该路径未清除 `TradePartner.TradeConfirmed`，也未见发送 `S.TradeUnlock`。需修复或完整交易复测确认最终服务端行为。
+- **根因层（静态确认）**：`ServerLibrary/Models/PlayerObject.cs` 的 `TradeAddGold()` 只更新 `TradeGold` 并向对方发送 `S.TradeGoldAdded`，既不清除 `TradePartner.TradeConfirmed`，也不发送 `S.TradeUnlock`；`TradeAddItem()` 同样只发 `S.TradeItemAdded`。`TradeConfirm()` 仅检查双方 `TradeConfirmed`，因此已确认方在对方改价/改物品后仍保持确认，若对方随后确认即可按新报价成交而无需重新确认。
 - **环境与角色**：隔离 CWD `/tmp/zircon-trade-unlock-r81.nXBemp`，服务仅监听 `127.0.0.1:17000/17001`；普通 QaDecA/B、默认 legacy EI UI、独立 `Xvfb :310/:311`。
 - **复现步骤**：A/B 普通相邻交易并打开窗口；A 报价 100，B 报价 50；A 点击确认，截图显示等待对方确认；随后 B 按普通金额对话框把报价提高到 60。
 - **预期结果**：B 报价改变时，A 收到 `S.TradeUnlock`，需对新报价重新确认。
 - **实际结果**：B 改价后 A 收到 `TradeGoldAdded`，两端日志未见 `TradeUnlock`。为避免在未解锁状态下继续交易，未让 B 再确认；随后 B 按普通 Escape 关闭交易，双端均收到 `TradeClose`。交易未完成，未出现 `CurrencyChanged`，停服后一次性副本余额仍为 A=615、B=100。
-- **范围限制**：直接观察到改价后缺少预期解锁回执；未执行第二方确认，因此尚未验证这会否导致未重新确认即成交，也未验证物品改动路径。
+- **范围限制**：运行时只直接观察到改价后缺少 `TradeUnlock`；静态路径表明物品改动同样不解除确认，且双方确认后会执行新报价，但未在游戏内完成该成交以确认端到端影响（避免在未修复状态制造资产转移）。
 - **证据路径**：`/tmp/qa-trade-unlock-r81-isolation.txt`、`/tmp/qa-trade-unlock-r81-a-confirmed.png`、`/tmp/qa-trade-unlock-r81-b-amount50.png`、`/tmp/qa-trade-unlock-r81-b-modified.png`、`/tmp/qa-trade-unlock-r81-a-after-increase.png`、`/tmp/qa-trade-unlock-r81-a.log`、`/tmp/qa-trade-unlock-r81-b.log`、`/tmp/qa-trade-unlock-r81-readback.txt`、`/tmp/qa-trade-unlock-r81-server.strace`、`/tmp/qa-trade-unlock-r81-hashes.txt`。
 
 ### BUG-017 [P2] [M04] 登录后收件箱不显示已落库未读邮件

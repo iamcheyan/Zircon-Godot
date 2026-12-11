@@ -138,3 +138,9 @@ A 按 `C` 请求、B 接受后双方收到 `TradeOpen` 并打开交易窗；A �
 普通 QaDecA/B 以 legacy 界面在隔离副本相邻进入（A `(447,411)`、B `(447,410)`）。A 先用方向键转向 B，再按绑定表中的交易请求键 `T` 与旧报告中使用的 `C`；B 端均未收到 `TradeRequest`，双端也没有 `TradeOpen`。反向由 B 按 `T` 同样无请求。点击地面尝试取消可能存在的输入焦点后重试仍无结果。
 
 由于交易未建立，本轮没有执行强制断开或余额核对，不能判断断线清理；不判交易请求或朝向缺陷，M06 计数不变。操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradedc-r113-isolation.txt`、`/tmp/qa-tradedc-r113-a-try.png`、`/tmp/qa-tradedc-r113-b-state.png`、`/tmp/qa-tradedc-r113-a.log`、`/tmp/qa-tradedc-r113-b.log`、`/tmp/qa-tradedc-r113-server.strace`、`/tmp/qa-tradedc-r113-hashes.txt`。
+
+## hx90 BUG-016 静态路径确认 r117（2026-12-11）
+
+只读复核 `ServerLibrary/Models/PlayerObject.cs`：`TradeAddGold()` 在改价后只更新 `TradeGold` 并向对方发送 `S.TradeGoldAdded`，不重置 `TradePartner.TradeConfirmed`，也没有 `S.TradeUnlock`；`TradeAddItem()` 同样只发 `S.TradeItemAdded`。`TradeConfirm()` 的成交条件仅检查双方 `TradeConfirmed`，所以已确认方在对方改价或加物品后仍保持确认，对方再确认即可按新报价值成交。
+
+这把 BUG-016 从“缺少解锁回执”的运行时观察提升为确认的服务端路径缺陷，并把影响面扩展到物品改动；仍未在游戏内完成该成交（避免在未修复状态制造资产转移），BUG-016 保持 `OPEN`。本轮未启动服务、未改运行数据。

@@ -268,3 +268,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 该往返证明自定义在线状态可实时同步到已打开的好友页，记窄 PASS；首次打开时 B 行曾短暂显示离线，随后状态变更正常推送，未单独归因。未覆盖跨图好友页、重登后状态值或离线状态持久化。操作前核验 CWD、loopback 监听和数据库打开路径；双客户端退出码 0，服务、显示器和端口清理。
 
 证据：`/tmp/qa-status-r91-isolation.txt`、`/tmp/qa-status-r91-b-baseline.png`、`/tmp/qa-status-r91-b-afterbusy.png`、`/tmp/qa-status-r91-b-afteraway.png`、`/tmp/qa-status-r91-b-afteronline.png`、`/tmp/qa-status-r91-b.log`、`/tmp/qa-status-r91-server.strace`、`/tmp/qa-status-r91-hashes.txt`。
+
+## hx90 普通邮件撰写、发送与落库 r108（2026-12-11）
+
+普通 QaDecA 现代界面在隔离副本按 `.` 打开通信窗口的写邮件页；点击收件人行（窗口内 y≈249）后输入文本，再填写主题与正文。字段的像素字在截图上难以稳定 OCR，因此以服务端结果为准：点击「发送」后客户端收到 `MailSend`，字段清空且无可见错误。
+
+等待周期保存并停止服务后，一次性副本只读显示 QaDecB 账户下新邮件：`sender=QaDecA`、`subject=QA-R108`、`message=hello from r108`、`items=0`、`opened=False`。证明普通撰写、收件人解析、发送与投递落库链路成立，记窄 `PASS`；收件端打开/已读回执、附件与金币、自寄/黑名单/满仓拒绝仍未覆盖。r86 的“输入焦点不可靠、未形成 MailSend”由本轮更精确的字段坐标解释为操作命中问题，未登记输入缺陷。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mail-r108-isolation.txt`、`/tmp/qa-mail-r108-open.png`、`/tmp/qa-mail-r108-final.png`、`/tmp/qa-mail-r108-sent.png`、`/tmp/qa-mail-r108-client.log`、`/tmp/qa-mail-r108-readback.txt`、`/tmp/qa-mail-r108-server.strace`、`/tmp/qa-mail-r108-hashes.txt`。

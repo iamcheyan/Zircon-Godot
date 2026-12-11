@@ -397,3 +397,9 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 周期保存后停止服务，一次性副本显示 A 账号 `BlockingList` 数量为 0，移除已落库。结合 BUG-019，本轮证明同会话添加/移除链路可用，但重登后无法看到既有名单；记窄 `PASS`，M04 计数 +1。移除后私聊/邮件恢复未复测。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-blockrm-r151-isolation.txt`、`/tmp/qa-blockrm-r151-added.png`、`/tmp/qa-blockrm-r151-removed.png`、`/tmp/qa-blockrm-r151-client.log`、`/tmp/qa-blockrm-r151-readback.txt`、`/tmp/qa-blockrm-r151-server.strace`、`/tmp/qa-blockrm-r151-hashes.txt`。
+
+## hx90 屏蔽后私聊拒绝 r152（2026-12-11）
+
+以 r148 保存副本（A 已屏蔽 QaDecB）启动，普通 QaDecA/B 同时在线。B 在聊天框输入 `/QaDecA blockedpm` 发送私聊，B 端收到一条长度 13 的系统 `Chat`；A 端日志无 `WhisperIn` 记录，消息未送达。
+
+该轮记窄 `EXPECTED_REJECT`；聊天 HUD 未显示可读文案，未覆盖组队/交易频道、解除屏蔽后恢复与离线上线边界，M04 EXPECTED_REJECT 计数 +1。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-blockpm-r152-isolation.txt`、`/tmp/qa-blockpm-r152-a.log`、`/tmp/qa-blockpm-r152-b.log`、`/tmp/qa-blockpm-r152-server.strace`、`/tmp/qa-blockpm-r152-hashes.txt`。

@@ -79,3 +79,9 @@ A 按 `Enter` 打开聊天输入，输入原版组队前缀 `!!M05GROUP22` 并�
 结论：M05 新增 `KNOWN_LIMIT 1`——“组队踢人与队长转移未实现（UI/协议均无入口）”，不作为缺陷登记；离队提示、邀请超时、组队经验、LFG、实例限制仍未验收。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`3aa1552e…58f04150`）；服务、双客户端、Xvfb 与端口清理，双端 `Alt+Q`/YES `(406,286)` 退出码 0。
 
 证据：`/tmp/qa-m05-kick-r37-a-group.png`（队伍窗口与两成员）、`/tmp/qa-m05-kick-r37-a-rightclick.png`（成员行右键无菜单）、`/tmp/qa-m05-kick-r37-b-invite.png`、`/tmp/qa-m05-kick-r37-b-grouped.png`、`/tmp/qa-m05-kick-r37-client-A.log`、`/tmp/qa-m05-kick-r37-client-B.log`、`/tmp/qa-m05-kick-r37-server.strace`、`/tmp/qa-m05-kick-r37-hashes.txt`。
+
+## hx90 组队经验前置未成立 r99（2026-12-11）
+
+以 r46 同源一次性副本启动隔离服务，普通 QaDecA/B 默认 legacy 界面进入并保持相邻。B 按 `G` 打开组队窗并点击权限热区，客户端记录 `GroupSwitch`；随后 A 悬停相邻 B 附近并多次按 `Ctrl+G`，B 未收到 `GroupInvite`，双方未收到 `GroupMember`，队伍未成立。
+
+由于队伍未建立，本轮未执行击杀与组队经验观察，也没有金币或物品变化；不判邀请或经验功能缺陷，M05 计数不变。操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-groupexp-r99-isolation.txt`、`/tmp/qa-groupexp-r99-a-world.png`、`/tmp/qa-groupexp-r99-b-groupwin.png`、`/tmp/qa-groupexp-r99-a.log`、`/tmp/qa-groupexp-r99-b.log`、`/tmp/qa-groupexp-r99-server.strace`、`/tmp/qa-groupexp-r99-hashes.txt`。

@@ -177,3 +177,9 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 因此复活后的客户端血量完全依赖增量包，且以客户端现有值为基准；当复活前的死亡/启动状态没有把客户端生命值置 0（或增量被重复应用）时，`+52` 会叠加到已有的 52 上，得到 r78 观察到的 HUD `104/52`。该静态链路解释了显示翻倍的机制，但没有包级抓取证明 r78 的具体重复点，也没有验证修复；BUG-015 保持 `OPEN`，根因层更新为“复活无绝对值包 + 增量叠加”。
 
 本轮未启动服务、未改动运行数据；仅读取仓库源码。证据：`LibraryCore/Network/ServerPackets.cs`（`ObjectRevive`）、`GodotClient/Scripts/GameScene.cs`（`OnObjectRevive`/`OnHealthChanged`）、`ServerLibrary/Models/PlayerObject.cs`（`TownRevive`）、`ServerLibrary/Models/MapObject.cs`（`ProcessHPMP`）。
+
+## hx90 主动复活路线未遇敌 r115（2026-12-11）
+
+普通 QaDecA 在隔离副本购买并使用随机传送卷进入野外，落点附近仅有岩石与植被，最近敌对怪物 `钉耙猫` 在 `(202,484)` 视野外；短轮次内未发生受击，也未出现 `ObjectDied`。
+
+由于未进入死亡状态，本轮未点击复活按钮、未核对 HUD 与保存血量，主动复活路径仍未验收；M03 计数不变。操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-revive-r115-isolation.txt`、`/tmp/qa-revive-r115-landed.png`、`/tmp/qa-revive-r115-client.log`、`/tmp/qa-revive-r115-server.strace`、`/tmp/qa-revive-r115-hashes.txt`。

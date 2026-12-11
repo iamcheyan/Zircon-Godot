@@ -229,6 +229,6 @@
 - **环境与角色**：隔离 CWD `/tmp/zircon-trade-unlock-r81.nXBemp`，服务仅监听 `127.0.0.1:17000/17001`；普通 QaDecA/B、默认 legacy EI UI、独立 `Xvfb :310/:311`。
 - **复现步骤**：A/B 普通相邻交易并打开窗口；A 报价 100，B 报价 50；A 点击确认，截图显示等待对方确认；随后 B 按普通金额对话框把报价提高到 60。
 - **预期结果**：B 报价改变时，A 收到 `S.TradeUnlock`，需对新报价重新确认。
-- **实际结果**：A 收到 `TradeGoldAdded`，两端日志未见 `TradeUnlock`。为避免在未解锁状态下完成交易，未让 B 再确认；交易最终未完成，未出现 `CurrencyChanged`。停服后一次性保存副本余额仍为 A=615、B=100，资产未变化。
-- **范围限制**：已直接证明解锁回执缺失；未执行第二方确认，故不声称交易在旧确认下可完成，也未验证物品改动路径。
+- **实际结果**：B 改价后 A 收到 `TradeGoldAdded`，两端日志未见 `TradeUnlock`。为避免在未解锁状态下继续交易，未让 B 再确认；随后 B 按普通 Escape 关闭交易，双端均收到 `TradeClose`。交易未完成，未出现 `CurrencyChanged`，停服后一次性副本余额仍为 A=615、B=100。
+- **范围限制**：直接观察到改价后缺少预期解锁回执；未执行第二方确认，因此尚未验证这会否导致未重新确认即成交，也未验证物品改动路径。
 - **证据路径**：`/tmp/qa-trade-unlock-r81-isolation.txt`、`/tmp/qa-trade-unlock-r81-a-confirmed.png`、`/tmp/qa-trade-unlock-r81-b-amount50.png`、`/tmp/qa-trade-unlock-r81-b-modified.png`、`/tmp/qa-trade-unlock-r81-a-after-increase.png`、`/tmp/qa-trade-unlock-r81-a.log`、`/tmp/qa-trade-unlock-r81-b.log`、`/tmp/qa-trade-unlock-r81-readback.txt`、`/tmp/qa-trade-unlock-r81-server.strace`、`/tmp/qa-trade-unlock-r81-hashes.txt`。

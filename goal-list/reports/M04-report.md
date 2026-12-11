@@ -389,3 +389,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 只读复核 `ServerConnection.Process(S.Login)`：登录包到达时同步触发 `BlockListEvent`，而 `GameScene` 在进入游戏世界后才订阅该事件，因此屏蔽列表在订阅前被丢弃；通信窗口重建时 `_blocks` 为空，用户也无法通过点击行移除。登记 **BUG-019 OPEN**（P2，客户端事件生命周期），本轮不修复、不回归，M04 BUG 计数 +1。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-blockdel-r150-isolation.txt`、`/tmp/qa-blockdel-r150-tab.png`、`/tmp/qa-blockdel-r150-client.log`、`/tmp/qa-blockdel-r150-server.strace`、`/tmp/qa-blockdel-r150-hashes.txt`、`/tmp/qa-block-r148-readback.txt`。
+
+## hx90 同会话屏蔽移除 r151（2026-12-11）
+
+普通 QaDecA 在隔离副本 legacy 通信窗口「屏蔽」页添加 `QaDecB`，收到 `BlockAdd` 且列表出现该行；随后点击该行，客户端收到 `BlockRemove`，列表清空。
+
+周期保存后停止服务，一次性副本显示 A 账号 `BlockingList` 数量为 0，移除已落库。结合 BUG-019，本轮证明同会话添加/移除链路可用，但重登后无法看到既有名单；记窄 `PASS`，M04 计数 +1。移除后私聊/邮件恢复未复测。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-blockrm-r151-isolation.txt`、`/tmp/qa-blockrm-r151-added.png`、`/tmp/qa-blockrm-r151-removed.png`、`/tmp/qa-blockrm-r151-client.log`、`/tmp/qa-blockrm-r151-readback.txt`、`/tmp/qa-blockrm-r151-server.strace`、`/tmp/qa-blockrm-r151-hashes.txt`。

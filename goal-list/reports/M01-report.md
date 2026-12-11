@@ -237,3 +237,11 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 普通 QaDecA 在隔离副本现代界面按 `B` 打开「Bichon Town」大地图（覆盖大部分屏幕，含关闭与「回到中心」按钮）。在地图打开时按一次方向键上，再按 `B` 关闭并再按一次方向键上；周期保存后一次性副本坐标为 `{X=447,Y=409}`，相对初始 `(447,411)` 共上移两格。
 
 这说明至少有一次按键在地图打开时仍驱动角色移动，或地图并未拦截方向键；由于无法区分两次按键各自的效果，本轮只记观察，不判缺陷也不增加 PASS。需要逐次单键并读回位置的独立测试来裁定焦点互斥，T-04 仍待验。操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-bigmap-r145-isolation.txt`、`/tmp/qa-bigmap-r145-open.png`、`/tmp/qa-bigmap-r145-client.log`、`/tmp/qa-bigmap-r145-readback.txt`、`/tmp/qa-bigmap-r145-server.strace`、`/tmp/qa-bigmap-r145-hashes.txt`。
+
+## hx90 大地图焦点互斥与旁观同步 r146（2026-12-11）
+
+为消除 r145 的歧义，普通 QaDecA/B 在隔离副本相邻进入，B 固定观察 A 的姓名牌位置。A 按 `B` 打开「Bichon Town」大地图后按一次方向键上：B 端 `ObjectMove` 计数保持 0，A 的姓名牌仍在约 `(510,375)`，与开图前 `(511,374)` 基本一致，证明地图打开期间移动输入被拦截。
+
+随后 A 关闭地图再按一次方向键上：B 端新增 4 条 `ObjectMove`，A 的姓名牌移到约 `(512,383)`，说明关闭地图后移动恢复正常并实时同步给相邻客户端。该对照记大地图焦点互斥窄 `PASS`；未覆盖地图内点击寻路、鼠标滚轮缩放与「回到中心」按钮，M01 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mapfocus-r146-isolation.txt`、`/tmp/qa-mapfocus-r146-open-up.png`、`/tmp/qa-mapfocus-r146-b0.png`、`/tmp/qa-mapfocus-r146-b1.png`、`/tmp/qa-mapfocus-r146-b2.png`、`/tmp/qa-mapfocus-r146-a.log`、`/tmp/qa-mapfocus-r146-b.log`、`/tmp/qa-mapfocus-r146-server.strace`、`/tmp/qa-mapfocus-r146-hashes.txt`。

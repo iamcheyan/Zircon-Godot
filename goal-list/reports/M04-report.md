@@ -276,3 +276,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 等待周期保存并停止服务后，一次性副本只读显示 QaDecB 账户下新邮件：`sender=QaDecA`、`subject=QA-R108`、`message=hello from r108`、`items=0`、`opened=False`。证明普通撰写、收件人解析、发送与投递落库链路成立，记窄 `PASS`；收件端打开/已读回执、附件与金币、自寄/黑名单/满仓拒绝仍未覆盖。r86 的“输入焦点不可靠、未形成 MailSend”由本轮更精确的字段坐标解释为操作命中问题，未登记输入缺陷。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mail-r108-isolation.txt`、`/tmp/qa-mail-r108-open.png`、`/tmp/qa-mail-r108-final.png`、`/tmp/qa-mail-r108-sent.png`、`/tmp/qa-mail-r108-client.log`、`/tmp/qa-mail-r108-readback.txt`、`/tmp/qa-mail-r108-server.strace`、`/tmp/qa-mail-r108-hashes.txt`。
+
+## hx90 收件端打开/已读未证实 r109（2026-12-11）
+
+以 r108 保存副本启动隔离服务，普通 QaDecB 进入后按 `.` 打开通信窗口并切到收件箱：首屏未见可见邮件行。为区分登录列表与实时投递，另启普通 QaDecA 在同一服务内向 QaDecB 发送新邮件，B 收到 `MailNew`，收件箱出现一行主题 `Live-R109`，说明实时新增邮件可显示。
+
+重登 B 后收件箱出现多行，但行内主题/日期在截图与放大裁剪中均无法稳定读取（OCR 给出空白或不可靠字符），无法确认 r108 那封邮件的收件端展示、打开与已读回执。未修改客户端源码（临时诊断打印已还原并重建），本轮不判缺陷；收件端展示/已读、附件与金币仍未验收，M04 计数不变。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailread-r109-isolation.txt`、`/tmp/qa-mailread-r109-open.png`、`/tmp/qa-mailread-r109-inbox.png`、`/tmp/qa-mailread-r109-b-live.png`、`/tmp/qa-mailread-r109-b2-inbox.png`、`/tmp/qa-mailread-r109-a.log`、`/tmp/qa-mailread-r109-b.log`、`/tmp/qa-mailread-r109-b2.log`、`/tmp/qa-mailread-r109-server.strace`、`/tmp/qa-mailread-r109-hashes.txt`。

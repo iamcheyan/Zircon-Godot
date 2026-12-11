@@ -153,3 +153,9 @@ canonical 数据导出中 `Mana Potion`（1333）、`Healing Potion`（1323）�
 同轮稍后遭普通怪物攻击死亡，客户端记录 `ObjectDied`、HP=0/52，等待后收到 `ObjectRevive`，随后 HUD 诊断 HP=104/52。周期保存副本角色 CurrentHP=52，说明该轮服务端保存状态为满血；客户端显示与保存值再次不一致，BUG-015 保持 OPEN，且不把复活结果和自动药水行为混为因果。操作前记录隔离 CWD、loopback 监听和数据库打开路径；周期保存文件时间晚于相关游玩事件，副本只读哈希不变；客户端退出码 0、服务及端口清理。
 
 证据：`/tmp/qa-potion-restart-r78-isolation.txt`、`/tmp/qa-potion-restart-r78-auto.png`、`/tmp/qa-potion-restart-r78-world.png`、`/tmp/qa-potion-restart-r78-revived.png`、`/tmp/qa-potion-restart-r78-client.log`、`/tmp/qa-potion-restart-r78-readback.txt`、`/tmp/qa-potion-restart-r78-server.strace`、`/tmp/qa-potion-restart-r78-hashes.txt`。
+
+## hx90 多槽优先级前置未成立 r101（2026-12-11）
+
+普通 QaDecA 现代界面打开背包与 `A` 键自动药水窗，按坐标依次尝试把金创药（小）×3 与太阳水×1 链接到第一、二行。选择堆叠药水时客户端弹出数量框，后续换行点击落在数量框上；截图复核第一行 HP=100、第二行 HP=0，第二行未形成可用触发条件，也未产生任何 `ItemChanged` 或药水消耗。
+
+由于第二行 HP 阈值为 0，本轮未形成“双槽同时满足”的前置条件，不能裁断优先级或缺陷；M12 计数不变。操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-priority-r101-isolation.txt`、`/tmp/qa-priority-r101-windows.png`、`/tmp/qa-priority-r101-state.png`、`/tmp/qa-priority-r101-client.log`、`/tmp/qa-priority-r101-server.strace`、`/tmp/qa-priority-r101-hashes.txt`。

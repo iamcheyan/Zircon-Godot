@@ -232,3 +232,9 @@ B 尝试私聊：在 legacy 聊天条键入 `/QaDecA M04BLOCK26`，输入行只�
 结论：M04 新增窄 `PASS`——“屏蔽期间私聊被拦截且发送方收到系统提示，解除屏蔽后同一发送方私聊恢复送达”。视觉聊天文本未截到（聊天记录窗为空），以客户端 `WhisperOut/WhisperIn` 包类型与长度、服务端 System 回执为证据。未使用 GM、协议注入或人工改库；`System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`3aa1552e…58f04150`）；服务、双客户端、Xvfb 与端口清理，双端 `Alt+Q`/YES `(406,286)` 退出码 0。
 
 证据：`/tmp/qa-m04-pm-r38-b-typed.png`（自聊输入）、`/tmp/qa-m04-pm-r38-b-blocked.png`、`/tmp/qa-m04-pm-r38-a-blockpage.png`、`/tmp/qa-m04-pm-r38-a-unblocked.png`、`/tmp/qa-m04-pm-r38-a-whisper2.png`、`/tmp/qa-m04-pm-r38-client-A.log`（`BlockAdd`/`BlockRemove`/`WhisperIn`）、`/tmp/qa-m04-pm-r38-client-B.log`（`WhisperOut`×2、System 13）、`/tmp/qa-m04-pm-r38-server.strace`、`/tmp/qa-m04-pm-r38-hashes.txt`。
+
+## hx90 普通纯文本邮件输入尝试 r74（2026-12-11）
+
+同一隔离服务中普通 QaDecA/B 分别进入现代界面；A 打开写邮件页，主题和正文可见。收件人多次普通键盘输入后截图识别与目标角色名不一致或不清晰，因而未点击发送；B 投递、已读及持久化均未验证，不新增 PASS，也不判服务端拒绝。
+
+操作前记录实际 CWD、loopback 监听及数据库打开路径；双客户端、服务及端口清理。证据：`/tmp/qa-mail-r74-isolation.txt`、`/tmp/qa-mail-r74-compose.png`、`/tmp/qa-mail-r74-filled.png`、`/tmp/qa-mail-r74-recipient4.png`、`/tmp/qa-mail-r74-a.log`、`/tmp/qa-mail-r74-b.log`、`/tmp/qa-mail-r74-server.strace`、`/tmp/qa-mail-r74-hashes.txt`。

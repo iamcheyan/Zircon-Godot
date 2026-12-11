@@ -126,3 +126,5 @@ r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完�
 使用 r45 同源一次性副本，普通角色打开杂货商商品页，尝试选择木剑并点击背包操作区；客户端收到 `ItemsChanged` 与 `CurrencyChanged`。第一次保存副本仍为售前状态，不作为交易结果；等待之后一次周期保存完成再复制只读：金币 715→1127，Rejuvenation Potion 1→0、Mana Potion 1→0、Healing Potion 3→0，而非绑定 Wood Sword 和 Dagger 均仍为 1。实际消耗的是药水而非目标武器；无法据此确认各项选择状态或操作区语义，武器出售不计 PASS，需复核批量出售交互。
 
 运行前记录 CWD、loopback 监听及数据库打开路径；两次副本只读前后哈希不变，服务、客户端及端口清理。证据：`/tmp/qa-weapon-sale-r67-isolation.txt`、`/tmp/qa-weapon-sale-r67-selected2.png`、`/tmp/qa-weapon-sale-r67-after.png`、`/tmp/qa-weapon-sale-r67-readback.txt`、`/tmp/qa-weapon-sale-r67-post-readback.txt`、`/tmp/qa-weapon-sale-r67-server.strace`、`/tmp/qa-weapon-sale-r67-hashes.txt`。
+
+静态复核：`GodotClient/Controls/InventoryDialog.cs` 的 `SellSelected()` 在未选中任何格子时提交该商人接受的全部可售物品；选中时只提交已选格子。出售模式下右键才切换出售选中，类型不匹配会拒绝。r67 杂货商页面配置接受消耗品和火把，不能据该次尝试外推武器出售；这一规则与药水消失的结果相符，但未记录的实际选中状态仍不能确定。下一次必须先确认武器商出售页面、单件选中高亮和非零估价，再提交；数据准备或普通路线不满足时保持未验。

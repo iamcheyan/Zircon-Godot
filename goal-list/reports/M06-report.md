@@ -178,3 +178,9 @@ B 端截图定位交易确认框，点击「接受」；双方客户端均收到
 按相向站位使 A/B 完成 `TradeRequest`→接受→双方 `TradeOpen`，未放入任何物品或金币。随后 B 按正常流程退出客户端（返回登录并结束进程），A 端在约 2 秒内收到 `TradeClose`，交易状态结束。
 
 该轮证明对方正常断线时交易会被关闭，记窄 `PASS`；未覆盖强制断网、交易中移动、双方同时断线与断线前已放物品的回滚，M06 计数 +1。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradedc-r163-isolation.txt`、`/tmp/qa-tradedc-r163-a-after.png`、`/tmp/qa-tradedc-r163-a.log`、`/tmp/qa-tradedc-r163-b.log`、`/tmp/qa-tradedc-r163-server.strace`、`/tmp/qa-tradedc-r163-hashes.txt`。
+
+## hx90 交易中移动拦截 r167（2026-12-11）
+
+相向站位完成 `TradeRequest`→接受→双方 `TradeOpen` 后，A 在交易窗保持打开时按 `Left` 方向键。A 端此后没有新的 `ObjectMove`，也没有 `TradeClose`，交易窗保持打开；客户端日志在 `TradeOpen` 之后无移动相关入队。
+
+该轮证明交易窗打开期间方向键移动被拦截，记窄 `PASS`，M06 计数 +1；未覆盖鼠标点击地面移动、交易过期中移动、强制断网和 BUG-016 成交复测。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-trademove-r167-isolation.txt`、`/tmp/qa-trademove-r167-a-after.png`、`/tmp/qa-trademove-r167-a.log`、`/tmp/qa-trademove-r167-b.log`、`/tmp/qa-trademove-r167-server.strace`、`/tmp/qa-trademove-r167-hashes.txt`。

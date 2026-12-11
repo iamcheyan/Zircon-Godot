@@ -103,3 +103,9 @@ QaDecA 的客户端日志记录 Level 1、HP `52/52`、MP `17/17`、包袱负重
 从 r56 一次性副本复制数据库，在 `/tmp/zircon-wizard-r60.PxNxxL` 启动普通客户端。实际 CWD、loopback 监听、打开的本轮数据库路径均有记录。`StartGame=Success` 后客户端日志再次出现最大 HP 50、MP 21、包袱上限 51，与 Wizard/Lv1 静态基准一致；但进入游戏后诊断仍为 LEVEL=0、当前 HP/MP=0，因此不将完整角色属性标为通过，未推断服务端当前值。
 
 客户端退出码 0，服务与端口清理；System.db `511595c3…dda865`，Users.db 未变 `4cdce13c…ace7a8b2`。证据：`/tmp/qa-wizard-r60-isolation.txt`、`/tmp/qa-wizard-r60-client.log`、`/tmp/qa-wizard-r60-health.png`、`/tmp/qa-wizard-r60-server.strace`、`/tmp/qa-wizard-r60-hashes.txt`。
+
+## hx90 法师现代界面与周期保存对账 r63（2026-12-11）
+
+复制 r56 一次性数据库，用独立现代界面客户端进入普通法师。截图 HUD 显示法师、等级 0、HP 50/50、MP 21/21；服务端完成周期保存后复制数据库，只读结果为 Wizard、等级 1、CurrentHP 50、CurrentMP 21。当前血蓝与 Wizard/Lv1 的 HP 50、MP 21 基准及保存值一致；等级显示与保存值不一致。截图数字较小，结论限于此次显示与保存值对比，完整职业属性和成因未确认，不新增完整 M15 PASS。
+
+操作前记录 CWD、loopback 监听及实际数据库打开路径；周期保存完成后副本只读前后 SHA-256 不变。客户端退出码 0，服务与端口清理。证据：`/tmp/qa-wizard-r63-isolation.txt`、`/tmp/qa-wizard-r63-stats.png`、`/tmp/qa-wizard-r63-client.log`、`/tmp/qa-wizard-r63-server.strace`、`/tmp/qa-wizard-r63-readback.txt`、`/tmp/qa-wizard-r63-copy-before.sha256`、`/tmp/qa-wizard-r63-hashes.txt`。

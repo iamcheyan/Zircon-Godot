@@ -244,3 +244,11 @@ B 尝试私聊：在 legacy 聊天条键入 `/QaDecA M04BLOCK26`，输入行只�
 两普通角色同一隔离服务进入现代界面；A 打开写邮件页，用按键事件输入目标角色名。原图与放大图识别结果互相矛盾，无法可靠确认收件人，因此未提交发送；不判邮件投递或缺陷，计数不变。
 
 操作前记录 CWD、loopback 监听和数据库打开路径；双客户端、服务及端口清理。证据：`/tmp/qa-mail-r75-isolation.txt`、`/tmp/qa-mail-r75-recipient.png`、`/tmp/qa-mail-r75-recipient-zoom.png`、`/tmp/qa-mail-r75-recipient2-zoom.png`、`/tmp/qa-mail-r75-a.log`、`/tmp/qa-mail-r75-b.log`、`/tmp/qa-mail-r75-server.strace`、`/tmp/qa-mail-r75-hashes.txt`。
+
+## hx90 好友在线/离线实时状态 r83–r84（2026-12-11）
+
+r83 使用一次性副本建立双向好友：普通 QaDecA/B 同时在线，A 在好友页添加 QaDecB 后收到 `S.FriendAdd`，B 在同一页面添加 QaDecA 后收到 `S.FriendAdd`。A 列表把 QaDecB 显示为离线，而 B 在线；只读副本确认该副本存在两条同名 QaDecB 角色记录（旧记录无活动 Player），好友关系指向旧记录，属一次性数据重名限制，不计产品缺陷。
+
+r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显示在线。直接停止 A 客户端后，B 未重开窗口即收到 `S.FriendUpdate`，同一行变为 `[离线]`；重新启动普通 QaDecA 客户端并进入世界后，B 再次收到 `S.FriendUpdate`，行恢复 `[在线]`。该往返证明好友在线状态变化可在已打开窗口实时同步，记窄 PASS；未覆盖 Busy/Away 自定义状态、跨图显示或每条更新都逐包解码。
+
+两轮均核验 CWD、loopback 监听和数据库打开路径；服务、客户端、显示器和端口清理。r84 保存副本中 A→B、B→A 两条好友关系仍存在。证据：`/tmp/qa-friend-r83-isolation.txt`、`/tmp/qa-friend-r83-a-comm.png`、`/tmp/qa-friend-r83-a-typed.png`、`/tmp/qa-friend-r83-a-added.png`、`/tmp/qa-friend-r83-b-added.png`、`/tmp/qa-friend-r84-isolation.txt`、`/tmp/qa-friend-r84-b-baseline.png`、`/tmp/qa-friend-r84-b-aoffline.png`、`/tmp/qa-friend-r84-b-aonline.png`、`/tmp/qa-friend-r84-b.log`、`/tmp/qa-friend-r84-readback.txt`、`/tmp/qa-friend-r84-server.strace`、`/tmp/qa-friend-r84-hashes.txt`。

@@ -114,3 +114,9 @@ r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完�
 普通 QaDecA 使用 r45 的一次性 Users.db 副本（售前金币 715、非绑定 Mana Potion×1），在现代界面打开杂货商出售页，选择魔法药并点击出售；客户端收到 `ItemsChanged`、`CurrencyChanged`，截图识别金币为 757。等待服务端周期保存完成后复制本轮数据库进行只读读回：金币 757，Mana Potion 不再存在；与售前相比为药水 1→0、金币 715→757，差额 42。记药水出售窄范围 PASS；不外推武器出售、其他商店或客户端/服务端完整重启持久化。
 
 `/tmp/zircon-sale-r51.Y8KCmB` 操作前记录进程 CWD、loopback 监听和实际数据库打开路径；保存已完成后客户端和服务由监督器停止，端口清理。System.db `511595c3…dda865`，Users.db `01b1c117…c729a8a`。证据：`/tmp/qa-pig-r45-readback.txt`（售前）、`/tmp/qa-sale-r51-before.png`、`/tmp/qa-sale-r51-after.png`、`/tmp/qa-sale-r51-client-A.log`、`/tmp/qa-sale-r51-readback.txt`、`/tmp/qa-sale-r51-isolation.txt`、`/tmp/qa-sale-r51-server.strace`、`/tmp/qa-sale-r51-hashes.txt`。
+
+## hx90 普通武器出售入口尝试 r66（2026-12-11）
+
+复用含非绑定匕首的 r45 同源一次性副本，普通角色现代界面与杂货商对话。多次点击进入购买/商品说明页，但没有可靠确认出售页、没有选择匕首或提交出售；未进行成交后物品和金币读回，武器出售仍未验证，不新增 PASS。
+
+操作前记录 CWD、loopback 监听及实际数据库打开路径；客户端、服务和端口清理。证据：`/tmp/qa-weapon-sale-r66-isolation.txt`、`/tmp/qa-weapon-sale-r66-npc.png`、`/tmp/qa-weapon-sale-r66-sellpage.png`、`/tmp/qa-weapon-sale-r66-client.log`、`/tmp/qa-weapon-sale-r66-server.strace`、`/tmp/qa-weapon-sale-r66-hashes.txt`。

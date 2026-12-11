@@ -65,3 +65,9 @@ T-01 求婚/拒绝/接受与婚戒、T-02 外观编辑、T-03 排行榜和 Inspe
 使用 r63 含普通法师的保存副本，普通 QaDecA 现代界面打开排行榜，依次点击职业筛选至战士、法师，客户端收到两次 `Rankings`。截图识别战士页显示四名角色，法师页显示一条一级法师；法师身份与 r63 保存副本中的角色相符。该轮仅观察两个职业和当前副本，不外推在线过滤、其他职业或分页；截图中的小字尚未独立逐项核验，记窄观察，不增加 PASS。
 
 操作前记录 CWD、loopback 监听与数据库打开路径；客户端退出码 0，服务及端口清理。证据：`/tmp/qa-rank-filter-r76-isolation.txt`、`/tmp/qa-rank-filter-r76-all.png`、`/tmp/qa-rank-filter-r76-warrior.png`、`/tmp/qa-rank-filter-r76-wizard.png`、`/tmp/qa-rank-filter-r76-client.log`、`/tmp/qa-rank-filter-r76-server.strace`、`/tmp/qa-rank-filter-r76-hashes.txt`。
+
+## hx90 排行在线筛选往返 r77（2026-12-11）
+
+使用 r63 同源一次性副本，唯一普通 QaDecA 在线并打开现代排行榜，职业选择战士。截图识别全部列表四行；点击在线筛选后客户端收到 `Rankings`，列表只显示一行及绿色状态图标，截图识别为 QaDecA（小字大小写有歧义）；再次点击恢复后收到新 `Rankings`，四行重新出现。该轮仅证明界面及列表在当前单在线角色场景的窄往返观察；未独立解码包内容或逐个核实离线角色状态，不增加 PASS。
+
+操作前记录 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务及端口清理。证据：`/tmp/qa-rank-online-r77-isolation.txt`、`/tmp/qa-rank-online-r77-all.png`、`/tmp/qa-rank-online-r77-online.png`、`/tmp/qa-rank-online-r77-restored.png`、`/tmp/qa-rank-online-r77-client.log`、`/tmp/qa-rank-online-r77-server.strace`、`/tmp/qa-rank-online-r77-hashes.txt`。

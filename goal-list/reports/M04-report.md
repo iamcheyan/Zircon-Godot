@@ -314,5 +314,14 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 普通 QaDecA 在三个一次性副本中分别尝试：拖拽猪肉到第一附件格（r120）、先选中猪肉再点附件格（r121）、先填完收件人/主题/正文再放置附件并立即发送（r122）。三种方式截图都能看到附件格内有猪肉，发送后客户端均收到 `MailSend` 与 `ItemsChanged`，表单清空。
 
 每轮周期保存后停止服务，一次性副本均显示 `QaDecA porkSlot=0`（猪肉仍在背包），收件账户三封邮件 `items` 为空。客户端 `GetSendLinks()` 只收集 `LinkedSourceSlot >= 0` 的格，问题可能在链接未写入/发送前被清除，或服务端 `ParseLinks` 拒绝；本轮未抓取 `C.MailSend.Links`，登记 [BUG-018](BUGS.md) `OPEN`（P2），不新增 PASS，M04 BUG 计数 +1。
+**r123 更正**：上述三次点击坐标 `(463,496)` 实际落在附件格 0 的全局矩形 `(377,497)+(36,36)` 之外，未触发链接；BUG-018 已改为 `INVALID`，正确坐标下的附件发送见下节 `PASS`。
 
 三轮均核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailattach-r120-isolation.txt`、`/tmp/qa-mailattach-r120-dragged.png`、`/tmp/qa-mailattach-r120-readback.txt`、`/tmp/qa-mailattach2-r121-isolation.txt`、`/tmp/qa-mailattach2-r121-placed.png`、`/tmp/qa-mailattach2-r121-readback.txt`、`/tmp/qa-mailattach3-r122-isolation.txt`、`/tmp/qa-mailattach3-r122-ready.png`、`/tmp/qa-mailattach3-r122-sent.png`、`/tmp/qa-mailattach3-r122-readback.txt`、`/tmp/qa-mailattach3-r122-server.strace`。
+
+## hx90 邮件附件发送 r123（2026-12-11）
+
+普通 QaDecA 现代界面打开写邮件与背包。临时打印附件格全局矩形：`cell0=(377,497)` 尺寸 36×36（中心约 `(395,515)`）；此前使用的 `(463,496)` 未命中任何附件格。按正确坐标选中 `slot=0` 猪肉后点击附件格，客户端记录 `[LinkDiag] special ... can=True safe=True`、`linked to=SendMail:0`；填写收件人与正文后发送，记录 `send links=1` 与 `MailSend`/`ItemsChanged`。
+
+周期保存后停止服务，一次性副本显示 `QaDecA porkSlot=-1`（猪肉已从背包扣除），收件账户邮件 `AttachOK items=Porkx1@0`。证明附件链接、发送与落库成立，记窄 `PASS`；附件数量上限、不可交易/绑定拒绝、收件端领取仍未覆盖。诊断打印已全部还原，`--no-incremental` 重建后程序集不含 `CellDiag/LinkDiag/MailDiag`。M04 计数 +1，BUG-018 不计入缺陷。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-maildiag2-r123-isolation.txt`、`/tmp/qa-maildiag2-r123-attached.png`、`/tmp/qa-maildiag2-r123-client.log`、`/tmp/qa-maildiag2-r123-readback.txt`、`/tmp/qa-maildiag2-r123-server.strace`、`/tmp/qa-maildiag2-r123-hashes.txt`。

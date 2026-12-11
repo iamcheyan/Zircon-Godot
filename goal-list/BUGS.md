@@ -249,9 +249,9 @@
 - **证据路径**：`/tmp/qa-mailread-r109-isolation.txt`、`/tmp/qa-mailread-r109-inbox.png`、`/tmp/qa-mailread-r109-inbox-crop.png`、`/tmp/qa-mailread-r109-b-live.png`、`/tmp/qa-mailread-r109-b.log`、`/tmp/qa-mailopen-r110-isolation.txt`、`/tmp/qa-mailopen-r110-inbox.png`、`/tmp/qa-mailopen-r110-detail.png`、`/tmp/qa-mailopen-r110-server.strace`、`/tmp/qa-maildiag-r111-isolation.txt`、`/tmp/qa-maildiag-r111-client.log`、`/tmp/qa-maildiag-r111-server.strace`、`/tmp/qa-maildiag-r111-hashes.txt`。
 
 ### BUG-018 [P2] [M04] 邮件附件界面显示已附加，但发送后附件与物品均未转移
-- **状态**：`OPEN`
+- **状态**：`INVALID`（2026-12-11 r123 更正：坐标错误，功能正常）
 - **所属模块与用例**：`M04`（邮件附件发送）
-- **根因层（待确认）**：客户端 `GetSendLinks()` 只收集 `LinkedSourceSlot >= 0` 的附件格；三次操作都能在附件格看到猪肉图标并收到 `MailSend`/`ItemsChanged`，但落库邮件 `items` 为空、猪肉仍在背包 `slot=0`。尚未确认是链接未写入、发送前被清除，还是服务端 `ParseLinks` 拒绝；需在链接与发送点加临时日志。
+- **根因层（已澄清）**：r120–r122 点击的 `(463,496)` 落在附件格 0 的全局矩形 `(377,497)+(36,36)` 之外，实际未执行链接；诊断打印 `[LinkDiag] special ... can=True safe=True`、`linked to=SendMail:0`，发送时 `send links=1`，r123 邮件落库 `AttachOK items=Porkx1@0` 且背包猪肉已扣除。原“附件未转移”结论作废。
 - **环境与角色**：一次性副本 `/tmp/zircon-mailattach-r120.MhkwXS`、`/tmp/zircon-mailattach2-r121.rVrO8e`、`/tmp/zircon-mailattach3-r122.Dk0wze` 的唯一 loopback ServerCore（只监听 `127.0.0.1:17000/17001`，只打开本目录数据库）；普通 `QaDecA`、现代 UI、`Xvfb :361/:362/:363`。
 - **复现步骤**：
   1. 普通 QaDecA 在比奇正常位置打开 `.` 写邮件与背包。

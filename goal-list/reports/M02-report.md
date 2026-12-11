@@ -220,3 +220,11 @@ r87/r88 均使用 r46 同源一次性副本，普通 QaDecA 现代界面打开�
 普通 QaDecA/B 以 legacy 界面在同一隔离副本相邻进入，B 的 `PlayerView` 首帧诊断记录 A `ArmourFrame=40`，可作为外观基线。随后在 A 的背包/角色窗口内按截图坐标对疑似平民布衣执行右键与双击，A 客户端均未出现 `ItemMove` 或属性变化，无法确认命中真实背包格；因此没有产生装备状态变化。
 
 因装备未改变，本轮未观察到 B 的 `ObjectPlayer` 更新或装甲帧变化，不能裁断“双端外观同步”是否存在，也不判缺陷；M02 计数不变。strace 复核确认服务只打开本副本的 `Database/System.db`、`Users.db` 并绑定 `127.0.0.1:17000/17001`；本轮未在停服前保留 `/proc/<pid>/cwd` 快照，CWD 仅有启动命令保证，不作为已核验证据。双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-appearance-r105-a-inv.png`、`/tmp/qa-appearance-r105-a-hover.png`、`/tmp/qa-appearance-r105-a.log`、`/tmp/qa-appearance-r105-b.log`、`/tmp/qa-appearance-r105-server.strace`、`/tmp/qa-appearance-r105-hashes.txt`。
+
+## hx90 他人掉落金币归属保护 r107（2026-12-11）
+
+普通 QaDecA/B 现代界面在同一隔离副本相邻进入。A 选中金币后 Shift+点击地面，客户端收到 `CurrencyChanged`、`ObjectItem`；B 也收到 `ObjectItem` 并记录地面 `Gold Cell=(446,410)`、屏幕 `Pos=(440,366)`。B 按该位置普通点击后，未收到 `CurrencyChanged` 或 `ItemsGained`，截图复核金币仍在地面，未被移除。
+
+周期保存后只读副本显示 A 金币 `715→714`、B 金币仍 0，与金币仍留在地面一致；A 本轮未执行拾回，714 不是丢失。该结果证明掉落未满保护期时其他普通角色不能拾取，记窄 `PASS`；源码中 `Config.DropVisibleOtherPlayers` 的 10 分钟/同公会 5 分钟/同队伍 2 分钟解锁规则未逐项实测。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-goldother-r107-isolation.txt`、`/tmp/qa-goldother-r107-a-inv.png`、`/tmp/qa-goldother-r107-a-afterdrop.png`、`/tmp/qa-goldother-r107-b-picked.png`、`/tmp/qa-goldother-r107-a.log`、`/tmp/qa-goldother-r107-b.log`、`/tmp/qa-goldother-r107-readback.txt`、`/tmp/qa-goldother-r107-server.strace`、`/tmp/qa-goldother-r107-hashes.txt`。

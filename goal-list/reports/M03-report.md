@@ -163,3 +163,9 @@ QaDecA 登录比奇县后静止观察约 20 秒。客户端日志只有附近猪
 从 r57 周期保存的存活角色副本启动普通角色，移动至卫士附近并尝试普通交战；日志显示角色 HP 最低 49/52，随后恢复至 52/52，未证明角色死亡。本轮不能验证主动复活或自动复活，不新增 PASS。收到的 `ObjectDied` 未确认属于玩家，不能当作玩家死亡证据。
 
 源码静态检查：Godot 中 `SendTownRevive` 发送方法存在，未找到普通 UI 调用；服务端配置默认自动复活延迟 10 分钟。该静态线索不替代游戏内实测，也不改变 BUG-015 状态。实际 CWD、loopback 监听和数据库打开路径均已记录；客户端退出码 0，服务及端口清理。证据：`/tmp/qa-revive-r64-isolation.txt`、`/tmp/qa-revive-r64-client.log`、`/tmp/qa-revive-r64-attack.png`、`/tmp/qa-revive-r64-server.strace`、`/tmp/qa-revive-r64-hashes.txt`。
+
+## hx90 野外死亡路线尝试 r65（2026-12-11）
+
+从 r52 既有隔离备份另取副本，离线只读显示普通角色 HP 52、位置 `(412,435)`；进入后普通移动至截图所示 `(432,455)`，后续路线受阻，未到此前死亡点附近，也未证明玩家死亡。主动和自动复活未验证，不新增 PASS。
+
+运行前记录实际 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务及端口清理。证据：`/tmp/qa-revive-r65-isolation.txt`、`/tmp/qa-revive-r65-east.png`、`/tmp/qa-revive-r65-client.log`、`/tmp/qa-revive-r65-server.strace`、`/tmp/qa-revive-r65-hashes.txt`。

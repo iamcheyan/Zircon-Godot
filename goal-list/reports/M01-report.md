@@ -201,3 +201,9 @@ System.db hash 保持 `511595c3…dda865`；Users.db 本轮结束为 `a3c0444a�
 r42 中攻击后观察到多条 `UserLocation`，但日志未提供每次事件的对象及拒绝原因；不能据此归因于 `strace`。r43 未捕获进程实际打开数据库的路径，CWD、监听和哈希不能单独证明完整隔离；按规则将该轮标为 `BLOCKED`，不能证明移动恢复正常。
 
 证据：`/tmp/qa-weaponsale-r42-client-A.log`、`/tmp/qa-weaponsale-r42-isolation.txt`、`/tmp/qa-weaponsale-r42-hashes.txt`、`/tmp/qa-pigfarm-r43-isolation.txt`、`/tmp/qa-pigfarm-r43-client-A.log`、`/tmp/qa-pigfarm-r43-hashes.txt`；源码 `GodotClient/Scripts/GameScene.cs:11811-11835`。
+
+## hx90 普通方向键移动位置周期保存与新进程重入 r79–r80（2026-12-11）
+
+基线为 r45 同源隔离副本普通 QaDecA `(447,411)`。r79 使用普通方向键 `Down` 后客户端位置日志为 `(447,412)`，并记录 `ObjectMove`/`DataObjectLocation`；周期保存副本只读得到 `(447,412)`。将该保存副本复制到全新隔离服务目录 r80，普通 QaDecA 独立进程再次 `StartGame=Success`；新服务周期保存后只读仍为 `(447,412)`。一格方向键移动位置经周期保存并跨进程重入保持，记窄范围 PASS；不外推连续长距离、多端同步或地图切换后坐标。
+
+r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用一次性 Users.db 副本；r79 客户端退出码 0，r80 Alt+Q 未可靠退出，由监督器停止。服务、显示器和端口均清理。证据：`/tmp/qa-gold-r54-before.txt`（起点）、`/tmp/qa-move-persist-r79-isolation.txt`、`/tmp/qa-move-persist-r79-client.log`、`/tmp/qa-move-persist-r79-readback.txt`、`/tmp/qa-move-persist-r79-server.strace`、`/tmp/qa-move-reload-r80-isolation.txt`、`/tmp/qa-move-reload-r80-client.log`、`/tmp/qa-move-reload-r80-readback.txt`、`/tmp/qa-move-reload-r80-server.strace`、`/tmp/qa-move-reload-r80-hashes.txt`。

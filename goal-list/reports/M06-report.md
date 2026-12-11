@@ -172,3 +172,9 @@ B 端截图定位交易确认框，点击「接受」；双方客户端均收到
 按 r147 精确相向站位使 A 发出 `TradeRequest`，B 点击「接受」后双方收到 `TradeOpen`，交易窗打开但未放入任何物品或金币。随后 B 按 `Escape`，A、B 两端均收到 `TradeClose`，交易状态结束，金币与背包未变化。
 
 该轮补充了交易窗取消/关闭链路，记窄 `PASS`；未覆盖点击关闭按钮、对方掉线时自动关闭与交易中移动，M06 计数 +1。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradeclose-r162-isolation.txt`、`/tmp/qa-tradeclose-r162-request.png`、`/tmp/qa-tradeclose-r162-after.png`、`/tmp/qa-tradeclose-r162-a.log`、`/tmp/qa-tradeclose-r162-b.log`、`/tmp/qa-tradeclose-r162-server.strace`、`/tmp/qa-tradeclose-r162-hashes.txt`。
+
+## hx90 交易对方断线清理 r163（2026-12-11）
+
+按相向站位使 A/B 完成 `TradeRequest`→接受→双方 `TradeOpen`，未放入任何物品或金币。随后 B 按正常流程退出客户端（返回登录并结束进程），A 端在约 2 秒内收到 `TradeClose`，交易状态结束。
+
+该轮证明对方正常断线时交易会被关闭，记窄 `PASS`；未覆盖强制断网、交易中移动、双方同时断线与断线前已放物品的回滚，M06 计数 +1。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradedc-r163-isolation.txt`、`/tmp/qa-tradedc-r163-a-after.png`、`/tmp/qa-tradedc-r163-a.log`、`/tmp/qa-tradedc-r163-b.log`、`/tmp/qa-tradedc-r163-server.strace`、`/tmp/qa-tradedc-r163-hashes.txt`。

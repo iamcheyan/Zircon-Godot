@@ -85,3 +85,9 @@ A 按 `Enter` 打开聊天输入，输入原版组队前缀 `!!M05GROUP22` 并�
 以 r46 同源一次性副本启动隔离服务，普通 QaDecA/B 默认 legacy 界面进入并保持相邻。B 按 `G` 打开组队窗并点击权限热区，客户端记录 `GroupSwitch`；随后 A 悬停相邻 B 附近并多次按 `Ctrl+G`，B 未收到 `GroupInvite`，双方未收到 `GroupMember`，队伍未成立。
 
 由于队伍未建立，本轮未执行击杀与组队经验观察，也没有金币或物品变化；不判邀请或经验功能缺陷，M05 计数不变。操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-groupexp-r99-isolation.txt`、`/tmp/qa-groupexp-r99-a-world.png`、`/tmp/qa-groupexp-r99-b-groupwin.png`、`/tmp/qa-groupexp-r99-a.log`、`/tmp/qa-groupexp-r99-b.log`、`/tmp/qa-groupexp-r99-server.strace`、`/tmp/qa-groupexp-r99-hashes.txt`。
+
+## hx90 组队经验前置复测未成立 r128（2026-12-11）
+
+重复 r99 配方：普通 QaDecA/B 默认 legacy 界面相邻进入，B 按 `G` 并点击权限热区，客户端记录 `GroupSwitch`；A 用截图定位 B 姓名牌 `QaDecB` 中心约 `(545,337)`，分别在该点及上下相邻点位悬停后按 `Ctrl+G`，B 端始终未收到 `GroupInvite`，双方也没有 `GroupMember`。
+
+因队伍未建立，未执行击杀与经验观察；不判邀请或经验功能缺陷，M05 计数不变。操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-groupexp2-r128-isolation.txt`、`/tmp/qa-groupexp2-r128-a-world.png`、`/tmp/qa-groupexp2-r128-a.log`、`/tmp/qa-groupexp2-r128-b.log`、`/tmp/qa-groupexp2-r128-server.strace`、`/tmp/qa-groupexp2-r128-hashes.txt`。

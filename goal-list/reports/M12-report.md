@@ -145,3 +145,11 @@ canonical 数据导出中 `Mana Potion`（1333）、`Healing Potion`（1323）�
 以 r58 保存副本复制到 `/tmp/zircon-potion-r59.LcL85B`。普通 QaDecA 进入时副本有 Healing Potion×3、HP 24；通过背包与自动药水界面将治疗药链接到已启用的第一行。客户端随后记录 `ItemChanged`、负重 39→38、HP 33/52→52/52。等待周期保存后副本读回 `slot=0, item=1323, HP=100, MP=0, enabled=True`、Healing Potion×2、角色 HP=52；与起始药水×3 比较消耗 1 个，记自动治疗药在低于阈值时链接并消耗的窄范围 PASS。未验证阈值边界、多槽优先级及重启后自动使用。
 
 操作前核验 CWD、loopback 监听和实际数据库打开路径；客户端退出码 0，服务与端口清理。System.db `511595c3…dda865`，Users.db `dbf5e9cb…c98a8bc2`。证据：`/tmp/qa-potion-r58-after.txt`（起始状态）、`/tmp/qa-potion-r59-isolation.txt`、`/tmp/qa-potion-r59-701-58.png`、`/tmp/qa-potion-r59-linked.png`、`/tmp/qa-potion-r59-client-A.log`、`/tmp/qa-potion-r59-after.txt`、`/tmp/qa-potion-r59-hashes.txt`。
+
+## hx90 自动药水配置重启后触发 r78（2026-12-11）
+
+将 r59 已保存副本复制为新隔离轮次，普通角色独立进程重入。打开自动药水窗口后截图可见第一行红色药水图标、HP=100、MP=0、启用标记（小控件视觉状态有轻微识别限制）；随后普通野外交战日志记录 HP 52→49，紧接 `ItemChanged`、`WeightUpdate`，负重 38→37，之后 HP 恢复 52。第二次受击亦出现 HP 48、`ItemChanged`、`WeightUpdate`、负重 37→36，再恢复 52。周期保存副本只读显示第一行仍 `item=1323, HP=100, MP=0, Enabled=True`，Healing Potion 从起始 2 个降为 0，角色 CurrentHP=52；Mana Potion 与 Rejuvenation Potion 数量保持 1。证明自动药水链接跨进程重入后仍触发并消耗，记窄 PASS；未验证临界等于阈值、各职业阈值语义或多槽优先级。
+
+同轮稍后遭普通怪物攻击死亡，客户端记录 `ObjectDied`、HP=0/52，等待后收到 `ObjectRevive`，随后 HUD 诊断 HP=104/52。周期保存副本角色 CurrentHP=52，说明该轮服务端保存状态为满血；客户端显示与保存值再次不一致，BUG-015 保持 OPEN，且不把复活结果和自动药水行为混为因果。操作前记录隔离 CWD、loopback 监听和数据库打开路径；周期保存文件时间晚于相关游玩事件，副本只读哈希不变；客户端退出码 0、服务及端口清理。
+
+证据：`/tmp/qa-potion-restart-r78-isolation.txt`、`/tmp/qa-potion-restart-r78-auto.png`、`/tmp/qa-potion-restart-r78-world.png`、`/tmp/qa-potion-restart-r78-revived.png`、`/tmp/qa-potion-restart-r78-client.log`、`/tmp/qa-potion-restart-r78-readback.txt`、`/tmp/qa-potion-restart-r78-server.strace`、`/tmp/qa-potion-restart-r78-hashes.txt`。

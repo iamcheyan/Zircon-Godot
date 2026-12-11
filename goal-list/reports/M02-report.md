@@ -246,3 +246,9 @@ r87/r88 均使用 r46 同源一次性副本，普通 QaDecA 现代界面打开�
 周期保存后停止服务，一次性副本只读为 `slot=2 flags=None`、`slot=6 flags=Bound, Worthless`、女性布衣仍在 `slot=5`，与三步移动序列一致；未出现重复物品，绑定标记随原物品移动。记护甲穿戴、装备交换与卸下窄 `PASS`；未覆盖等级/职业/性别拒绝、拖拽等价路径与双端外观。诊断打印已还原，`--no-incremental` 重建后程序集不含 `MoveDiag`。M02 计数 +1。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-armormove-r119-isolation.txt`、`/tmp/qa-armormove-r119-hover.png`、`/tmp/qa-armormove-r119-armorhover.png`、`/tmp/qa-armormove-r119-client.log`、`/tmp/qa-armormove-r119-readback.txt`、`/tmp/qa-armormove-r119-server.strace`、`/tmp/qa-armormove-r119-hashes.txt`。
+
+## hx90 掉落保护 10 分钟到期前置未成立 r133（2026-12-11）
+
+普通 QaDecA/B 在 r46 同源一次性副本以默认 legacy 界面相邻进入，计划由 A 丢 1 金币后等待超过 10 分钟再由 B 拾取。A 打开背包后点击疑似金币区域与背包格，再用 Shift 点击地面，客户端均无 `CurrencyChanged`/`ItemRemove`，B 也未收到 `ObjectItem`；金币未曾落地，未进入等待与到期验证。
+
+本轮为前置操作未成立，不判保护期规则缺陷，M02 计数不变；到期拾取仍需在可稳定选中金币的界面上重做。操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-protect10-r133-isolation.txt`、`/tmp/qa-protect10-r133-a-inv3.png`、`/tmp/qa-protect10-r133-a.log`、`/tmp/qa-protect10-r133-b.log`、`/tmp/qa-protect10-r133-server.strace`、`/tmp/qa-protect10-r133-hashes.txt`。

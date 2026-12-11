@@ -140,3 +140,9 @@ r42（`/tmp/zircon-weaponsale-r42.OQezKO`，有 strace）未取得武器或完�
 使用 r45 同源一次性副本，普通角色现代界面背包悬停确认治疗药 `3/750`，Shift+左键打开数量框并确认 1；客户端收到 `ItemSplit`。操作后的服务端周期保存副本只读显示同一治疗药分为 `2` 与 `1` 两堆，总量仍为 3；记单次拆分及保存窄 PASS，不外推合堆、其他数量、满背包或重启后界面。
 
 操作前记录 CWD、loopback 监听及实际数据库打开路径；保存副本读回前后哈希不变，客户端退出码 0，服务及端口清理。证据：`/tmp/qa-split-r69-isolation.txt`、`/tmp/qa-split-r69-hover.png`、`/tmp/qa-split-r69-dialog.png`、`/tmp/qa-split-r69-after.png`、`/tmp/qa-split-r69-client.log`、`/tmp/qa-split-r69-readback.txt`、`/tmp/qa-split-r69-server.strace`、`/tmp/qa-split-r69-hashes.txt`。
+
+## hx90 普通治疗药堆叠合并 r70（2026-12-11）
+
+复制 r69 周期保存副本，普通角色现代界面背包分别悬停确认治疗药 `1/750` 和 `2`；依次左键点击两堆，客户端收到 `ItemMove`。之后保存副本只读为治疗药单堆 `3`，总量保持 3；记单次合堆与保存窄 PASS，不外推堆叠上限、不同物品或满背包情况。
+
+操作前记录 CWD、loopback 监听和数据库打开路径；`Users.db` 保存时间晚于操作后截图，strace 记录临时文件重命名，副本读回前后哈希不变。客户端退出码 0，服务及端口清理。保存监视器因启动时该次保存已完成而等待下一次并超时，不作为保存证据。证据：`/tmp/qa-merge-r70-isolation.txt`、`/tmp/qa-merge-r70-hover1.png`、`/tmp/qa-merge-r70-hover2.png`、`/tmp/qa-merge-r70-after.png`、`/tmp/qa-merge-r70-client.log`、`/tmp/qa-merge-r70-readback.txt`、`/tmp/qa-merge-r70-server.strace`、`/tmp/qa-merge-r70-hashes.txt`。

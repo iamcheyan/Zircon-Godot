@@ -190,3 +190,11 @@ r87/r88 均使用 r46 同源一次性副本，普通 QaDecA 现代界面打开�
 等待周期保存后停止，一次性副本只读显示 Pork 已回到背包 `slot=0`。该往返记单件地面拾取窄 PASS；本轮只核对 Pork 回到背包，未逐项声明其他槽位不变，也未覆盖他人拾取、归属保护、金币拾取或防抢规则。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-pickup-r90-isolation.txt`、`/tmp/qa-pickup-r90-amount.png`、`/tmp/qa-pickup-r90-picked.png`、`/tmp/qa-pickup-r90-client.log`、`/tmp/qa-pickup-r90-readback.txt`、`/tmp/qa-pickup-r90-server.strace`、`/tmp/qa-pickup-r90-hashes.txt`。
+
+## hx90 男性角色女性布衣穿戴拒绝 r94（2026-12-11）
+
+以 r46 同源一次性副本启动普通 QaDecA（男性）现代界面。先对男性平民布衣右键作正向对照，客户端收到 `ItemMove`，AC `0–0→2–2`；周期保存副本显示男性布衣位于装备槽 `slot=1001`。随后对女性平民布衣执行左键选中（顶行最右格出现高亮）并右键，客户端未产生 `ItemMove`，物品仍在背包，装备槽未变化。
+
+该结果记女性布衣在男性角色上的穿戴被拦截为窄 `EXPECTED_REJECT`；未捕获明确拒绝文案，无法区分客户端预检与服务端拒绝，也未覆盖等级不足或跨职业限制。周期保存副本确认女性布衣仍在背包 `slot=5`，男性布衣在 `slot=1001`，金币与其余物品未变。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-gender-r94-isolation.txt`、`/tmp/qa-gender-r94-inv.png`、`/tmp/qa-gender-r94-selected.png`、`/tmp/qa-gender-r94-male.png`、`/tmp/qa-gender-r94-client.log`、`/tmp/qa-gender-r94-readback.txt`、`/tmp/qa-gender-r94-server.strace`、`/tmp/qa-gender-r94-hashes.txt`。

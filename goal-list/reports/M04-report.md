@@ -333,3 +333,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 周期保存后停止服务，一次性副本显示 `QaDecB pork=slot=3`、邮件 `ClaimTest opened=True items=`（附件已移除），A 背包已无 Pork。证明附件发送→收件端展示→领取入库链路成立，记窄 `PASS`；附件数量上限、不可交易/绑定拒绝、满仓与并发领取仍未覆盖。M04 计数 +1。
 
 操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailclaim-r124-isolation.txt`、`/tmp/qa-mailclaim-r124-b-inbox.png`、`/tmp/qa-mailclaim-r124-b-detail.png`、`/tmp/qa-mailclaim-r124-a.log`、`/tmp/qa-mailclaim-r124-b.log`、`/tmp/qa-mailclaim-r124-readback.txt`、`/tmp/qa-mailclaim-r124-server.strace`、`/tmp/qa-mailclaim-r124-hashes.txt`。
+
+## hx90 邮件金币附件发送 r125（2026-12-11）
+
+普通 QaDecA/B 在同一隔离副本进入，B 先打开收件箱。A 在写邮件页填写收件人与正文，把金币框从 `0` 改为 `50` 后发送；客户端收到 `MailSend`、`ItemsChanged` 与 `CurrencyChanged`，B 收到 `MailNew`。
+
+周期保存后停止服务，一次性副本显示 `QaDecA gold=665`（715→665，精确扣除 50）、`QaDecB gold=0`，B 账户邮件 `GoldMail items=Goldx50@0`。证明金币随邮件从发送方扣除并落库到收件邮件，记窄 `PASS`；未执行收件端领取金币、余额不足/自寄/黑名单/满仓拒绝与并发领取。M04 计数 +1。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mailgold-r125-isolation.txt`、`/tmp/qa-mailgold-r125-filled.png`、`/tmp/qa-mailgold-r125-a.log`、`/tmp/qa-mailgold-r125-b.log`、`/tmp/qa-mailgold-r125-readback.txt`、`/tmp/qa-mailgold-r125-server.strace`、`/tmp/qa-mailgold-r125-hashes.txt`。

@@ -365,3 +365,11 @@ r84 从 r83 保存副本重新起隔离服务，B 打开好友页时 QaDecA 显�
 同一会话随后打开通信窗口写邮件页，切到收件箱再切回写邮件，填写收件人 `QaDecB`、主题 `TabBug`、正文并发送：客户端 `MailSend` 入队，周期保存副本中 B 账户出现 `subject=TabBug opened=False items=0`，未出现已释放控件异常。该路径覆盖 BUG-002 的复现步骤，记录为 `FIXED_VERIFIED`（legacy 通信窗口；现代皮肤同页未单独复测），M04 计数 +1。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-chathist-r131-isolation.txt`、`/tmp/qa-chathist-r131-before.png`、`/tmp/qa-chathist-r131-after-open.png`、`/tmp/qa-chathist-r131-client.log`、`/tmp/qa-chathist-r131-readback.txt`、`/tmp/qa-chathist-r131-server.strace`、`/tmp/qa-chathist-r131-hashes.txt`。
+
+## hx90 屏蔽名单添加与落库 r148（2026-12-11）
+
+普通 QaDecA 在 legacy 通信窗口切到「屏蔽」页，点击「添加屏蔽」后出现内联输入框，键入 `QaDecB` 并回车；客户端收到 `BlockAdd`，列表立即显示 `QaDecB`。
+
+周期保存后停止服务，一次性副本显示 A 账号的屏蔽关系为 `accountIndex=2 name=QaDecB`。该轮证明屏蔽添加与持久化有效，记窄 `PASS`；未覆盖屏蔽后的私聊/邮件/交易拒绝、删除屏蔽与会话内即时生效，M04 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-block-r148-isolation.txt`、`/tmp/qa-block-r148-tab.png`、`/tmp/qa-block-r148-added3.png`、`/tmp/qa-block-r148-client.log`、`/tmp/qa-block-r148-readback.txt`、`/tmp/qa-block-r148-server.strace`、`/tmp/qa-block-r148-hashes.txt`。

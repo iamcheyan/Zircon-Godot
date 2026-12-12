@@ -1,65 +1,58 @@
-# mir3-website 白名单与客户端数据交叉核对（2026-12-12）
+# mir3-website 与 Zircon 完整客户端怪物/资源对照（2026-12-12）
 
-> 目的：对照网站列出的技能、怪物、物品、地图、NPC 与 Zircon 客户端资源。使用本机受限 mir3-website 数据快照和既有非 live System.db 探针导出；未读取/修改 live DB、未改资源、未自动判 BUG。
->
-> 注意：网站主列表、alignment 实体全集、非 live System.db 副本是不同口径。只有身份映射、版本和索引闭合后才可称“缺失”；网站 GIF/JPG/WEBP 是展示图，不是游戏运行 sprite。
+> 用户确认网站与游戏实体间的复合映射准确。正确解释是：`mir3-website` 主怪物图鉴是精简/经典子集，Zircon 原版客户端资源和完整数据库范围更大。此处只读对照，不读写 live DB、不裁剪资源、不把网站子集外的怪物当成多余。
 
-## 数据基线
+## 数据快照和版本
 
-- mir3-website 快照共 37,127,150 bytes（约 35.4 MiB）；主列表：物品 371、技能 61、怪物 191、NPC 230、任务 24；地图 JSON 含分组/统计结构。
-- alignment/entities 是审计映射全集，包含 confirmed、pending_review、conflict 和候选，不能把总行数或候选数当作客户端白名单。
-- 对照数据库是既有非 live System.db 探针导出，版本 2026.10.18.8，输入 SHA-256 `511595c3…dda865`：ItemInfo 500、MagicInfo 61、MonsterInfo 126、NPCInfo 294、MapInfo 627、DropInfo 5,617、RespawnInfo 2,156、NPCGood 932、QuestInfo/QuestReward 各 38。此副本与网站/alignment 快照的版本及身份索引未全面证明等价。
-- 客户端资源映射来源：QA 源码 `LibraryCore/Libraries.cs`、`GodotClient/Formats/MonsterLookup.cs`、`ClientData/*.json` 及当时本地资源目录。静态映射不等于运行时完整验收。
-
-## 分类型交叉结果
-
-### 地图：闭合
-
-网站地图 groups 展开 627 项；副本 MapInfo 有 627 个唯一 FileName；磁盘有 627 张 `.map`。文件名三方 627/627 匹配，合计 423.1 MiB。没有发现地图文件缺口；这不证明客户端/服务端地图版本 hash 一致、移动连接可达或入口都能实机通过。
-
-### NPC：网站活动名单 Index 均存在
-
-网站主名单 230 个活动 NPC 都带 `npc_index`；副本 NPCInfo 有 294 行，230/230 网站 Index 均存在。未用名称翻译作唯一键。资源帧、坐标和页面服务仍须单独核验；副本不代表 live。
-
-### 物品：有明显映射候选差异，暂不判缺失
-
-网站 371 卡，其中 366 卡有 `game.zircon_index`，5 卡是套装总览等非单件。网站逐行映射中 282 行能命中副本 ItemInfo，合并为 241 个唯一 Index；70 个唯一映射 Index 不在当前副本。alignment item 1,400 条中仅 14 confirmed、355 pending_review，候选 Index 与副本的交集也不是获准发布清单。
-
-含义：可能有副本版本/Index 重排、重复卡映射、实体名映射或数据库缺项。需要用稳定英文名、Index、ItemType/Image、Drop/NPCGood/任务/采矿来源逐项复核；当前不将这 70 个计为确定缺失，也不裁图集。
-
-### 技能：61 对 61 还没有逐项闭合
-
-网站 61 个技能条目与副本 MagicInfo 61 行数量相同，但中文名称与 DB 英文内部 Name 不同。alignment skill 176 条中有 61 pending_review，候选 Index 仅 2 个且都能在 DB 找到；没有完成全部技能的唯一映射。因此现在不能说完全一致，也不能据差异断言缺技能。应先按职业、技能 ID/翻译、Magic 类型、NeedLevel、Icon 人工审阅建立唯一表。
-
-### 怪物：资源文件存在，但数据库身份副本差异显著
-
-网站怪物主图鉴 191 种：188 条有 `zircon_index`、3 条无索引；148 种网站总刷新数非零，43 种为零（零刷新不是缺资源）。网站条目指向 29 种怪物图集库/shape，所有 29 种库名均能映射到 LibraryList 并在资源目录找到文件。
-
-但网站 188 条 Index 中只有 123 个存在于当前 126 怪物副本，65 个不在；alignment monster 483 条 confirmed 中有 336 个 Index 不在此小副本。大量官网/alignment 身份映射与该副本 Index 不一致，故这些是版本/身份差异候选，**不是已确认缺怪或缺图**。先确认 System.db 版本/索引语义，再按稳定英文名、Index、Image、ZL 库/shape 和 Respawn 交叉。不要把 `zircon_remaining.json` 的 236 个扩展怪物并入要求的 191 种经典白名单。
-
-### 音乐音效和图像资源
-
-`ClientData/sounds.json` 含 736 声音配置（sounds/magic/monster）；按配置文件名与资源树匹配 993 个路径、约 725.5 MiB，路径可能包含同名副本，故作为保守估算。627 张地图只有 13 个非空唯一 Music key；怪物/技能/UI 声音仍需按全 catalog 验证存在和可解码。
-
-游戏使用 `.Zl`、地图 `.map`，并有 legacy UI `.wil/.wix`、登录 OGV、PNG 调色板。网站 `images/item`、`images/skill`、`images/mob`、`images/mapgen` 属百科/审计展示素材，不替代游戏 sprite，通常不应打进游戏包。
-
-## 当前差异判定
-
-| 类型 | 证据 | 结论 |
+| 来源 | 版本/范围 | 关键数量 |
 |---|---|---|
-| 地图 | 网站 627 / DB 627 / 磁盘 627，文件名全匹配 | 未见静态地图缺失；实机连通另测 |
-| NPC | 网站活动 NPC 230/230 Index 在副本存在 | 未见行缺失；帧/坐标/服务另测 |
-| 物品 | 241 个映射 Index 命中，70 个候选 Index 不在副本 | NEEDS_DB_DECISION/identity audit；不判缺失 |
-| 技能 | 网站 61、DB 61，但无全量唯一名称映射 | 未闭合；不判缺失 |
-| 怪物 | 29/29 网站引用库文件存在；65 主列表 Index 不在小副本 | 资源库静态存在，DB 版本/Index 差异待解；不判缺图 |
-| 音频 | sounds.json 文件名有目录匹配 | 仍需逐引用文件的格式/播放校验 |
+| 当前客户端 `Data/System.db` | 2026.10.18.8，SHA 前缀 `511595c3f5709d21` | MonsterInfo 126、ItemInfo 500、MagicInfo 61、MapInfo 627、NPCInfo 294 |
+| fuller 历史 `System.db.bak-npcmove` 候选 | 非 live，只读拷贝探针，版本 2026.08.13.6，SHA 前缀 `c34dd77f3cad21f2` | MonsterInfo 434、ItemInfo 1,078、MagicInfo 174、MapInfo 627、NPCInfo 294 |
+| mir3-website 主列表 | 受限快照 | 怪物 191、物品 371、技能 61、活动 NPC 230、地图 627 |
 
-## 后续安全核验步骤（只读盘点，不做裁剪）
+两份数据库不是同版本；历史 434 怪物快照适合审计完整客户端怪物集合，但不能直接替代当前 server/client 配对数据库。所有探针都在副本上运行，源库哈希前后不变。
 
-1. 先确认用于发布的 System.db 与网站/alignment 的版本及 Index 身份映射。未确认前，当前副本只作为候选基线。
-2. 建立网站主列表 → 稳定英文名 → DB Index → 物品/技能/怪物属性 → 资源帧/库 → 掉落、商店、任务、刷新关系的逐项 manifest。
-3. 输出 verified-present、confirmed-missing、candidate/ambiguous 三类；只有 confirmed missing 才能报缺。候选资产不删、不补造数据。
-4. 将全白名单运行资源复制到 staging bundle（不移动源资源），写 hash manifest；断开开发机资源软链接后做离线登录、地图、各职业/怪物/装备/技能/UI/音乐音效 smoke tests。
-5. 只有功能与授权都核实后，才测最终压缩包尺寸或公开分发。
+## 怪物：网站是子集，当前有实际图集缺口
 
-本次未复制、删除、归档资源，未写数据库；只读静态对账，不能替代独立导出包的运行验收。
+- website 主图鉴有 191 条，188 条带 `zircon_index`，去重 148 个 index；完整历史 DB 有 434 条 MonsterInfo。网站文件另说明有未收录的 Zircon 怪物扩展数据。
+- 188 条带索引网站记录中，187 条可在 434 DB 快照命中；唯一候选 index 2006 未出现在该快照；另有 3 条无索引。按用户已确认的映射关系，把网站名单视为精简内容范围，DB 快照未命中项单独保留为版本/记录差异，不改写成资源冗余。
+- 434 DB 的 284 个 MonsterImage 值中，283 个映射到 `MonsterLookup`；实际使用 45 个怪物图集库。当前 Data 下 29 个对应 `.Zl` 可读，16 个对应链接失效/文件缺失。也就是说，问题不是网站没有列出它们，而是客户端当前安装目录缺少原本指向归档区的资源目标。
+- 16 个缺失库：`Mon-18.Zl`、`Mon-21.Zl`、`Mon-29.Zl`、`Mon-30.Zl`、`Mon-31.Zl`、`Mon-35.Zl`、`Mon-36.Zl`、`Mon-37.Zl`、`Mon-39.Zl`、`Mon-40.Zl`、`Mon-41.Zl`、`Mon-42.Zl`、`Mon-44.Zl`、`Mon-45.Zl`、`Mon-49.Zl`、`Mon-56.Zl`。
+- website 191 怪物名单自身引用 24 个库，其中四个缺失：
+
+| 缺失图集 | 网站怪物示例 | 完整 DB 影响 |
+|---|---|---|
+| Mon-18.Zl | 狂暴深山野猪 | Icy Goddess、Wild Boar |
+| Mon-21.Zl | 赤黄猪王、怒龙神、幽灵黑骑士、变异狼人、苍白狼王 | 17 个 DB MonsterInfo |
+| Mon-29.Zl | 半兽祭司 | Oma Mage |
+| Mon-35.Zl | 林地猛虎、暴雪虎 | 8 个 Tiger 变体 |
+
+其余 12 个缺失库补充覆盖 full DB 中的 Mafa、Taoyuan、Xiuluo、秦陵、神舰、Monastery 等怪物。库缺失会使对应怪物无法正常显示动作/帧；网站 GIF 展示图不能替代运行 ZL。
+
+## 物品与技能
+
+- **物品**：website 371 条，366 条带 `zircon_index`，311 个唯一 Index；完整历史 ItemInfo 1,078 行命中 301 个，10 个唯一候选 Index 不在该快照：`0, 177, 577, 603, 846, 1351, 1353, 1355, 1356, 1357`。Index 0 对应多条消耗品/护符；其余可见候选包括 Guild Return Scroll、Dark Phoenix Pearl、Magic Order Bracelet、Warrior Bracelet 和元素护符。按用户确认的实体映射保留这些网站条目为目标内容；数据库缺行是待修/待确认差异，不是可删资源。
+- 当前 500 行瘦身 DB 只命中 241 个唯一 website item Index；不能用它判定完整客户端里没有其余经典物品。
+- **技能**：website 61 个；其 source_id/alignment 映射中 59 条能直接连到 full DB MagicInfo，另 2 个候选 Index（18、49）均存在于 DB。网站 61 是技能子集，full DB 有 174 个 MagicInfo。技能实现与视觉还依赖 `magic-effects.json`、Magic/MagicEx/MonMagic/ProgUse 图集，不应仅留下 61 个名称对应的零散帧。
+
+## NPC 和地图
+
+- 网站活动 NPC 230 个 Index，完整历史 DB NPCInfo 294 行，230/230 网站 Index 均存在。
+- website maps、full DB MapInfo、磁盘地图均 627 项；MapInfo.FileName 与磁盘 `.map` 文件 627/627 匹配，共约 423.1 MiB。此为文件存在性，不代表 1,757 条连接都已实机通关。
+- 网站 maps.json 的 `mapgen` JPG 和其它 GIF/JPG/WEBP 是百科展示/审计素材，不是游戏的 `.map` 或地图 ZL 图层。
+
+## 当前 ZL 文件和已归档资源
+
+- 完整 `LibraryList` 含 315 个 ZL 路径：当前 253 个路径可读、62 个缺失；Data 中另有 14 个未直接列在该映射中的 ZL 文件，不能未经运行引用检查就删除。缺失项包含上面的 16 个怪物库及其它装备/特效库。
+- Data 下 32 个 `Mon-*.Zl` 链接指向不存在的归档目标；其中 16 个被 full DB 实际引用。缺少文件意味着完整 434 怪物客户端现在不能直接交付。
+- 已将 671 个明确的备份/缓存/旧地图 WIL/WIX/旧 DB 备份及 WTL 编辑器文件移入本机可逆归档，总计 445,749,346 bytes（约 425.1 MiB）；逐文件 SHA-256 清单保存在本机归档目录。完整 434 怪物历史 DB 候选特意保留，未归档/删除。
+- 当前完整资源预览从现有文件硬链接生成，采用历史 434 DB 候选只读副本，逻辑载荷约 4.275 GiB；缺 16 个怪物库，故只用于估算/检查，**不属于可直接游玩的完整包**。
+
+## 后续建议
+
+1. 从经许可、版本匹配的原版/备份恢复 16 个 `.Zl` 文件，核对其 SHA、图库头、对应 Image/Shape 帧范围；优先恢复网站精简名单也需要的 Mon-18/21/29/35。
+2. 确认要支持的目标 server System.db 版本并使用其对应客户端 DB；不要把 2026.08.13.6 历史候选直接覆盖 2026.10.18.8 当前 DB。
+3. 在 staging 包里保留 full DB 434 所需资源与网站白名单，断开本机资源链接，实测登录、完整怪物显示/动作、技能、掉落、NPC、地图、音乐音效。
+4. 原版素材的再分发授权仍待确认；未经许可核实，不公开上传完整资源包。
+
+本报告没有写入数据库、修改 QA 主试玩工作树或删除资源；此前明确的备份/缓存归档是可逆移动，并保留 SHA 清单。

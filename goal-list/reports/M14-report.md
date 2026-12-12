@@ -235,7 +235,7 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 
 r196–r197 在各自满足 11 个连续资源门样本后，以普通 QaDecA 启动一次性 loopback ServerCore；两轮均核对了实际 CWD、`127.0.0.1:17000/17001` 监听和隔离数据库打开路径。两轮等待均不足 2 分钟，客户端只收到版本确认与 Ping，没有 Login 回包，且未执行 NPC 点击；本段不把这两次短等待作为最终登录阻塞结论。
 
-r198 针对该等待时长边界重测：使用 r194 已成功进入世界后的 QaDecA Users.db 只读快照起始副本，客户端明确记录发送 Login 包，随后等待完整 6 分钟。客户端在整个等待期持续收到 PingResponse，服务端没有记录 Login 处理或账号回执；未出现 `StartGame`、`NPCLegacy`、`NPCResponse` 或 `NPCBuy`，未进入世界，也未点击 NPC。
+r198 针对该等待时长边界重测：使用 r194 已成功进入世界后的 QaDecA Users.db 一次性快照作为起始副本。客户端日志确认 Login 包进入发送队列，之后等待完整 6 分钟；期间客户端持续收到 PingResponse，服务端没有记录 Login 处理或账号回执。未出现 `StartGame`、`NPCLegacy`、`NPCResponse` 或 `NPCBuy`，未进入世界，也未点击 NPC。客户端日志不证明该 Login 帧已实际送达服务端。
 
 结论：随机传送卷购买前置仍记 `BLOCKED`，不判产品缺陷，不增加 M14 计数。r198 System.db 与 Users.db 的最终哈希均保持起始值；客户端、ServerCore、Xvfb 已停止，17000/17001 无监听。
 

@@ -29,7 +29,7 @@
 | BUG-014 | P2 | M10 排行榜 | 客户端网络事件未接线 | 按名搜索返回的 `S.RankSearch` 无订阅者，搜索结果行永不显示 | `FIXED_VERIFIED` | 2026-12-10 |
 | BUG-019 | P2 | M04 屏蔽名单 | 客户端网络事件生命周期 | 登录包携带的屏蔽名单在 GameScene 订阅前发出，重登后屏蔽页为空，无法查看或移除已有屏蔽 | `OPEN` | 2026-12-11 |
 | BUG-020 | P2 | M02 物品锁定 | 服务端校验缺口（静态） | 交易加入物品只校验绑定/可交易，不校验 `Locked`，而丢弃、出售、分解与删除均拒绝锁定物品 | `OPEN` | 2026-12-11 |
-| BUG-021 | P2 | M05 组队/LFG | 客户端 UI 命中（未定位） | 现代界面「寻找队伍」编辑器可打开，但 Enable/Disable/Cancel 按住点击均无响应，无法提交或关闭 | `OPEN` | 2026-12-11 |
+| BUG-021 | P2 | M05 组队/LFG | 测试坐标错误 | r183 在完整窗口中点击 Cancel 成功关闭，Enable 后收到 GroupSwitch 和 Chat；此前截图裁切导致坐标归因不可靠 | `INVALID` | 2026-12-11 |
 
 ---
 
@@ -294,7 +294,7 @@
 - **证据路径**：`ServerLibrary/Models/PlayerObject.cs`（`TradeAddItem`、`DropItem`、`NPCSell`、`Fragment`、`ItemDelete` 相关行）；无运行期证据。
 
 ### BUG-021 [P2] [M05] LFG 编辑器按钮无响应
-- **状态**：`OPEN`（运行期复现，根因未定位）
+- **状态**：`INVALID`（2026-12-12 r183：完整窗口中 Cancel 与 Enable 均产生响应；未修改代码）
 - **所属模块与用例**：`M05 / 寻找队伍`（现代界面 LFG 编辑器提交与取消）
 - **根因层（未定位）**：`GroupDialog.OpenLfgEditor` 打开 `GroupLfgInputDialog`；诊断显示窗口 `global=(0,0) size=(318,196)`，按钮位于相对 `(16/116/222,153)`、尺寸 80×25。候选坐标操作后未观察到新 `S.GroupLFG` 或窗口关闭，鼠标实际命中对象和出站请求未直接记录。
 - **环境与角色**：一次性副本 `/tmp/zircon-lfgcancel-r180.tDpTqR` 与 `/tmp/zircon-lfghold-r179.wj0LQH`；唯一 loopback ServerCore；普通 `QaDecA`、现代界面、`Xvfb :447/:449`。
@@ -306,3 +306,4 @@
 - **实际结果**：未观察到新 `S.GroupLFG` 或 Cancel 关闭；客户端出站请求未直接记录。交易确认按钮在另一轮可触发，不能由此证明本编辑器的候选坐标命中。
 - **范围限制**：r181 从 `(150,8)` 尝试拖动后窗口位置不变；该次操作不能证明标题带命中，也不能证明整个窗口不接收鼠标输入。未修改代码、未定位具体命中层（怀疑窗口层级/透明控件遮挡或 `MouseFilter` 配置）；legacy 皮肤按设计没有该编辑器，未验证 LFG 加入/取消与列表刷新。
 - **证据路径**：`/tmp/qa-lfggen-r171-isolation.txt`、`/tmp/qa-lfggen-r171-m-lfgedit.png`、`/tmp/qa-lfggen2-r176-isolation.txt`、`/tmp/qa-lfghold-r179-isolation.txt`、`/tmp/qa-lfghold-r179-a2.png`、`/tmp/qa-lfgcancel-r180-isolation.txt`、`/tmp/qa-lfgcancel-r180-ed.png`、`/tmp/qa-lfgcancel-r180-after1.png`、`/tmp/qa-lfgcancel-r180-after2.png`、`/tmp/qa-lfgcancel-r180-a.log`、`/tmp/qa-lfgcancel-r180-server.strace`、`/tmp/qa-lfgmove-r181-isolation.txt`、`/tmp/qa-lfgmove-r181-dragged.png`、`/tmp/qa-lfgmove-r181-a.log`、`/tmp/qa-lfgmove-r181-server.strace`。
+- **r183 更正**：Xvfb 扩至 1600×900，并将 1280×768 客户端窗口移至屏幕 `(0,0)`，获取完整窗口截图。打开编辑器后点击可见 Cancel，窗口关闭；重新打开并点击可见 Enable，窗口关闭，客户端新增 `GroupSwitch` 和系统 `Chat`。先前截图宽 1152、窗口从屏幕 x=128 开始，坐标基准不一致；原先按钮无响应的结论无效。未抓取 Chat 文案或双端 LFG 列表，发布与加入仍待直接验证。证据：`/tmp/qa-lfg-r183-isolation.txt`、`/tmp/qa-lfg-r183-editor2.png`、`/tmp/qa-lfg-r183-after-cancel.png`、`/tmp/qa-lfg-r183-after-enable.png`、`/tmp/qa-lfg-r183-client.log`、`/tmp/qa-lfg-r183-server.strace`。

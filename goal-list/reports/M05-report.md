@@ -119,3 +119,9 @@ A 按 `Enter` 打开聊天输入，输入原版组队前缀 `!!M05GROUP22` 并�
 登记 **BUG-021 OPEN**（P2，客户端 UI 命中，根因未定位），不修复、不回归；M05 BUG 计数 +1，PASS 不变。证据：`/tmp/qa-lfgcancel-r180-isolation.txt`、`/tmp/qa-lfgcancel-r180-ed.png`、`/tmp/qa-lfgcancel-r180-after1.png`、`/tmp/qa-lfgcancel-r180-after2.png`、`/tmp/qa-lfgcancel-r180-a.log`、`/tmp/qa-lfgcancel-r180-server.strace`、`/tmp/qa-lfghold-r179-a2.png`。
 
 r181 追加：从 `(150,8)` 尝试拖动到约 `(600,300)`，截图中窗口位置不变。该观察不足以证明标题带已被命中，亦不能证明整个窗口不接收鼠标输入。证据 `/tmp/qa-lfgmove-r181-dragged.png`。
+
+## hx90 完整窗口重测 r183（2026-12-12）
+
+资源门连续十个每分钟样本达标后，以普通账号进入新的 loopback 一次性副本；核对服务进程 CWD、两个监听地址和两个实际数据库打开路径。将客户端窗口移至较大虚拟屏幕原点，截图完整覆盖 1280×768 窗口。打开现代 LFG 编辑器后点击可见 Cancel，编辑器关闭；重新打开后点击可见 Enable，编辑器关闭并收到新的 `GroupSwitch` 和 `Chat`。
+
+该结果否定 BUG-021 按钮无响应的结论，标记 `INVALID`，M05 缺陷计数减一。此前截图发生屏幕裁切，点击坐标未可靠对应按钮；本轮未捕获 Chat 内容或第二客户端列表，因此不计 LFG 发布 PASS，加入/取消发布仍未验收。客户端退出码 0，服务与端口清理。证据：`/tmp/qa-lfg-r183-isolation.txt`、`/tmp/qa-lfg-r183-editor2.png`、`/tmp/qa-lfg-r183-after-cancel.png`、`/tmp/qa-lfg-r183-after-enable.png`、`/tmp/qa-lfg-r183-client.log`、`/tmp/qa-lfg-r183-server.strace`。

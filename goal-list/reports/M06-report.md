@@ -195,7 +195,7 @@ B 端截图定位交易确认框，点击「接受」；双方客户端均收到
 
 ## hx90 交易金币输入与取消 r173（2026-12-11）
 
-现代界面开交易后，点击交易窗左侧「金币」数值 `(500,439)` 打开数量对话框，输入 `1` 并回车；B 端收到 `TradeGold`（数量 1），随后 A 按 `Escape`，双方收到 `TradeClose`。
+现代界面开交易后，点击交易窗左侧「金币」数值 `(500,439)` 打开数量对话框，输入 `1` 并回车；B 端收到 `TradeGoldAdded`，日志未记录报价数值。随后 A 按 `Escape`，双方收到 `TradeClose`。
 
 周期保存后只读：A 仍 16 件物品、`Pork slot=0`、`gold=715`；B 仍 3 件、金币 0。该轮补齐金币输入框路径并证明取消后金币与物品均不变，记窄 `PASS`，M06 计数 +1；双方确认成交、金币+物品同时转移与 BUG-016 改价复测仍未覆盖。
 
@@ -203,9 +203,9 @@ B 端截图定位交易确认框，点击「接受」；双方客户端均收到
 
 ## hx90 交易物品+金币同时报价后取消 r174（2026-12-11）
 
-现代界面开交易后 A 右键 `Pork` 入左侧用户格（双方 `TradeAddItem`），再点金币值输入 1（服务端回 `TradeAddGold`，B 收 `TradeGoldAdded`）。随后两次 `Escape` 关闭背包与交易，双方收到 `TradeClose`。
+现代界面开交易后 A 右键 `Pork` 入左侧用户格（A 收到 `TradeAddItem`，B 收到 `TradeItemAdded`），再点金币值输入 1（服务端回 `TradeAddGold`，B 收 `TradeGoldAdded`；日志未记录报价数值）。随后两次 `Escape` 关闭背包与交易，双方收到 `TradeClose`。
 
-周期保存后只读：A 仍 16 件物品、`Pork slot=0`、`gold=715`；B 仍 3 件、金币 0。该轮证明物品与金币同时报价后取消同样不改变双方资产，记窄 `PASS`，M06 计数 +1；「确认交易」按钮多次点击未产生确认包（尝试了截图中文字中心与 1.25 缩放位置），成交执行路径本轮未取得，BUG-016 复测仍未覆盖。
+周期保存后只读：A 仍为 16 件物品、`gold=715`，`Pork` 仍在背包；B 仍为 3 件物品、金币 0。本次取消后资产不变，记窄 `PASS`；点击候选确认位置后未观察到确认反馈，客户端出站包未直接记录。成交与 BUG-016 改价复测在本轮未覆盖。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradecombo-r174-isolation.txt`、`/tmp/qa-tradecombo-r174-a-items.png`、`/tmp/qa-tradecombo-r174-a-confirmed.png`、`/tmp/qa-tradecombo-r174-a.log`、`/tmp/qa-tradecombo-r174-b.log`、`/tmp/qa-tradecombo-r174-readback.txt`、`/tmp/qa-tradecombo-r174-server.strace`、`/tmp/qa-tradecombo-r174-hashes.txt`。
 
@@ -217,8 +217,8 @@ B 端截图定位交易确认框，点击「接受」；双方客户端均收到
 
 ## hx90 双方确认成交与物品+金币转移 r178（2026-12-11）
 
-现代界面相向站位开交易后，A 右键 `Pork` 入用户格（双方 `TradeAddItem`），点击金币值打开数量框输入 `1`（服务端回 `TradeAddGold`，B 收 `TradeGoldAdded`）。关键差异：确认按钮需**按下保持约 250 ms 再释放**，瞬时 `click` 不会触发；用 `mousedown → 250ms → mouseup` 点击画布坐标 `(464,477)`（即窗口相对坐标，不经 1.25 映射）后 A 收到「等待对方确认」系统 Chat，B 同样按住点击后交易执行：双方收到 `CurrencyChanged` 与 `TradeClose`，B 另收 `ItemsGained`。
+现代界面相向站位开交易后，A 右键 `Pork` 入用户格（A 收到 `TradeAddItem`，B 收到 `TradeItemAdded`），点击金币值打开数量框并键入 `1`（服务端回 `TradeAddGold`，B 收 `TradeGoldAdded`）。随后用 `mousedown → 250ms → mouseup` 点击窗口相对坐标 `(464,477)` 后 A 收到系统 Chat；B 同样操作后交易执行：双方收到 `CurrencyChanged` 与 `TradeClose`，B 另收 `ItemsGained`。
 
-周期保存后只读：A 金币 `715→704`、物品 16→15、`Pork` 已不在背包；B 账户金币 `0→11`，`QaDecB` 背包新增 `slot=3 Pork x1`。金币数量框把输入按 11 提交，两端口径一致。该轮补齐确认成交、物品+金币同时转移与双端资产守恒，记窄 `PASS`，M06 计数 +1；同时也解释了 r174/r175 的确认失败为点击方式（瞬时点击）所致，非按钮或协议缺陷。
+周期保存后只读：A 金币 `715→704`、物品 16→15、`Pork` 已不在背包；B 账户金币 `0→11`，`QaDecB` 背包新增 `slot=3 Pork x1`。实际转移 11 金币；输入前后的字段内容及服务端报价数值未捕获，无法确定为何键入 1 后转移 11。该轮证明这次成交中物品和金币守恒，记窄 `PASS`，M06 计数 +1。r174/r175 与本轮的点击位置和按下时长均不同，不能确定此前失败的单一原因，也不能认定按钮要求长按。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-confirm3-r178-isolation.txt`、`/tmp/qa-confirm3-r178-amount.png`、`/tmp/qa-confirm3-r178-a.log`、`/tmp/qa-confirm3-r178-b.log`、`/tmp/qa-confirm3-r178-readback.txt`、`/tmp/qa-confirm3-r178-server.strace`、`/tmp/qa-confirm3-r178-hashes.txt`。

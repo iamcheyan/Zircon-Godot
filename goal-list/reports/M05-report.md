@@ -114,8 +114,8 @@ A 按 `Enter` 打开聊天输入，输入原版组队前缀 `!!M05GROUP22` 并�
 
 ## hx90 LFG 编辑器按钮无响应 BUG-021（2026-12-11）
 
-现代界面可打开「寻找队伍」编辑器（画布 `(0,0)`、318×196），但按住点击 Enable 的三种映射与 Cancel 的两种映射均无响应：没有 `C.GroupLFGUpdate`/新 `S.GroupLFG` 包，窗口也不关闭；同一会话中交易确认按钮按住点击可正常触发。结合 legacy 无编辑器（r171），LFG 在两种皮肤下都不可用。
+现代界面可打开「寻找队伍」编辑器（诊断画布位置 `(0,0)`、318×196）；按住点击候选 Enable 与 Cancel 坐标未观察到新 `S.GroupLFG` 包或窗口关闭。客户端出站包未直接记录，命中情况和原因仍待确认；legacy 布局没有该编辑器。
 
 登记 **BUG-021 OPEN**（P2，客户端 UI 命中，根因未定位），不修复、不回归；M05 BUG 计数 +1，PASS 不变。证据：`/tmp/qa-lfgcancel-r180-isolation.txt`、`/tmp/qa-lfgcancel-r180-ed.png`、`/tmp/qa-lfgcancel-r180-after1.png`、`/tmp/qa-lfgcancel-r180-after2.png`、`/tmp/qa-lfgcancel-r180-a.log`、`/tmp/qa-lfgcancel-r180-server.strace`、`/tmp/qa-lfghold-r179-a2.png`。
 
-r181 追加：从「寻找队伍」标题带 `(150,8)` 拖动到约 `(600,300)`，窗口位置仍为 `(0,0)-(318,196)`，说明整个窗口不接收鼠标输入（不只是按钮命中错误），证据 `/tmp/qa-lfgmove-r181-dragged.png`。
+r181 追加：从 `(150,8)` 尝试拖动到约 `(600,300)`，截图中窗口位置不变。该观察不足以证明标题带已被命中，亦不能证明整个窗口不接收鼠标输入。证据 `/tmp/qa-lfgmove-r181-dragged.png`。

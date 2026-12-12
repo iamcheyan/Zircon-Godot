@@ -296,13 +296,13 @@
 ### BUG-021 [P2] [M05] LFG 编辑器按钮无响应
 - **状态**：`OPEN`（运行期复现，根因未定位）
 - **所属模块与用例**：`M05 / 寻找队伍`（现代界面 LFG 编辑器提交与取消）
-- **根因层（未定位）**：客户端 UI 输入命中。`GroupDialog.OpenLfgEditor` 创建 `GroupLfgInputDialog` 并通过 `WindowManager.Open(..., UILayer)` 打开；诊断显示窗口 `global=(0,0) size=(318,196)`，Enable/Disable/Cancel 位于相对 `(16/116/222,153)`、尺寸 80×25。运行时点击（含 300 ms 按住）既不触发 `GroupLFGUpdate`，也无法通过 Cancel 关闭窗口。
+- **根因层（未定位）**：`GroupDialog.OpenLfgEditor` 打开 `GroupLfgInputDialog`；诊断显示窗口 `global=(0,0) size=(318,196)`，按钮位于相对 `(16/116/222,153)`、尺寸 80×25。候选坐标操作后未观察到新 `S.GroupLFG` 或窗口关闭，鼠标实际命中对象和出站请求未直接记录。
 - **环境与角色**：一次性副本 `/tmp/zircon-lfgcancel-r180.tDpTqR` 与 `/tmp/zircon-lfghold-r179.wj0LQH`；唯一 loopback ServerCore；普通 `QaDecA`、现代界面、`Xvfb :447/:449`。
 - **复现步骤**：
   1. 普通登录后按 `P` 打开组队窗，点击 LFG 图标打开「寻找队伍」编辑器。
   2. 按住约 300 ms 点击 Enable（`(56,165)`、`(70,165)`、`(184,165)` 三种画布/窗口映射）。
   3. 同样方式点击 Cancel（`(262,167)` 与按 1.25 缩放的 `(327,167)`）。
 - **预期结果**：Enable 发送 `C.GroupLFGUpdate` 并收到启用提示与新 `S.GroupLFG` 列表；Cancel 关闭编辑器。
-- **实际结果**：无 `GroupLFGUpdate`/新 `GroupLFG` 包，编辑器保持打开；Cancel 也无法关闭。交易窗的确认按钮在相同输入方式下可正常触发，说明输入通道本身可用。
-- **范围限制**：r181 追加验证：从标题带 `(150,8)` 拖动到约 `(600,300)` 窗口位置不变，说明整个编辑器窗口不接收鼠标输入而非单个按钮命中错误。未修改代码、未定位具体命中层（怀疑窗口层级/透明控件遮挡或 `MouseFilter` 配置）；legacy 皮肤按设计没有该编辑器（`ApplyLegacyEiLayout` 将热区绑定为离队），不在本缺陷范围；未验证 LFG 加入/取消与列表刷新。
+- **实际结果**：未观察到新 `S.GroupLFG` 或 Cancel 关闭；客户端出站请求未直接记录。交易确认按钮在另一轮可触发，不能由此证明本编辑器的候选坐标命中。
+- **范围限制**：r181 从 `(150,8)` 尝试拖动后窗口位置不变；该次操作不能证明标题带命中，也不能证明整个窗口不接收鼠标输入。未修改代码、未定位具体命中层（怀疑窗口层级/透明控件遮挡或 `MouseFilter` 配置）；legacy 皮肤按设计没有该编辑器，未验证 LFG 加入/取消与列表刷新。
 - **证据路径**：`/tmp/qa-lfggen-r171-isolation.txt`、`/tmp/qa-lfggen-r171-m-lfgedit.png`、`/tmp/qa-lfggen2-r176-isolation.txt`、`/tmp/qa-lfghold-r179-isolation.txt`、`/tmp/qa-lfghold-r179-a2.png`、`/tmp/qa-lfgcancel-r180-isolation.txt`、`/tmp/qa-lfgcancel-r180-ed.png`、`/tmp/qa-lfgcancel-r180-after1.png`、`/tmp/qa-lfgcancel-r180-after2.png`、`/tmp/qa-lfgcancel-r180-a.log`、`/tmp/qa-lfgcancel-r180-server.strace`、`/tmp/qa-lfgmove-r181-isolation.txt`、`/tmp/qa-lfgmove-r181-dragged.png`、`/tmp/qa-lfgmove-r181-a.log`、`/tmp/qa-lfgmove-r181-server.strace`。

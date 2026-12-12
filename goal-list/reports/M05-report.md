@@ -131,3 +131,9 @@ r181 追加：从 `(150,8)` 尝试拖动到约 `(600,300)`，截图中窗口位�
 普通 A/B 使用完整可见窗口进入新的隔离副本。A 点击 LFG 编辑器 Enable 后收到 `GroupSwitch` 和 `Chat`；随后 B 打开组队窗，截图中 LFG 列表为空，日志只有登录时的 `GroupLFG`。尝试 Disable 后未取得可归因的取消回执；没有可点的列表行，加入未执行。
 
 服务端 `BroadcastLFG` 仅向 `ReceiveUpdates` 的玩家发送 `GroupUpdate`，但本轮没有直接证明 B 的订阅状态或 A 的发布状态；不能判断空列表的原因，也不判缺陷或新增 PASS。运行前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务与端口清理。证据：`/tmp/qa-lfg-r184-isolation.txt`、`/tmp/qa-lfg-r184-b-list.png`、`/tmp/qa-lfg-r184-a-editor.png`、`/tmp/qa-lfg-r184-a.log`、`/tmp/qa-lfg-r184-b.log`、`/tmp/qa-lfg-r184-server.strace`。
+
+## hx90 LFG 先打开列表后发布 r185（2026-12-12）
+
+普通 A/B 使用完整可见窗口进入隔离副本。B 先按 `P` 打开组队窗并保持打开；随后 A 打开编辑器点击 Enable，A 收到新的 `GroupSwitch` 和 `Chat`。B 的列表截图仍为空，客户端日志没有新的 `GroupLFG` 或 `GroupUpdate`。B 的订阅出站包、A 的 Chat 文案和服务端发布状态均未直接记录，不能仅凭窗口打开断定订阅成功或判定缺陷；加入、关闭再重开列表和取消发布未覆盖。
+
+资源门连续十分钟达标后启动；运行时核对 CWD、loopback 监听及两个数据库打开路径；双端退出码 0，服务与端口清理。本轮不新增 PASS 或 BUG。证据：`/tmp/qa-lfg-r185-isolation.txt`、`/tmp/qa-lfg-r185-b-before.png`、`/tmp/qa-lfg-r185-b-after.png`、`/tmp/qa-lfg-r185-a.log`、`/tmp/qa-lfg-r185-b.log`、`/tmp/qa-lfg-r185-server.strace`。

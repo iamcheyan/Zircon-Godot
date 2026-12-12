@@ -304,5 +304,5 @@
   3. 同样方式点击 Cancel（`(262,167)` 与按 1.25 缩放的 `(327,167)`）。
 - **预期结果**：Enable 发送 `C.GroupLFGUpdate` 并收到启用提示与新 `S.GroupLFG` 列表；Cancel 关闭编辑器。
 - **实际结果**：无 `GroupLFGUpdate`/新 `GroupLFG` 包，编辑器保持打开；Cancel 也无法关闭。交易窗的确认按钮在相同输入方式下可正常触发，说明输入通道本身可用。
-- **范围限制**：未修改代码、未定位具体命中层（怀疑窗口层级/透明控件遮挡或 `MouseFilter` 配置）；legacy 皮肤按设计没有该编辑器（`ApplyLegacyEiLayout` 将热区绑定为离队），不在本缺陷范围；未验证 LFG 加入/取消与列表刷新。
-- **证据路径**：`/tmp/qa-lfggen-r171-isolation.txt`、`/tmp/qa-lfggen-r171-m-lfgedit.png`、`/tmp/qa-lfggen2-r176-isolation.txt`、`/tmp/qa-lfghold-r179-isolation.txt`、`/tmp/qa-lfghold-r179-a2.png`、`/tmp/qa-lfgcancel-r180-isolation.txt`、`/tmp/qa-lfgcancel-r180-ed.png`、`/tmp/qa-lfgcancel-r180-after1.png`、`/tmp/qa-lfgcancel-r180-after2.png`、`/tmp/qa-lfgcancel-r180-a.log`、`/tmp/qa-lfgcancel-r180-server.strace`。
+- **范围限制**：r181 追加验证：从标题带 `(150,8)` 拖动到约 `(600,300)` 窗口位置不变，说明整个编辑器窗口不接收鼠标输入而非单个按钮命中错误。未修改代码、未定位具体命中层（怀疑窗口层级/透明控件遮挡或 `MouseFilter` 配置）；legacy 皮肤按设计没有该编辑器（`ApplyLegacyEiLayout` 将热区绑定为离队），不在本缺陷范围；未验证 LFG 加入/取消与列表刷新。
+- **证据路径**：`/tmp/qa-lfggen-r171-isolation.txt`、`/tmp/qa-lfggen-r171-m-lfgedit.png`、`/tmp/qa-lfggen2-r176-isolation.txt`、`/tmp/qa-lfghold-r179-isolation.txt`、`/tmp/qa-lfghold-r179-a2.png`、`/tmp/qa-lfgcancel-r180-isolation.txt`、`/tmp/qa-lfgcancel-r180-ed.png`、`/tmp/qa-lfgcancel-r180-after1.png`、`/tmp/qa-lfgcancel-r180-after2.png`、`/tmp/qa-lfgcancel-r180-a.log`、`/tmp/qa-lfgcancel-r180-server.strace`、`/tmp/qa-lfgmove-r181-isolation.txt`、`/tmp/qa-lfgmove-r181-dragged.png`、`/tmp/qa-lfgmove-r181-a.log`、`/tmp/qa-lfgmove-r181-server.strace`。

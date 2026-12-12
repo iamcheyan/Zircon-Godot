@@ -222,3 +222,8 @@ B 端截图定位交易确认框，点击「接受」；双方客户端均收到
 周期保存后只读：A 金币 `715→704`、物品 16→15、`Pork` 已不在背包；B 账户金币 `0→11`，`QaDecB` 背包新增 `slot=3 Pork x1`。实际转移 11 金币；输入前后的字段内容及服务端报价数值未捕获，无法确定为何键入 1 后转移 11。该轮证明这次成交中物品和金币守恒，记窄 `PASS`，M06 计数 +1。r174/r175 与本轮的点击位置和按下时长均不同，不能确定此前失败的单一原因，也不能认定按钮要求长按。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-confirm3-r178-isolation.txt`、`/tmp/qa-confirm3-r178-amount.png`、`/tmp/qa-confirm3-r178-a.log`、`/tmp/qa-confirm3-r178-b.log`、`/tmp/qa-confirm3-r178-readback.txt`、`/tmp/qa-confirm3-r178-server.strace`、`/tmp/qa-confirm3-r178-hashes.txt`。
+## hx90 异常断线清理前置未形成交易 r190（2026-12-12）
+
+资源门连续 11 个有效每分钟样本已留存，load15 `3.81→2.24`，CPU PSI some avg10 `<0.2%`。在新的 loopback 一次性副本以普通 QaDecA/B 登录，核验 ServerCore 实际 CWD、`127.0.0.1:17000/17001` 监听及副本 `System.db`/`Users.db` 打开路径。尝试现代 `TradeRequest` 键及 HUD 交换按钮候选后，双方日志均未出现 `TradeRequest`、`TradeOpen` 或 `TradeClose`，截图仍为世界/HUD；交易未建立，故未断开任一交易方，也未改变物品/金币。
+
+本轮记 **BLOCKED（普通 UI 输入未形成交易）**，不作为断线清理结果、不新增 PASS/BUG。服务、两客户端及 Xvfb 已停止，目标端口无监听。证据：`/tmp/zircon-trade-abort-r190.PjpKwc/resource-gate.log`、`qa-trade-abort-r190-isolation.txt`、`qa-trade-abort-r190-server.strace`、`a-godot.log`、`b-godot.log`、请求前后截图及 `evidence.sha256`。

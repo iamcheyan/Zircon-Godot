@@ -212,3 +212,13 @@ A 普通移动后，B/C 继续收到 `ObjectMove`/`DataObjectLocation`，但日�
 本轮未启动服务端、客户端、Xvfb 或打开数据库。目标端口复核为空；无 ServerCore/Godot 进程。资源门只保存 6 个连续每分钟样本，全部 load15≤4、CPU PSI some avg10<20%、目标端口空闲、无 QA ServerCore/Godot，但少于既定 11 个样本，不判为运行门通过。未更改 M00/M01 计数。
 
 证据：受限本机 `/tmp/zircon-hx90-resource-gate-20261212.log`；本轮只读迁移核对命令结果。未创建或写入测试数据库。
+
+## hx90 M00 T-01 四库基线与隔离源码构建（2026-12-12）
+
+当前只读复核确认四处 `System.db`（客户端 `Data`、客户端 `Database`、QA worktree 根目录、`Debug/ServerCore/Database`）均存在且 SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`。QA HEAD `d19f59141c75c4bbf2d23894329ce2c936184548` 与远端一致；PC 中文专项工作树 clean 且与 origin 同步。
+
+在该提交的独立 detached 源码 worktree 中顺序构建，产物定向到临时目录：ServerCore `Build succeeded, 0 Warning(s), 0 Error(s)`；GodotClient `Build succeeded, 6 Warning(s), 0 Error(s)`。GodotClient 六项为既有 nullable 注解上下文及两个未使用变量警告。ServerCore 项目级 Debug OutputPath 将 DLL 写入 `/tmp/Debug/ServerCore/`；GodotClient 程序集写入临时 worktree 的 `GodotClient/.godot/mono/temp/bin/Debug/`。没有启动服务或客户端，没有打开/复制/写入数据库。
+
+结论：T-01 四库哈希与隔离构建子项通过。T-04 仍因 PlayerA/B/C 注册身份未配置而 `BLOCKED`；M00 整体未完成，M01 不进入。上一轮 6 个资源样本不满足 11 个门控要求，实际注册前必须重新采样。
+
+构建命令：在临时 worktree 顺序执行 `dotnet build ServerCore/ServerCore.csproj --property:BaseOutputPath=<temporary>` 与 `dotnet build GodotClient/ZirconClient.csproj --property:BaseOutputPath=<temporary>`；两项目在首轮 `--no-restore` 因隔离目录无 NuGet assets 失败，恢复后构建通过。源码工作树未被构建修改。

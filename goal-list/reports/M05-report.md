@@ -143,3 +143,8 @@ r181 追加：从 `(150,8)` 尝试拖动到约 `(600,300)`，截图中窗口位�
 普通 A/B 进入隔离副本。A 在现代 LFG 编辑器点击 Enable 后，B 按 `P` 打开组队窗：列表为空，未收到新的 `GroupLFG`。B 关闭窗口后点击 HUD 组队按钮，收到新的 `GroupLFG`，列表显示 `QaDecA [01/04] PvE`。随后 A 点击 Disable，B 收到 `GroupUpdate`，列表行消失。该轮记发布可见及取消发布的窄 `PASS`；点击列表行后未取得可归因加入回执，加入未验收。
 
 静态追踪显示现代组队快捷键直接 `WindowManager.Toggle`，绕过 `OpenGroupDialog()` 中的 `SendGroupNotify(true)`；HUD 组队入口调用 `OpenGroupDialog()`。结合入口对照登记 **BUG-022 OPEN**，M05 缺陷计数 +1。资源门连续十分钟达标后启动；核验 CWD、loopback 监听和数据库打开路径，双端退出码 0，服务与端口清理。证据：`/tmp/qa-lfg-r186-isolation.txt`、`/tmp/qa-lfg-r186-b-key.png`、`/tmp/qa-lfg-r186-b-groupbutton.png`、`/tmp/qa-lfg-r186-b-disabled.png`、`/tmp/qa-lfg-r186-a.log`、`/tmp/qa-lfg-r186-b.log`、`/tmp/qa-lfg-r186-server.strace`。
+## hx90 LFG 加入请求及组队成员同步 r187（2026-12-12）
+
+普通 QaDecA/B 在一次性副本中登录。A 启用 LFG；B 经 HUD 组队入口打开列表，看到 `QaDecA [01/04] PvE`，先勾选“允许组队”再点击队伍行。A 日志收到 `GroupRequest`。该包对应的系统提示未直接截取；源码显示它只提示队长由组队界面处理请求。A 随后通过普通“添加/邀请”控件输入 `QaDecB` 并提交；服务端识别该角色已有加入请求后完成组队。A、B 双端日志均收到 `GroupMember`，B 收到 `GroupUpdate`，最终截图显示两名成员且队伍状态为 `[02/04] PvE`。记加入请求和双端成员同步窄 `PASS`，M05 PASS +1。该操作路径是收到申请后由队长在邀请控件输入申请者角色名；独立的邀请弹窗接受/拒绝、超时、经验共享和实例限制未验收。
+
+运行门连续十一个每分钟样本达标；核验 ServerCore CWD、`127.0.0.1:17000/17001` 和隔离副本 `System.db`/`Users.db` 打开路径。双客户端与服务退出，目标端口无监听。证据目录：`/tmp/zircon-lfg-r187.XjCTNV/`；关键证据为 `qa-lfg-r187-isolation.txt`、`qa-lfg-r187-server.strace`、`a-godot.log`、`b-godot.log`、`qa-lfg-r187-a-request.png`、`qa-lfg-r187-a-name-entered.png`、`qa-lfg-r187-a-member.png`、`qa-lfg-r187-b-member.png`、`evidence.sha256`。

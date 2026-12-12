@@ -66,8 +66,8 @@ T-02 的 15 件普通玩家获取样本、T-03 怪物渲染/卡墙、T-04 传送
 | 条目 | 可复核证据 | 待裁决问题 |
 |---|---|---|
 | BUG-003 | 61 技能中 alignment 59 条 source-confirmed、2 条 candidate-only；55 个技能/书名精确连接中 1 个职业及 3 个首级学习等级不同。 | 确认冲突项权威职业、技能书及等级；未确认候选不得直接写库。 |
-| BUG-004 | r01 公布的 47 条 source-confirmed / 10 条未命中来自 2026-09 对账摘要；当前可见 entity ledger 共 1,078 条带 index 记录，混合 website 与 Zircon 实体，`verification.json` 只验证 58 项 ledger 完整性/唯一性检查，不含这 47 条的命中明细。r01 的 predicate/行级缺失清单未找到。r02 使用当前受保护 JSON/alignment 的显式 `identity_mapping=source_confirmed`，47 个唯一索引中 11 个不在 2026.10 非 live ItemInfo，且 r02 结果可复算。 | 输入和筛选 predicate 不同；不能用 ledger 全体或 r02 子集证明 r01 的 10 项正确/错误。`NEEDS_DB_DECISION` 保持；须取得 r01 生成脚本/行级清单，或对同一冻结输入统一 predicate 后重跑。 |
-| BUG-005 | r01 公开报告为旧资料站与 DBEditor 导出的逐图净差 +21、两个地图行；现存 r01 `maps_connections.json` 的 `respawn_cross` 只有分类汇总，没有逐图数量 delta，审计报告和 verification 也未附这两行或生成脚本。r02 当前 maps JSON/掌机副本可重算为 11 个地图行差异、净和 -3,051（正 +1,132、负 -4,183）。 | r02 输入/表范围不同，不能复现或解释 r01 两行 +21。`NEEDS_DB_DECISION` 保持；需要 r01 相同输入及逐图 delta 产物/代码后重跑，不外推到 live DB。 |
+| BUG-004 | r01 旧 `item-manifest.json` 的 `confirmed-name` 47 条各只有一个 candidate Index；与当时 `_baseline/ItemInfo.json`（1,078 行）离线 join，精确复现 10 个 candidate index 不存在。60 条 `pending-legacy-name`、266 条 `legacy-source-only` 不在该 47 条范围内。r02 则按当前 alignment 的显式 `identity_mapping=source_confirmed` 47 个唯一 Index 与版本 `2026.10.18.8` 掌机副本 ItemInfo 对账，缺 11 个。旧/新结果各自在其冻结输入上均可重现，但 mapping predicate、JSON/alignment 与 DB 快照不同。 | `NEEDS_DB_DECISION` 保持：不将旧 baseline 的 10 项和 r02 的 11 项并成同一缺陷集合，也不外推至 live。需选定同一权威 mapping predicate 与 DB 快照后才能比较；逐项索引留在受限本机材料。 |
+| BUG-005 | r01 旧 map 审计公开汇总为网站总刷新 70,685、workspace 总量 70,664，净差 +21 并称涉及 2 张地图；同批 baseline 有 1,007 条 RespawnInfo，总 Count=127,577。当前可见 `maps_connections.json` 的 `respawn_cross` 只含类别/无刷新图分类，没有那两张图的逐图 delta；也未找到生成 +21 汇总的代码。r02 当前 maps JSON/掌机副本则有 11 行差异，净和 −3,051。 | `NEEDS_DB_DECISION` 保持：无法从 r01 留存产物复现 +21 的两个地图行，r02 与 r01 输入不同，不能替代。需取得 r01 逐图网站/DB totals 与生成器，或同一冻结输入重跑；不外推到 live。 |
 | BUG-006 | 191 条资料站怪物中 3 条无直接索引；其中 1 条有候选，2 条无 alignment 候选且名称未精确命中。 | 审核身份与别名；未确认前不分配索引。 |
 | BUG-007 | 230/230 活动 NPC 索引及地图代码命中，227/230 官网坐标与副本 PointRegion 中心一致。 | 确认两个坐标字段是否表达同一位置和目标版本，再裁决 3 条差异。 |
 

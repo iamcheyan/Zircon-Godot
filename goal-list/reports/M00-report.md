@@ -202,3 +202,13 @@ A 普通移动后，B/C 继续收到 `ObjectMove`/`DataObjectLocation`，但日�
 结论：M00 T-05 的“三端画面互见角色名 + 指定角色三步位移”取得直接证据，记窄范围 `PASS`。仍未覆盖：服务端日志不输出逐次坐标，故“客户端坐标与服务端一致”只有服务端接受移动并广播新位置的间接证据；T-05 第 3 步 GM 通道（`TestHero` 登录 + 无害命令）按本轮约束未执行，继续 `BLOCKED`。三端均普通 Alt+Q/YES 退出（退出码 0），服务与三套 Xvfb 停止，目标端口无监听；`System.db` 仍为 `511595c3…dda865`，一次性 `Users.db` 变为 `2f86ae61…85234a36`（包含本轮两个角色的正常移动）。
 
 证据：`/tmp/qa-m00-identity-r7-run.txt`、`/tmp/qa-m00-identity-r7-server.strace`、`/tmp/qa-m00-identity-r7-server.log`、`/tmp/qa-m00-identity-r7-client-A.log`、`/tmp/qa-m00-identity-r7-client-B.log`、`/tmp/qa-m00-identity-r7-client-C.log`、`/tmp/qa-m00-identity-r7-hashes.txt`；截图 `/tmp/qa-m00-identity-r7-a-hover-592-506.png`、`/tmp/qa-m00-identity-r7-a-hover-c-clear.png`、`/tmp/qa-m00-identity-r7-b-hover-a-new.png`、`/tmp/qa-m00-identity-r7-b-hover-c-clear.png`、`/tmp/qa-m00-identity-r7-c-hover-a-new.png`、`/tmp/qa-m00-identity-r7-c-hover-a-old.png`、`/tmp/qa-m00-identity-r7-c-hover-b-crop.png`、`/tmp/qa-m00-identity-r7-a-after-3down.png`、`/tmp/qa-m00-identity-r7-c-after-4right.png`.
+
+## hx90 迁移基线与 M00 T-04 注册前置复核（2026-12-12）
+
+只读核对：QA 分支提交与远端一致，工作区仅有本轮 `PROGRESS.md` 待更新；.NET SDK `10.0.403`、Godot Mono `4.6.3`，`Debug/Client` 解析至 canonical 资源目录。canonical `Data/System.db` 与 `Database/System.db` 及 r7 已知隔离副本 SHA-256 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`；QA worktree 根 `System.db` 不存在，四路径基线仍不完整。既有 r7 一次性 Users.db 快照只用于识别可复现来源，本轮未打开或运行该快照。
+
+受保护 QA 目录只有现有 QaDecA/B/C 登录密码文件；没有目标卡 T-04 所需 PlayerA/B/C 用户身份变量或对应文件。未读取任何密码值，也未使用现有角色替代注册账号。按原始用例要求，三账号只能通过真实 EI 注册流程写入一次性副本，当前注册前置缺失，故 T-04 仍 `BLOCKED`；M00 未完成，不能进入 M01。
+
+本轮未启动服务端、客户端、Xvfb 或打开数据库。目标端口复核为空；无 ServerCore/Godot 进程。资源门只保存 6 个连续每分钟样本，全部 load15≤4、CPU PSI some avg10<20%、目标端口空闲、无 QA ServerCore/Godot，但少于既定 11 个样本，不判为运行门通过。未更改 M00/M01 计数。
+
+证据：受限本机 `/tmp/zircon-hx90-resource-gate-20261212.log`；本轮只读迁移核对命令结果。未创建或写入测试数据库。

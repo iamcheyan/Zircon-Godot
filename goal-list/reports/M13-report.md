@@ -364,3 +364,11 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 退出客户端后不带 `--window` 重启，仍以 `1024x768` 启动并进入游戏，`Zircon.ini` 保持相同值。该轮证明分辨率切换即时生效且跨进程持久化，记窄 `PASS`；未验证全屏/无边框组合、超出显示器高度的其他档位与缩放输入映射，M13 计数 +1。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-res-r157-isolation.txt`、`/tmp/qa-res-r157-game.png`、`/tmp/qa-res-r157-options.png`、`/tmp/qa-res-r157-before-restart.ini`、`/tmp/qa-res-r157-client.log`、`/tmp/qa-res-r157-server.strace`、`/tmp/qa-res-r157-hashes.txt`。
+
+## hx90 legacy HUD 聊天 PageUp/PageDown 翻页 r194（2026-12-12）
+
+普通 QaDecA 在 loopback 隔离副本登录后，通过普通聊天输入发送 `ChatPage04`–`ChatPage08` 五条测试文本。客户端日志确认五条普通聊天均被服务端回送，聊天记录文件也保存了完整文本。
+
+HUD 底部聊天面板在初始状态显示 `ChatPage05`–`ChatPage08`；按一次 PageUp 后显示较早的一组 `ChatPage04`–`ChatPage07`；再按 PageDown 返回 `ChatPage05`–`ChatPage08`。因此本轮仅将 HUD 聊天单行翻页记窄 `PASS`。独立 F350 聊天弹窗及其大段历史页边界未覆盖，不将 HUD 证据扩大到该路径。
+
+证据：`/tmp/zircon-m13-chat-r194.9O4qts/resource-gate.log`（11 个连续合格样本）、`server-cwd-final.txt`、`listen-final-before.txt`、`listen-final.txt`、`strace-db-bind.txt`（仅 loopback `127.0.0.1:17000/17001`，且打开本轮隔离 `System.db`/`Users.db`）、`01-login.png`、`02-chat-open.png`、`03-chat-messages.png`、`04-chat-pageup.png`、`05-chat-pagedown.png`、`Chat Logs.txt`、`client.log`、`server.log`、`database-hashes-final.txt`、`evidence.sha256`。System.db SHA-256 保持 `511595c3…dda865`；Users.db 为本轮一次性副本。客户端、ServerCore、Xvfb 已停止，17000/17001 无监听。

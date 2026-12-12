@@ -147,4 +147,8 @@ r181 追加：从 `(150,8)` 尝试拖动到约 `(600,300)`，截图中窗口位�
 
 普通 QaDecA/B 在一次性副本中登录。A 启用 LFG；B 经 HUD 组队入口打开列表，看到 `QaDecA [01/04] PvE`，先勾选“允许组队”再点击队伍行。A 日志收到 `GroupRequest`。该包对应的系统提示未直接截取；源码显示它只提示队长由组队界面处理请求。A 随后通过普通“添加/邀请”控件输入 `QaDecB` 并提交；服务端识别该角色已有加入请求后完成组队。A、B 双端日志均收到 `GroupMember`，B 收到 `GroupUpdate`，最终截图显示两名成员且队伍状态为 `[02/04] PvE`。记加入请求和双端成员同步窄 `PASS`，M05 PASS +1。该操作路径是收到申请后由队长在邀请控件输入申请者角色名；独立的邀请弹窗接受/拒绝、超时、经验共享和实例限制未验收。
 
-运行门连续十一个每分钟样本达标；核验 ServerCore CWD、`127.0.0.1:17000/17001` 和隔离副本 `System.db`/`Users.db` 打开路径。双客户端与服务退出，目标端口无监听。证据目录：`/tmp/zircon-lfg-r187.XjCTNV/`；关键证据为 `qa-lfg-r187-isolation.txt`、`qa-lfg-r187-server.strace`、`a-godot.log`、`b-godot.log`、`qa-lfg-r187-a-request.png`、`qa-lfg-r187-a-name-entered.png`、`qa-lfg-r187-a-member.png`、`qa-lfg-r187-b-member.png`、`evidence.sha256`。
+## hx90 普通组队邀请拒绝界面观察 r188（2026-12-12）
+
+QaDecA/B 在新的 loopback 一次性副本正常登录；服务实际 CWD、`127.0.0.1:17000/17001` 和隔离 `System.db`/`Users.db` 打开路径已记录。A 经普通组队窗添加控件向 B 发起邀请，B 日志收到 `GroupInvite`，邀请面板显示 `QaDecA 邀请你组队` 和“接受/拒绝”。点击“拒绝”后面板关闭，未观察到任何 `GroupMember`/`GroupRemove`；A 端日志未出现新的 Chat 或成员包。由于没有出站 `GroupResponse` 可见日志，也无服务端拒绝记录，本轮只记拒绝 UI 关闭的观察，不判拒绝协议成功、PASS、EXPECTED_REJECT 或 BUG。此前 r15 已覆盖正常接受及组队成立。拒绝提示文案、队伍继续可邀请状态仍需直接证据。
+
+本轮启动前的连续十分钟资源门样本没有保存到可审计证据，故记录为 **BLOCKED（运行门证据缺失）**，不计模块结果。服务、双客户端、Xvfb 已停止，17000/17001 无监听。证据：`/tmp/zircon-party-decline-r188.RtEpqf/qa-party-decline-r188-isolation.txt`、`qa-party-decline-r188-server.strace`、`a-godot.log`、`b-godot.log`、`qa-party-decline-r188-b-invite.png`、`qa-party-decline-r188-b-declined.png`、`evidence.sha256`。

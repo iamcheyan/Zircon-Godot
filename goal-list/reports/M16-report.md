@@ -66,8 +66,8 @@ T-02 的 15 件普通玩家获取样本、T-03 怪物渲染/卡墙、T-04 传送
 | 条目 | 可复核证据 | 待裁决问题 |
 |---|---|---|
 | BUG-003 | 61 技能中 alignment 59 条 source-confirmed、2 条 candidate-only；55 个技能/书名精确连接中 1 个职业及 3 个首级学习等级不同。 | 确认冲突项权威职业、技能书及等级；未确认候选不得直接写库。 |
-| BUG-004 | r01 基于 2026-09 entity ledger/旧 `wiki_data_v2`：ledger 共 1,078 条带 `zircon_index` 记录，混合 `website:*` 与 `zircon:*` 实体，并用当时的版本标签/别名审计状态；公开汇总另报 47 条 source-confirmed 映射中 10 条未命中。r01 逐行筛选脚本/行级缺失清单未留存。r02 使用当前 JSON 与 alignment 的 47 条显式 `identity_mapping=source_confirmed`，47 个唯一索引中 11 个不在版本 `2026.10.18.8` 的非 live ItemInfo。两个“source-confirmed”集合语义与输入快照不同，不能判为同口径 10/11 计算错误。 | `NEEDS_DB_DECISION` 保持；如需裁决，须冻结同一 JSON/alignment 与 DB 快照，明确筛选 predicate 后重算并保留行级摘要；不外推到 live。 |
-| BUG-005 | r01 的旧 DBEditor workspace 导出包含 1,007 条 RespawnInfo；2026-09 报告只留逐图刷新净差 +21、声称涉及 2 行。当前可见 r01 地图审计 JSON 含 244 个旧资料站主地图和聚合摘要，没有逐图 spawn 差异行，也未找到生成该 +21 汇总的脚本/输入明细。r02 掌机非 live 副本含 2,156 条 RespawnInfo；当前 627 图 JSON 的既有复算为 11 行、净和 −3,051（正差 +1,132、负差 −4,183）。差值不是同一输入下可直接相减或解释的统计。 | `NEEDS_DB_DECISION` 保持；缺 r01 行级 diff/生成器，当前无法重现其两行 +21，也无法裁决与 r02 差异来源。需取得同一冻结网站 maps、DB 与算法后逐图重算。 |
+| BUG-004 | r01 公布的 47 条 source-confirmed / 10 条未命中来自 2026-09 对账摘要；当前可见 entity ledger 共 1,078 条带 index 记录，混合 website 与 Zircon 实体，`verification.json` 只验证 58 项 ledger 完整性/唯一性检查，不含这 47 条的命中明细。r01 的 predicate/行级缺失清单未找到。r02 使用当前受保护 JSON/alignment 的显式 `identity_mapping=source_confirmed`，47 个唯一索引中 11 个不在 2026.10 非 live ItemInfo，且 r02 结果可复算。 | 输入和筛选 predicate 不同；不能用 ledger 全体或 r02 子集证明 r01 的 10 项正确/错误。`NEEDS_DB_DECISION` 保持；须取得 r01 生成脚本/行级清单，或对同一冻结输入统一 predicate 后重跑。 |
+| BUG-005 | r01 公开报告为旧资料站与 DBEditor 导出的逐图净差 +21、两个地图行；现存 r01 `maps_connections.json` 的 `respawn_cross` 只有分类汇总，没有逐图数量 delta，审计报告和 verification 也未附这两行或生成脚本。r02 当前 maps JSON/掌机副本可重算为 11 个地图行差异、净和 -3,051（正 +1,132、负 -4,183）。 | r02 输入/表范围不同，不能复现或解释 r01 两行 +21。`NEEDS_DB_DECISION` 保持；需要 r01 相同输入及逐图 delta 产物/代码后重跑，不外推到 live DB。 |
 | BUG-006 | 191 条资料站怪物中 3 条无直接索引；其中 1 条有候选，2 条无 alignment 候选且名称未精确命中。 | 审核身份与别名；未确认前不分配索引。 |
 | BUG-007 | 230/230 活动 NPC 索引及地图代码命中，227/230 官网坐标与副本 PointRegion 中心一致。 | 确认两个坐标字段是否表达同一位置和目标版本，再裁决 3 条差异。 |
 

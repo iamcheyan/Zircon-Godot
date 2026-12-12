@@ -233,10 +233,10 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 
 ## hx90 杂货商随机传送卷购买前置登录未完成 r196–r197（2026-12-12）
 
-r196 在满足 11 个连续资源门样本后，以普通 QaDecA 启动一次性 loopback ServerCore；服务端实际 CWD、`127.0.0.1:17000/17001` 监听和隔离数据库打开路径均已核对，但客户端仅收到版本确认和 Ping，未收到 Login 回包，持续停留登录页，未执行 NPC 点击。该轮使用的 Users.db 快照与较早交易副本不同，未将登录等待误判为 NPC 或购买功能结果。
+r196–r197 在各自满足 11 个连续资源门样本后，以普通 QaDecA 启动一次性 loopback ServerCore；两轮均核对了实际 CWD、`127.0.0.1:17000/17001` 监听和隔离数据库打开路径。两轮等待均不足 2 分钟，客户端只收到版本确认与 Ping，没有 Login 回包，且未执行 NPC 点击；本段不把这两次短等待作为最终登录阻塞结论。
 
-r197 重新满足资源门，并改用 r194 已成功进入世界的 QaDecA Users.db 一次性快照复试；ServerCore 仍只绑定 loopback，strace 仍指向本轮副本，但客户端同样未收到 Login 回包，未产生 `StartGame`、`NPCLegacy`、`NPCResponse` 或 `NPCBuy`。因此随机传送卷购买前置继续记 `BLOCKED`，不判产品缺陷，不增加 M14 计数，也不宣称购买结果。
+r198 针对该等待时长边界重测：使用 r194 已成功进入世界后的 QaDecA Users.db 只读快照起始副本，客户端明确记录发送 Login 包，随后等待完整 6 分钟。客户端在整个等待期持续收到 PingResponse，服务端没有记录 Login 处理或账号回执；未出现 `StartGame`、`NPCLegacy`、`NPCResponse` 或 `NPCBuy`，未进入世界，也未点击 NPC。
 
-两轮均未使用 GM、协议注入或人工改库；r196/r197 的 ServerCore、客户端和 Xvfb 已停止，17000/17001 无监听。r197 System.db SHA-256 保持 `511595c3…dda865`，Users.db 为已知成功登录快照的只读起点并未发生写入。
+结论：随机传送卷购买前置仍记 `BLOCKED`，不判产品缺陷，不增加 M14 计数。r198 System.db 与 Users.db 的最终哈希均保持起始值；客户端、ServerCore、Xvfb 已停止，17000/17001 无监听。
 
-证据：r196 `/tmp/zircon-m14-scroll-r196.yz7Y1z/` 下的 `resource-gate.log`、`server-cwd.txt`、`listen.txt`、`strace-db-bind.txt`、`client.log`、`server.log`、`01-world.png`、`02-npc-dialog.png`、`listen-after-failed-login.txt`、`database-hashes-failed-login.txt`；r197 `/tmp/zircon-m14-scroll-r197.GnCev2/` 下的 `resource-gate.log`、`server-cwd.txt`、`server-cwd-final.txt`、`listen.txt`、`listen-final.txt`、`strace-db-bind.txt`、`client.log`、`server.log`、`database-hashes-final.txt`、`evidence.sha256`。
+证据：r196 `/tmp/zircon-m14-scroll-r196.yz7Y1z/`、r197 `/tmp/zircon-m14-scroll-r197.GnCev2/` 的资源门、隔离路径与客户端/服务端日志；r198 `/tmp/zircon-m14-scroll-r198.8WtG5r/` 下的 `resource-gate.log`、`login-wait.log`、`server-cwd-final.txt`、`listen.txt`、`listen-final.txt`、`strace-db-bind.txt`、`client.log`、`server.log`、`database-hashes-final.txt`、`evidence.sha256`。

@@ -111,3 +111,9 @@ A 按 `Enter` 打开聊天输入，输入原版组队前缀 `!!M05GROUP22` 并�
 改用 `--zircon-ui` 现代界面：`P` 打开组队窗（`G` 在现代界面是行会），组队窗约 `(392,172)–(632,596)`；点击 LFG 图标后「寻找队伍」编辑器出现（源码尺寸 318×196，诊断日志 `LfgDbg global=(0,0) size=(318,196)`）。按截图上 Enable 文字位置及其窗口偏移多次点击均未触发服务端启用提示，编辑器保持打开，未能确认提交。该轮只确认 legacy 限制与编辑器可达性，不新增 PASS 或 BUG，M05 计数不变；现代界面按钮命中仍待用窗口树坐标重做。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；诊断打印已还原并重新构建，`git diff` 为空；客户端与 10 分钟前的 legacy 客户端均退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-lfggen-r171-isolation.txt`、`/tmp/qa-lfggen-r171-editor.png`、`/tmp/qa-lfggen-r171-m-lfgedit.png`、`/tmp/qa-lfggen-r171-m-tab3.png`、`/tmp/qa-lfggen-r171-am4.log`、`/tmp/qa-lfggen-r171-server.strace`、`/tmp/qa-lfggen-r171-hashes.txt`。
+
+## hx90 LFG 编辑器按钮无响应 BUG-021（2026-12-11）
+
+现代界面可打开「寻找队伍」编辑器（画布 `(0,0)`、318×196），但按住点击 Enable 的三种映射与 Cancel 的两种映射均无响应：没有 `C.GroupLFGUpdate`/新 `S.GroupLFG` 包，窗口也不关闭；同一会话中交易确认按钮按住点击可正常触发。结合 legacy 无编辑器（r171），LFG 在两种皮肤下都不可用。
+
+登记 **BUG-021 OPEN**（P2，客户端 UI 命中，根因未定位），不修复、不回归；M05 BUG 计数 +1，PASS 不变。证据：`/tmp/qa-lfgcancel-r180-isolation.txt`、`/tmp/qa-lfgcancel-r180-ed.png`、`/tmp/qa-lfgcancel-r180-after1.png`、`/tmp/qa-lfgcancel-r180-after2.png`、`/tmp/qa-lfgcancel-r180-a.log`、`/tmp/qa-lfgcancel-r180-server.strace`、`/tmp/qa-lfghold-r179-a2.png`。

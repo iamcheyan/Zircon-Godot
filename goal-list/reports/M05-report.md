@@ -125,3 +125,9 @@ r181 追加：从 `(150,8)` 尝试拖动到约 `(600,300)`，截图中窗口位�
 资源门连续十个每分钟样本达标后，以普通账号进入新的 loopback 一次性副本；核对服务进程 CWD、两个监听地址和两个实际数据库打开路径。将客户端窗口移至较大虚拟屏幕原点，截图完整覆盖 1280×768 窗口。打开现代 LFG 编辑器后点击可见 Cancel，编辑器关闭；重新打开后点击可见 Enable，编辑器关闭并收到新的 `GroupSwitch` 和 `Chat`。
 
 该结果否定 BUG-021 按钮无响应的结论，标记 `INVALID`，M05 缺陷计数减一。此前截图发生屏幕裁切，点击坐标未可靠对应按钮；本轮未捕获 Chat 内容或第二客户端列表，因此不计 LFG 发布 PASS，加入/取消发布仍未验收。客户端退出码 0，服务与端口清理。证据：`/tmp/qa-lfg-r183-isolation.txt`、`/tmp/qa-lfg-r183-editor2.png`、`/tmp/qa-lfg-r183-after-cancel.png`、`/tmp/qa-lfg-r183-after-enable.png`、`/tmp/qa-lfg-r183-client.log`、`/tmp/qa-lfg-r183-server.strace`。
+
+## hx90 LFG 双端列表尝试 r184（2026-12-12）
+
+普通 A/B 使用完整可见窗口进入新的隔离副本。A 点击 LFG 编辑器 Enable 后收到 `GroupSwitch` 和 `Chat`；随后 B 打开组队窗，截图中 LFG 列表为空，日志只有登录时的 `GroupLFG`。尝试 Disable 后未取得可归因的取消回执；没有可点的列表行，加入未执行。
+
+服务端 `BroadcastLFG` 仅向 `ReceiveUpdates` 的玩家发送 `GroupUpdate`，但本轮没有直接证明 B 的订阅状态或 A 的发布状态；不能判断空列表的原因，也不判缺陷或新增 PASS。运行前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务与端口清理。证据：`/tmp/qa-lfg-r184-isolation.txt`、`/tmp/qa-lfg-r184-b-list.png`、`/tmp/qa-lfg-r184-a-editor.png`、`/tmp/qa-lfg-r184-a.log`、`/tmp/qa-lfg-r184-b.log`、`/tmp/qa-lfg-r184-server.strace`。

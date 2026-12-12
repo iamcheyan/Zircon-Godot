@@ -152,3 +152,8 @@ r181 追加：从 `(150,8)` 尝试拖动到约 `(600,300)`，截图中窗口位�
 QaDecA/B 在新的 loopback 一次性副本正常登录；服务实际 CWD、`127.0.0.1:17000/17001` 和隔离 `System.db`/`Users.db` 打开路径已记录。A 经普通组队窗添加控件向 B 发起邀请，B 日志收到 `GroupInvite`，邀请面板显示 `QaDecA 邀请你组队` 和“接受/拒绝”。点击“拒绝”后面板关闭，未观察到任何 `GroupMember`/`GroupRemove`；A 端日志未出现新的 Chat 或成员包。由于没有出站 `GroupResponse` 可见日志，也无服务端拒绝记录，本轮只记拒绝 UI 关闭的观察，不判拒绝协议成功、PASS、EXPECTED_REJECT 或 BUG。此前 r15 已覆盖正常接受及组队成立。拒绝提示文案、队伍继续可邀请状态仍需直接证据。
 
 本轮启动前的连续十分钟资源门样本没有保存到可审计证据，故记录为 **BLOCKED（运行门证据缺失）**，不计模块结果。服务、双客户端、Xvfb 已停止，17000/17001 无监听。证据：`/tmp/zircon-party-decline-r188.RtEpqf/qa-party-decline-r188-isolation.txt`、`qa-party-decline-r188-server.strace`、`a-godot.log`、`b-godot.log`、`qa-party-decline-r188-b-invite.png`、`qa-party-decline-r188-b-declined.png`、`evidence.sha256`。
+## hx90 普通组队邀请拒绝重测未形成请求 r189（2026-12-12）
+
+本轮先保存 11 个连续每分钟资源样本，load15 从 3.90 降至 2.29，CPU PSI some avg10 均为 0.00%；随后在新一次性副本启动 ServerCore。核验实际 CWD、loopback `127.0.0.1:17000/17001` 和隔离数据库打开路径，普通 QaDecA/B 均 `StartGame=Success`。A 的现代组队窗可见并输入 `QaDecB`；B 的 `P` 路径打开组队窗，但“允许组队”点击未改变为选中状态。重复提交后双方没有 `GroupInvite`、`GroupMember` 或 `GroupUpdate`，因此没有进入拒绝按钮分支。
+
+本轮只记录为 **BLOCKED（UI 权限点击未形成邀请）**，不判邀请拒绝功能、不新增 PASS/BUG。服务、双客户端、Xvfb 已停止，17000/17001 无监听。证据：`/tmp/qa-party-decline-gate-r189-path.txt` 指向的 16 行门样本、`/tmp/zircon-party-decline-r189.afNx8e/resource-gate.log`、`qa-party-decline-r189-isolation.txt`、`qa-party-decline-r189-server.strace`、`a-godot.log`、`b-godot.log`、`evidence.sha256`。

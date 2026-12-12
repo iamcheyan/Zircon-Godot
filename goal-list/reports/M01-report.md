@@ -253,3 +253,8 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 该轮证明点击地面可驱动自动移动并落盘，记窄 `PASS`；未走完全程（可能被怪物/NPC 或路径阻挡），未覆盖右键跑步、自动跑开关与不可达点反馈，M01 计数 +1。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-clickmove-r155-isolation.txt`、`/tmp/qa-clickmove-r155-after.png`、`/tmp/qa-clickmove-r155-client.log`、`/tmp/qa-clickmove-r155-readback.txt`、`/tmp/qa-clickmove-r155-server.strace`、`/tmp/qa-clickmove-r155-hashes.txt`。
+## hx90 现代自动跑开关输入未形成可归因移动 r191（2026-12-12）
+
+资源门连续 11 个有效每分钟样本达标并留存，load15 `3.20→2.03`，CPU PSI some avg10 `<0.2%`。普通 QaDecA 在新的 loopback 一次性副本进入世界；核验 ServerCore CWD、`127.0.0.1:17000/17001` 及隔离 `System.db`/`Users.db` 打开路径。基线截图角色约位于画面 `(639,350)`；尝试按现代自动跑键 `D` 并持续按 Right 约 2 秒后，截图位置无可辨识变化。日志没有“自动跑步”切换提示、`RunningTest` 或可归因玩家位置；出现的 `ObjectMove` 属于场景内对象，无法绑定角色或本次输入。
+
+本轮记 **BLOCKED（普通按键未形成可归因自动跑移动）**，不判功能 PASS/BUG，不增加 M01 计数。服务、客户端与 Xvfb 已停止，17000/17001 无监听。证据目录：`/tmp/zircon-m01-run-r191.2JoI10/`；包括 `resource-gate.log`、`qa-m01-run-r191-isolation.txt`、`qa-m01-run-r191-server.strace`、`a-godot.log`、`qa-m01-run-r191-before.png`、`qa-m01-run-r191-auto-on.png`、`evidence.sha256`。

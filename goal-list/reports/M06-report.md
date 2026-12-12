@@ -208,3 +208,9 @@ B 端截图定位交易确认框，点击「接受」；双方客户端均收到
 周期保存后只读：A 仍 16 件物品、`Pork slot=0`、`gold=715`；B 仍 3 件、金币 0。该轮证明物品与金币同时报价后取消同样不改变双方资产，记窄 `PASS`，M06 计数 +1；「确认交易」按钮多次点击未产生确认包（尝试了截图中文字中心与 1.25 缩放位置），成交执行路径本轮未取得，BUG-016 复测仍未覆盖。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tradecombo-r174-isolation.txt`、`/tmp/qa-tradecombo-r174-a-items.png`、`/tmp/qa-tradecombo-r174-a-confirmed.png`、`/tmp/qa-tradecombo-r174-a.log`、`/tmp/qa-tradecombo-r174-b.log`、`/tmp/qa-tradecombo-r174-readback.txt`、`/tmp/qa-tradecombo-r174-server.strace`、`/tmp/qa-tradecombo-r174-hashes.txt`。
+
+## hx90 确认按钮几何诊断 r175（2026-12-11）
+
+为定位 r174 的确认点击失败，临时在 `TradeDialog.OpenTrade` 后打印窗口与按钮几何：`win=(1280,768) vp=(0,0),(1024,768) self=(298,262)/(428,244) confirm=(424,465)/(80,25) enabled=True`。按画布到窗口的 1.25 横向映射点击窗口 `(580,477)`（对应画布 `(464,477)`，落在按钮矩形内）仍未出现「等待对方确认」或确认回执，交易保持打开，随后 `Escape` 双方 `TradeClose`。
+
+该轮只确认按钮在画布中的矩形与启用状态，未能解释点击未生效的原因（可能是输入映射、命中层级或按钮交互方式），不登记缺陷、不改变 M06 计数；诊断打印已还原并重新构建，`git diff` 为空。证据：`/tmp/qa-tradeconfirm-r175-isolation.txt`、`/tmp/qa-tradeconfirm-r175-a-conf.png`、`/tmp/qa-tradeconfirm-r175-a.log`、`/tmp/qa-tradeconfirm-r175-b.log`、`/tmp/qa-tradeconfirm-r175-server.strace`、`/tmp/qa-tradeconfirm-r175-hashes.txt`。

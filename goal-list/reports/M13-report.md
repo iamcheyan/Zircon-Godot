@@ -372,3 +372,11 @@ QaDecA 普通 legacy UI 在专用临时 `XDG_DATA_HOME` 中按 `N` 打开设置�
 HUD 底部聊天面板在初始状态显示 `ChatPage05`–`ChatPage08`；按一次 PageUp 后显示较早的一组 `ChatPage04`–`ChatPage07`；再按 PageDown 返回 `ChatPage05`–`ChatPage08`。因此本轮仅将 HUD 聊天单行翻页记窄 `PASS`。独立 F350 聊天弹窗及其大段历史页边界未覆盖，不将 HUD 证据扩大到该路径。
 
 证据：`/tmp/zircon-m13-chat-r194.9O4qts/resource-gate.log`（11 个连续合格样本）、`server-cwd-final.txt`、`listen-final-before.txt`、`listen-final.txt`、`strace-db-bind.txt`（仅 loopback `127.0.0.1:17000/17001`，且打开本轮隔离 `System.db`/`Users.db`）、`01-login.png`、`02-chat-open.png`、`03-chat-messages.png`、`04-chat-pageup.png`、`05-chat-pagedown.png`、`Chat Logs.txt`、`client.log`、`server.log`、`database-hashes-final.txt`、`evidence.sha256`。System.db SHA-256 保持 `511595c3…dda865`；Users.db 为本轮一次性副本。客户端、ServerCore、Xvfb 已停止，17000/17001 无监听。
+
+## hx90 legacy F350 聊天窗口前置未形成 r195（2026-12-12）
+
+普通 QaDecA 在一次性 loopback 隔离副本中登录成功，连续发送 25 条短测试文本；客户端日志确认普通聊天消息持续回送，消息记录文件保存了 `F350Line05`–`F350Line25`。本轮先按 `R`，再按 Escape 释放底部聊天输入焦点后再次按 `R`，两次均未产生 `LegacyOpen`，运行日志中的 `f350Visible` 始终为 `false`；输入仍由底部 `ChatTextBox` 接管。因此没有取得独立 F350 弹窗、其滚动条或 PageUp/PageDown 的有效运行态证据，记 `BLOCKED`，不判产品缺陷，也不改变 M13 计数。
+
+资源门保存 11 个连续合格样本；ServerCore 实际 CWD 为本轮临时目录，仅监听 `127.0.0.1:17000/17001`，strace 打开本轮隔离 `System.db`/`Users.db`。System.db SHA-256 保持 `511595c3…dda865`；客户端、ServerCore、Xvfb 已停止，目标端口无监听。
+
+证据：`/tmp/zircon-m13-f350-r195.KEfxFY/resource-gate.log`、`server-cwd.txt`、`listen.txt`、`strace-db-bind.txt`、`client.log`、`server.log`、`01-world-before.png`、`02-f350-open.png`、`03-f350-bottom.png`、`04-f350-pageup.png`、`05-f350-pagedown.png`、`06-f350-after-escape-r.png`、`Chat Logs.txt`、`database-hashes-final.txt`、`evidence.sha256`。

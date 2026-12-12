@@ -137,3 +137,9 @@ r181 追加：从 `(150,8)` 尝试拖动到约 `(600,300)`，截图中窗口位�
 普通 A/B 使用完整可见窗口进入隔离副本。B 先按 `P` 打开组队窗并保持打开；随后 A 打开编辑器点击 Enable，A 收到新的 `GroupSwitch` 和 `Chat`。B 的列表截图仍为空，客户端日志没有新的 `GroupLFG` 或 `GroupUpdate`。B 的订阅出站包、A 的 Chat 文案和服务端发布状态均未直接记录，不能仅凭窗口打开断定订阅成功或判定缺陷；加入、关闭再重开列表和取消发布未覆盖。
 
 资源门连续十分钟达标后启动；运行时核对 CWD、loopback 监听及两个数据库打开路径；双端退出码 0，服务与端口清理。本轮不新增 PASS 或 BUG。证据：`/tmp/qa-lfg-r185-isolation.txt`、`/tmp/qa-lfg-r185-b-before.png`、`/tmp/qa-lfg-r185-b-after.png`、`/tmp/qa-lfg-r185-a.log`、`/tmp/qa-lfg-r185-b.log`、`/tmp/qa-lfg-r185-server.strace`。
+
+## hx90 LFG 入口对照与取消发布 r186（2026-12-12）
+
+普通 A/B 进入隔离副本。A 在现代 LFG 编辑器点击 Enable 后，B 按 `P` 打开组队窗：列表为空，未收到新的 `GroupLFG`。B 关闭窗口后点击 HUD 组队按钮，收到新的 `GroupLFG`，列表显示 `QaDecA [01/04] PvE`。随后 A 点击 Disable，B 收到 `GroupUpdate`，列表行消失。该轮记发布可见及取消发布的窄 `PASS`；点击列表行后未取得可归因加入回执，加入未验收。
+
+静态追踪显示现代组队快捷键直接 `WindowManager.Toggle`，绕过 `OpenGroupDialog()` 中的 `SendGroupNotify(true)`；HUD 组队入口调用 `OpenGroupDialog()`。结合入口对照登记 **BUG-022 OPEN**，M05 缺陷计数 +1。资源门连续十分钟达标后启动；核验 CWD、loopback 监听和数据库打开路径，双端退出码 0，服务与端口清理。证据：`/tmp/qa-lfg-r186-isolation.txt`、`/tmp/qa-lfg-r186-b-key.png`、`/tmp/qa-lfg-r186-b-groupbutton.png`、`/tmp/qa-lfg-r186-b-disabled.png`、`/tmp/qa-lfg-r186-a.log`、`/tmp/qa-lfg-r186-b.log`、`/tmp/qa-lfg-r186-server.strace`。

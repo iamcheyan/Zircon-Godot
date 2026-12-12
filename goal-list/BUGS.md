@@ -30,6 +30,7 @@
 | BUG-019 | P2 | M04 屏蔽名单 | 客户端网络事件生命周期 | 登录包携带的屏蔽名单在 GameScene 订阅前发出，重登后屏蔽页为空，无法查看或移除已有屏蔽 | `OPEN` | 2026-12-11 |
 | BUG-020 | P2 | M02 物品锁定 | 服务端校验缺口（静态） | 交易加入物品只校验绑定/可交易，不校验 `Locked`，而丢弃、出售、分解与删除均拒绝锁定物品 | `OPEN` | 2026-12-11 |
 | BUG-021 | P2 | M05 组队/LFG | 测试坐标错误 | r183 在完整窗口中点击 Cancel 成功关闭，Enable 后收到 GroupSwitch 和 Chat；此前截图裁切导致坐标归因不可靠 | `INVALID` | 2026-12-11 |
+| BUG-022 | P2 | M05 组队/LFG | 客户端快捷键路由 | 现代组队快捷键直接切换窗口而不请求 LFG 列表，HUD 入口可刷新并订阅 | `OPEN` | 2026-12-12 |
 
 ---
 
@@ -307,3 +308,9 @@
 - **范围限制**：r181 从 `(150,8)` 尝试拖动后窗口位置不变；该次操作不能证明标题带命中，也不能证明整个窗口不接收鼠标输入。未修改代码、未定位具体命中层（怀疑窗口层级/透明控件遮挡或 `MouseFilter` 配置）；legacy 皮肤按设计没有该编辑器，未验证 LFG 加入/取消与列表刷新。
 - **证据路径**：`/tmp/qa-lfggen-r171-isolation.txt`、`/tmp/qa-lfggen-r171-m-lfgedit.png`、`/tmp/qa-lfggen2-r176-isolation.txt`、`/tmp/qa-lfghold-r179-isolation.txt`、`/tmp/qa-lfghold-r179-a2.png`、`/tmp/qa-lfgcancel-r180-isolation.txt`、`/tmp/qa-lfgcancel-r180-ed.png`、`/tmp/qa-lfgcancel-r180-after1.png`、`/tmp/qa-lfgcancel-r180-after2.png`、`/tmp/qa-lfgcancel-r180-a.log`、`/tmp/qa-lfgcancel-r180-server.strace`、`/tmp/qa-lfgmove-r181-isolation.txt`、`/tmp/qa-lfgmove-r181-dragged.png`、`/tmp/qa-lfgmove-r181-a.log`、`/tmp/qa-lfgmove-r181-server.strace`。
 - **r183 更正**：Xvfb 扩至 1600×900，并将 1280×768 客户端窗口移至屏幕 `(0,0)`，获取完整窗口截图。打开编辑器后点击可见 Cancel，窗口关闭；重新打开并点击可见 Enable，窗口关闭，客户端新增 `GroupSwitch` 和系统 `Chat`。先前截图宽 1152、窗口从屏幕 x=128 开始，坐标基准不一致；原先按钮无响应的结论无效。未抓取 Chat 文案或双端 LFG 列表，发布与加入仍待直接验证。证据：`/tmp/qa-lfg-r183-isolation.txt`、`/tmp/qa-lfg-r183-editor2.png`、`/tmp/qa-lfg-r183-after-cancel.png`、`/tmp/qa-lfg-r183-after-enable.png`、`/tmp/qa-lfg-r183-client.log`、`/tmp/qa-lfg-r183-server.strace`。
+
+### BUG-022 [P2] [M05] 现代组队快捷键不刷新 LFG 列表
+- **状态**：`OPEN`（r186 运行期对照及源码路径确认）
+- **复现**：普通 A 发布 LFG；B 用 `P` 打开组队窗，列表为空且没有新的 `GroupLFG`；关闭后用 HUD 组队按钮打开，同一客户端收到新的 `GroupLFG`，列表显示 A 的队伍 `[01/04] PvE`。A 点击 Disable 后 B 收到 `GroupUpdate`，该行消失。
+- **源码依据**：`GameScene` 的 `KeyBindAction.GroupWindow` 直接调用 `WindowManager.Toggle`；`OpenGroupDialog()` 则先发送 `SendGroupNotify(true)`，HUD 入口调用后者。
+- **范围**：仅验证现代 UI、发布后打开列表与关闭发布；未验证重新打开快捷键时的缓存、多人列表或加入请求。证据：`/tmp/qa-lfg-r186-isolation.txt`、`/tmp/qa-lfg-r186-b-key.png`、`/tmp/qa-lfg-r186-b-groupbutton.png`、`/tmp/qa-lfg-r186-b-disabled.png`、`/tmp/qa-lfg-r186-a.log`、`/tmp/qa-lfg-r186-b.log`、`/tmp/qa-lfg-r186-server.strace`。

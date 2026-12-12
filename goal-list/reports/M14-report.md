@@ -250,3 +250,5 @@ r198 针对该等待时长边界重测：使用 r194 已成功进入世界后的
 未进入世界，未操作 NPC 或资产；此次只说明普通 QaDecB 登录业务响应也未形成，不能判为账号拒绝、购买功能缺陷或网络包已送达。M14 随机传送卷购买继续 `BLOCKED`，计数不变。结束时两份隔离数据库哈希保持起始值，客户端、ServerCore、Xvfb 停止，目标端口释放。
 
 证据：`/tmp/zircon-login-b-r199.moRokT/resource-gate.log`、`login-wait.log`、`server-cwd.txt`、`server-cwd-final.txt`、`listen.txt`、`listen-final.txt`、`strace-db-bind.txt`、`client.log`、`server.log`、`database-hashes-final.txt`、`evidence.sha256`。
+
+源码边界核对（仅静态）：`ServerConnection.SendLogin` 将 `C.Login` 放入发送队列；共享 `BaseConnection.Process` 序列化队列包并开始 socket send。服务端共享连接层接收原始字节、以 `Packet.ReceivePacket` 解帧并放入 `ReceiveList`，随后主循环通过 `BaseConnection.ProcessPacket` 反射分派到 `SConnection.Process(C.Login)`，再进入 `SEnvir.Login`。r199 没有逐包网络追踪或 Login handler 运行日志，故无法判断该次 Login 是否进入客户端 socket、抵达服务端、完成分帧或进入反射分派；只确认版本/连接阶段可用及周期 Ping 往返。该静态路径不改变 r199 的 BLOCKED 结论。

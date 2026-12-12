@@ -230,3 +230,13 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 资源门连续 11 个有效每分钟样本达标，load15 `3.42→2.17`，CPU PSI some avg10 峰值 `0.10%`。新一次性 loopback 副本中普通 QaDecA 登录成功；核验 ServerCore CWD、`127.0.0.1:17000/17001` 和隔离 `System.db`/`Users.db` 打开路径。服务端和客户端均下发/显示杂货商 `ObjectID=37`，但在实际 1280×768 窗口内按名称、精灵及相邻点尝试普通点击，未产生 `NPCLegacy`、`NPCResponse` 或 `NPCBuy`；未打开购买页、未扣金币、未入包。既有 r92 的购买随机传送卷尚未覆盖，本轮不重复其结论。
 
 本轮记 **BLOCKED（窗口坐标未形成 NPC 交互）**，不增加 M14 计数。服务、客户端及 Xvfb 已停止，目标端口释放。证据目录：`/tmp/zircon-m14-scroll-r193.zzF6CK/`，包括 `resource-gate.log`、`qa-m14-scroll-r193-isolation.txt`、`qa-m14-scroll-r193-server.strace`、`a-godot.log`、界面截图及 `evidence.sha256`。
+
+## hx90 杂货商随机传送卷购买前置登录未完成 r196–r197（2026-12-12）
+
+r196 在满足 11 个连续资源门样本后，以普通 QaDecA 启动一次性 loopback ServerCore；服务端实际 CWD、`127.0.0.1:17000/17001` 监听和隔离数据库打开路径均已核对，但客户端仅收到版本确认和 Ping，未收到 Login 回包，持续停留登录页，未执行 NPC 点击。该轮使用的 Users.db 快照与较早交易副本不同，未将登录等待误判为 NPC 或购买功能结果。
+
+r197 重新满足资源门，并改用 r194 已成功进入世界的 QaDecA Users.db 一次性快照复试；ServerCore 仍只绑定 loopback，strace 仍指向本轮副本，但客户端同样未收到 Login 回包，未产生 `StartGame`、`NPCLegacy`、`NPCResponse` 或 `NPCBuy`。因此随机传送卷购买前置继续记 `BLOCKED`，不判产品缺陷，不增加 M14 计数，也不宣称购买结果。
+
+两轮均未使用 GM、协议注入或人工改库；r196/r197 的 ServerCore、客户端和 Xvfb 已停止，17000/17001 无监听。r197 System.db SHA-256 保持 `511595c3…dda865`，Users.db 为已知成功登录快照的只读起点并未发生写入。
+
+证据：r196 `/tmp/zircon-m14-scroll-r196.yz7Y1z/` 下的 `resource-gate.log`、`server-cwd.txt`、`listen.txt`、`strace-db-bind.txt`、`client.log`、`server.log`、`01-world.png`、`02-npc-dialog.png`、`listen-after-failed-login.txt`、`database-hashes-failed-login.txt`；r197 `/tmp/zircon-m14-scroll-r197.GnCev2/` 下的 `resource-gate.log`、`server-cwd.txt`、`server-cwd-final.txt`、`listen.txt`、`listen-final.txt`、`strace-db-bind.txt`、`client.log`、`server.log`、`database-hashes-final.txt`、`evidence.sha256`。

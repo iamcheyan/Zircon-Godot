@@ -225,3 +225,8 @@ QaDecA 在同一比奇县场景通过普通鼠标点击命中怡美 `ObjectID=40
 周期保存后只读副本显示金币 `715→565`、`Freedom Pass slot=15 count=3 flags=Locked`，与 3×50 定价一致。该轮证明数量文本输入→回车确认路径可用，记窄 `PASS`，M14 计数 +1；未覆盖数值上限、非数字输入、金币不足与确认按钮点击路径（本轮点「确定」坐标未生效，回车可用）。
 
 操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-qtytext-r132-isolation.txt`、`/tmp/qa-qtytext-r132-qty3.png`、`/tmp/qa-qtytext-r132-readback.txt`、`/tmp/qa-qtytext-r132-client.log`、`/tmp/qa-qtytext-r132-server.strace`、`/tmp/qa-qtytext-r132-hashes.txt`。
+## hx90 杂货商随机传送卷购买复测未形成 NPC 调用 r193（2026-12-12）
+
+资源门连续 11 个有效每分钟样本达标，load15 `3.42→2.17`，CPU PSI some avg10 峰值 `0.10%`。新一次性 loopback 副本中普通 QaDecA 登录成功；核验 ServerCore CWD、`127.0.0.1:17000/17001` 和隔离 `System.db`/`Users.db` 打开路径。服务端和客户端均下发/显示杂货商 `ObjectID=37`，但在实际 1280×768 窗口内按名称、精灵及相邻点尝试普通点击，未产生 `NPCLegacy`、`NPCResponse` 或 `NPCBuy`；未打开购买页、未扣金币、未入包。既有 r92 的购买随机传送卷尚未覆盖，本轮不重复其结论。
+
+本轮记 **BLOCKED（窗口坐标未形成 NPC 交互）**，不增加 M14 计数。服务、客户端及 Xvfb 已停止，目标端口释放。证据目录：`/tmp/zircon-m14-scroll-r193.zzF6CK/`，包括 `resource-gate.log`、`qa-m14-scroll-r193-isolation.txt`、`qa-m14-scroll-r193-server.strace`、`a-godot.log`、界面截图及 `evidence.sha256`。

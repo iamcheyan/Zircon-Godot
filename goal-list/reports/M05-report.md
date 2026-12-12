@@ -157,3 +157,8 @@ QaDecA/B 在新的 loopback 一次性副本正常登录；服务实际 CWD、`12
 本轮先保存 11 个连续每分钟资源样本，load15 从 3.90 降至 2.29，CPU PSI some avg10 均为 0.00%；随后在新一次性副本启动 ServerCore。核验实际 CWD、loopback `127.0.0.1:17000/17001` 和隔离数据库打开路径，普通 QaDecA/B 均 `StartGame=Success`。A 的现代组队窗可见并输入 `QaDecB`；B 的 `P` 路径打开组队窗，但“允许组队”点击未改变为选中状态。重复提交后双方没有 `GroupInvite`、`GroupMember` 或 `GroupUpdate`，因此没有进入拒绝按钮分支。
 
 本轮只记录为 **BLOCKED（UI 权限点击未形成邀请）**，不判邀请拒绝功能、不新增 PASS/BUG。服务、双客户端、Xvfb 已停止，17000/17001 无监听。证据：`/tmp/qa-party-decline-gate-r189-path.txt` 指向的 16 行门样本、`/tmp/zircon-party-decline-r189.afNx8e/resource-gate.log`、`qa-party-decline-r189-isolation.txt`、`qa-party-decline-r189-server.strace`、`a-godot.log`、`b-godot.log`、`evidence.sha256`。
+## hx90 普通组队成员离队复测未建立队伍 r192（2026-12-12）
+
+本轮保存连续 11 个有效每分钟资源样本，load15 `1.96→1.45`，CPU PSI some avg10 峰值 `1.94%`。新一次性 loopback 副本中普通 QaDecA/B 均登录成功；核验 ServerCore CWD、`127.0.0.1:17000/17001` 与隔离 `System.db`/`Users.db` 打开路径。A 的组队窗允许组队切换包可见，邀请输入框显示 `QaDecB`，但双方没有 `GroupInvite`、`GroupMember` 或 `GroupUpdate`。B 的权限窗口状态与控件操作无法稳定确认，未能建立队伍，因此没有执行离队操作。
+
+本轮记 **BLOCKED（普通 UI 未形成邀请/队伍）**，不判离队清理逻辑，不增加 M05 计数。服务、双客户端及 Xvfb 已停止，目标端口释放。证据目录：`/tmp/zircon-party-leave-r192.XAl2pS/`，包括 `resource-gate.log`、`qa-party-leave-r192-isolation.txt`、`qa-party-leave-r192-server.strace`、`a-godot.log`、`b-godot.log`、界面截图及 `evidence.sha256`。

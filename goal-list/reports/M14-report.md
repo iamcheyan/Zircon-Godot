@@ -240,3 +240,13 @@ r198 针对该等待时长边界重测：使用 r194 已成功进入世界后的
 结论：随机传送卷购买前置仍记 `BLOCKED`，不判产品缺陷，不增加 M14 计数。r198 System.db 与 Users.db 的最终哈希均保持起始值；客户端、ServerCore、Xvfb 已停止，17000/17001 无监听。
 
 证据：r196 `/tmp/zircon-m14-scroll-r196.yz7Y1z/`、r197 `/tmp/zircon-m14-scroll-r197.GnCev2/` 的资源门、隔离路径与客户端/服务端日志；r198 `/tmp/zircon-m14-scroll-r198.8WtG5r/` 下的 `resource-gate.log`、`login-wait.log`、`server-cwd-final.txt`、`listen.txt`、`listen-final.txt`、`strace-db-bind.txt`、`client.log`、`server.log`、`database-hashes-final.txt`、`evidence.sha256`。
+
+## hx90 普通 QaDecB 登录回包边界复测 r199（2026-12-12）
+
+为区分该现象是否只影响 QaDecA，本轮以受保护的普通 QaDecB passfile 启动客户端，未输出或记录凭据值。一次性副本使用 System.db canonical 与现有普通角色快照；ServerCore 实际 CWD 为本轮目录，仅监听 `127.0.0.1:17000/17001`，strace 确认打开本轮隔离 `System.db`/`Users.db`。
+
+客户端版本校验成功，日志显示 Login 包进入发送队列；随后完整等待 6 分钟，持续收到 PingResponse，但没有 LoginResult、StartGame 或角色选择结果。服务端日志记录 TCP 连接，却没有对应的 Login 业务处理记录。客户端日志仅证明入队，不证明 Login 帧已送达服务端。
+
+未进入世界，未操作 NPC 或资产；此次只说明普通 QaDecB 登录业务响应也未形成，不能判为账号拒绝、购买功能缺陷或网络包已送达。M14 随机传送卷购买继续 `BLOCKED`，计数不变。结束时两份隔离数据库哈希保持起始值，客户端、ServerCore、Xvfb 停止，目标端口释放。
+
+证据：`/tmp/zircon-login-b-r199.moRokT/resource-gate.log`、`login-wait.log`、`server-cwd.txt`、`server-cwd-final.txt`、`listen.txt`、`listen-final.txt`、`strace-db-bind.txt`、`client.log`、`server.log`、`database-hashes-final.txt`、`evidence.sha256`。

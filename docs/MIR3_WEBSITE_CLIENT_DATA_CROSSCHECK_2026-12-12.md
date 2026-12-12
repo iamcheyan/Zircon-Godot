@@ -1,5 +1,7 @@
 # mir3-website 与 Zircon 完整客户端怪物/资源对照（2026-12-12）
 
+> **版本范围更正：** 本文前半部是网站与 HX90/Zircon 数据快照交叉记录，不是光通/HeroKill 旧版裁剪基线。用户指定的 Debian EI3.0 HeroKill 版本以 [DEBIAN_HEROKILL_BASELINE_2026-12-12.md](DEBIAN_HEROKILL_BASELINE_2026-12-12.md) 为准：124 个服务端地图代码、186 个实际刷怪名和对应旧客户端 WTL/WIL 资源。
+
 > 用户确认网站与游戏实体间的复合映射准确。正确解释是：`mir3-website` 主怪物图鉴是精简/经典子集，Zircon 原版客户端资源和完整数据库范围更大。此处只读对照，不读写 live DB、不裁剪资源、不把网站子集外的怪物当成多余。
 
 ## 数据快照和版本

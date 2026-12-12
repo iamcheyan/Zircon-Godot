@@ -1,5 +1,7 @@
 # Zircon 客户端运行资源与体积清单（2026-12-12）
 
+> **环境范围更正：** 本文早期资源缺失统计针对 HX90 M00–M16 工作树的资源根；它不能代表 Debian 本机。Debian EI3.0 HeroKill 原版基线及本机资源状态见 [DEBIAN_HEROKILL_BASELINE_2026-12-12.md](DEBIAN_HEROKILL_BASELINE_2026-12-12.md)。Debian 的 Mon-1.Zl–Mon-60.Zl 当前均为实体文件；HX90 的断链结论不应套用到 Debian。
+
 > 本清单根据 hx90 主试玩源码、客户端资源根、非 live System.db 探针和 mir3-website 映射核对。网站是精简怪物子集；完整怪物范围按更大的 Zircon 数据库和代码图库映射判断。只读统计，没有裁剪游戏内容；原版素材再分发许可尚未核实。
 
 ## 当前可复核结论

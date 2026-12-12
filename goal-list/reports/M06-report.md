@@ -214,3 +214,11 @@ B 端截图定位交易确认框，点击「接受」；双方客户端均收到
 为定位 r174 的确认点击失败，临时在 `TradeDialog.OpenTrade` 后打印窗口与按钮几何：`win=(1280,768) vp=(0,0),(1024,768) self=(298,262)/(428,244) confirm=(424,465)/(80,25) enabled=True`。按画布到窗口的 1.25 横向映射点击窗口 `(580,477)`（对应画布 `(464,477)`，落在按钮矩形内）仍未出现「等待对方确认」或确认回执，交易保持打开，随后 `Escape` 双方 `TradeClose`。
 
 该轮只确认按钮在画布中的矩形与启用状态，未能解释点击未生效的原因（可能是输入映射、命中层级或按钮交互方式），不登记缺陷、不改变 M06 计数；诊断打印已还原并重新构建，`git diff` 为空。证据：`/tmp/qa-tradeconfirm-r175-isolation.txt`、`/tmp/qa-tradeconfirm-r175-a-conf.png`、`/tmp/qa-tradeconfirm-r175-a.log`、`/tmp/qa-tradeconfirm-r175-b.log`、`/tmp/qa-tradeconfirm-r175-server.strace`、`/tmp/qa-tradeconfirm-r175-hashes.txt`。
+
+## hx90 双方确认成交与物品+金币转移 r178（2026-12-11）
+
+现代界面相向站位开交易后，A 右键 `Pork` 入用户格（双方 `TradeAddItem`），点击金币值打开数量框输入 `1`（服务端回 `TradeAddGold`，B 收 `TradeGoldAdded`）。关键差异：确认按钮需**按下保持约 250 ms 再释放**，瞬时 `click` 不会触发；用 `mousedown → 250ms → mouseup` 点击画布坐标 `(464,477)`（即窗口相对坐标，不经 1.25 映射）后 A 收到「等待对方确认」系统 Chat，B 同样按住点击后交易执行：双方收到 `CurrencyChanged` 与 `TradeClose`，B 另收 `ItemsGained`。
+
+周期保存后只读：A 金币 `715→704`、物品 16→15、`Pork` 已不在背包；B 账户金币 `0→11`，`QaDecB` 背包新增 `slot=3 Pork x1`。金币数量框把输入按 11 提交，两端口径一致。该轮补齐确认成交、物品+金币同时转移与双端资产守恒，记窄 `PASS`，M06 计数 +1；同时也解释了 r174/r175 的确认失败为点击方式（瞬时点击）所致，非按钮或协议缺陷。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-confirm3-r178-isolation.txt`、`/tmp/qa-confirm3-r178-amount.png`、`/tmp/qa-confirm3-r178-a.log`、`/tmp/qa-confirm3-r178-b.log`、`/tmp/qa-confirm3-r178-readback.txt`、`/tmp/qa-confirm3-r178-server.strace`、`/tmp/qa-confirm3-r178-hashes.txt`。

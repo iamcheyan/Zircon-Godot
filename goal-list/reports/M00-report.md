@@ -35,6 +35,15 @@ hx90 当前只读核对：`mir2ei/Data/System.db`、`mir2ei/Database/System.db` 
 - [x] 未修改数据库、未读取账号凭据、未访问 PC UI 专项账号/客户端。
 - [x] 运行门状态已写入 `PROGRESS.md` 与 `reports/run-log-2026-12-03.md`。
 
+## 2026-12-14 Debian 续跑：M00 T-02 私有 ServerCore 启动
+
+- 资源门在 08:02–08:14 的 11 个每分钟样本连续达标（PSI ≤0.39%、load ≤1.18、MemAvailable ≥9.3 GiB）；启动前复核也达标。
+- 以本地已有的确切源码提交 `d19f5914` 在 `/tmp/zircon-debian-m00.IuwkIP/source` detached worktree 顺序构建 ServerCore，3 个项目 0 warning/0 error；canonical 源工作区未改动。构建输出与运行目录都在专属临时目录。
+- 服务端以真实网游模式启动于私有 `/tmp/.../server`，PID 4051118，CWD 为该目录，仅监听 `127.0.0.1:17000`。strace 直接记录其打开本轮私有 `Database/System.db` 和有效 `Database/Users.db`；System.db SHA `511595c3…dda865` 与源副本一致，启动后仍一致；服务日志确认地图加载。
+- Users.db 从既有空库模板复制，随后为 9634 字节有效 MirDB 容器；没有注册用户或客户端连接。服务以监督器正常停止，相关端口与进程已清理。
+- 结论：M00 T-02 隔离运行、loopback 与数据库路径核验取得窄 PASS；不代表 T-04 注册、三职业建角或 T-05 完成。M00 整体仍 `IN_PROGRESS/BLOCKED`：受保护 PlayerA/B/C 和 Admin GM 身份变量缺失；用户本轮限制最多一个 Godot，无法做三端互见/同步实测。生成的临时随机凭据仅存于 mode 0600 的私有 `credentials.env`，本轮未用，不能代替目标卡的 GM Admin 身份。
+- 本轮未启动 Godot，未注册/登录，未执行资产写操作。首轮无效 0 字节 Users.db 启动失败为测试夹具错误（`EndOfStreamException`），不判产品 BUG；换有效空库模板后成功。
+
 ## 2026-12-14 Debian 迁移后复核
 
 - HX90 handoff 已确认主 QA OMP 停止，恢复于 `zircon-debian-qa` 会话；该 OMP PID 为本目标，不是待避让的其他任务。Hoshi 与 main tmux 是独立项目，会话中无 ServerCore/Godot build。

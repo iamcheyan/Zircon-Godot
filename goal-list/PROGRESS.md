@@ -5,8 +5,8 @@
 
 ## 总体汇总
 
-- **当前阶段**：M00 四处 `System.db` 同 SHA-256，隔离源码 worktree 上 ServerCore 与 GodotClient 构建均通过；隔离启动、普通 QaDecA/B/C 登录、地图首帧和 T-05 六个姓名有序对及 QaDecA 三步移动已有直接证据。T-04 新注册三职业账号仍因目标卡要求的受保护身份未配置而 `BLOCKED`，T-05 GM 通道步骤未执行，M00 整体未完成。M01 多项窄范围用例已有记录，地图门第二连接、回城卷、六面神石、跑步/自动跑等仍未验收。
-- **测试服配置**：最近实际运行仍为专用隔离副本、ServerCore loopback `127.0.0.1:17000/17001`；写状态用例必须使用一次性数据库副本，不复用 `Debug/ServerCore`。本轮仅做隔离构建，未启动服务或客户端。
+- **当前阶段**：M00 T-02 已在 Debian 私有副本取得窄 PASS：精确提交 `d19f5914` 顺序构建 0 warning/error，ServerCore 以私有 CWD/loopback 启动，strace 证明实际打开私有 System.db/Users.db，随后清理。T-04 新注册三职业账号仍因目标卡身份未配置而 BLOCKED；T-05 GM 通道也未执行，且本轮最多一个 Godot 不能完成三端同步。M01–M16 继续沿用各报告的增量证据和未覆盖项。
+- **测试服配置**：最近实际运行是 `/tmp/zircon-debian-m00.IuwkIP` 私有副本、ServerCore loopback `127.0.0.1:17000`；strace 已证明实际读取私有 System.db/Users.db，服务已正常停止，端口已释放。后续写状态用例仍必须使用一次性数据库副本；本轮未启动 Godot、未注册/登录账号。
 - **测试角色别名**：现有普通角色 QaDecA/B/C；未读取或使用 GM 凭据，未完成目标卡的新注册账号测试。
 - **Debian 迁移状态（2026-12-14）**：报告 worktree `qa/full-playthrough-prep-20261203` clean 且与 origin 一致；`zircon-debian-qa` 是本目标 OMP 会话；当前无 QA ServerCore/Godot 或 17000/17001/13000 监听。受保护配置中未发现本目标所需 PlayerA/B/C、GM 环境变量；只保留已有断点，不读取凭据内容。
 - **运行门核对**：2026-12-14 07:28–07:38 进行了 11 个每分钟只读样本；无 QA 进程/目标端口、load 和内存达标，但第 5、6 个 CPU PSI some avg10 为 59.47%/38.79%，连续门失败。未启动 build、ServerCore 或 Godot；真实注册前需重新满足完整门控。

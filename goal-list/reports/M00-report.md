@@ -25,7 +25,7 @@ hx90 当前只读核对：`mir2ei/Data/System.db`、`mir2ei/Database/System.db` 
 
 ## 四、已知口径 / 阻塞项 / 明确未测项
 
-- **BLOCKED**：PC UI 专项仍进行中且工作树有未提交改动；当前无可交接服务；连续资源门未证明；受保护账号配置不可用；四路径 System.db 基线有一处历史副本缺失。
+- **BLOCKED**：HX90 handoff 已停止主 QA OMP；本机当前无 QA ServerCore/Godot/目标端口，但 2026-12-14 07:28–07:38 的 11 个每分钟样本中 CPU PSI some avg10 第 5、6 样本为 59.47%/38.79%，连续资源门失败；受保护 PlayerA/B/C 与 GM 环境变量均缺失。T-04 注册身份和 T-05 GM 通道仍未执行。
 - **未做**：隔离服务启动、端口/cwd/实际数据库句柄核验、普通账号注册、三职业创建、三端同图互见与移动同步。两项独立目录构建已做。
 - 下游 M01–M16 因 M00 未通过，均不得开始实机写状态用例。
 
@@ -34,6 +34,14 @@ hx90 当前只读核对：`mir2ei/Data/System.db`、`mir2ei/Database/System.db` 
 - [x] 本目标未启动任何客户端或 ServerCore，无需清理本目标运行进程。
 - [x] 未修改数据库、未读取账号凭据、未访问 PC UI 专项账号/客户端。
 - [x] 运行门状态已写入 `PROGRESS.md` 与 `reports/run-log-2026-12-03.md`。
+
+## 2026-12-14 Debian 迁移后复核
+
+- HX90 handoff 已确认主 QA OMP 停止，恢复于 `zircon-debian-qa` 会话；该 OMP PID 为本目标，不是待避让的其他任务。Hoshi 与 main tmux 是独立项目，会话中无 ServerCore/Godot build。
+- 当前报告 worktree `qa/full-playthrough-prep-20261203` clean 且与远端同步；QA 端口 17000/17001/13000 空闲；无 ServerCore/Godot 进程。
+- 11 个每分钟门控样本有两个 CPU PSI avg10 超过 20%（59.47%、38.79%），故门失败；虽 load、available memory、进程/端口条件符合，也不启动任何游戏或 build。
+- T-04 受保护 PlayerA/B/C、GM 相关环境变量均不存在。只检查变量存在性和候选文件名，未读取配置值。按目标卡不能复用 QaDecA/B/C 凭据代替新账号注册，也不能擅自生成身份配置；故新身份与 GM 步骤继续 BLOCKED。
+- 本轮没有新增游戏用例证据或计数；2026-12-12 以后的各模块运行记录仍有效，参见对应模块报告及 run-log。本次不把旧版“所有下游未执行”表述套用到后续执行记录。
 
 ## 六、hx90 迁移预检
 > **当前结论优先**：hx90 增量证据更新至 r7。隔离副本、普通三端登录、资源加载与 DB 路径均已直接核验；r7 通过 `MapView` 常量推导的悬停点逐对读取六个有序对的姓名牌，并仅让 QaDecA 普通 Down 三步 `(402,341)→(402,344)`，B/C 在 A 新格位重新读出 `QaDecA`、旧格位不再出现标签，因此 T-05 的“互见角色名 + 三步位移”记窄范围 `PASS`。未覆盖：服务端不输出逐次坐标（坐标一致仅有间接证据）、GM 通道子步骤按约束未执行、T-04 注册凭据仍缺，M00 整体 `IN_PROGRESS`。

@@ -480,3 +480,11 @@ T-02 已 `FIXED_VERIFIED`，T-06 已精确位置 `PASS`。本轮恢复完成 T-0
 停止删除后的客户端，使用同一 disposable `Users.db`、同一普通账号和全新 GodotClient 进程重新登录但停在选角界面。日志记录 `登录成功, 角色数 1`，截图 `screens/relogin-select-after-delete.png` 只显示原有 QaAlpha，没有临时角色。该轮补齐“删除后重新登录账号确认列表不再出现”验收项，T-01 记窄 `PASS`，M01 统计 `PASS 30 / EXPECTED_REJECT 2 / KNOWN_LIMIT 1 / BUG 0 / BLOCKED 4`。
 
 证据：`screens/create-result-click2.png`、`screens/temp-entered.png`、`screens/temp-logout-confirm.png`、`screens/temp-after-logout.png`、`screens/delete-confirm-enabled.png`、`screens/delete-after.png`、`screens/relogin-select-after-delete.png`、`create-client.log`、`relogin-client.log`、`delete-client.log`、`relogin-select-client.log`、`server.log`、`process-proof-before-cleanup.txt`、`cleanup-proof.txt`。日志中的账号参数由客户端脱敏，原始凭据未写入报告。
+
+## 2026-12-20 M01 T-03 地图 01→D1421 独立真实起点复测
+
+只读拓扑确认地图 `01` 的 `01→D1421` 源点为 `(294,153)`，该门此前未执行；从该轮真实 EI 首帧 HUD `(535,162)` 到源点的独立 `.map` BFS 为 264 步，起点和源点均可站。使用全新 disposable Users.db、普通 QaAlpha、PC 默认 EI UI 和 loopback ServerCore `127.0.0.1:17500` 逐步送入 264 个方向键。
+
+客户端进入地图 `01` 后，前后截图显示角色从 `(535,162)` 实际移动到约 `(444,399)` 的海滩/水域和动态对象区域；全程持续收到 `UserLocation`，HP 未归零。没有第二次 `MapChanged`、D1421 门事件或新地图首帧，未到达源点。该轮使用唯一客户端和全新显示器，排除了上一轮错误复用 `(456,217)` 起点与旧客户端占用账号的搭台问题；它是独立于 `01→01_001`、`01→0`、`01→D1411`、地图 0 门点的真实实验。结论是 `T-03 BLOCKED`，不登记传送 BUG。
+
+证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-map01-d1421-r3-20261220-210834/bfs.txt`、`route.txt`、`screens/fresh-before3.png`、`fresh-step3-200.png`、`fresh-step3-264.png`、`client3.log`、`server5.log`、`events-summary3.txt`、`process-proof-before-cleanup.txt`、`cleanup-proof.txt`。

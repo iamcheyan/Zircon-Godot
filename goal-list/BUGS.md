@@ -19,6 +19,7 @@
 | 编号 | 严重度 | 模块 | 根因层 | 一句话症状 | 状态 | 发现日期 |
 |---|---|---|---|---|---|---|
 | BUG-023 | P1 | M01 | 客户端 UI / 服务端在线角色查找 | 默认 EI 的 D 自动跑键被任务窗分支吞掉；GM 定向物品命令命中离线同名历史角色 | FIXED_VERIFIED | 2026-12-20 |
+| BUG-024 | P2 | M01 | 客户端日志保密 | 自动登录参数和账号值被 LoginScene 写入客户端日志 | FIXED_VERIFIED | 2026-12-20 |
 
 ---
 
@@ -42,6 +43,25 @@
 - **证据路径**：
   - 修复前：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t02-live-141547/screens/player-D-opens-legacy-dialog.png`、`client-A-fixed2.log`、`server-diag2.log`
   - 修复后：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t02-live-141547/screens/fix-focused-D-run.png`、`player-overweight-after-run-attempt.png`、`player-after-drop-41.png`、`client-A-t02-fix.log`
+
+### BUG-024 [P2] [M01] 自动登录日志泄露账号参数
+- **状态**：`FIXED_VERIFIED`
+- **所属模块与用例**：`M01 / T-01 登录生命周期复测`
+- **根因层（初判）**：客户端日志
+- **环境与角色**：一次性 loopback ServerCore、普通临时账号、PC 默认 EI UI；凭据值不写入台账
+- **复现步骤**：
+  1. 以 `--user`、`--pass` 启动默认 EI UI 自动登录。
+  2. 读取客户端日志。
+- **预期结果**：日志不包含账号或密码值。
+- **实际结果**：修复前 `LoginScene` 遍历并打印全部命令行参数，同时在自动登录和自动建号提示中打印 `AutoLoginArgs.User`。
+- **修复与复测记录**：
+  - `GodotClient/Scripts/LoginScene.cs` 增加安全参数记录器，屏蔽 `--user/--username/--pass/--password` 的分离参数和等号形式；自动登录提示不再打印账号。
+  - `dotnet build GodotClient/ZirconClient.csproj --no-restore` 通过，0 error；保留 6 条既有 warning。
+  - 同一 EI 资源根、legacy flags、一次性 loopback 服务和普通玩家 UI 完整重跑登录→选角→建角→进游戏；`credential_values_absent=true`、`redaction_markers_present=true`，地图首帧资源缺失仍为 0。
+- **证据路径**：
+  - 修复前：`/workspace/zircon-qa-artifacts/goal-longrun/m01-ei-ui-20261220-916036/live-ei-ui-before-r2/screens/t4s.png`、`t14s.png`、`client-safe-summary.txt`
+  - 修复后：`/workspace/zircon-qa-artifacts/goal-longrun/m01-ei-ui-20261220-916036/live-ei-ui-after/screens/t4s.png`、`t14s.png`、`client-safe-summary.txt`、`redaction-proof.txt`
+  - 构建：`/workspace/zircon-qa-artifacts/goal-longrun/m01-ei-ui-20261220-916036/client-build-login-redaction.log`
 
 <!-- 复制以下模板追加新缺陷：
 

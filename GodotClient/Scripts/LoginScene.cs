@@ -262,7 +262,7 @@ public partial class LoginScene : Control
         int port = AutoLoginArgs.ServerPort
                    ?? (ClientSettings.UseNetworkConfig ? ClientSettings.Port : 7000);
         GD.Print($"[Login] 目标服务器: {host}:{port}");
-        foreach (var a in AutoLoginArgs.AllArgs) GD.Print($"[Login] arg: {a}");
+        LogCommandLineArgsSafely();
         Trace($"target server {host}:{port}");
         // 单机模式：目标端口无监听时自动拉起本地 ServerCore（进程生命周期绑定，
         // 客户端退出时由 Shutdown 关闭）。远程 --server 参数指定时不触发。
@@ -336,6 +336,36 @@ public partial class LoginScene : Control
         parent.AddChild(button);
     }
 
+    private static void LogCommandLineArgsSafely()
+    {
+        IReadOnlyList<string> args = AutoLoginArgs.AllArgs;
+        for (int i = 0; i < args.Count; i++)
+        {
+            string arg = args[i];
+            if (string.Equals(arg, "--user", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(arg, "--username", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(arg, "--pass", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(arg, "--password", StringComparison.OrdinalIgnoreCase))
+            {
+                GD.Print($"[Login] arg: {arg} [redacted]");
+                if (i + 1 < args.Count) i++;
+                continue;
+            }
+
+            foreach (string secretFlag in new[] { "--user=", "--username=", "--pass=", "--password=" })
+            {
+                if (arg.StartsWith(secretFlag, StringComparison.OrdinalIgnoreCase))
+                {
+                    GD.Print($"[Login] arg: {arg[..secretFlag.Length]}[redacted]");
+                    arg = null;
+                    break;
+                }
+            }
+
+            if (arg != null) GD.Print($"[Login] arg: {arg}");
+        }
+    }
+
     private void OnNetLog(string msg) => GD.Print(msg);
 
     private void SetStatus(string text)
@@ -364,7 +394,7 @@ public partial class LoginScene : Control
         if (result == LoginResult.AccountNotExists && AutoLoginArgs.AutoLogin && !_autoAccountCreationTried)
         {
             _autoAccountCreationTried = true;
-            GD.Print($"[Login] 账号不存在，自动创建单机账号: {AutoLoginArgs.User}");
+            GD.Print("[Login] 账号不存在，自动创建单机账号");
             _net.Connection.SendNewAccount(AutoLoginArgs.User, AutoLoginArgs.Password);
             return;
         }
@@ -447,7 +477,7 @@ public partial class LoginScene : Control
         CallDeferred(nameof(ShowVersionOK), version);
         if (AutoLoginArgs.AutoLogin)
         {
-            GD.Print($"[Login] 自动登录: {AutoLoginArgs.User}, 发送 Login 包...");
+            GD.Print("[Login] 自动登录，发送 Login 包...");
             _net.Connection.SendLogin(AutoLoginArgs.User, AutoLoginArgs.Password);
             GD.Print("[Login] Login 包已入发送队列");
         }

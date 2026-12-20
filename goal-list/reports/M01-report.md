@@ -313,6 +313,29 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 
 证据目录：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-stone-20261220-164007/`、`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-resume-20261220-162943/`。关键截图与事件摘要已审查为不含凭据；原始日志和 Users.db 仅留本机。
 
+## 2026-12-20 M01 EI UI 登录资源与日志保密复测
+
+本轮使用新一次性 Users.db、专用 loopback ServerCore、独立 Xvfb/XDG 目录和普通临时账号，环境变量固定为 `MIR3_EI_ROOT=/workspace/mir2ei`、`ZIRCON_EI_ROOT=/workspace/mir2ei/LegacyEI`、`ZIRCON_UI_DATA_PATH=/workspace/mir2ei/Data`、`ZIRCON_LEGACY_UI_DATA_PATH=/workspace/mir2ei/LegacyEI/Data`，客户端传入 `--legacy-ui --legacy-hud`。服务端实际 CWD、loopback 监听和临时 Database 文件均留有证据，未使用现有服务或正式库。
+
+### EI 资源与乱码定位
+
+- 独立 WIX/WIL 头核对：`GameInter=1103`、`Interface1c=2000`、`NPCface=440`、`ProgUse=560`、`inventory=1440` 帧；`Interface1c` 登录关键帧 F0/F1/F2、F11–F17 与选角 F50/F80 均为合理尺寸。
+- 修复前真实登录截图和日志显示 `MirSkin` 从 `/workspace/mir2ei/LegacyEI/Data/Interface1c.wil`、`GameInter.wil` 读取，中文字体正常加载；EI 视频、登录按钮、选角洞窟和人物均正常显示。第一轮 `BadPassword` 是临时密码超过服务端密码长度规则造成的搭台错误，修正为合法短密码后完整流程通过。
+- 修复前真实普通玩家链路：账号创建、登录、角色创建、`StartGame=Success`、进入地图均完成；客户端首帧 `missingLibraries=0`、`missingTextures=0`、`emptyImageEntries=0`。没有发现 WIL 帧错位、资源根混用或巨大乱码产品缺陷。
+- 稳定选角截图：`/workspace/zircon-qa-artifacts/goal-longrun/m01-ei-ui-20261220-916036/live-ei-ui-before-r3/screens/t8s.png`；登录/游戏前后截图：`live-ei-ui-before-r2/screens/t4s.png`、`t14s.png`。
+
+### BUG-024 日志保密修复
+
+修复前 `LoginScene` 会打印全部命令行参数，并在自动登录/建号日志中打印账号值。已在 `GodotClient/Scripts/LoginScene.cs` 增加安全参数记录器，屏蔽 `--user/--username/--pass/--password` 的分离参数和等号形式，自动登录提示不再打印账号。
+
+`dotnet build GodotClient/ZirconClient.csproj --no-restore` 通过，0 error；同一 EI 资源根、legacy flags、一次性 loopback 和普通玩家 UI 重跑登录→选角→建角→进游戏。修复后日志 `credential_values_absent=true`、`redaction_markers_present=true`；地图首帧资源缺失仍为 0，截图与修复前画面一致。证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-ei-ui-20261220-916036/live-ei-ui-after/screens/t4s.png`、`t14s.png`、`client-safe-summary.txt`、`redaction-proof.txt`、`client-build-login-redaction.log`。
+
+### T-04 新增真实 EI 对照
+
+同一类普通账号和真实 EI 游戏窗口中，`B` 键没有打开大地图，也没有产生 `BigMap` 事件；随后 `Tab` 打开带地图名、玩家标记和“回到中心”的大地图覆盖层。`Tab` 打开后单按 `Up` 未产生可归因的世界移动，关闭后移动链路恢复。`B` 入口继续 `BLOCKED/未闭合`，不判资源或渲染 BUG。证据目录：`/workspace/zircon-qa-artifacts/goal-longrun/m01-ei-ui-20261220-916036/live-t04-ei-20261220/`。
+
+当前 M01 仍 `IN_PROGRESS`：T-03 第二处不同真实地图连接未闭环，保留既有建筑/动态阻挡和野外死亡证据；T-04 保留 Tab 窄 PASS、B 入口 BLOCKED。BUG-024 已 `FIXED_VERIFIED`，不得把 UI 资源环境问题升级为乱码 BUG。
+
 ## 2026-12-20 M01 T-02 修复后完整闭环
 
 在 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t02-live-141547/` 一次性隔离副本使用当前源码构建，ServerCore CWD 为该目录，仅监听 `127.0.0.1:17210`；服务端与客户端均使用副本 `System.db`/`Users.db`，Xvfb :201/:202，客户端为 PC 默认 EI UI。服务端无 `strace` 可用，因此用实际 CWD、命令行、loopback 监听和临时数据库副本 hash 证明隔离；未使用 canonical Users.db 写入。

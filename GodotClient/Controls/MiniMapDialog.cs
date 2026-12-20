@@ -80,10 +80,11 @@ public partial class MiniMapDialog : DXWindow
     /// </summary>
     public void ApplyLegacyEiLayout()
     {
+        bool preserveLarge = _legacyEiLayout && IsLarge;
         _legacyEiLayout = true;
-        IsLarge = false;
+        IsLarge = preserveLarge;
         IsTransparent = false;
-        Size = new Vector2I(128, 128);
+        Size = IsLarge ? new Vector2I(256, 256) : new Vector2I(128, 128);
         AllowResize = false;
         // 原版是 Ctrl+拖动重定位（0x43DEB0），普通拖动不移动。
         Movable = true;
@@ -107,9 +108,9 @@ public partial class MiniMapDialog : DXWindow
         // _Ready 里为现代边框把客户区四周扩了 6px（Area.Size += 12）。证据的
         // fixed_minimap_widget 是精确 128x128，所以 legacy 下必须收回这 12px，
         // 否则地图实际渲染成 140x140。
-        Area = new Rect2(0, 0, 128, 128);
+        Area = new Rect2(0, 0, Size.X, Size.Y);
         Panel.Location = Vector2I.Zero;
-        Panel.Size = new Vector2I(128, 128);
+        Panel.Size = Size;
         UpdateButtonLocations();
         GD.Print($"[LegacyMiniMap] size={Size} loc={Location} legacy={_legacyEiLayout} "
             + $"chrome={DrawChrome} title={HasTitle} resize={AllowResize} movable={Movable} "

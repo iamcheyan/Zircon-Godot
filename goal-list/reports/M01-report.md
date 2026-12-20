@@ -441,3 +441,24 @@ T-02 已 `FIXED_VERIFIED`，T-06 已精确位置 `PASS`。本轮恢复完成 T-0
 普通 EI 第一次 `Up` 后，客户端画面和 HUD 从首包位置纠正到约 `(458,395)`，随后 `Right` 到 `(459,395)`；该 HUD 落点经过独立 `.map` 判定不在可行走分量，从该真实位置到 `(355,65)` 无 BFS 路线。该结果确认首包坐标不能作为路线起点，当前保存副本的实际纠正落点又是非法水域/场景位置；未继续重复水域路线、未使用 GM 或改库，也没有第二次 `MapChanged`。该候选记为前置 `BLOCKED`，不判传送 BUG。
 
 证据：`before-r2.png`、`probe-up.png`、`probe-up-right.png`、`client-r2.log`、`route-d1411-r1.txt`、`cleanup-proof.txt`。
+
+## 2026-12-20 M01 T-04 EI 小地图 V/T 修复与原路径复测
+
+本轮使用当前源码分支、普通 QaAlpha、PC 默认 EI 复古 UI、一次性 `Users.db` 副本和 loopback ServerCore `127.0.0.1:17290`。服务端实际 CWD 为 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-vmap-20261220-201224`，`/proc` 文件描述符证明运行时文件来自该副本；`System.db` 前后 SHA-256 均为 `511595c3…dda865`，服务和 Xvfb 已清理，`cleanup-proof.txt` 记录端口释放。
+
+### T-04 行为结果
+
+| 操作 | 结果 |
+|---|---|
+| `V` | EI 右上角小地图真实隐藏，再次按 `V` 恢复；截图显示地图地形、玩家蓝色点和地图标记，世界仍为比奇县。 |
+| `T` 修复前 | `T` 分支实际执行但每次被 `LayoutHud()` 的 `ApplyLegacyEiLayout()` 重置为 `128×128`；修复前两张截图尺寸相同。 |
+| `T` 修复后 | `T` 真实把小地图从 `128×128` 放大为 `256×256` 并右对齐，再按一次还原为 `128×128`；客户端日志记录 `size=(256,256) loc=(544,0)` 和还原记录。 |
+| 关闭尺寸后的移动 | 单按 `Up` 后客户端收到 `UserLocation`，截图仍为正常 EI 世界画面，证明小地图操作没有破坏普通移动。 |
+
+### BUG-025 修复
+
+修复前的第一处分歧有两个相邻原因：通用 `KeyBindManager` 把 `T` 注册为 `TradeRequest`，使后置 EI 分支不可达；将 EI 分支提前后，布局回调又强制恢复 `128×128`。最小修复将 EI `T` 放在通用分发前，让 `MiniMapDialog.ApplyLegacyEiLayout()` 保留 `IsLarge`，并让 `LayoutHud()` 按当前 surface 宽度右对齐。GodotClient 构建通过，0 error；同一真实 EI `V→T→T→Up` 路径复测通过，BUG-025 标为 `FIXED_VERIFIED`。未产生交易请求、地图切换或资源缺失；地图首帧诊断为 `missingLibraries=0, missingTextures=0, emptyImageEntries=0`。
+
+证据目录：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-vmap-20261220-201224/`。修复前摘要为 `pre-fix-t-evidence.txt`；修复后截图为 `screens/final-v-hidden.png`、`final-v-shown.png`、`final-t-large.png`、`final-t-small.png`、`final-after-close-up.png`，客户端摘要为 `final-events-summary.txt`。原始截图、日志和数据库没有提交到仓库。
+
+当前 M01 仍为 `IN_PROGRESS`：T-04 新增 EI 小地图子项通过并修复 BUG-025；T-03 第二处不同真实地图连接仍因真实场景前置阻挡未闭环，T-05 回城卷仍按已知商品数据口径记 `KNOWN_LIMIT`。当前计数：`PASS 29 / EXPECTED_REJECT 2 / KNOWN_LIMIT 1 / BUG 0 / BLOCKED 4`。

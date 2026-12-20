@@ -5463,11 +5463,10 @@ public partial class GameScene : Control
         {
             if (AutoLoginArgs.LegacyUi)
             {
-                // EI 小地图是固定 128x128 widget，贴 800x600 屏幕右上角
-                // (672,0)-(800,128)（map-ui-resource-evidence.json
-                // viewport.fixed_minimap_widget，primary-static-exact-rect）。
+                // EI 小地图在 128x128 与 256x256 surface 间切换，始终右上对齐。
+                // ApplyLegacyEiLayout 保留当前 T 键选择的 surface 尺寸。
                 _miniMap.ApplyLegacyEiLayout();
-                _miniMap.Location = new Vector2I(Math.Max(0, (int)(vp.X - 128)), 0);
+                _miniMap.Location = new Vector2I(Math.Max(0, (int)(vp.X - _miniMap.Size.X)), 0);
             }
             else
             {
@@ -12040,6 +12039,16 @@ public partial class GameScene : Control
                 return;
             }
         }
+        // EI 的 T 是小地图 128<->256 surface 切换。必须先于通用键位表，
+        // 因为现代键位表把 T 注册为 TradeRequest；若后置处理会提前 return，
+        // EI 分支永远不可达。
+        if (AutoLoginArgs.LegacyUi && key.Keycode == Key.T
+            && !key.CtrlPressed && !key.AltPressed && !key.ShiftPressed)
+        {
+            if (_miniMap?.Visible == true) _miniMap.ToggleLegacySize();
+            return;
+        }
+
         // Ctrl+F1..F4 切换技能栏组即使技能书打开也必须可达；
         // 不能被“有窗口时屏蔽全局动作”的门控吞掉，更不能被技能书
         // 的 F1..F12 绑定逻辑当成普通快捷键。
@@ -12099,16 +12108,6 @@ public partial class GameScene : Control
             _mouseWalker.AutoRun = _autoRun;
             GD.Print($"[Game] 自动跑步: {(_autoRun ? "开" : "关")}");
         }
-        // EI 的 T 是「小地图 surface 128<->256 切换」（hotkey.table-0x42CC76
-        // 的 0x54 分支，门 main+0x6518 == 1 即小地图开启时）。现代模式保留
-        // T 请求交易的语义。
-        if (AutoLoginArgs.LegacyUi && key.Keycode == Key.T
-            && !key.CtrlPressed && !key.AltPressed && !key.ShiftPressed)
-        {
-            if (_miniMap?.Visible == true) _miniMap.ToggleLegacySize();
-            return;
-        }
-
         // T 请求交易：服务端按玩家朝向检查相邻角色。
         if (key.Keycode == Key.T && !key.CtrlPressed && !key.AltPressed && !key.ShiftPressed)
         {

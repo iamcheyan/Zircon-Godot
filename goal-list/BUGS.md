@@ -20,6 +20,7 @@
 |---|---|---|---|---|---|---|
 | BUG-023 | P1 | M01 | 客户端 UI / 服务端在线角色查找 | 默认 EI 的 D 自动跑键被任务窗分支吞掉；GM 定向物品命令命中离线同名历史角色 | FIXED_VERIFIED | 2026-12-20 |
 | BUG-024 | P2 | M01 | 客户端日志保密 | 自动登录参数和账号值被 LoginScene 写入客户端日志 | FIXED_VERIFIED | 2026-12-20 |
+| BUG-025 | P2 | M01 | 客户端 UI / EI 小地图布局 | EI `T` 键触发后小地图尺寸被布局刷新重置，无法在 128/256 间切换 | FIXED_VERIFIED | 2026-12-20 |
 
 ---
 
@@ -62,6 +63,25 @@
   - 修复前：`/workspace/zircon-qa-artifacts/goal-longrun/m01-ei-ui-20261220-916036/live-ei-ui-before-r2/screens/t4s.png`、`t14s.png`、`client-safe-summary.txt`
   - 修复后：`/workspace/zircon-qa-artifacts/goal-longrun/m01-ei-ui-20261220-916036/live-ei-ui-after/screens/t4s.png`、`t14s.png`、`client-safe-summary.txt`、`redaction-proof.txt`
   - 构建：`/workspace/zircon-qa-artifacts/goal-longrun/m01-ei-ui-20261220-916036/client-build-login-redaction.log`
+
+### BUG-025 [P2] [M01] EI 小地图 T 键尺寸切换被布局刷新重置
+- **状态**：`FIXED_VERIFIED`
+- **所属模块与用例**：`M01 / T-04`
+- **根因层（初判）**：客户端 UI 输入与布局刷新
+- **环境与角色**：隔离服务 `127.0.0.1:17290`，普通角色 `QaAlpha`，PC 默认 EI 复古 UI
+- **复现步骤**：
+  1. 登录比奇县，确认右上角 EI 小地图显示为 `128×128`。
+  2. 按 `T` 切换小地图尺寸，再按一次 `T` 还原。
+- **预期结果**：EI 小地图在 `128×128` 和 `256×256` 两个 surface 间切换，始终贴右上角。
+- **实际结果**：修复前 `T` 分支虽可进入，但 `LayoutHud()` 调用 `ApplyLegacyEiLayout()` 每次强制写回 `128×128`，截图两次尺寸不变。
+- **修复与复测记录**：
+  - `GameScene.cs` 将 EI `T` 处理移到通用 `TradeRequest` 键位分发前，避免提前返回；`LayoutHud()` 按当前 surface 宽度右对齐。
+  - `MiniMapDialog.ApplyLegacyEiLayout()` 保留已选择的 `IsLarge` 状态，并同步 `Size/Area/Panel`。
+  - GodotClient 构建通过，0 error；同一默认 EI UI 路径复测 `V` 隐藏/恢复、`T` `128→256→128`，截图显示地形、玩家点和标记，最后单按 `Up` 收到 `UserLocation`，世界移动恢复。
+- **证据路径**：
+  - 修复前：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-vmap-20261220-201224/pre-fix-t-evidence.txt`、`pre-fix-t-screens.sha256`
+  - 修复后：`screens/final-v-hidden.png`、`final-v-shown.png`、`final-t-large.png`、`final-t-small.png`、`final-after-close-up.png`、`client-final.log`、`final-events-summary.txt`
+  - 隔离证明：`server-process-proof.txt`、`listen-before-cleanup.txt`、`cleanup-proof.txt`、`prestart-db-sha256.txt`、`postrun-db-sha256.txt`
 
 <!-- 复制以下模板追加新缺陷：
 

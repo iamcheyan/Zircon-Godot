@@ -299,6 +299,10 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 
 只读 MovementInfo 在地图 `01` 选中最近的 `01→01_001` 源点 `(447,246)`，独立 `.map` 路线 42 步从神石附近走到 `(447,233)`，继续 Down 15 仍受建筑/动态场景阻挡，没有第二次 MapChanged。改换 `01→0` 源点 `(563,68)`，从当前坐标独立重算路线并普通方向键分段行走；截图与 UserLocation 回包证明真实移动，进入野外后普通角色 HP 从 `52/52` 下降到 `0/52`，没有 `MapChanged`。这是与第一门不同的“建筑阻挡/野外怪物死亡”两种前置失败，保留 BLOCKED，不判传送功能 BUG；已停止该轮进程并保存清理证明。
 
+### T-04 地图覆盖层点击复测
+
+在新 EI 副本中按 `Tab` 打开完整地图，点击地图内容区和“回到中心”区域，客户端均无 `AutoPathChanged`、`UserLocation`、`MapChanged` 或 `Teleport` 事件；地图覆盖层保持安全，世界坐标未被误改。该结果补强地图焦点边界，但不把地图标记点击/传送功能判为 PASS。证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-marker-20261220-171415/map-open.png`、`map-click.png`、`map-recenter-click_000.png`、`events.txt`、`events-recenter.txt`。
+
 ### T-03 `0→02` 城内动态避让复测
 
 为区别纯地形 BFS 与动态场景阻挡，读取地图 0 的 MovementInfo 选取 `0→02` 源点 `(643,15)`，在全新一次性副本从 `(449,407)` 生成加入 19 个实际 NPC 周围一格缓冲的独立路线。普通 EI 方向键分段走到 `(474,400)`、`(467,394)`，客户端持续收到 `UserLocation`，HP 保持 `52/52`；继续输入在大屋/树木/市场动态对象边缘停止，没有第二次 `MapChanged`。该实验未使用 GM、`@move` 或改库，补强了“城内动态/建筑可达性阻挡”的归因。证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-map0-02-r1-20261220-170830/mid70.png`、`mid140.png`、`mid210.png`、`dynamic-route-r1.txt`、`cleanup-proof.txt`。

@@ -488,3 +488,11 @@ T-02 已 `FIXED_VERIFIED`，T-06 已精确位置 `PASS`。本轮恢复完成 T-0
 客户端进入地图 `01` 后，前后截图显示角色从 `(535,162)` 实际移动到约 `(444,399)` 的海滩/水域和动态对象区域；全程持续收到 `UserLocation`，HP 未归零。没有第二次 `MapChanged`、D1421 门事件或新地图首帧，未到达源点。该轮使用唯一客户端和全新显示器，排除了上一轮错误复用 `(456,217)` 起点与旧客户端占用账号的搭台问题；它是独立于 `01→01_001`、`01→0`、`01→D1411`、地图 0 门点的真实实验。结论是 `T-03 BLOCKED`，不登记传送 BUG。
 
 证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-map01-d1421-r3-20261220-210834/bfs.txt`、`route.txt`、`screens/fresh-before3.png`、`fresh-step3-200.png`、`fresh-step3-264.png`、`client3.log`、`server5.log`、`events-summary3.txt`、`process-proof-before-cleanup.txt`、`cleanup-proof.txt`。
+
+## 2026-12-20 M01 T-03 地图 01→71 独立真实起点复测
+
+只读 MovementInfo 确认地图 `01→71` 源区域为 `(86..92,405..411)`，与 D1421 不同；从真实 EI 首帧 `(535,162)` 到源区域独立 `.map` BFS 为 692 步。使用全新 disposable Users.db、普通 QaAlpha、PC 默认 EI UI 和 loopback ServerCore `127.0.0.1:17600` 逐步执行路线。
+
+真实截图显示角色移动到约 `(444,402)` 的海滩/水域动态区域后停止；客户端持续收到 `UserLocation`，没有死亡、第二次 `MapChanged` 或 71 地图首帧。该轮与 D1421 使用不同门点，仍未到达源点，记 `T-03 BLOCKED`，不判传送 BUG。
+
+证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-map01-71-20261220-211916/bfs.txt`、`route.txt`、`screens/before2.png`、`step2-400.png`、`step2-692.png`、`client2.log`、`server3.log`、`events-summary2.txt`、`process-proof-before-cleanup.txt`、`cleanup-proof.txt`。

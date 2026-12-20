@@ -299,6 +299,10 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 
 只读 MovementInfo 在地图 `01` 选中最近的 `01→01_001` 源点 `(447,246)`，独立 `.map` 路线 42 步从神石附近走到 `(447,233)`，继续 Down 15 仍受建筑/动态场景阻挡，没有第二次 MapChanged。改换 `01→0` 源点 `(563,68)`，从当前坐标独立重算路线并普通方向键分段行走；截图与 UserLocation 回包证明真实移动，进入野外后普通角色 HP 从 `52/52` 下降到 `0/52`，没有 `MapChanged`。这是与第一门不同的“建筑阻挡/野外怪物死亡”两种前置失败，保留 BLOCKED，不判传送功能 BUG；已停止该轮进程并保存清理证明。
 
+### T-03 Palace Entrance 点集复测
+
+修正静态工具后确认服务端 `Palace Entrance` 源区域真实点集为 `(185..188,196..201)`。在全新普通 EI 副本从 `(449,407)` 生成独立 `.map` 路线，分段方向键真实移动经过市场、城墙和守卫区域，HP 始终 `52/52` 并持续收到 `UserLocation`；280 步后角色在动态建筑/树木区域约 `(367,391)`，没有第二次 `MapChanged`。这补强了服务端 MovementInfo 源点与当前实际场景可达性不一致的阻塞结论，不判传送功能 BUG。证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-palace-20261220-171751/mid70.png`、`mid140.png`、`mid210.png`、`mid280.png`、`bfs.txt`、`events-summary.txt`、`cleanup-proof.txt`。
+
 ### T-04 地图覆盖层点击复测
 
 在新 EI 副本中按 `Tab` 打开完整地图，点击地图内容区和“回到中心”区域，客户端均无 `AutoPathChanged`、`UserLocation`、`MapChanged` 或 `Teleport` 事件；地图覆盖层保持安全，世界坐标未被误改。该结果补强地图焦点边界，但不把地图标记点击/传送功能判为 PASS。证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-marker-20261220-171415/map-open.png`、`map-click.png`、`map-recenter-click_000.png`、`events.txt`、`events-recenter.txt`。

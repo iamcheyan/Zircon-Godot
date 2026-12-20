@@ -2591,6 +2591,12 @@ public partial class GameScene : Control
     private void OnObjectRevive(S.ObjectRevive packet)
     {
         if (packet == null) return;
+        if (packet.ObjectID == _playerObjectID && _player != null)
+        {
+            _player.Dead = false;
+            _player.CellX = packet.Location.X;
+            _player.CellY = packet.Location.Y;
+        }
         if (_objects.TryGetValue(packet.ObjectID, out var objectNode))
         {
             objectNode.Dead = false;

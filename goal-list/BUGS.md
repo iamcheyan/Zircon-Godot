@@ -21,6 +21,7 @@
 | BUG-023 | P1 | M01 | 客户端 UI / 服务端在线角色查找 | 默认 EI 的 D 自动跑键被任务窗分支吞掉；GM 定向物品命令命中离线同名历史角色 | FIXED_VERIFIED | 2026-12-20 |
 | BUG-024 | P2 | M01 | 客户端日志保密 | 自动登录参数和账号值被 LoginScene 写入客户端日志 | FIXED_VERIFIED | 2026-12-20 |
 | BUG-025 | P2 | M01 | 客户端 UI / EI 小地图布局 | EI `T` 键触发后小地图尺寸被布局刷新重置，无法在 128/256 间切换 | FIXED_VERIFIED | 2026-12-20 |
+| BUG-026 | P1 | M01 | 客户端复活状态 / 移动门控 | 收到本地玩家 `ObjectRevive` 后 `_player.Dead` 未清零，HP 已恢复但普通移动仍被 `CanPlayerMove()` 拦截 | FIXED_VERIFIED | 2026-12-20 |
 
 ---
 
@@ -82,6 +83,24 @@
   - 修复前：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-vmap-20261220-201224/pre-fix-t-evidence.txt`、`pre-fix-t-screens.sha256`
   - 修复后：`screens/final-v-hidden.png`、`final-v-shown.png`、`final-t-large.png`、`final-t-small.png`、`final-after-close-up.png`、`client-final.log`、`final-events-summary.txt`
   - 隔离证明：`server-process-proof.txt`、`listen-before-cleanup.txt`、`cleanup-proof.txt`、`prestart-db-sha256.txt`、`postrun-db-sha256.txt`
+
+### BUG-026 [P1] [M01] 本地玩家复活后移动状态未解锁
+- **状态**：`FIXED_VERIFIED`
+- **所属模块与用例**：`M01 / T-05`（也影响复活后的普通世界移动）
+- **根因层（初判）**：客户端状态同步 / 移动门控
+- **环境与角色**：一次性 loopback ServerCore `127.0.0.1:17960/17961`，普通 QaAlpha，PC 默认 EI 复古 UI
+- **复现步骤**：
+  1. 使用包含死亡状态的 disposable `Users.db` 启动普通 QaAlpha。
+  2. 客户端收到 `ObjectRevive`，随后收到 `HealthChanged`，HUD/日志显示 HP `52/52`。
+  3. 在真实 EI 世界按方向键移动。
+- **预期结果**：复活后本地玩家可按普通移动路径走路。
+- **实际结果**：修复前 `OnObjectRevive` 只清理 `_objects` 和 `_otherPlayers`，没有清理 `_player.Dead`；`CanPlayerMove()` 因本地死亡状态返回 false，方向键没有 `C.Move` 或 `DataObjectLocation/ObjectMove`。
+- **修复与复测记录**：
+  - `GodotClient/Scripts/GameScene.cs` 的 `OnObjectRevive` 对本地玩家同步 `Dead=false` 和复活坐标。
+  - GodotClient 构建通过，0 error；同一 dead disposable 快照、同一普通 EI 路径复测，日志收到 `ObjectRevive` 后，单枚 `Up` 产生 `DataObjectLocation`/`ObjectMove`，客户端与服务端仍在隔离目录。
+- **证据路径**：
+  - 修复前：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-second-stone-live-20261221-231336/events-focus-up2.txt`、`screens/focus-up2.png`、`client.log`
+  - 修复后：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-revive-fix-20261221-233255/events-revive-up.txt`、`screens/revive-up.png`、`cleanup-proof.txt`
 
 <!-- 复制以下模板追加新缺陷：
 

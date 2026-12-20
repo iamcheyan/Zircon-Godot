@@ -417,3 +417,19 @@ QaAlpha 真实登录到比奇县，客户端 `StartGame=Success`，初始可读�
 ### 本轮断点
 
 T-02 已 `FIXED_VERIFIED`，T-06 已精确位置 `PASS`。本轮恢复完成 T-05 随机卷消耗与六面神石取消/收费传送；回城卷因 NPCGood 缺失记 `KNOWN_LIMIT`。T-03 仍未闭环：已有一处真实连接往返窄 PASS；第二门 `01→01_001` 受城内建筑/动态阻挡，另一条 `01→0` 路线进入野外后 HP 从 52 降至 0，均没有第二次 `MapChanged`，不判传送 BUG。T-04 新增 EI Tab 焦点互斥窄 PASS，大地图完整入口仍 BLOCKED。
+
+## 2026-12-20 M01 西北道馆门新鲜 EI 复测
+
+在 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-west-gate-20261220-193619/` 新建一次性副本，ServerCore 实际 CWD 为该目录，仅监听 `127.0.0.1:17270/17271`；System.db 为只读复制件，SHA-256 `511595c3…dda865`，Users.db 为本轮 disposable 副本。客户端使用当前 HEAD、PC 默认 EI UI、普通 QaAlpha、独立 Xvfb :241；结束后客户端、ServerCore、Xvfb 和端口均清理，详见 `cleanup-proof.txt`。
+
+静态独立导出确认地图 0 的另一组真实连接是 `0→1` 西北门，源点 `(206..209,49..52)`，目标为 Lost Paradise `1`；从真实 HUD 起点 `(450,407)` 重新解析 `0.map`，静态 BFS 到 `(206,52)` 为 599 步。该候选与已做的 `01→0` 水域、`0→02` 建筑、`0→D401` 路线不同。
+
+实机先排除两项步骤/环境假设：首次批量方向键被遗留 `xmessage "Failed to load .NET runtime"` 截获；关闭该窗口后单键 `Up` 使 HUD 从 `(450,407)` 到 `(450,406)`，证明 EI 世界输入链路正常。随后低速单键由 `(450,404)` 走到约 `(450,389)`，`Left` 单步到 `(449,389)`，三个 `Left` 到约 `(446,389)`；继续向西只到 `(445,389)`，`Up/Down` 只能在市场建筑边缘短暂往返。按静态路线或加入 NPC 半径 3 禁行缓冲的整段批量路径均没有到达 `(206,52)`，客户端无第二次 `MapChanged`。该结果把首处分歧定位为当前真实建筑/动态场景阻挡和未按实际位置逐步重规划，未判传送功能 BUG。
+
+证据：`route-west-gate-r3.txt`、`route-west-gate-r5.txt`、`screens/r3-single-up-after.png`、`screens/three-left.png`、`screens/left-50.png`、`screens/near445-up.png`、`screens/near445-down.png`、`r4-five-up-events.txt`、`cleanup-proof.txt`。
+
+## 2026-12-20 M01 当前 EI 原生焦点复测
+
+沿同一隔离服和普通角色执行 `before → V → T → T → Tab → Up → Tab → Up`。截图显示 Tab 打开带地图名、标记和“回到中心”的完整地图覆盖层；覆盖层内 `Up` 前后世界画面与坐标保持不变，关闭覆盖层后 `Up` 恢复普通移动，并有客户端 `UserLocation` 入队。客户端日志记录 `[BigMap] Tab -> 打开大地图` 与 `[BigMap] Tab -> 关闭大地图`。本轮 `V/T` 未形成新的可归因尺寸事件，保留既有 EI `T` 128/256 surface 证据，不将自动输入现象判为 BUG。
+
+证据：`screens/t04-before.png`、`screens/t04-v-toggle.png`、`screens/t04-t-large.png`、`screens/t04-t-small.png`、`screens/t04-tab-open.png`、`screens/t04-tab-after-up.png`、`screens/t04-after-close-up.png`、`t04-events.txt`。

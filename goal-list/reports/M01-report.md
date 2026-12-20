@@ -342,6 +342,28 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 
 当前 M01 仍 `IN_PROGRESS`：T-03 第二处不同真实地图连接未闭环，保留建筑/动态阻挡和野外死亡证据；T-04 保留 Tab 窄 PASS、B 入口 BLOCKED。BUG-024 已 `FIXED_VERIFIED`，不得把 UI 资源环境问题升级为乱码 BUG。
 
+## 2026-12-20 M01 T-03/T-04 EI 原路径复核与键位裁定
+
+本轮使用当前源码构建的 ServerCore/GodotClient、独立 loopback `127.0.0.1:17240`、一次性 `Database/Users.db`、独立 Xvfb :220/XDG 目录和普通临时角色。服务端实际 CWD 为 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t03t04-live-20261220-182900/`，监听与数据库副本证据在该目录，结束后端口、客户端和 Xvfb 均已释放。`System.db` SHA-256 为 `511595c3…dda865`，运行后仍相同。
+
+### EI HUD 视觉根因复核
+
+- 真实日志确认 `legacyUi=True legacyHud=True`，`Interface1c/GameInter/ProgUse/Inventory` 从 `/workspace/mir2ei/LegacyEI/Data/*.wil` 加载；游戏 HUD 为 `viewport=(800,600)`、`UiScaler scale=1`、`LegacyHud` 审计 PASS，地图首帧缺图计数为 0。
+- 用户认可的最终图 `live-ei-ui-after/screens/t18s.png` 中蓝色欢迎句是 `MessageType.Announcement` 的 `ChatLogPanel` HUD 行，颜色来自 `AnnouncementTextForeColour`。它不是 WIL 字形图层。
+- 旧图“巨大怪字”至少有两个可区分原因：错误现代模式把 `GameInter[62]` 拉伸成玩家球/字块；或把字体缩放重复应用。当前 EI 真实路径排除了两者：WIL 资源根正确、scale=1，`DXLabel` 只按项目点阵字号策略绘制一次。详细根因和原始证据保存在 `.../m01-t03t04-live-20261220-182900/ui-root-cause-analysis.txt`。
+
+### T-04 真实 EI 键位与焦点
+
+- `B` 在 legacy 分支是 EI 技能条快捷键；真实截图显示 F1–F12 技能条，不能按现代 `B=大地图` 解释。
+- EI 没有独立可拦截移动的大地图窗口；`T` 切换右上角嵌入式小地图的 128/256 surface。真实 `T` 截图：`screens/t04-t-open.png`、`t04-t-open-up.png`、`t04-t-closed.png`。
+- 聊天输入聚焦时按 `T` 只写入聊天文本、地图 surface 不变；Escape 后 `T` 恢复可用。截图：`screens/t04-chat-focus-t.png`、`t04-chat-restored-t.png`。该项记为 EI 内嵌小地图与聊天焦点的窄 `PASS`；不把 EI surface 放大宣称成现代独立地图窗口。
+- 既有 Tab 独立覆盖层焦点窄 PASS 仍保留；本轮 B 键“未开大地图”不再作为实现缺陷线索，按 EI 键位真值修正测试解释。
+
+### T-03 第二连接新实验
+
+普通角色真实进入地图 0 的 `(457,396)` 后，以独立 `.map` BFS 生成到近门 `(446,434)` 的 99 步路线。真实方向键产生连续 `UserLocation/ObjectMove`，角色移动到 `(451,407)` 后停在金氏 `(446,405)` 与杂货商 `(450,413)` 的动态对象区域，没有第二次 `MapChanged`。用这两个真实对象坐标建立半径 3 的禁行缓冲后，独立 BFS 从 `(451,407)` 到 `(446,434)` 无路；D001 合法源格 `(66,173)` 与起点属于不同静态连通分量。该实验区分了“路线穿过动态对象/地图分量不可达”和“传送事件失败”，T-03 继续 `BLOCKED`，不登记传送 BUG。
+
+证据目录：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t03t04-live-20261220-182900/`，包括 `screens/`、`t04-true-key-events.txt`、`t03-first-gate-events.txt`、`t03-route-detour.txt`、`ui-root-cause-analysis.txt`、`cleanup-proof.txt`。
 ## 2026-12-20 M01 T-02 修复后完整闭环
 
 在 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t02-live-141547/` 一次性隔离副本使用当前源码构建，ServerCore CWD 为该目录，仅监听 `127.0.0.1:17210`；服务端与客户端均使用副本 `System.db`/`Users.db`，Xvfb :201/:202，客户端为 PC 默认 EI UI。服务端无 `strace` 可用，因此用实际 CWD、命令行、loopback 监听和临时数据库副本 hash 证明隔离；未使用 canonical Users.db 写入。

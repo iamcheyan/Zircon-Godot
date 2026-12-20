@@ -9,8 +9,8 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 | T-01 登录/选角正向 | 部分通过 | 隔离副本 QaDecA 登录、StartGame、地图首帧；错误密码 `BadPassword` 与重复名 `AlreadyExists` 均取得 `EXPECTED_REJECT`；普通 QaDecB 临时角色已通过 UI 确认删除并显示成功 |
 | T-02 走路/跑步/自动跑/负重 | **FIXED_VERIFIED** | 2026-12-20 新隔离副本完成普通 QaAlpha 正常走步、远距右键跑、legacy D 自动跑、超重拒跑、卸载恢复反向矩阵；`@make` 在线目标查找修复后，真实 `91/51` 连续右键仅记录 `RunDebug BLOCKED`/脚步，轻载 `50/51` 真实 D 记录 `MoveTiming distance=2 running=True animation=Running`。修复前 EI 裸 D 被任务窗分支吞掉，修复 `GameScene.cs` 后同 UI 路径通过；服务端 `GetPlayerByCharacter` 修复重复历史角色名命中离线记录的问题。 |
 | T-03 地图门过图 | 部分通过；整体仍 BLOCKED | 一组普通传送源↔D0002_001 往返窄 PASS 见 r1；目标卡仍要求至少两处不同地图连接。本轮第二候选比奇 `0 -> 01 @(335,774)` 只读 BFS 从 QaDecB `(447,435)` 为495步；普通方向键实走后在卫士/钉耙猫区域约 `(378,446)` 受击并停止，未抵达源门、未发生第二次 `MapChanged`。T-03整体继续BLOCKED，不判传送功能 BUG。 |
-| T-04 小地图/大地图/焦点 | 部分通过；大地图路径仍 BLOCKED | V/Tab 小地图与大地图入口边界既有证据保留。本轮普通 QaDecB 在隔离 Xvfb 中以 `windowfocus` 后按源码真值 `B`，前后截图均为世界/HUD，无大地图覆盖层/地图名/玩家标记面板，客户端无 `[BigMap]` 打开事件；未点击地图、未产生寻路/传送输入，不能判实现缺陷或入口通过。焦点互斥与大地图标记完整性仍未验收。 |
-| T-05 六面神石/卷轴 | BLOCKED | 普通 QaAlpha 已真实进入比奇 NPC 对话并打开任务页、仓库页；当前出生点到杂货商/六面神石的普通步行路径仍未可靠到达，未把 NPC 入口或未消费截图算作购买/传送 PASS。随机传送卷购买/使用既有窄 PASS 仍保留。 |
+| T-04 小地图/大地图/焦点 | 部分通过；大地图完整入口仍 BLOCKED | EI 默认 UI 独立复测中，`Tab` 真实打开完整地图覆盖层；覆盖层打开时单按 `Up`，前后截图坐标均 `(456,217)`，关闭后移动链路仍可恢复，客户端记录 `[BigMap] Tab -> 打开/关闭大地图`。该轮只闭环 Tab 焦点互斥，不把 B 键入口、地图标记点击和大地图完整矩阵判为通过。证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-stone-20261220-164007/t04-before-tab.png`、`t04-tab-open.png`、`t04-tab-open-after-up.png`、`t04-after-tab-up.png`、`t04-events.txt`。 |
+| T-05 六面神石/卷轴 | 部分通过；回城卷为 KNOWN_LIMIT | 普通 QaAlpha 已在默认 EI UI 真实打开背包，悬停确认随机传送卷 `1/750`；双击后服务端 `ItemUse grid=Inventory slot=3 count=1`，客户端收到 `ItemChanged`、`SafeZoneChanged`、`WeightUpdate` 并播放 `TeleportOut/TeleportIn`，重开背包后该格为空，坐标 `(449,407)→(93,144)`。干净副本中普通步行到六面神石 `(379,445)`，取消保持原图原坐标；首项收费 500 后收到 `CurrencyChanged`/`MapChanged`，金币截图 `900→400`，切到 `01 (边境城市)` `(456,217)`。只读商品清单确认比奇杂货商可达商品只有 `Freedom Pass` 与随机传送卷；回城卷 ItemInfo 存在但无 NPCGood，商城关闭，按数据口径记 `KNOWN_LIMIT`，不改库。证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-resume-20261220-162943/t05-scroll-before-doubleclick.png`、`t05-scroll-reopen-hover-after-use.png`、`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-stone-20261220-164007/stone-dialog.png`、`stone-cancel-after.png`、`stone-first-option-after.png`、`stone-after-charge-inventory.png`、`npc-goods-readonly.txt`。 |
 | T-06 小退选角与重登 | **PASS（精确位置持久化）** | 2026-12-20 新隔离服以 QaAlpha 记录初始坐标 `(474,402)`；真实 Alt+X 确认后同连接 `GameLogout`/`StartGame=Success` 回到 `(474,402)`；完整退出后换新 Xvfb 与新 GodotClient 进程重登，仍为 `(474,402)`。两次重登地图均为比奇县，未掉档或回出生点。 |
 
 ## hx90 专用隔离副本 T-06（2026-12-08）
@@ -280,6 +280,27 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 
 同一隔离服普通 QaAlpha 从比奇当前位置通过真实 EI NPC 点击进入 `慧媛` 对话，服务端记录 `NPCCall/NPCCallDone`，普通点击打开任务页和仓库页；截图为 `screens/t05-npc-dialog2.png`、`t05-shop-open.png`、`t05-option-150.png`。本轮没有使用 `@move`、没有用 GM 代跑购买或传送，也没有把任务页/仓库页视为杂货商购买闭环。当前普通输入路径未可靠到达比奇杂货商与六面神石坐标，故 T-05 继续 `BLOCKED`，后续仍需普通步行到达真实杂货商、购买/使用回城卷和随机卷，并点选六面神石确认费用/地图切换。
 
+## 2026-12-20 M01 恢复轮 T-05/T-03/T-04
+
+使用源码提交 `5972ac81752acb8b05466d4e3b6a52603efdee9e` 构建的 ServerCore/GodotClient，ServerCore 实际 CWD 为 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-stone-20261220-164007/`，仅监听 loopback `127.0.0.1:17231`；客户端为 PC 默认 EI UI，普通 `QaAlpha`，所有写入均在一次性 Users.db 副本。构建日志：`/workspace/zircon-qa-artifacts/goal-longrun/m01-build-resume-server.log`、`m01-build-resume-client.log`；两端构建成功，GodotClient 保留 6 个既有 warning、0 error。
+
+### T-05 随机传送卷与六面神石
+
+1. 从购买后副本恢复的普通 QaAlpha 在 EI UI 按 `Q` 打开背包；`Q` 是当前源码 legacy EI 背包入口，悬停格提示“随机传送卷”、数量 `1/750`。双击同一格后服务端记录 `ItemUse grid=Inventory slot=3 count=1`，客户端收到 `ItemChanged`/`SafeZoneChanged`/`WeightUpdate` 并播放 `TeleportOut`/`TeleportIn`；关闭再重开背包后该格没有物品，HUD 坐标从 `(449,407)` 变为 `(93,144)`。前后截图与 `t05-scroll-use-events.txt` 保留。
+2. 用购买后但仍在城内的干净普通副本，按独立 BFS 路线真实方向键 111 步到六面神石对象 `ObjectID=54`、坐标 `(379,444)`；客户端/服务端分别记录 `NPCLegacy call object=54` 与 `NPCCall id=54`。按 `Escape` 取消后没有 `CurrencyChanged`/`MapChanged`，截图仍在比奇、坐标约 `(379,445)`。
+3. 重新打开神石，真实点击首项 500 金币目标；收到 `CurrencyChanged`、`MapChanged`，客户端加载 `MapIndex=610 -> 01 (边境城市)`，首帧资源缺失为 0，进入坐标 `(456,217)`。EI 背包截图显示金币 `400`，购买前截图为 `900`，收费守恒可核对。
+4. 只读 MirDB 商品清单显示比奇杂货商可达商品只有 `Freedom Pass` 与 `Scroll Of Random Teleport`；`Scroll Of Town Portal` 的 ItemInfo index `156` 存在，但没有 NPCGood，且 GameStore 关闭。按已知数据口径记 `KNOWN_LIMIT`，没有写 System.db、协议注入或 GM 造物。
+
+### T-04 EI 焦点独立用例
+
+在同一普通客户端、边境城市神石位置，关闭背包后按 `Tab` 打开大地图覆盖层，截图显示完整地图；覆盖层打开时只按一次 `Up`，覆盖层仍保持，关闭后世界截图坐标仍 `(456,217)`。客户端记录 `[BigMap] Tab -> 打开大地图` 与 `关闭大地图`。这闭环了 EI Tab 焦点互斥窄 PASS；B 键入口、地图标记点击和完整大地图矩阵仍未验收。
+
+### T-03 第二门新实验
+
+只读 MovementInfo 在地图 `01` 选中最近的 `01→01_001` 源点 `(447,246)`，独立 `.map` 路线 42 步从神石附近走到 `(447,233)`，继续 Down 15 仍受建筑/动态场景阻挡，没有第二次 MapChanged。改换 `01→0` 源点 `(563,68)`，从当前坐标独立重算路线并普通方向键分段行走；截图与 UserLocation 回包证明真实移动，进入野外后普通角色 HP 从 `52/52` 下降到 `0/52`，没有 `MapChanged`。这是与第一门不同的“建筑阻挡/野外怪物死亡”两种前置失败，保留 BLOCKED，不判传送功能 BUG；已停止该轮进程并保存清理证明。
+
+证据目录：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-stone-20261220-164007/`、`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-resume-20261220-162943/`。关键截图与事件摘要已审查为不含凭据；原始日志和 Users.db 仅留本机。
+
 ## 2026-12-20 M01 T-02 修复后完整闭环
 
 在 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t02-live-141547/` 一次性隔离副本使用当前源码构建，ServerCore CWD 为该目录，仅监听 `127.0.0.1:17210`；服务端与客户端均使用副本 `System.db`/`Users.db`，Xvfb :201/:202，客户端为 PC 默认 EI UI。服务端无 `strace` 可用，因此用实际 CWD、命令行、loopback 监听和临时数据库副本 hash 证明隔离；未使用 canonical Users.db 写入。
@@ -308,4 +329,4 @@ QaAlpha 真实登录到比奇县，客户端 `StartGame=Success`，初始可读�
 
 ### 本轮断点
 
-T-02、T-03、T-05、T-06 仍未闭环；下一轮先从 T-02 的 `Could not find player` 环境/角色在线查找阻塞复核，随后继续 T-05 普通购买卷轴和六面神石路径。
+T-02 已 `FIXED_VERIFIED`，T-06 已精确位置 `PASS`。本轮恢复完成 T-05 随机卷消耗与六面神石取消/收费传送；回城卷因 NPCGood 缺失记 `KNOWN_LIMIT`。T-03 仍未闭环：已有一处真实连接往返窄 PASS；第二门 `01→01_001` 受城内建筑/动态阻挡，另一条 `01→0` 路线进入野外后 HP 从 52 降至 0，均没有第二次 `MapChanged`，不判传送 BUG。T-04 新增 EI Tab 焦点互斥窄 PASS，大地图完整入口仍 BLOCKED。

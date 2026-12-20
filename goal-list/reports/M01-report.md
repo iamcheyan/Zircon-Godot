@@ -462,3 +462,11 @@ T-02 已 `FIXED_VERIFIED`，T-06 已精确位置 `PASS`。本轮恢复完成 T-0
 证据目录：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-vmap-20261220-201224/`。修复前摘要为 `pre-fix-t-evidence.txt`；修复后截图为 `screens/final-v-hidden.png`、`final-v-shown.png`、`final-t-large.png`、`final-t-small.png`、`final-after-close-up.png`，客户端摘要为 `final-events-summary.txt`。原始截图、日志和数据库没有提交到仓库。
 
 当前 M01 仍为 `IN_PROGRESS`：T-04 新增 EI 小地图子项通过并修复 BUG-025；T-03 第二处不同真实地图连接仍因真实场景前置阻挡未闭环，T-05 回城卷仍按已知商品数据口径记 `KNOWN_LIMIT`。当前计数：`PASS 29 / EXPECTED_REJECT 2 / KNOWN_LIMIT 1 / BUG 0 / BLOCKED 4`。
+
+## 2026-12-20 M01 T-03 `0→D001` 新独立路线复测
+
+在一次性副本 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-d001-20261220-202700/` 使用普通 QaAlpha、默认 EI UI 和 loopback ServerCore `127.0.0.1:17300`。独立 `.map` BFS 从真实 HUD 近似起点 `(473,393)` 到 D001 源点 `(65,174)` 生成 627 步路线；该候选与既有 `01→0` 水域、`0→02`/D401 建筑、西北 `0→1` 门和 Palace 路线不同。
+
+真实方向键执行前 180 步期间客户端持续收到 `UserLocation`，截图 HUD 从约 `(473,393)` 到 `(471,395)`，画面停在市场建筑和树木边缘；没有第二次 `MapChanged`、D001 门事件或死亡，HP 未归零。该实验排除了“输入链路完全失效”，但在当前真实场景中仍未到达源点，继续记为 `BLOCKED`，不登记传送 BUG。证据：`route.txt`、`screens/before.png`、`screens/step180.png`、`events-summary.txt`、`cleanup-proof.txt`、`prestart-db-sha256.txt`、`postrun-db-sha256.txt`。
+
+本次只增加 T-03 的新阻挡证据，统计保持 `PASS 29 / EXPECTED_REJECT 2 / KNOWN_LIMIT 1 / BUG 0 / BLOCKED 4`。

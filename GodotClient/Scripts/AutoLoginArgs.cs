@@ -442,13 +442,10 @@ public static class AutoLoginArgs
     }
     /// <summary>给每个 DXControl 画红色边框 + 四角方块/四边黄条 (临时布局诊断)</summary>
     public static bool UiDiagnosticBorders => Has("--ui-diagnostic-borders");
-    /// <summary>
-    /// 默认使用 EI 复古 UI；仅显式传入 --zircon-ui 时切换现代 Zircon UI。
-    /// --legacy-ui 保留兼容，并可覆盖 --zircon-ui。
-    /// </summary>
-    public static bool LegacyUi => Has("--legacy-ui") || !Has("--zircon-ui");
-    /// <summary>默认随 EI 复古 UI 启用旧版 HUD；--zircon-ui 可显式关闭。</summary>
-    public static bool LegacyHud => Has("--legacy-hud") || LegacyUi;
+    /// <summary>PC 客户端固定使用已确认的 EI 复古 UI；旧 Zircon 金色 HUD 不再作为运行模式提供。</summary>
+    public static bool LegacyUi => true;
+    /// <summary>已确认的 EI 复古 HUD 与 EI 界面始终成套启用。</summary>
+    public static bool LegacyHud => true;
 
     /// <summary>
     /// --window [=WxH]：强制窗口模式（覆盖 Zircon.ini 的全屏设置，直接开窗口）。

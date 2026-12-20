@@ -4,8 +4,8 @@
 # 用法：
 #   ./login_game.sh              # 默认：启动 Legacy 界面，不自动登录
 #   ./login_game.sh test         # Legacy 界面 + 自动登录测试账号
-#   ./login_game.sh zircon       # 现代 Zircon 界面，不自动登录
-#   ./login_game.sh test zircon  # 现代 Zircon 界面 + 自动登录测试账号
+#   ./login_game.sh legacy       # EI 复古界面，不自动登录（与默认入口相同）
+#   ./login_game.sh test legacy  # EI 复古界面 + 自动登录测试账号
 #   ./login_game.sh all test     # 重启服务器并自动登录测试账号
 #   ./login_game.sh remote 192.168.3.82 test # 同步 D 机器代码，远程服务端 + 本机客户端
 #
@@ -158,7 +158,6 @@ elif [ "$(uname)" = "Darwin" ]; then
     PORT=7001
 fi
 KILL_ALL=0
-LEGACY_HUD=1
 AUTO_LOGIN=0
 REMOTE_SERVER_IP=""
 REMOTE_SSH_TARGET="${ZIRCON_REMOTE_SSH_TARGET:-debian}"
@@ -176,8 +175,7 @@ for ((i=0; i<${#ARGS[@]}; i++)); do
     case "${ARGS[$i]}" in
         all) KILL_ALL=1 ;;
         test) AUTO_LOGIN=1 ;;
-        zircon) LEGACY_HUD=0 ;;
-        legacy) LEGACY_HUD=1 ;;
+        legacy) ;;
         remote)
             if [ $((i + 1)) -ge ${#ARGS[@]} ]; then
                 echo "用法: bash login_game.sh remote <服务器IP> [legacy]" >&2
@@ -431,11 +429,7 @@ elif [ "$KILL_ALL" = "1" ]; then
 else
     echo "  模式: 快速（只杀客户端，服务器在跑则直接连）"
 fi
-if [ "$LEGACY_HUD" = "1" ]; then
-    echo "  HUD: 复古 Legacy EI"
-else
-    echo "  HUD: 现代 Zircon"
-fi
+echo "  HUD: 已确认的 EI 复古界面"
 if [ "$AUTO_LOGIN" = "1" ]; then
     echo "  登录: 自动登录测试账号"
 else
@@ -741,11 +735,7 @@ if [ "$AUTO_LOGIN" = "1" ]; then
     CLIENT_ARGS+=(--user "$TEST_USER" --pass "$TEST_PASS" --char "$TEST_CHAR")
     if [ "$STAY_SELECT" = "1" ]; then CLIENT_ARGS+=(--stay-select); fi
 fi
-if [ "$LEGACY_HUD" = "1" ]; then
-    CLIENT_ARGS+=(--legacy-ui --legacy-hud)
-else
-    CLIENT_ARGS+=(--zircon-ui)
-fi
+CLIENT_ARGS+=(--legacy-ui --legacy-hud)
 godot-mono --path "$ROOT/GodotClient" -- "${CLIENT_ARGS[@]}"
 echo ""
 echo "══════════════════════════════════════"

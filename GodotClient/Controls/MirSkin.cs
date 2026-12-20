@@ -14,21 +14,8 @@ namespace ZirconClient.Controls;
 /// </summary>
 public static class MirSkin
 {
-    /// <summary>
-    /// 默认使用 EI 旧版 UI 图库；只有显式 --zircon-ui 且未指定旧版参数时才关闭。
-    /// </summary>
-    private static readonly bool LegacyUiRequested = ResolveLegacyUiRequested();
-
-    private static bool ResolveLegacyUiRequested()
-    {
-        string[] args = Godot.OS.GetCmdlineUserArgs();
-        bool hasLegacyFlag = args.Any(x =>
-            string.Equals(x, "--legacy-hud", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(x, "--legacy-ui", StringComparison.OrdinalIgnoreCase));
-        bool hasModernFlag = args.Any(x =>
-            string.Equals(x, "--zircon-ui", StringComparison.OrdinalIgnoreCase));
-        return hasLegacyFlag || !hasModernFlag;
-    }
+    /// <summary>客户端只使用已确认的 EI 复古 UI 图库；忽略旧 Zircon UI 模式参数。</summary>
+    private static readonly bool LegacyUiRequested = true;
 
     /// <summary>客户端数据目录。原硬编码为 /home/tetsuya/development/Zircon/...（大写），
     /// 实际检出目录是小写 zircon；Linux 大小写敏感导致 UI 图库加载静默失败、

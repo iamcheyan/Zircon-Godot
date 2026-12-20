@@ -10,13 +10,12 @@
 login_game.sh
 ```
 
-这个脚本是仓库推荐的一键入口。**Godot 客户端代码也默认启用 EI 复古 UI**；现代 Zircon UI 需要显式传 `--zircon-ui`。脚本会按选择组装对应参数，并将 EI 素材指向 `LegacyEI/Data`；启动时会结束同一工作树的 Godot 客户端，若目标端口没有服务端还会启动本地服务端，因此不要在用户客户端运行时贸然启动。
+这个脚本是仓库推荐的一键入口。**PC 客户端固定使用已确认的 EI 复古 UI**，旧 Zircon 金色底栏已从可用启动模式中移除。启动脚本将 EI 素材指向 `LegacyEI/Data`；启动时会结束同一工作树的 Godot 客户端，若目标端口没有服务端还会启动本地服务端，因此不要在用户客户端运行时贸然启动。
 
 ```bash
 ./login_game.sh              # Legacy 界面，手动登录
 ./login_game.sh test         # Legacy 界面，自动登录测试账号
-./login_game.sh zircon       # 现代 Zircon 界面，手动登录
-./login_game.sh test zircon  # 现代界面，自动登录
+./login_game.sh legacy       # EI 复古界面，手动登录（与默认入口相同）
 ./login_game.sh test 2x      # Legacy + 自动登录 + 2 倍缩放
 ```
 
@@ -50,7 +49,7 @@ export ZIRCON_CLIENT_PORT="${LOCAL_TEST_PORT:?set an already-running isolated te
 export ZIRCON_STAY_SELECT=1     # 与 test 自动登录一起使用，登录后停在人物选择界面
 ```
 
-启动器同时支持 UTF-16 与 UTF-8 编码的 `Server.ini`。远程隧道模式会继续使用隧道分配的端口。
+启动器同时支持 UTF-16 与 UTF-8 编码的 `Server.ini`。远程隧道模式会继续使用隧道分配的端口。即使旧命令行中带有 `--zircon-ui`，客户端也固定进入 EI 复古 UI。
 
 ## 动画来源与播放链路
 

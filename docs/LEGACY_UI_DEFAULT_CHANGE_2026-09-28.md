@@ -4,9 +4,13 @@
 
 代码提交：`a3bb3156`（`默认启用 EI 复古界面`）
 
-## 变更目的
+## 原始变更记录
 
-避免直接启动 Godot 客户端时因遗漏 `--legacy-ui` 而落入现代 Zircon UI。EI 复古界面现为默认；现代 Zircon UI 必须显式选择。
+本节记录 2026-09-28 当时的历史行为。2026-12-20 起，产品决定固定使用 EI 复古界面；旧 Zircon 金色底栏不再是可用客户端模式，以下旧模式说明仅用于解释历史提交，不再代表当前启动行为。
+
+## 原始变更目的
+
+避免直接启动 Godot 客户端时因遗漏 `--legacy-ui` 而落入现代 Zircon UI。当时 EI 复古界面为默认，现代 Zircon UI 需显式选择。
 
 ## 行为约定
 
@@ -23,7 +27,13 @@
 - `login_game.sh`：现代 Zircon 启动分支显式追加 `--zircon-ui`。
 - `Docs/LEGACY_LOGIN_BOOT_FLOW.md`：入口及默认模式说明。
 
-## 验证
+## 当前行为（2026-12-20）
+
+- Godot 客户端固定启用 EI 复古 UI 与 HUD，传入旧 `--zircon-ui` 参数也不会切换回金色底栏。
+- `login_game.sh` 所有启动形式统一追加 `--legacy-ui --legacy-hud`，不再提供 Zircon 界面分支。
+- 正确入口和 EI 素材路径见 [`Docs/LEGACY_LOGIN_BOOT_FLOW.md`](../Docs/LEGACY_LOGIN_BOOT_FLOW.md)。
+
+## 历史验证（2026-09-28）
 
 - `dotnet build GodotClient/ZirconClient.csproj --no-incremental`：通过，0 错误、3 个既有警告。
 - Godot headless 启动（无 UI 模式参数、连接目标指定为本机未监听端口）日志：`legacyUi=True`、`legacyHud=True`；`MirSkin` 实际从 EI `LegacyEI/Data` 加载 `Interface1c.wil` 和 `GameInter.wil`，登录背景纹理 `tex=True`。

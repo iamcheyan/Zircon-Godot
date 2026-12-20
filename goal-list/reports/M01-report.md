@@ -1,0 +1,269 @@
+# M01 hx90 账号、选角与世界移动验收记录
+
+## 当前结果（2026-12-08）
+
+M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小退选角与重登协议闭环；方向键一步移动及反向恢复等既有证据保留。自动跑、正常跑步、地图门、卷轴、六面神石、地图焦点隔离和完整位置持久化仍未完成。
+
+| 用例 | 结果 | 证据 |
+|---|---|---|
+| T-01 登录/选角正向 | 部分通过 | 隔离副本 QaDecA 登录、StartGame、地图首帧；错误密码 `BadPassword` 与重复名 `AlreadyExists` 均取得 `EXPECTED_REJECT`；普通 QaDecB 临时角色已通过 UI 确认删除并显示成功 |
+| T-02 走路/跑步/自动跑/负重 | 部分通过 | 方向键一步移动与反向恢复 PASS；右键跑步仍受 `RunDebug BLOCKED canRun=False` 限制；legacy 裸 `D` 打开任务窗。现代 `--zircon-ui` 普通 QaDecA 复测按 D 后有 `RunningTest INPUT phase=run`、`SEND distance=2 running=True`、服务端 `ObjectMove` 及 `APPLY(confirmed) animation=Running location=(316,298)`，证明现代自动跑键、两格请求与服务端回包窄范围 PASS；不外推 legacy 自动跑、连续长距离、负重反向规则或完整 T-02 |
+| T-03 地图门过图 | 部分通过；整体仍 BLOCKED | 一组普通传送源↔D0002_001 往返窄 PASS 见 r1；目标卡仍要求至少两处不同地图连接。本轮第二候选比奇 `0 -> 01 @(335,774)` 只读 BFS 从 QaDecB `(447,435)` 为495步；普通方向键实走后在卫士/钉耙猫区域约 `(378,446)` 受击并停止，未抵达源门、未发生第二次 `MapChanged`。T-03整体继续BLOCKED，不判传送功能 BUG。 |
+| T-04 小地图/大地图/焦点 | 部分通过；大地图路径仍 BLOCKED | V/Tab 小地图与大地图入口边界既有证据保留。本轮普通 QaDecB 在隔离 Xvfb 中以 `windowfocus` 后按源码真值 `B`，前后截图均为世界/HUD，无大地图覆盖层/地图名/玩家标记面板，客户端无 `[BigMap]` 打开事件；未点击地图、未产生寻路/传送输入，不能判实现缺陷或入口通过。焦点互斥与大地图标记完整性仍未验收。 |
+| T-05 六面神石/卷轴 | BLOCKED | 未取得普通玩家传送或卷轴消耗闭环 |
+| T-06 小退选角与重登 | **PASS（隔离副本协议与世界恢复）** | `GameLogout` 回选人重登成功；Alt+Q 完整退出（客户端退出码 0）后重启，QaDecA 再次 `StartGame=Success` 并可见世界。重登坐标约 `[458,339]`、`[458,389]`，不宣称精确位置持久化 |
+
+## hx90 专用隔离副本 T-06（2026-12-08）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore `127.0.0.1:17000/17001` 上，仅使用普通账号 QaDecA。进入世界后按 `Alt+X` 打开注销确认框；按键确认未触发，随后依据 `LogoutConfirmDialog` 的已读布局，在实际 800×600 窗口点击计算出的 YES 中心 `(293,286)`。客户端日志记录 `GameLogout`，回到人物选择后自动再次发送 `StartGame`；第一次返回 `Delayed`（冷却中），3 秒后重试返回 `Success`，再次进入 `QaDecA`、地图 1。
+
+登出前确认框截图显示比奇县约 `[458,393]`；同连接小退重登稳定截图显示 `[458,339]`。随后按 `Alt+Q` 打开 F800 退出确认框，依据 `ExitGameDialog` 已读的窗口布局，在实际 800×600 窗口点击计算得到的 YES 中心 `(408,286)`；监督器报告客户端退出码 `0`。使用同一普通账号和受保护启动方式重新启动 GodotClient，日志再次记录登录角色数 `1`、`StartGame=Success` 和 `进入游戏! 玩家: QaDecA, 位置: (458,399)`，稳定截图再次显示比奇县与可见角色，坐标约 `[458,389]`。
+
+完整协议验证：小退回选角、同连接重登、完整进程退出、重新启动并重登均成功，未掉档或卡登录；两次重登坐标分别约 `[458,339]` 与 `[458,389]`，不同于退出前 `[458,393]`，因此不宣称精确位置持久化。M01 T-06 计为协议/世界恢复 PASS；其余 M01 用例状态不变。
+
+证据：`/tmp/qa-isolated-m01-logout-before.png`、`/tmp/qa-isolated-m01-logout-confirm.png`、`/tmp/qa-isolated-m01-logout-after-settle.png`、`/tmp/qa-isolated-m01-altq-before.png`、`/tmp/qa-isolated-m01-altq-confirm.png`、`/tmp/qa-isolated-m01-altq-restart-after.png`；日志 `client-m01-logout.log`、`client-m01-altq.log`、`client-m01-altq-restart.log`。本轮末 ServerCore、客户端和 17000/17001 均停止/释放。
+## hx90 专用隔离副本 T-03 地图门普通步行（2026-12-08）
+
+本轮修正了静态候选与实际客户端地图的索引差异：登录包日志显示 `MapIndex=1 -> 0 (Bichon Town)`，客户端实际加载 `/tmp/zircon-m00-isolated.VguFtc/Map/0.map`，不是此前静态筛选的 `1.map`。客户端数据库明确从临时根 `/tmp/zircon-m00-isolated.VguFtc/client-root/Data/` 加载，服务端 CWD 为 `/tmp/zircon-m00-isolated.VguFtc`，仅监听 `127.0.0.1:17000/17001`；两边 `System.db` SHA-256 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`。
+
+普通方向键输入先经过真实窗口焦点校准；单步输入产生脚步音效和玩家位置变化。随后从约 `(440,383)` 按独立 `.map` 解析生成四方向普通步行路径，走向 `0 / Sabuk Wall Entrance` 区域中心约 `(98,324)`，路径 453 步，目标格可站且 BFS 可达。终点截图约显示 `[330,326]`、仍在比奇县城墙附近。客户端日志全程只有初始 `加载地图: MapIndex=1 -> 0 (Bichon Town)` 与一次 `[MapView] 加载 0: 800x800`，没有 `0→3` 的第二次地图加载、切图或新地图首帧。
+
+结论：普通移动链路通过，但本轮没有取得普通玩家踩门过图闭环；T-03 继续 `BLOCKED`，不判客户端或服务端 BUG。证据：`/tmp/qa-isolated-m01-map-before.png`、`/tmp/qa-isolated-m01-map-sabuk-after.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-map.log`。本轮结束时客户端、ServerCore、17000/17001 均停止/释放。
+## hx90 专用隔离副本 T-03 道馆门普通输入复测（2026-12-08）
+
+依据当前隔离副本 `MovementInfo`/`MapRegion`，选择实际客户端地图 `0.map` 的道馆门源区域：四个可站源格 `(206,52)`、`(207,51)`、`(208,50)`、`(209,49)`，对应 `0 / 0 / To Taoist Temple Gate -> 1 / 1 / From Bichon Landing`。本轮客户端从临时 `client-root/Data/System.db` 加载副本，服务端 CWD 为 `/tmp/zircon-m00-isolated.VguFtc`，仅监听 `127.0.0.1:17000/17001`，两份 `System.db` SHA-256 一致。
+
+QaDecA 重新进入地图 0 的约 `(330,326)` 后，通过真实 X11 窗口使用原生左键鼠标行走，鼠标保持道馆门方向并持续 300 秒；角色实际移动到截图可见约 `[322,319]` 后停止，客户端记录脚步音效及 `DataObjectLocation/ObjectMove`，但没有继续抵达四格门区域。随后显式焦点校准后发送单个 `Up`，截图仍为 `[322,319]`，未产生新的脚步或玩家位置变化。全程客户端只有初始一次 `[MapView] 加载 0: 800x800`，没有 `0→1` 的第二次地图加载或新地图首帧。
+
+结论：已证明本轮普通鼠标输入实际移动过角色，但动态阻挡/寻路未能把角色可靠带到道馆门源区域；没有普通玩家过图闭环，不判 BUG，T-03 继续 `BLOCKED`。证据：`/tmp/qa-isolated-m01-taoist-current.png`、`/tmp/qa-isolated-m01-taoist-west15.png`、`/tmp/qa-isolated-m01-taoist-single-up.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-taoist.log`。本轮结束时客户端、ServerCore、17000/17001 均停止/释放。
+## hx90 专用隔离副本 T-04 地图视觉与聊天焦点复测（2026-12-08）
+
+在临时客户端数据库根 `/tmp/zircon-m00-isolated.VguFtc/client-root/Data/` 与 loopback ServerCore 上使用 QaDecA 普通账号。客户端日志确认 `System.db` 从临时根加载，服务端仅监听 `127.0.0.1:17000/17001`。
+
+实机顺序为基线、`V`、`V`、`T`、`T`、`Tab`、`Tab`。截图显示：`V` 隐藏/显示右上角 legacy 小地图；显示时小地图约 128×128。`T` 在 legacy 小地图可见时切换其 surface 尺寸，源码对应 128↔256；随后再次按 `T` 恢复。`Tab` 打开明显区别于世界画面的完整地图覆盖层，再按 `Tab` 关闭，日志分别记录 `[BigMap] Tab -> 打开大地图` 与 `关闭大地图`。
+
+随后打开聊天输入并输入未提交的非空文本，按 `Tab` 后截图仍显示聊天输入内容，完整地图没有打开；证明非空聊天输入焦点优先于地图快捷键。未发送聊天内容、未移动角色、未写数据库。
+
+本轮补强了按键和焦点边界证据，但小地图内容/尺寸视觉仍受截图缩放限制，T-04 继续按矩阵的 `部分通过` 处理，不新增 PASS。证据：`/tmp/qa-isolated-m01-focus-before.png`、`/tmp/qa-isolated-m01-focus-v-hidden.png`、`/tmp/qa-isolated-m01-focus-v-visible.png`、`/tmp/qa-isolated-m01-focus-t-large.png`、`/tmp/qa-isolated-m01-focus-t-normal.png`、`/tmp/qa-isolated-m01-focus-tab-final-open.png`、`/tmp/qa-isolated-m01-focus-tab-final-closed.png`、`/tmp/qa-isolated-m01-focus-chat-tab.png`；日志 `/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-map-focus.log`。本轮结束时客户端、ServerCore、17000/17001 均停止/释放。
+## hx90 专用隔离副本 T-01 错误密码拒绝（2026-12-08）
+
+使用同一临时客户端数据库根与 loopback ServerCore，仅提交 QaDecA 的故意错误密码。客户端真实窗口标题为 `ZirconClient (DEBUG)`，截图 `/tmp/qa-isolated-m01-badpass-login.png` 显示仍在登录界面，顶部明确显示 `登录失败: BadPassword`；没有进入选角或世界。服务端返回 Login 拒绝包，临时 `Users.db` SHA-256 复测保持 `53b1e1bf517088002778159998ecdc0eb4806e1e3eff3ae2c795f87ef225fe0e`。结论：T-01 错误密码为 `EXPECTED_REJECT`，不判 BUG；本轮客户端、ServerCore 与 17000/17001 已停止/释放。
+
+证据：`/tmp/qa-isolated-m01-badpass-login.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-badpass.log`、`/tmp/zircon-m00-isolated.VguFtc/server-m01-badpass.log`。
+## hx90 专用隔离副本 T-01 重名拒绝（2026-12-08）
+
+普通账号 QaDecB 登录隔离副本后以 `--stay-select --legacy-create` 停在角色创建页，通过原生输入框填入已由 QaDecA 占用的名字 `QaDecA`，在创建页确认。客户端日志记录 `NewCharacter` 与 `建角色失败: AlreadyExists`；错误对话框截图 `/tmp/qa-isolated-m01-duplicate-direct-result.png` 显示“此角色名已经存在”，角色创建页仍打开，没有进入世界。临时 `Users.db` 轮次结束 SHA-256 为 `061bcd24cd3d889d424c116a7fa847fef6c62536d38924ffda1d64e9ba8aa02f`；该轮包含普通登录，不以哈希差异作为创建请求写入结论。T-01 重名记 `EXPECTED_REJECT`，不判 BUG；本轮客户端、ServerCore 与 17000/17001 已停止/释放。
+
+证据：`/tmp/qa-isolated-m01-duplicate-direct-before.png`、`/tmp/qa-isolated-m01-duplicate-direct-typed.png`、`/tmp/qa-isolated-m01-duplicate-direct-result.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-duplicate-direct.log`、`/tmp/zircon-m00-isolated.VguFtc/server-m01-duplicate-direct.log`。
+## hx90 专用隔离副本 T-01 临时角色删除（2026-12-08）
+
+普通账号 QaDecB 登录同一一次性副本，在选角页通过普通“删除角色”按钮打开确认框；确认框明确提示角色不可恢复及同名限制，等待后 YES 启用。点击 YES 后客户端日志记录 `DeleteCharacter`，服务端日志记录 `[Character Deleted] Character: QaDecB`；客户端角色数从 1 变为 0，选角页截图显示“删除成功”，QaDecB 不再显示，没有进入世界。结论：T-01 临时角色删除 `PASS`，不判 BUG；本轮只写隔离副本，客户端、ServerCore 与 17000/17001 已停止/释放。
+
+证据：`/tmp/qa-isolated-m01-delete-before.png`、`/tmp/qa-isolated-m01-delete-confirm.png`、`/tmp/qa-isolated-m01-delete-confirm-enabled.png`、`/tmp/qa-isolated-m01-delete-after.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-delete.log`、`/tmp/zircon-m00-isolated.VguFtc/server-m01-delete.log`。
+## hx90 专用隔离副本 T-03 宫殿入口普通步行复测（2026-12-08）
+
+使用普通 QaDecA 与临时客户端数据库根连接唯一 loopback ServerCore。非 live `MapRegion/MovementInfo` 确认地图 0 的 `Palace Entrance` 中心为 `(186,198)`，独立按 `.map` 可行走判据从实际进入位置 `(322,319)` 计算 261 步四方向路线；随后仅使用原生方向键逐步行走，每步间隔约 650ms。客户端日志产生大量 `UserLocation` 回包，证明普通移动有效，但全程只有初始 `MapView` 加载 `0`，没有 `NPCLegacy`、门事件或第二次地图加载；结束截图仍是同一室外场景。T-03 继续 `BLOCKED`，不判 BUG；本轮客户端、ServerCore 与 17000/17001 已停止/释放。
+
+证据：`/tmp/qa-isolated-m01-portal-before.png`、`/tmp/qa-isolated-m01-portal-after-walk.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-portal.log`；路线依据 `/tmp/portal-path.txt`，地图连接数据来自 `/tmp/m16-isolated-probe.4sutSZ/MapRegion.json` 与 `MovementInfo.json`。
+## hx90 专用隔离副本 T-04 大地图快捷键冲突复测（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore 上以普通 QaDecA 进行 Tab 与大地图覆盖层复测。当前源码 `Client/Envir/CEnvir.cs` 明确将 `MapBigWindow` 绑定为 `B`，将 `ItemPickUp` 绑定为 `Tab`；因此本轮按 Tab 后出现的 `[BigMap] Tab -> 打开大地图` 日志和地图截图与源码快捷键真值冲突，不能确认这是目标大地图快捷键路径。覆盖层中心点击后截图恢复世界/HUD，但窗口打开路径、焦点和点击归因无法独立确认；日志中的 `DataObjectLocation/ObjectMove` 也只有周期性对象更新。
+
+结论：本轮证据无效，不新增 PASS/KNOWN_LIMIT/BUG；M01 T-04 继续 `部分通过`，大地图点击焦点隔离保持 `BLOCKED/未证实`。后续若复测，必须按源码真值使用 `B` 打开，并同时记录窗口焦点、点击前后角色坐标和可归因移动请求。隔离 System.db/Users.db 前后 hash 不变，ServerCore/客户端与 17000/17001 均清理。
+
+证据：`/tmp/qa-isolated-m01-focus-live-before.png`、`/tmp/qa-isolated-m01-focus-live-map-open.png`、`/tmp/qa-isolated-m01-focus-live-map-click.png`、`client-m01-focus-live-A.log`、`server-m01-focus-live.log`；源码 `Client/Envir/CEnvir.cs:680-687,749-752`。
+## hx90 专用隔离副本 T-04 按源码 B 键复测未打开大地图（2026-12-09）
+
+为消除前轮 Tab/源码冲突，在同一一次性副本中以普通 QaDecA 按当前源码默认大地图键 `B`。基线截图黑屏；按 B 后截图仍黑，客户端日志没有 `[BigMap]` 打开事件。随后按预定覆盖层中心坐标单击，因大地图实际未打开，该输入落入游戏世界，客户端开始重复发送 `C.Attack`，服务端返回 `ObjectAttack`/`ObjectStruck`/`HealthChanged`；客户端派生日志显示 HP 从 52 降至 29。发现后立即停止，没有继续攻击或采取任何恢复/补偿操作。隔离 Users.db 磁盘 hash 前后相同，未见持久化变化。
+
+结论：M01 T-04 的大地图焦点测试本轮无效；B 未形成可见打开/日志证据，后续世界攻击证明点击未命中可确认的大地图覆盖层。该轮不新增 PASS、EXPECTED_REJECT 或 BUG，不把截图/日志缺失归因为按键实现缺陷；地图输入目标/焦点确认仍 BLOCKED。ServerCore 和客户端已停止，17000/17001 及其它目标端口均释放。
+
+证据：`/tmp/qa-isolated-m01-map-b-before.png`、`/tmp/qa-isolated-m01-map-b-open.png`、`/tmp/qa-isolated-m01-map-b-click.png`、`/tmp/qa-isolated-m01-map-b-click-later.png`、`/tmp/qa-isolated-m01-map-b-closed.png`、`client-m01-map-b-live-A.log`、`server-m01-map-b-live.log`。
+## hx90 GodotClient BigMapAudit 焦点边界巡检（2026-12-09）
+
+为区分 legacy 运行时分支与静态默认键位，使用同一隔离副本、普通 QaDecA 和 GodotClient 内置 `--bigmap-audit --bigmap-audit-out /tmp/qa-m01-bigmap-audit-r1`。该审计走 `GameScene._Input(InputEventKey)` 入口，自动记录并截图五个场景：无输入焦点按 Tab 开关、聊天输入框空焦点按 Tab、非空输入时 Tab 被输入框保留、Escape 取消输入后 Tab 恢复。客户端日志输出 `[BigMapAudit] PASS failures=0`；六张截图均为 800×600 PNG，日志同时记录地图首帧资源缺失为 0。
+
+结论：新增一个窄范围 `PASS`：Godot legacy 运行时的 Tab 大地图开关与聊天焦点边界巡检通过。该审计使用内置输入注入和自动截图，不等同于普通鼠标点击地图导航、地图标记点击、B 键路径或完整 T-04 通过；M01 仍 `IN_PROGRESS`，其它跑步、过图、卷轴、位置持久化和多端同步状态不变。该轮 System.db hash 前后保持 `511595c3…dda865`；Users.db 从启动前 `ef03f67d…767422` 变为结束后 `de0fcd4d…8850bd`，属于一次性副本运行时写入，未触碰 live 数据。ServerCore/客户端和目标端口已停止释放。
+
+证据：`/tmp/qa-m01-bigmap-audit-r1/s1_tab_open.png`、`s2_tab_close.png`、`s3a_chat_focused.png`、`s3b_tab_open_with_chat_focus.png`、`s4_tab_blocked_while_typing.png`、`s5_tab_after_escape.png`、`client-m01-bigmap-audit-live-A.log`、`server-m01-bigmap-audit-live.log`；源码 `GodotClient/Scripts/GameScene.BigMapAudit.cs`、`GodotClient/Scripts/GameScene.cs:2267-2278`。
+## hx90 一次普通移动后完整退出/重启位置持久化复测无效（2026-12-09）
+
+同一 `/tmp/zircon-m00-isolated.VguFtc` 一次性副本上，以普通 QaDecA、唯一 loopback ServerCore 和 `Xvfb :111` 完成首次登录、Alt+Q 退出、同一普通账号/客户端用户目录重启及 `StartGame=Success`。首次进入日志位置为 `(313,297)`；第一次 Up 后客户端出现 `UserLocation`，但 HUD/截图没有独立证明坐标变化，因此该动作不能作为持久化前置。重启日志仍记录 `(313,297)`；重启后一次 Left 出现周期性 `ObjectMove`，截图读取器对 HUD 坐标给出 `[313,297]` 与 `[312,237]` 的冲突描述，且没有可按玩家身份绑定的新坐标回执。未能证明退出前位置已改变，也未能证明重启位置等于退出前位置。
+
+结论：该轮仅补充普通重启/StartGame 可恢复的流程证据，不记精确位置持久化 PASS/BUG，M01 位置持久化继续未验收，矩阵计数不变。System.db 保持 `511595c3…dda865`；Users.db 是一次性副本的登录/正常退出写入。本轮服务、客户端、Xvfb 与 17000/17001 已清理。证据：`/tmp/qa-m01-persist-r1-before.png`、`/tmp/qa-m01-persist-r1-after-up.png`、`/tmp/qa-m01-persist-r1-exit-dialog.png`、`/tmp/qa-m01-persist-r1-after-restart.png`、`/tmp/qa-m01-persist-r1-restart-after-left.png`、`client-m01-persist-r1-first.log`、`client-m01-persist-r1-restart.log`、`server-m01-persist-r1.log`。
+
+## hx90 普通 QaDecA 自动跑键复测仍被 legacy 分支截获（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 的唯一 loopback ServerCore（`127.0.0.1:17000/17001`）上，以普通 QaDecA、独立 `Xvfb :115` 和临时客户端用户目录进行复测。进入世界后先用普通左键点击世界区域，再按裸 `D`，等待 4 秒后再次按 `D`，保存基线、目标点击、D 开启、D 关闭四张截图。截图中可读坐标保持约 `[312,297]`；第一次 D 截图显示任务窗，第二次恢复世界/HUD。
+
+客户端日志有 `StartGame=Success` 和初始位置 `(312,297)`，没有 `自动跑步`、`AutoRun`、`C.Move`、`RunDebug` 或可归因玩家移动回包；只有启动阶段窗口布局日志和常规登录。服务端没有对应移动/自动跑结果。复测结束后发现并停止本轮 ServerCore 子进程，`17000/17001` 及目标端口均无监听；System.db 与客户端副本 hash 均为 `511595c3…dda865`。
+
+源码对应当前行为：`KeyBindManager` 将 `D` 定义为 `AutoRunToggle`，但 legacy `GameScene` 在键位表前置分支把裸 `D` 切换为任务窗并返回；只有现代模式会到达 `AutoRunToggle`。因此本轮只补充 legacy 自动跑阻塞边界，不记 PASS、EXPECTED_REJECT 或 BUG，M01 T-02 继续部分通过。证据：`/tmp/qa-m01-autorun-r2-before.png`、`after-target.png`、`after-d-on.png`、`after-d-off.png`、`client-m01-autorun-r2.log`、`server-m01-autorun-r2.log`、`run-m01-autorun-r2.log`。
+
+## hx90 普通 QaDecA 现代 UI 自动跑移动回包闭环（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore（仅 `127.0.0.1:17000/17001`）上，以普通 `Admin=False` QaDecA、现代 `--zircon-ui`、`--test-running` 现有诊断日志、独立 `Xvfb :116` 和临时用户目录运行。`--test-running` 只开启 `RunningTest` 状态日志。角色首帧为地图 1 `(312,297)`；普通左键指定世界目标后出现两次服务端确认的单格步行：`(313,297)`、`(314,298)`。按 D 后日志记录 `RunningTest INPUT phase=run canRun=True steps=2 bag=11/51 wear=0/16`，接着 `SEND distance=2 running=True direction=Right predicted=(316,298)`；客户端收到 `DataObjectLocation/ObjectMove`，并记录 `APPLY(confirmed) distance=2 animation=Running location=(316,298)` 与 `RESULT animation=Running`。
+
+结论：现代 UI 自动跑快捷键、两格跑步请求及服务端确认回包形成直接窄范围 PASS。初始角色确有 `RunDebug BLOCKED canRun=False`，但普通步行回包后 `canRun=True`，现代自动跑随后成功；不外推 legacy `D` 任务窗覆盖、连续远距离跑、速度/耐久、负重反向规则或完整 M01。进程异常退出导致 `after-d-on/off` 截图未生成，并出现 Godot RID 泄漏告警；关键闭环由客户端 `RunningTest` 请求/确认日志和服务端对象更新直接证明。System.db 与客户端副本 hash 均为 `511595c3…dda865`；ServerCore、客户端、Xvfb 与 17000/17001 已停止。证据：`/tmp/qa-m01-modern-autorun-r1-before.png`、`target.png`、`client-m01-modern-autorun-r1.log`、`server-m01-modern-autorun-r1.log`、`run-m01-modern-autorun-r1.log`。
+
+## hx90 普通 QaDecA 默认 EI UI 右键跑步复测仍未形成玩家请求（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 的唯一 loopback ServerCore（`127.0.0.1:17000/17001`）上，以普通 `Admin=False` QaDecA、默认 legacy EI UI、独立 `Xvfb :118` 和临时客户端目录复测。服务端 CWD 为隔离副本，启动前保存 `ss` 监听证据；客户端窗口为 `800×600`，先点击世界区域取得焦点，再发一次 `Up`，随后将鼠标移到世界右侧按住右键约 2 秒并释放。客户端从首帧 `(312,297)` 进入世界点击后的 `(317,298)`，说明本轮焦点和普通输入已到达游戏。
+
+右键阶段客户端连续记录 `RunDebug BLOCKED canRun=False cooldownOk=True bag=11/51 wear=0/16`，没有 `C.Move`、`RightRunTest` 或玩家 `UserLocation` 回包；服务端没有对应玩家移动记录。角色负重为 `11/51`、穿戴为 `0/16`，未超重，因此本轮只证明默认 EI UI 右键跑步未形成请求的阻塞边界，不能据此判定负重规则或服务端 BUG。四张截图和完整日志已保留；结束后 ServerCore、GodotClient、Xvfb 与 17000/17001 均清理。证据：`/tmp/qa-m01-right-afterwalk-r2-before.png`、`after-up.png`、`right-held.png`、`after-release.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-right-afterwalk-r2.log`、`server-m01-right-afterwalk-r2.log`、`ss-m01-right-afterwalk-r2.txt`。
+## hx90 普通 QaDecA 背包资源与卷轴前置复核（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore 上，以普通 QaDecA、独立 `Xvfb :134` 和临时 `XDG_DATA_HOME` 登录，记录 ServerCore 实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`。按当前默认 EI UI 的 `W` 背包快捷键打开普通背包并保存基线/背包截图。客户端和服务端均没有 `ItemsGained`、`ItemMove`、`NPCBuy`、`ItemUse` 或卷轴使用事件；Users.db 前后均为 `ca98ce48…96830c`，System.db 保持 `511595c3…dda865`。
+
+截图中的图标没有可可靠辨认的物品名称、金币或负重文字，不能把图标猜作回城卷或随机传送卷。隔离 `ItemInfo` 定义了回城卷 index 156、随机传送卷 index 155，但当前普通角色没有直接的持有证据；商城入口已由 `GameStoreEnabled=false` 关闭，不能通过商城购买，也不使用 GM、协议注入或人工改库补足。M01 T-05 六面神石/卷轴继续 `BLOCKED`，不改变计数。
+
+证据：`/tmp/qa-m01-m01-inventory-r1-before.png`、`/tmp/qa-m01-m01-inventory-r1-inventory.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-m01-inventory-r1.log`、`/tmp/zircon-m00-isolated.VguFtc/server-m01-m01-inventory-r1.log`、`/tmp/zircon-m00-isolated.VguFtc/run-m01-m01-inventory-r1.txt`；源码 `GodotClient/Controls/KeyBindManager.cs:114`、`GameScene.cs:2293-2295`、`DXItemCell.cs:1341-1359`。结束后 ServerCore、客户端、Xvfb 与目标端口均清理。
+## hx90 普通 QaDecA 小退/跨进程重启位置持久化边界复测（2026-12-09）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 唯一 loopback ServerCore 上，以普通 QaDecA、`Xvfb :135`、临时 `XDG_DATA_HOME` 和默认 EI UI 复测。服务端 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`。客户端首个 `StartGame` 日志位置为 `(317,298)`；打开普通设置中的调试标签后，方向键产生两次 `UserLocation` 回包。随后通过普通 `Alt+X` 确认小退，日志记录 `GameLogout`，同连接重登先收到 `Delayed`，冷却后 `StartGame=Success`；再次通过普通 `Alt+Q` 确认完整退出，进程退出码为 143，使用同一普通账号和临时用户目录重启后 `StartGame=Success`，日志位置仍为 `(317,298)`，截图调试标签也显示 `[317,298]`。
+
+本轮相邻移动截图的 OCR/视觉读取对 `[317,298]` 与 `[317,288]` 产生不一致，服务端日志没有输出带坐标的角色移动回执；因此不能证明退出前精确坐标已改变，也不能把小退前后截图读数当作稳定的持久化对账。可以确认小退选角、冷却重登、完整进程退出和重启登录流程恢复；精确位置持久化继续未验收，M01 T-06 不新增 PASS/BUG，矩阵计数不变。
+
+System.db hash 保持 `511595c3…dda865`；Users.db 本轮结束为 `a3c0444a…f22140`，属于一次性副本的正常登录/退出写入。未使用 GM、管理员命令、协议注入或人工改库。
+
+证据：`/tmp/qa-m01-persist-r2-position-before.png`、`position-up1.png`、`position-up2.png`、`logout-confirm.png`、`after-logout-relogin.png`、`exit-confirm.png`、`after-process-restart.png`、`after-restart-up.png`、`after-restart-down.png`、`after-restart-left.png`、`/tmp/qa-m01-persist-r2-run.txt`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-persist-r2.log`、`client-m01-persist-r2-restart.log`、`server-m01-persist-r2.log`；源码 `GodotClient/Controls/LogoutConfirmDialog.cs:44-111`、`ExitGameDialog.cs:31-64`、`GameScene.cs:2198-2221,2442-2502`。结束后 ServerCore、客户端、Xvfb 与 `17000/17001` 均清理。
+## hx90 普通 QaDecB 比奇近距传送源普通步行复测 r3（2026-12-10）
+
+为减少前轮长路线误差，先只读核对隔离 `MapRegion/MovementInfo`，选择比奇地图 0 距离当前普通角色最近的真实连接源：`Teleport Source` 区域索引 `6296`、点 `(446,434)`，Movement `4160` 指向 `D0002_001`。在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，以普通 `QaDecB`、默认 legacy UI、`Xvfb :153` 和独立 `XDG_DATA_HOME=/tmp/qa-m01-portal-r3-data` 登录；ServerCore 实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，`strace` 直接记录打开隔离 `Database/System.db` 与 `Database/Users.db`。
+
+客户端 `StartGame=Success`，进入位置 `(450,407)`，仅有初始 `MapView` 加载 `0 (Bichon Town)`。按普通方向键分段执行 `Down×8、Left×4、Down×8、Down×8、Down×10`，截图 HUD 坐标约为 `(450,407)`、`(448,407)`、`(448,408)`；角色在地形阻挡前未到达 `(446,434)`。客户端只有普通 `UserLocation/ObjectMove` 更新，没有第二次 `MapView` 加载、地图索引变化、传送事件、门对话或新地图首帧。
+
+结论：本轮仅证明普通玩家向近距连接源的短路线仍被当前场景阻挡，未形成过图闭环；M01 T-03 继续 `BLOCKED`，不新增 PASS、EXPECTED_REJECT 或 BUG。未使用 GM、`@move`、自动寻路、协议注入或人工改库。运行后 `System.db` SHA-256 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，`Users.db` SHA-256 为 `599726c928b09aedbc4cffb0d250fc4c04ca8a85bfc518bc08b024b079cc073e`；服务、客户端、Xvfb 与目标端口均清理。
+
+证据：`/tmp/qa-m01-portal-r3-screens/before.png`、`down8.png`、`left4.png`、`left2-down8.png`、`down16-total.png`、`final.png`、`/tmp/qa-m01-portal-r3-run.txt`、`/tmp/qa-m01-portal-r3-server.strace`、`/tmp/qa-m01-portal-r3-server.log`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-portal-r3.log`。
+## hx90 专用隔离副本 T-04 按源码 B 键大地图边界复测 r3（2026-12-10）
+
+本轮先核对 QA 分支 `a0289f1e21aa67f4f4c783aaa9f7d1560cb0326c` clean，PC 中文专项工作树 `fix/npc-dialog-layout-20261202` clean/synced；.NET `10.0.403`、Godot `4.6.3.stable.mono.nixpkgs.35e80b3a`；`Debug/Client -> /home/tetsuya/mir2ei`；canonical 与隔离 `System.db` hash 均为 `511595c3…dda865`，目标端口空闲。
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，`strace` 直接记录隔离 `Database/System.db`/`Users.db`。普通 QaDecA 使用默认 EI UI、独立 `Xvfb :149`、独立 `XDG_DATA_HOME` 和临时资源根登录；客户端日志确认 `StartGame=Success`、地图 `1 -> 0`、位置 `(316,299)`、`MapView 800x800`、`missingLibraries=0`、`missingTextures=0`、`emptyImageEntries=0`。
+
+源码真值同时确认 legacy `Client/Envir/CEnvir.cs` 与 GodotClient `KeyBindManager` 均把 `MapBigWindow` 绑定为 `B`，`Tab` 绑定拾取。稳定帧截图确认世界/HUD 与 `[316,299]`，没有大地图覆盖层。通过真实窗口焦点按 `B` 一次并截图，再按 `B` 一次并截图；两张截图均保持同一世界/HUD、坐标 `[316,299]`，没有可见大地图窗口、地图名/标记面板或灰块。客户端没有 `BigMap` 打开/关闭事件，服务端只有普通登录和 `StartGame`，没有移动、攻击或地图点击事件。
+
+结论：本轮未能证明 `B` 键事件进入目标 `_Input` 分支，T-04 大地图开关仍 `BLOCKED`；不新增 PASS、EXPECTED_REJECT 或 BUG，不把输入路由不确定性判为实现缺陷。未点击覆盖层、未移动角色、未操作资产、未使用 GM/协议注入；结束 `System.db` SHA-256 为 `511595c3…dda865`，`Users.db` SHA-256 为 `18d4a1cb…ad21d`，ServerCore、客户端、Xvfb 与 17000/17001 均停止/释放。
+
+证据：`/tmp/qa-m01-bigmap-b-r3-run.txt`、`/tmp/qa-m01-bigmap-b-r3-server.strace`、`/tmp/qa-m01-bigmap-b-r3-server.log`、`/tmp/qa-m01-bigmap-b-r3-server-cwd.txt`、`/tmp/qa-m01-bigmap-b-r3-db-paths.txt`、`/tmp/qa-m01-bigmap-b-r3-screens/before.png`、`stable.png`、`b-open.png`、`b-closed.png`、`/tmp/zircon-m00-isolated.VguFtc/client-logs/client-m01-bigmap-b-r3.log`。
+## hx90 普通 QaDecB 近距传送源最短普通路线复测 r4（2026-12-10）
+
+先对只读隔离 `.map` 和 `MapRegion/MovementInfo` 重新计算：QaDecB 本轮实际出生位置为 `(444,402)`；比奇地图 0 的 `Teleport Source` 区域 `6296` 单点为 `(446,434)`，Movement `4160` 指向 `D0002_001`。独立 14-byte `.map` BFS 确认起点、目标格均可站，生成 70 格普通四方向路线；未使用 `@move`、自动寻路、GM、协议注入或人工改库。
+
+在唯一隔离 ServerCore（CWD `/tmp/zircon-m00-isolated.VguFtc`，仅监听 `127.0.0.1:17000/17001`）上，以普通 `QaDecB`、默认 legacy EI UI、`Xvfb :167`、独立 `XDG_DATA_HOME=/tmp/qa-m01-portal-r4-data` 执行该路线。`strace` 记录实际打开隔离 `Database/System.db`/`Users.db`；客户端 `StartGame=Success`，从隔离 `client-root/Data/` 加载 System.db，首帧地图 `MapIndex=1 -> 0`，资源缺失为 0（一个非玩家空图条目除外）。每 10 格保存截图，路线产生多组 `ObjectMove`，但最终所有可读 HUD 仍为 `比奇县 [444,402]`。
+
+路线执行期间窗口焦点实际落入附近金氏 NPC，客户端记录 `NPCLegacy call object=43` 与 `NPCResponse`，截图显示“买肉/卖肉/对今日的任务进行了解/结束”对话；未出现第二次 `MapView`、地图索引变化、`Teleport`、新地图首帧或传送结果。按 Escape 关闭对话后仍在地图 0；未购买、未出售、未修改资产。
+
+结论：本轮只证明普通 NPC 对象与金氏对话链可达，路线输入因 NPC 对话焦点被截获，未取得传送闭环。M01 T-03 继续 `BLOCKED`，不判传送功能失败、`EXPECTED_REJECT` 或 BUG。System.db hash 保持 `511595c3…dda865`，Users.db 由一次性普通登录/运行写入从 `b076ec14…6a7d94` 变为 `89f268b3…17bed542`；停止后 ServerCore、客户端、Xvfb、17000/17001 均清理。
+
+证据：`/tmp/qa-m01-portal-r4-route.txt`、`/tmp/qa-m01-portal-r4-before.png`、`/tmp/qa-m01-portal-r4-step-10.png`、`step-20.png`、`step-30.png`、`step-40.png`、`step-50.png`、`step-60.png`、`step-70.png`、`/tmp/qa-m01-portal-r4-final.png`、`/tmp/qa-m01-portal-r4-after-escape.png`、`/tmp/qa-m01-portal-r4-server.strace`、`/tmp/qa-m01-portal-r4-data/godot/app_userdata/ZirconClient/logs/godot.log`。
+## hx90 QaDecB 普通方向键步行穿比奇传送源并往返 D0002_001 r1（2026-12-10）
+
+只读隔离拓扑确认比奇地图0 `Teleport Source` 为单点 `(446,434)`，MovementInfo `4160` 指向 `D0002_001 / Teleport Destination`。独立读取 `/tmp/zircon-m00-isolated.VguFtc/Map/0.map`（14-byte cell stride），以 QaDecB 本轮真实 `StartGame` `(441,403)` 生成普通四方向 BFS；之后按每段 HUD 实读坐标重算，并只通过普通 `windowfocus` + 方向键步行，未使用 `@move`、自动寻路、GM、协议注入或人工改库。
+
+普通 QaDecB（`Admin=False`）通过唯一隔离 ServerCore（CWD `/tmp/zircon-m00-isolated.VguFtc`，仅监听 `127.0.0.1:17000/17001`）登录；strace 记录实际打开隔离 `Database/System.db`/`Users.db`。步行前地图为0 / Bichon Town；客户端收到安全区提示变化。走到 Teleport Source 后，客户端记录 `MapChanged`、`地图切换: MapIndex=1126`、`加载地图: MapIndex=1126 -> D0002_001 (飞天武术馆)`；新图 `18×22`，地图首帧 `missingLibraries=0, missingTextures=0, emptyImageEntries=0`，截图显示角色、地面和建筑正常绘制。随后在目的地图一次普通 Right 触发返回门，客户端再次记录 `MapChanged`，`MapIndex=1 -> 0 (Bichon Town)`，返回截图可见比奇县 HUD `[447,435]`。
+
+结论：新增窄 PASS 1：一个真实地图连接的普通玩家去程/回程；仍未满足 T-03 要求的至少两处不同连接门，M01 整体继续 `IN_PROGRESS`，T-03 保留 BLOCKED，不判 BUG。QaDecB 普通 `Alt+Q` 打开确认框后，以普通悬停确认 YES 高亮并点击；客户端监督进程退出码0。运行后隔离/ canonical System.db hash 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`；ServerCore、客户端、Xvfb 与 `17000/17001` 已清理。
+
+证据：`/tmp/qa-m01-focus-r1-route.txt`、`/tmp/qa-m01-focus-r1-route-final.txt`、`/tmp/qa-m01-focus-r1-screens/b-before.png`、`b-step-10.png`、`b-step-20.png`、`b-step-30.png`、`b-step-40.png`、`b-step-50.png`、`b-step-60.png`、`b-step-70.png`、`b-source-near.png`、`destination-step-right.png`、`after-return-bichon.png`、`exit-hover-406.png`、`/tmp/qa-m01-focus-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m01-focus-r1-server.strace`、`/tmp/qa-m01-focus-r1-db-hashes.txt`。
+## hx90 QaDecB 比奇第二候选 Connection 源门普通步行预检 r1（2026-12-10）
+
+只读隔离导出确认比奇地图0除已验证 Teleport Source 外，最近另一处 source movement 为 `0 / 0 -> 01 @(335,774)`，MovementInfo `3102` 目标 Region 在 MapInfo `Index=610 Name=01`。独立解析真实 `0.map`（14-byte stride）从 QaDecB 本轮 StartGame `(447,435)` 到源点计算 BFS 495 步；不使用 `@move`、自动寻路、GM、协议注入或人工改库。
+
+在唯一隔离 ServerCore（CWD `/tmp/zircon-m00-isolated.VguFtc`，仅监听 `127.0.0.1:17000/17001`）上以普通 QaDecB（`Admin=False`）、默认 legacy UI、`Xvfb :191` 与独立 XDG 执行分段普通方向键。客户端出现安全区提示变化；到约 `(378,446)` 的地图下部区域后，附近下发多只卫士、钉耙猫、牛、猪，客户端收到 `ObjectAttack`、`HealthChanged`、`DataObjectHealthMana`，HP 数值不可读但血球约半满。为避免在长路线中继续进入怪物战斗区，停止继续步行；未到达 `(335,774)`，未触发候选源门或新的 `MapChanged`。没有使用药品或死亡复活操作。
+
+结论：第二候选连接本轮仍 `BLOCKED`；M01 T-03 只保留 r1 已证明的一组连接往返窄 PASS，整体仍需第二处连接实证，不新增 PASS/BUG，不把未达源门判为传送失败。普通 `Alt+Q`/YES 正常退出，客户端监督进程退出码0；服务、客户端、Xvfb 与 `17000/17001` 均清理。隔离/ canonical System.db hash 均为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`，Users.db 为一次性登录/移动写入，hash `bb070ab17233b8343165dc504f08114707de22cfd2ed5acc9dce440fad61bb47`。
+
+证据：`/tmp/qa-m01-second-r1-route.txt`、`/tmp/qa-m01-second-r1-route-remaining.txt`、`/tmp/qa-m01-second-r1-screens/b-before.png`、`b-step-10.png`、`b-step-20.png`、`b-step-30.png`、`b-step-50.png`、`b-step-70.png`、`/tmp/qa-m01-second-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m01-second-r1-server.strace`、`/tmp/qa-m01-second-r1-db-hashes.txt`。
+## hx90 QaDecB 普通 B 键大地图入口复测仍未打开 r1（2026-12-10）
+
+在 `/tmp/zircon-m00-isolated.VguFtc` 启动唯一 loopback ServerCore，普通 QaDecB（`Admin=False`）使用默认 legacy UI、`Xvfb :192` 与独立 `XDG_DATA_HOME=/tmp/qa-m01-bigmap-focus-r1-data` 登录；ServerCore 实际 CWD 为隔离目录，仅监听 `127.0.0.1:17000/17001`，客户端加载隔离 System.db、`StartGame=Success`，进入地图0，初始位置 `(394,444)`，资源缺失计数为0。
+
+源码真值为 `B=MapBigWindow`、`Tab=ItemPickUp`。在真实窗口焦点下按普通 `B` 一次，截图仍为比奇世界/HUD，没有大地图覆盖层、地图标题、玩家标记或灰块；客户端没有 `[BigMap]` 打开/关闭事件。未点击世界地图或覆盖层内容、未引发移动/自动寻路/传送戒指请求，也未操作资产。当前结果无法证明 B 输入进入大地图分支，故 M01 T-04 大地图入口与焦点互斥继续 BLOCKED，不登记 BUG、不新增统计。
+
+正常 `Alt+Q`/YES 退出，客户端监督进程退出码0；ServerCore、客户端、Xvfb 与 `17000/17001` 均清理。隔离 System.db hash 为 `511595c3f5709d21f6d771641ce3b5730a556da2e0b1cccfe05ca07b26dda865`。证据：`/tmp/qa-m01-bigmap-focus-r1-screens/b-before.png`、`b-open.png`、`exit-confirm.png`、`exit-hover-406.png`、`/tmp/qa-m01-bigmap-focus-r1-data/godot/app_userdata/ZirconClient/logs/godot.log`、`/tmp/qa-m01-bigmap-focus-r1-server.strace`、`/tmp/qa-m01-bigmap-focus-r1-db-hashes.txt`。
+
+## hx90 地图点选移动入口复核 r28（2026-12-10）
+
+用 `/tmp/zircon-m01-click-r28`（`System.db` canonical、`Users.db` 取自 r27 退出快照）启动唯一 loopback ServerCore；普通 `QaDecA`（`402,344`）legacy EI UI、`Xvfb :246`，`strace` 记录本目录数据库、仅监听 `127.0.0.1:17000/17001`。
+
+在地图区域（窗口坐标 `(600,250)`，避开底部 HUD）分别做一次普通左键与一次右键点击，各等待 2 秒后把鼠标移回玩家格读取光标坐标：两次仍为 `[402,344]`，客户端无 `ObjectMove`/`AutoPathChanged`，玩家未移动。方向键移动此前已多次 PASS，因此本轮只记录“地图点选移动未触发”的边界，不判缺陷（可能受 HUD 命中、输入焦点或点选移动未实现影响，需单独定位）。
+
+结论：M01 不动、计数不变；右键跑步/点选移动仍 `BLOCKED`。未使用 GM、协议注入或人工改库；运行后 `System.db` 保持 `511595c3…dda865`，一次性 `Users.db` 未变（`0695e7bf…cfccc1`）；服务、客户端、Xvfb 与端口清理，`Alt+Q`/YES `(406,286)` 退出码 0。
+
+证据：`/tmp/qa-m01-click-r28-pos1.png`、`/tmp/qa-m01-click-r28-pos2.png`、`/tmp/qa-m01-click-r28-client-A.log`、`/tmp/qa-m01-click-r28-server.strace`、`/tmp/qa-m01-click-r28-hashes.txt`。
+
+## hx90 legacy Tab 键位冲突与环境节流观察 r42/r43（2026-12-11）
+
+源码显示裸 `Tab` 分支开关大地图并消费事件，实机日志也出现大地图开关；该默认按键覆盖拾取绑定。其他键位与拾取方式未穷尽，不应推断只能使用鼠标。
+
+r42 中攻击后观察到多条 `UserLocation`，但日志未提供每次事件的对象及拒绝原因；不能据此归因于 `strace`。r43 未捕获进程实际打开数据库的路径，CWD、监听和哈希不能单独证明完整隔离；按规则将该轮标为 `BLOCKED`，不能证明移动恢复正常。
+
+证据：`/tmp/qa-weaponsale-r42-client-A.log`、`/tmp/qa-weaponsale-r42-isolation.txt`、`/tmp/qa-weaponsale-r42-hashes.txt`、`/tmp/qa-pigfarm-r43-isolation.txt`、`/tmp/qa-pigfarm-r43-client-A.log`、`/tmp/qa-pigfarm-r43-hashes.txt`；源码 `GodotClient/Scripts/GameScene.cs:11811-11835`。
+
+## hx90 普通方向键移动位置周期保存与新进程重入 r79–r80（2026-12-11）
+
+基线为 r45 同源隔离副本普通 QaDecA `(447,411)`。r79 使用普通方向键 `Down` 后客户端位置日志为 `(447,412)`，并记录 `ObjectMove`/`DataObjectLocation`；周期保存副本只读得到 `(447,412)`。将该保存副本复制到全新隔离服务目录 r80，普通 QaDecA 独立进程再次 `StartGame=Success`；新服务周期保存后只读仍为 `(447,412)`。一格方向键移动位置经周期保存并跨进程重入保持，记窄范围 PASS；不外推连续长距离、多端同步或地图切换后坐标。
+
+r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用一次性 Users.db 副本；r79 客户端退出码 0，r80 Alt+Q 未可靠退出，由监督器停止。服务、显示器和端口均清理。证据：`/tmp/qa-gold-r54-before.txt`（起点）、`/tmp/qa-move-persist-r79-isolation.txt`、`/tmp/qa-move-persist-r79-client.log`、`/tmp/qa-move-persist-r79-readback.txt`、`/tmp/qa-move-persist-r79-server.strace`、`/tmp/qa-move-reload-r80-isolation.txt`、`/tmp/qa-move-reload-r80-client.log`、`/tmp/qa-move-reload-r80-readback.txt`、`/tmp/qa-move-reload-r80-server.strace`、`/tmp/qa-move-reload-r80-hashes.txt`。
+
+## hx90 随机传送卷购买与使用 r114（2026-12-11）
+
+普通 QaDecA 现代界面在隔离副本向杂货商购买 `100` 金币的随机传送卷（金币 `715→615`，收到 `CurrencyChanged`、`ItemsGained`）。背包新格悬停确认 `随机传送卷 1/750`；右键点击未产生使用事件，随后左键双击该格，客户端收到 `ItemChanged` 并播放 `TeleportOut`/`TeleportIn`。
+
+周期保存后停止服务，一次性副本只读显示 QaDecA 金币 615、位置 `(447,411)→(706,64)`，背包已无随机传送卷。证明普通购买、双击消耗与随机传送（位置变化）链路成立，记窄 `PASS`；未覆盖目标地图名称、落点合法性/卡点、传送失败保护及回城卷差异。M01 计数 +1。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-scroll-r114-isolation.txt`、`/tmp/qa-scroll-r114-shop.png`、`/tmp/qa-scroll-r114-inv.png`、`/tmp/qa-scroll-r114-hover.png`、`/tmp/qa-scroll-r114-used2.png`、`/tmp/qa-scroll-r114-client.log`、`/tmp/qa-scroll-r114-readback.txt`、`/tmp/qa-scroll-r114-server.strace`、`/tmp/qa-scroll-r114-hashes.txt`。
+
+## hx90 随机传送后位置跨新进程持久化 r118（2026-12-11）
+
+以 r114 已保存副本（QaDecA 金币 615、位置 `(706,64)`、地图 1）复制到新隔离目录，启动新的 loopback ServerCore 与新客户端进程。登录完成后客户端记录 `进入游戏! 玩家: QaDecA, 位置: (706,64)`，未被放回出生点或旧位置。
+
+周期保存后停止服务，一次性副本只读仍为 `loc={X=706,Y=64}`，金币 615。证明随机传送后的位置在进程重启与登录后保持，记窄 `PASS`；未覆盖跨地图索引、绑定复活点与传送失败时的回退路径。M01 计数 +1。
+
+操作前核验 CWD、loopback 监听和数据库打开路径；客户端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-tppos-r118-isolation.txt`、`/tmp/qa-tppos-r118-client.log`、`/tmp/qa-tppos-r118-readback.txt`、`/tmp/qa-tppos-r118-server.strace`、`/tmp/qa-tppos-r118-hashes.txt`。
+
+## hx90 随机传送跨地图与落点持久化 r138（2026-12-11）
+
+普通 QaDecA 在隔离副本的杂货商购买界面点击第二行（原计划回城卷），实际按 100 金币购得随机传送卷并确认数量 1；客户端收到 `CurrencyChanged`/`ItemsGained`。随后打开背包双击该卷，收到 `ItemChanged` 并播放 `TeleportOut`/`TeleportIn`，场景出现新地图怪物。
+
+周期保存后停止服务，一次性副本显示金币 `715→615`、地图 `0`、坐标 `{X=622,Y=305}`，背包无剩余传送卷。该轮补充了随机传送卷跨地图落点与存档持久化的窄 `PASS`；回城卷仍未命中（商品行号与预期不符），卷轴消耗后目标绑定复活点与失败回退仍未覆盖。M01 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-townscroll-r138-isolation.txt`、`/tmp/qa-townscroll-r138-inv.png`、`/tmp/qa-townscroll-r138-after.png`、`/tmp/qa-townscroll-r138-client.log`、`/tmp/qa-townscroll-r138-readback.txt`、`/tmp/qa-townscroll-r138-server.strace`、`/tmp/qa-townscroll-r138-hashes.txt`。
+
+## hx90 大地图打开期间移动输入观察 r145（2026-12-11）
+
+普通 QaDecA 在隔离副本现代界面按 `B` 打开「Bichon Town」大地图（覆盖大部分屏幕，含关闭与「回到中心」按钮）。在地图打开时按一次方向键上，再按 `B` 关闭并再按一次方向键上；周期保存后一次性副本坐标为 `{X=447,Y=409}`，相对初始 `(447,411)` 共上移两格。
+
+这说明至少有一次按键在地图打开时仍驱动角色移动，或地图并未拦截方向键；由于无法区分两次按键各自的效果，本轮只记观察，不判缺陷也不增加 PASS。需要逐次单键并读回位置的独立测试来裁定焦点互斥，T-04 仍待验。操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-bigmap-r145-isolation.txt`、`/tmp/qa-bigmap-r145-open.png`、`/tmp/qa-bigmap-r145-client.log`、`/tmp/qa-bigmap-r145-readback.txt`、`/tmp/qa-bigmap-r145-server.strace`、`/tmp/qa-bigmap-r145-hashes.txt`。
+
+## hx90 大地图焦点互斥与旁观同步 r146（2026-12-11）
+
+为消除 r145 的歧义，普通 QaDecA/B 在隔离副本相邻进入，B 固定观察 A 的姓名牌位置。A 按 `B` 打开「Bichon Town」大地图后按一次方向键上：B 端 `ObjectMove` 计数保持 0，A 的姓名牌仍在约 `(510,375)`，与开图前 `(511,374)` 基本一致，证明地图打开期间移动输入被拦截。
+
+随后 A 关闭地图再按一次方向键上：B 端新增 4 条 `ObjectMove`，A 的姓名牌移到约 `(512,383)`，说明关闭地图后移动恢复正常并实时同步给相邻客户端。该对照记大地图焦点互斥窄 `PASS`；未覆盖地图内点击寻路、鼠标滚轮缩放与「回到中心」按钮，M01 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；双端退出码 0，服务、显示器和端口清理。证据：`/tmp/qa-mapfocus-r146-isolation.txt`、`/tmp/qa-mapfocus-r146-open-up.png`、`/tmp/qa-mapfocus-r146-b0.png`、`/tmp/qa-mapfocus-r146-b1.png`、`/tmp/qa-mapfocus-r146-b2.png`、`/tmp/qa-mapfocus-r146-a.log`、`/tmp/qa-mapfocus-r146-b.log`、`/tmp/qa-mapfocus-r146-server.strace`、`/tmp/qa-mapfocus-r146-hashes.txt`。
+
+## hx90 点击地面自动移动 r155（2026-12-11）
+
+普通 QaDecA 在隔离副本现代界面从 `(447,411)` 出发，点击右下方远处地面（屏幕约 `700,500`），角色自动寻路移动；数秒后停止。周期保存后停止服务，一次性副本坐标为 `{X=450,Y=415}`，即向右 3 格、向下 4 格，方向与点击点一致。
+
+该轮证明点击地面可驱动自动移动并落盘，记窄 `PASS`；未走完全程（可能被怪物/NPC 或路径阻挡），未覆盖右键跑步、自动跑开关与不可达点反馈，M01 计数 +1。
+
+操作前核验 CWD、loopback 监听及数据库打开路径；客户端退出码 0，服务与端口清理。证据：`/tmp/qa-clickmove-r155-isolation.txt`、`/tmp/qa-clickmove-r155-after.png`、`/tmp/qa-clickmove-r155-client.log`、`/tmp/qa-clickmove-r155-readback.txt`、`/tmp/qa-clickmove-r155-server.strace`、`/tmp/qa-clickmove-r155-hashes.txt`。
+## hx90 现代自动跑开关输入未形成可归因移动 r191（2026-12-12）
+
+资源门连续 11 个有效每分钟样本达标并留存，load15 `3.20→2.03`，CPU PSI some avg10 `<0.2%`。普通 QaDecA 在新的 loopback 一次性副本进入世界；核验 ServerCore CWD、`127.0.0.1:17000/17001` 及隔离 `System.db`/`Users.db` 打开路径。基线截图角色约位于画面 `(639,350)`；尝试按现代自动跑键 `D` 并持续按 Right 约 2 秒后，截图位置无可辨识变化。日志没有“自动跑步”切换提示、`RunningTest` 或可归因玩家位置；出现的 `ObjectMove` 属于场景内对象，无法绑定角色或本次输入。
+
+本轮记 **BLOCKED（普通按键未形成可归因自动跑移动）**，不判功能 PASS/BUG，不增加 M01 计数。服务、客户端与 Xvfb 已停止，17000/17001 无监听。证据目录：`/tmp/zircon-m01-run-r191.2JoI10/`；包括 `resource-gate.log`、`qa-m01-run-r191-isolation.txt`、`qa-m01-run-r191-server.strace`、`a-godot.log`、`qa-m01-run-r191-before.png`、`qa-m01-run-r191-auto-on.png`、`evidence.sha256`。
+
+## 2026-12-20 continuous local route supplement
+
+- Environment: same isolated loopback route `127.0.0.1:17100/17101`, disposable Users.db, System.db SHA `511595c3…dda865`, default EI UI, three openbox displays. No remote or canonical data was used.
+- **T-02 narrow PASS**: QaAlpha real EI client baseline and post action screenshots are `continuous-route-20261220/m01-t02-before.png` and `m01-t02-after-move-run.png`. A real Right input, a right mouse hold, and D toggles produced additional client movement/object markers; sanitized client evidence is `client-QaAlpha-logs/client-safe.log` and `m01-t02-log-summary.txt`. This does not close the legacy run/weight reverse branches because the input stream is not independently attributable to a two cell running request in this route.
+- **T-04 supplement**: `m01-t04-small-map.png`, `m01-t04-big-map.png`, and `m01-t04-after-close-move.png` preserve the V/B boundary and movement after closing. The legacy overlay is visually incomplete in this asset set, so the prior report's partial/blocked conclusion remains.
+- **T-06 narrow PASS**: a clean QaAlpha client process reached `StartGame=Success`, Alt+X displayed the EI logout confirmation (`m01-t06-relogin-confirm.png`), the actual Yes click produced `GameLogout`, and a fresh process re-entered `QaAlpha` at `(459,401)`. Evidence: `m01-t06-relogin-after-confirm.png`, `m01-t06-full-relogin.png`, `client-QaAlpha-relogin-logs/client-safe.log`, and `client-QaAlpha-relogin2-logs/client-safe.log`.
+- **T-01 supplement**: an isolated wrong-password client remained on the login scene; the sanitized log is `m01-wrongpass-logs/client-safe.log`. The existing M01 report's `BadPassword` and duplicate-name `EXPECTED_REJECT` evidence remains authoritative.
+- **Current M01 conclusion**: remains `IN_PROGRESS`; no new BUG. The portal second connection, full legacy run/weight reverse matrix, six faced stone plus return scroll, and exact location persistence remain unclosed. Proceeding to M02 while retaining these explicit limits.

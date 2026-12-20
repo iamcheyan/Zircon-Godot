@@ -4218,7 +4218,19 @@ namespace Server.Envir
         }
         public static PlayerObject GetPlayerByCharacter(string name)
         {
-            return GetCharacter(name)?.Account.Connection?.Player;
+            if (string.IsNullOrWhiteSpace(name)) return null;
+
+            for (int i = 0; i < CharacterInfoList.Count; i++)
+            {
+                CharacterInfo character = CharacterInfoList[i];
+                if (character.Deleted || string.Compare(character.CharacterName, name, StringComparison.OrdinalIgnoreCase) != 0)
+                    continue;
+
+                PlayerObject player = character.Account?.Connection?.Player;
+                if (player?.Character == character) return player;
+            }
+
+            return null;
         }
         public static SConnection GetConnectionByCharacter(string name)
         {

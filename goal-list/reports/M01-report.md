@@ -7,7 +7,7 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 | 用例 | 结果 | 证据 |
 |---|---|---|
 | T-01 登录/选角正向 | 部分通过 | 隔离副本 QaDecA 登录、StartGame、地图首帧；错误密码 `BadPassword` 与重复名 `AlreadyExists` 均取得 `EXPECTED_REJECT`；普通 QaDecB 临时角色已通过 UI 确认删除并显示成功 |
-| T-02 走路/跑步/自动跑/负重 | 部分通过 | 方向键一步移动与反向恢复 PASS；右键跑步仍受 `RunDebug BLOCKED canRun=False` 限制；legacy 裸 `D` 打开任务窗。现代 `--zircon-ui` 普通 QaDecA 复测按 D 后有 `RunningTest INPUT phase=run`、`SEND distance=2 running=True`、服务端 `ObjectMove` 及 `APPLY(confirmed) animation=Running location=(316,298)`，证明现代自动跑键、两格请求与服务端回包窄范围 PASS；不外推 legacy 自动跑、连续长距离、负重反向规则或完整 T-02 |
+| T-02 走路/跑步/自动跑/负重 | **FIXED_VERIFIED** | 2026-12-20 新隔离副本完成普通 QaAlpha 正常走步、远距右键跑、legacy D 自动跑、超重拒跑、卸载恢复反向矩阵；`@make` 在线目标查找修复后，真实 `91/51` 连续右键仅记录 `RunDebug BLOCKED`/脚步，轻载 `50/51` 真实 D 记录 `MoveTiming distance=2 running=True animation=Running`。修复前 EI 裸 D 被任务窗分支吞掉，修复 `GameScene.cs` 后同 UI 路径通过；服务端 `GetPlayerByCharacter` 修复重复历史角色名命中离线记录的问题。 |
 | T-03 地图门过图 | 部分通过；整体仍 BLOCKED | 一组普通传送源↔D0002_001 往返窄 PASS 见 r1；目标卡仍要求至少两处不同地图连接。本轮第二候选比奇 `0 -> 01 @(335,774)` 只读 BFS 从 QaDecB `(447,435)` 为495步；普通方向键实走后在卫士/钉耙猫区域约 `(378,446)` 受击并停止，未抵达源门、未发生第二次 `MapChanged`。T-03整体继续BLOCKED，不判传送功能 BUG。 |
 | T-04 小地图/大地图/焦点 | 部分通过；大地图路径仍 BLOCKED | V/Tab 小地图与大地图入口边界既有证据保留。本轮普通 QaDecB 在隔离 Xvfb 中以 `windowfocus` 后按源码真值 `B`，前后截图均为世界/HUD，无大地图覆盖层/地图名/玩家标记面板，客户端无 `[BigMap]` 打开事件；未点击地图、未产生寻路/传送输入，不能判实现缺陷或入口通过。焦点互斥与大地图标记完整性仍未验收。 |
 | T-05 六面神石/卷轴 | BLOCKED | 未取得普通玩家传送或卷轴消耗闭环 |
@@ -267,6 +267,20 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 - **T-06 narrow PASS**: a clean QaAlpha client process reached `StartGame=Success`, Alt+X displayed the EI logout confirmation (`m01-t06-relogin-confirm.png`), the actual Yes click produced `GameLogout`, and a fresh process re-entered `QaAlpha` at `(459,401)`. Evidence: `m01-t06-relogin-after-confirm.png`, `m01-t06-full-relogin.png`, `client-QaAlpha-relogin-logs/client-safe.log`, and `client-QaAlpha-relogin2-logs/client-safe.log`.
 - **T-01 supplement**: an isolated wrong-password client remained on the login scene; the sanitized log is `m01-wrongpass-logs/client-safe.log`. The existing M01 report's `BadPassword` and duplicate-name `EXPECTED_REJECT` evidence remains authoritative.
 - **Current M01 conclusion**: remains `IN_PROGRESS`; no new BUG. The portal second connection, full legacy run/weight reverse matrix, six faced stone plus return scroll, and exact location persistence remain unclosed. Proceeding to M02 while retaining these explicit limits.
+
+## 2026-12-20 M01 T-02 修复后完整闭环
+
+在 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t02-live-141547/` 一次性隔离副本使用当前源码构建，ServerCore CWD 为该目录，仅监听 `127.0.0.1:17210`；服务端与客户端均使用副本 `System.db`/`Users.db`，Xvfb :201/:202，客户端为 PC 默认 EI UI。服务端无 `strace` 可用，因此用实际 CWD、命令行、loopback 监听和临时数据库副本 hash 证明隔离；未使用 canonical Users.db 写入。
+
+### T-02 真实玩家矩阵：FIXED_VERIFIED
+
+1. QaAlpha 普通登录到比奇县，操作前截图 `screens/fix-before-D-on.png`，客户端日志记录 `StartGame=Success`、位置 `(471,396)`、负重 `50/51`。
+2. 普通方向键/鼠标走步产生 `MoveTiming ... distance=1 running=False`、`ObjectMove`；远距右键操作产生 `MoveTiming ... distance=2 running=True`、`animation=Running`、`ACK ... distance=2`，截图 `screens/fix-focused-D-run.png`。相邻轻载坐标由 `(465,397)` 到 `(471,395)` 的独立 HUD 裁图 `screens/light-walk-coord.png`、`screens/light-run-coord.png` 保留。
+3. 修复前默认 EI 裸 `D` 实测进入任务窗分支；该路径证据为 `screens/player-D-opens-legacy-dialog.png` 与既有 `client-m01-autorun-r2` 记录。修复 `GodotClient/Scripts/GameScene.cs` 后，同样默认 EI 的裸 `D` 进入自动跑分支，日志明确记录两段 `MoveTiming ... distance=2 running=True`；D 再次按下后停止，世界画面保持正常。
+4. GM 与 QaAlpha 同时在线时，服务端原先命中离线同名历史记录，导致 `@make ... QaAlpha` 失败。`ServerLibrary/Envir/SEnvir.cs` 的 `GetPlayerByCharacter` 改为扫描同名记录并返回当前连接的 PlayerObject；真实 `@giveHorse QaAlpha Brown` 将容量从 `51` 提到 `101`，在线 `@make Healing Potion 40 QaAlpha` 后普通玩家读回 `91/101`。撤销坐骑后读回 `91/51`，右键持续操作连续输出 `RunDebug BLOCKED ... bag=91/51`，没有两格跑请求；截图 `screens/player-overweight-stats-before.png`、`screens/player-overweight-after-run-attempt.png`，日志 `client-A-fixed2.log`。
+5. 普通 QaAlpha 在 EI 背包中将 41 个金创药丢弃，真实 `ItemChanged`/`WeightUpdate` 后读回 `50/51`，地面物品截图 `screens/player-after-drop-41.png`，随后轻载 D 跑步恢复的日志和截图见第 2、3 步。未删负重检查，也未把 GM 资产当作玩家资产。
+
+结论：负重检查和自动跑输入均按规则闭环；`D` 任务窗冲突是客户端真实缺陷，已最小修复并按相同 UI 路径复测。服务端在线同名记录问题也已修复并用普通玩家资产闭环复测。构建日志：`/workspace/zircon-qa-artifacts/goal-longrun/m01-server-build-t02-fix.log`、`m01-client-build-t02-fix.log`。修复文件：`GodotClient/Scripts/GameScene.cs`、`ServerLibrary/Envir/SEnvir.cs`。
 
 ## 2026-12-20 M01 resumed T-02 isolated attempt
 

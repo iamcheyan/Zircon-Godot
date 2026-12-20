@@ -11945,12 +11945,11 @@ public partial class GameScene : Control
             return;
         }
 
-        // EI 的 D 与 Ctrl+D 都切换 id11 信息/任务窗；现代模式保留 D 的自动跑步。
+        // 桌面 EI 的 D 与现代键位表统一切换自动跑步；任务窗使用 L/J 入口。
         if (AutoLoginArgs.LegacyUi && key.Keycode == Key.D
             && !key.AltPressed && !key.ShiftPressed)
         {
-            if (_questDialog != null)
-                WindowManager.Toggle(_questDialog, _uiLayer);
+            HandleKeyBind(KeyBindAction.AutoRunToggle);
             return;
         }
 

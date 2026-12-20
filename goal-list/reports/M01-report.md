@@ -364,6 +364,12 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 普通角色真实进入地图 0 的 `(457,396)` 后，以独立 `.map` BFS 生成到近门 `(446,434)` 的 99 步路线。真实方向键产生连续 `UserLocation/ObjectMove`，角色移动到 `(451,407)` 后停在金氏 `(446,405)` 与杂货商 `(450,413)` 的动态对象区域，没有第二次 `MapChanged`。用这两个真实对象坐标建立半径 3 的禁行缓冲后，独立 BFS 从 `(451,407)` 到 `(446,434)` 无路；D001 合法源格 `(66,173)` 与起点属于不同静态连通分量。该实验区分了“路线穿过动态对象/地图分量不可达”和“传送事件失败”，T-03 继续 `BLOCKED`，不登记传送 BUG。
 
 证据目录：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t03t04-live-20261220-182900/`，包括 `screens/`、`t04-true-key-events.txt`、`t03-first-gate-events.txt`、`t03-route-detour.txt`、`ui-root-cause-analysis.txt`、`cleanup-proof.txt`。
+
+### T-03 Palace 迂回路线复测
+
+新的一次性副本中，普通角色重登在 `(451,405)`；独立 `.map` 解析确认该落点不可走，使用普通方向键先移到最近合法格 `(449,407)`。随后根据实际动态对象位置生成 480 步、避开对象格的 Palace Entrance 路线。真实 EI 客户端收到了大量 `UserLocation`，但角色只到约 `(444,389)` 的建筑/场景边缘，没有第二次 `MapChanged`。避开 NPC 格仍不能到达源门，新增证据支持周边建筑/服务端场景阻挡是主要前置缺口；T-03 继续 `BLOCKED`，不判传送 BUG。
+
+证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-palace-r2-20261220-184000/t03-palace-r2-summary.txt`、`t03-palace-avoid-route.txt`、`t03-palace-avoid-events.txt`、`screens-r2/relocate-nearest.png`、`screens-r2/avoid-final.png`、`cleanup-proof.txt`。
 ## 2026-12-20 M01 T-02 修复后完整闭环
 
 在 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t02-live-141547/` 一次性隔离副本使用当前源码构建，ServerCore CWD 为该目录，仅监听 `127.0.0.1:17210`；服务端与客户端均使用副本 `System.db`/`Users.db`，Xvfb :201/:202，客户端为 PC 默认 EI UI。服务端无 `strace` 可用，因此用实际 CWD、命令行、loopback 监听和临时数据库副本 hash 证明隔离；未使用 canonical Users.db 写入。

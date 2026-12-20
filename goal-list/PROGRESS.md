@@ -49,3 +49,7 @@
 | 日期 | 验收范围 | 结论 | 备注 / 后续指令 |
 |---|---|---|---|
 | — | — | — | 尚无记录 |
+
+## Continuous route 2026-12-20 final handoff
+
+The route advanced sequentially through M00–M16 in the isolated local environment. Reports were handed off in the same repository worktree with these commits: M00 `081a2f01`, M01 `19dbeb1d`, M02 `c8b85232`, M03 `18b52dda`, M04 `6fa3f864`, M05 `1c01b17e`, M06 `0e641ed4`, M07 `c6bd3512`, M08 `04659379`, M09 `87c7d53d`, M10 `9cff7708`, M11 `621e0858`, M12 `c97f74fa`, M13 `53353ce0`, M14 `ed9d8663`, M15 `2bc0d727`, M16 `8a9ade10`. M00 was closed DONE after resolving openbox and GM; M01–M16 retain their documented partial, BLOCKED, KNOWN_LIMIT, OPEN, and NEEDS_DB_DECISION items. No unresolved result was promoted to PASS.

@@ -370,6 +370,24 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 新的一次性副本中，普通角色重登在 `(451,405)`；独立 `.map` 解析确认该落点不可走，使用普通方向键先移到最近合法格 `(449,407)`。随后根据实际动态对象位置生成 480 步、避开对象格的 Palace Entrance 路线。真实 EI 客户端收到了大量 `UserLocation`，但角色只到约 `(444,389)` 的建筑/场景边缘，没有第二次 `MapChanged`。避开 NPC 格仍不能到达源门，新增证据支持周边建筑/服务端场景阻挡是主要前置缺口；T-03 继续 `BLOCKED`，不判传送 BUG。
 
 证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-palace-r2-20261220-184000/t03-palace-r2-summary.txt`、`t03-palace-avoid-route.txt`、`t03-palace-avoid-events.txt`、`screens-r2/relocate-nearest.png`、`screens-r2/avoid-final.png`、`cleanup-proof.txt`。
+
+### T-03 01→0 实际 HUD 起点与水域阻挡复测（2026-12-20）
+
+在一次性 loopback 副本 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-second-gate-alt-20261220-185724/` 中，ServerCore 实际 CWD 为该目录、仅监听 `127.0.0.1:17250`，System.db 保持 `511595c3…dda865`。普通 QaAlpha 的 StartGame 日志首包位置为 `(535,162)`，但地图首帧真实 EI HUD 为 `(459,395)`；这是客户端启动后实际位置纠正，旧脚本把首包位置当作路线起点，已排除为测试步骤错误。用 HUD 实读 `(450,377)` 重新规划 `01→0 @(563,68)`，实际方向键先移动到 `(471,398)`，随后在水域/船体边缘停止；继续 Down×20 仍为 `(471,398)`。全程大量 `UserLocation`，无第二次 `MapChanged`，无死亡或客户端崩溃。`f!=255` 离线路线能穿过水面，但服务端在该场景边缘拒绝后续移动，区分了静态地图规则与真实场景阻挡。
+
+证据：`t03-map01-events-after.txt`、`screens/t03-map01-step-1.png`、`screens/t03-map01-current-r2-step-120.png`、`screens/t03-map01-current-r2-step-240.png`、`screens/t03-map01-edge-down20.png`、`t03-map01-current-r2-events-240.txt`、`cleanup-proof.txt`。
+
+### T-03 0→02 新鲜起点复测（2026-12-20）
+
+在 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-map0-02-final-20261220-191726/` 新建一次性副本，以普通 QaAlpha、默认 EI UI 和当前 HEAD GodotClient 登录；实际进入地图 0 的 HUD 起点为 `(93,144)`，地图首帧 `missingLibraries=0, missingTextures=0, emptyImageEntries=0`。按当前起点、服务端首批动态对象和独立 `.map` 门格生成 1099 步路线，前 120 步真实移动到 `(473,395)`，随后继续 120 步停在同一建筑/动态场景边缘；客户端持续收到 `UserLocation`，无第二次 `MapChanged`。该路线与 `0→01`、`01→0`、Palace、D401 候选不同，仍证明第二真实连接的可达前置未闭环，不登记传送 BUG。
+
+证据：`screens/step-120.png`、`screens/step-240.png`、`events-step-120.txt`、`events-step-240.txt`、`route-current.txt`、`cleanup-proof.txt`。
+
+### T-04 当前 HEAD EI 键位复核
+
+在同一真实 EI 资源路径和普通 QaAlpha 隔离服中重新构建当前 HEAD：`dotnet build GodotClient/ZirconClient.csproj --no-restore` 成功，0 error。重登日志确认 `legacyUi=True legacyHud=True`、LegacyEI WIL 和地图缺图 0。源码真值保持：EI 裸 `B` 是技能条，EI 不提供现代独立大地图窗口；`Tab` 独立覆盖层焦点窄 PASS 仍有效。当前 EI 运行中 `B/T` 的 X11 自动输入没有形成新的可归因窗口事件，已保留前后截图和日志，不把输入路由现象登记为产品 BUG；T-04 维持既有窄 PASS/未闭合矩阵解释。
+
+证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-second-gate-alt-20261220-185724/m01-client-build-head-33bc41be.log`、`screens/t04-head-before.png`、`screens/t04-head-b-after.png`、`screens/t04-head-t-large.png`、`screens/t04-head-t-small.png`、`t04-head-key-events.txt`、`cleanup-proof.txt`。
 ## 2026-12-20 M01 T-02 修复后完整闭环
 
 在 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t02-live-141547/` 一次性隔离副本使用当前源码构建，ServerCore CWD 为该目录，仅监听 `127.0.0.1:17210`；服务端与客户端均使用副本 `System.db`/`Users.db`，Xvfb :201/:202，客户端为 PC 默认 EI UI。服务端无 `strace` 可用，因此用实际 CWD、命令行、loopback 监听和临时数据库副本 hash 证明隔离；未使用 canonical Users.db 写入。

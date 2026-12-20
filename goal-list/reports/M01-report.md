@@ -334,7 +334,13 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 
 同一类普通账号和真实 EI 游戏窗口中，`B` 键没有打开大地图，也没有产生 `BigMap` 事件；随后 `Tab` 打开带地图名、玩家标记和“回到中心”的大地图覆盖层。`Tab` 打开后单按 `Up` 未产生可归因的世界移动，关闭后移动链路恢复。`B` 入口继续 `BLOCKED/未闭合`，不判资源或渲染 BUG。证据目录：`/workspace/zircon-qa-artifacts/goal-longrun/m01-ei-ui-20261220-916036/live-t04-ei-20261220/`。
 
-当前 M01 仍 `IN_PROGRESS`：T-03 第二处不同真实地图连接未闭环，保留既有建筑/动态阻挡和野外死亡证据；T-04 保留 Tab 窄 PASS、B 入口 BLOCKED。BUG-024 已 `FIXED_VERIFIED`，不得把 UI 资源环境问题升级为乱码 BUG。
+### T-03 新增 `0→D401` 独立路线实验
+
+在新一次性普通玩家副本中，从真实进入位置约 `(456,400)` 独立解析 `/workspace/mir2ei/Map/0.map`，到 MovementInfo `0→D401` 源点 `(764,206)` 生成 508 步四方向路线。使用默认 EI UI 逐个发送真实方向键，分段截图保留 `before.png`、`step-100.png` 至 `step-500.png`、`final.png`。角色只移动到约 `(468,395)`，随后被城内建筑、树木和动态对象阻挡；全程没有到达源点，没有第二次 `MapChanged`，HP 未归零。该路线与此前 `01→01_001`、`01→0`、Palace Entrance、`0→02` 实验不同，进一步支持当前实际场景可达性阻塞，不判传送功能 BUG。
+
+证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-ei-ui-20261220-916036/t03-d401-ei-20261220/`。
+
+当前 M01 仍 `IN_PROGRESS`：T-03 第二处不同真实地图连接未闭环，保留建筑/动态阻挡和野外死亡证据；T-04 保留 Tab 窄 PASS、B 入口 BLOCKED。BUG-024 已 `FIXED_VERIFIED`，不得把 UI 资源环境问题升级为乱码 BUG。
 
 ## 2026-12-20 M01 T-02 修复后完整闭环
 

@@ -35,7 +35,8 @@ namespace Server.Models
 
                 DoActions(ob, page);
 
-                if (string.IsNullOrEmpty(page.Say))
+                bool hasGoodsPage = page.DialogType == NPCDialogType.BuySell && page.Goods != null && page.Goods.Count > 0;
+                if (string.IsNullOrEmpty(page.Say) && !hasGoodsPage)
                 {
                     if (page.SuccessPage != null)
                     {

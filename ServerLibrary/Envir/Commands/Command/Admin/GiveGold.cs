@@ -18,7 +18,8 @@ namespace Server.Envir.Commands.Admin
 
         public override void Action(PlayerObject player, string[] vals)
         {
-            CharacterInfo character = SEnvir.GetCharacter(vals[1]);
+            PlayerObject targetPlayer = SEnvir.GetPlayerByCharacter(vals[1]);
+            CharacterInfo character = targetPlayer?.Character ?? SEnvir.GetCharacter(vals[1]);
             if (character == null)
                 throw new UserCommandException(string.Format("Could not find player: {0}.", vals[1]));
 
@@ -26,7 +27,7 @@ namespace Server.Envir.Commands.Admin
                 ThrowNewInvalidParametersException();
 
             character.Account.Gold.Amount += count;
-            character.Player?.GoldChanged();
+            (targetPlayer ?? character.Player)?.GoldChanged();
             player.Connection.ReceiveChat($"[GIVE GOLD] {character.CharacterName} Amount: {count}",
                 MessageType.System);
         }

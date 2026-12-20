@@ -274,6 +274,12 @@ public partial class DXControl : Control
 
         if (e is InputEventMouseButton mb)
         {
+            // Controls own the mouse gesture they dispatch. Without accepting the
+            // event here, the same click reaches GameScene._UnhandledInput after
+            // MouseClick/MouseDoubleClick and can move or interact with the map
+            // behind a window (notably NPC goods and amount dialogs).
+            AcceptEvent();
+
             if (mb.ButtonIndex == MouseButton.Left)
             {
                 if (mb.Pressed)

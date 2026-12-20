@@ -433,3 +433,11 @@ T-02 已 `FIXED_VERIFIED`，T-06 已精确位置 `PASS`。本轮恢复完成 T-0
 沿同一隔离服和普通角色执行 `before → V → T → T → Tab → Up → Tab → Up`。截图显示 Tab 打开带地图名、标记和“回到中心”的完整地图覆盖层；覆盖层内 `Up` 前后世界画面与坐标保持不变，关闭覆盖层后 `Up` 恢复普通移动，并有客户端 `UserLocation` 入队。客户端日志记录 `[BigMap] Tab -> 打开大地图` 与 `[BigMap] Tab -> 关闭大地图`。本轮 `V/T` 未形成新的可归因尺寸事件，保留既有 EI `T` 128/256 surface 证据，不将自动输入现象判为 BUG。
 
 证据：`screens/t04-before.png`、`screens/t04-v-toggle.png`、`screens/t04-t-large.png`、`screens/t04-t-small.png`、`screens/t04-tab-open.png`、`screens/t04-tab-after-up.png`、`screens/t04-after-close-up.png`、`t04-events.txt`。
+
+## 2026-12-20 M01 `01→D1411` 新候选前置诊断
+
+在 `/workspace/zircon-qa-artifacts/goal-longrun/m01-static-01-d1411-20261220-195607/` 使用六面神石传送后的普通 QaAlpha 一次性 Users.db 副本，选择未测 `01→D1411` 源点 `(355,65)`。独立 `.map` 只读计算显示，若以 StartGame 首包 `(535,162)` 规划，路线为 283 步；真实 EI 首帧缺图为 0。
+
+普通 EI 第一次 `Up` 后，客户端画面和 HUD 从首包位置纠正到约 `(458,395)`，随后 `Right` 到 `(459,395)`；该 HUD 落点经过独立 `.map` 判定不在可行走分量，从该真实位置到 `(355,65)` 无 BFS 路线。该结果确认首包坐标不能作为路线起点，当前保存副本的实际纠正落点又是非法水域/场景位置；未继续重复水域路线、未使用 GM 或改库，也没有第二次 `MapChanged`。该候选记为前置 `BLOCKED`，不判传送 BUG。
+
+证据：`before-r2.png`、`probe-up.png`、`probe-up-right.png`、`client-r2.log`、`route-d1411-r1.txt`、`cleanup-proof.txt`。

@@ -6,7 +6,7 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 
 | 用例 | 结果 | 证据 |
 |---|---|---|
-| T-01 登录/选角正向 | 部分通过 | 隔离副本 QaDecA 登录、StartGame、地图首帧；错误密码 `BadPassword` 与重复名 `AlreadyExists` 均取得 `EXPECTED_REJECT`；普通 QaDecB 临时角色已通过 UI 确认删除并显示成功 |
+| T-01 登录/选角正向 | **PASS（含反向 EXPECTED_REJECT）** | 当前隔离副本普通 QaAlpha 以默认 EI UI 创建临时角色 `aQaTempDel`，真实进入世界后 Alt+X 小退；选角页等待 EI 删除确认并删除，服务端记录创建/删除；停止客户端后同一账号新进程重登，日志显示角色数从 2 回到 1，截图仅剩 QaAlpha，临时角色不再出现。错误密码 `BadPassword` 与重复名 `AlreadyExists` 仍为 `EXPECTED_REJECT`。 |
 | T-02 走路/跑步/自动跑/负重 | **FIXED_VERIFIED** | 2026-12-20 新隔离副本完成普通 QaAlpha 正常走步、远距右键跑、legacy D 自动跑、超重拒跑、卸载恢复反向矩阵；`@make` 在线目标查找修复后，真实 `91/51` 连续右键仅记录 `RunDebug BLOCKED`/脚步，轻载 `50/51` 真实 D 记录 `MoveTiming distance=2 running=True animation=Running`。修复前 EI 裸 D 被任务窗分支吞掉，修复 `GameScene.cs` 后同 UI 路径通过；服务端 `GetPlayerByCharacter` 修复重复历史角色名命中离线记录的问题。 |
 | T-03 地图门过图 | 部分通过；整体仍 BLOCKED | 一组普通传送源↔D0002_001 往返窄 PASS 见 r1；目标卡仍要求至少两处不同地图连接。本轮第二候选比奇 `0 -> 01 @(335,774)` 只读 BFS 从 QaDecB `(447,435)` 为495步；普通方向键实走后在卫士/钉耙猫区域约 `(378,446)` 受击并停止，未抵达源门、未发生第二次 `MapChanged`。T-03整体继续BLOCKED，不判传送功能 BUG。 |
 | T-04 小地图/大地图/焦点 | 部分通过；大地图完整入口仍 BLOCKED | EI 默认 UI 独立复测中，`Tab` 真实打开完整地图覆盖层；覆盖层打开时单按 `Up`，前后截图坐标均 `(456,217)`，关闭后移动链路仍可恢复，客户端记录 `[BigMap] Tab -> 打开/关闭大地图`。该轮只闭环 Tab 焦点互斥，不把 B 键入口、地图标记点击和大地图完整矩阵判为通过。证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-stone-20261220-164007/t04-before-tab.png`、`t04-tab-open.png`、`t04-tab-open-after-up.png`、`t04-after-tab-up.png`、`t04-events.txt`。 |
@@ -470,3 +470,13 @@ T-02 已 `FIXED_VERIFIED`，T-06 已精确位置 `PASS`。本轮恢复完成 T-0
 真实方向键执行前 180 步期间客户端持续收到 `UserLocation`，截图 HUD 从约 `(473,393)` 到 `(471,395)`，画面停在市场建筑和树木边缘；没有第二次 `MapChanged`、D001 门事件或死亡，HP 未归零。该实验排除了“输入链路完全失效”，但在当前真实场景中仍未到达源点，继续记为 `BLOCKED`，不登记传送 BUG。证据：`route.txt`、`screens/before.png`、`screens/step180.png`、`events-summary.txt`、`cleanup-proof.txt`、`prestart-db-sha256.txt`、`postrun-db-sha256.txt`。
 
 本次只增加 T-03 的新阻挡证据，统计保持 `PASS 29 / EXPECTED_REJECT 2 / KNOWN_LIMIT 1 / BUG 0 / BLOCKED 4`。
+
+## 2026-12-20 M01 T-01 临时角色删除后新进程重登复核
+
+在一次性副本 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t01-relogin-delete-20261220-204350/` 使用普通账号和 PC 默认 EI 复古 UI。服务端实际 CWD 为该目录，仅监听 `127.0.0.1:17310`；`System.db` SHA-256 为 `511595c3…dda865`，`Users.db` 是本轮 disposable 副本，服务端、客户端与 Xvfb 已清理。
+
+本轮先以 `--stay-select --legacy-create` 打开真实 EI 创建界面，在名称框输入临时角色并点击 EI 确认，客户端记录 `NewCharacter`/“建角色成功”，服务端记录 `[Character Created]`。随后以同一账号和该临时角色启动新客户端，日志记录 `StartGame=Success`、进入世界；按真实 `Alt+X` 并点击 EI YES 后收到 `GameLogout` 返回选角界面。选中临时角色，点击删除并等待 EI 倒计时确认框启用后确认，客户端收到 `DeleteCharacter`，服务端记录 `[Character Deleted]`，当前列表角色数从 2 变为 1。
+
+停止删除后的客户端，使用同一 disposable `Users.db`、同一普通账号和全新 GodotClient 进程重新登录但停在选角界面。日志记录 `登录成功, 角色数 1`，截图 `screens/relogin-select-after-delete.png` 只显示原有 QaAlpha，没有临时角色。该轮补齐“删除后重新登录账号确认列表不再出现”验收项，T-01 记窄 `PASS`，M01 统计 `PASS 30 / EXPECTED_REJECT 2 / KNOWN_LIMIT 1 / BUG 0 / BLOCKED 4`。
+
+证据：`screens/create-result-click2.png`、`screens/temp-entered.png`、`screens/temp-logout-confirm.png`、`screens/temp-after-logout.png`、`screens/delete-confirm-enabled.png`、`screens/delete-after.png`、`screens/relogin-select-after-delete.png`、`create-client.log`、`relogin-client.log`、`delete-client.log`、`relogin-select-client.log`、`server.log`、`process-proof-before-cleanup.txt`、`cleanup-proof.txt`。日志中的账号参数由客户端脱敏，原始凭据未写入报告。

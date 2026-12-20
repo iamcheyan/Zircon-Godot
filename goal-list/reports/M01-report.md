@@ -10,8 +10,8 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 | T-02 走路/跑步/自动跑/负重 | **FIXED_VERIFIED** | 2026-12-20 新隔离副本完成普通 QaAlpha 正常走步、远距右键跑、legacy D 自动跑、超重拒跑、卸载恢复反向矩阵；`@make` 在线目标查找修复后，真实 `91/51` 连续右键仅记录 `RunDebug BLOCKED`/脚步，轻载 `50/51` 真实 D 记录 `MoveTiming distance=2 running=True animation=Running`。修复前 EI 裸 D 被任务窗分支吞掉，修复 `GameScene.cs` 后同 UI 路径通过；服务端 `GetPlayerByCharacter` 修复重复历史角色名命中离线记录的问题。 |
 | T-03 地图门过图 | 部分通过；整体仍 BLOCKED | 一组普通传送源↔D0002_001 往返窄 PASS 见 r1；目标卡仍要求至少两处不同地图连接。本轮第二候选比奇 `0 -> 01 @(335,774)` 只读 BFS 从 QaDecB `(447,435)` 为495步；普通方向键实走后在卫士/钉耙猫区域约 `(378,446)` 受击并停止，未抵达源门、未发生第二次 `MapChanged`。T-03整体继续BLOCKED，不判传送功能 BUG。 |
 | T-04 小地图/大地图/焦点 | 部分通过；大地图路径仍 BLOCKED | V/Tab 小地图与大地图入口边界既有证据保留。本轮普通 QaDecB 在隔离 Xvfb 中以 `windowfocus` 后按源码真值 `B`，前后截图均为世界/HUD，无大地图覆盖层/地图名/玩家标记面板，客户端无 `[BigMap]` 打开事件；未点击地图、未产生寻路/传送输入，不能判实现缺陷或入口通过。焦点互斥与大地图标记完整性仍未验收。 |
-| T-05 六面神石/卷轴 | BLOCKED | 未取得普通玩家传送或卷轴消耗闭环 |
-| T-06 小退选角与重登 | **PASS（隔离副本协议与世界恢复）** | `GameLogout` 回选人重登成功；Alt+Q 完整退出（客户端退出码 0）后重启，QaDecA 再次 `StartGame=Success` 并可见世界。重登坐标约 `[458,339]`、`[458,389]`，不宣称精确位置持久化 |
+| T-05 六面神石/卷轴 | BLOCKED | 普通 QaAlpha 已真实进入比奇 NPC 对话并打开任务页、仓库页；当前出生点到杂货商/六面神石的普通步行路径仍未可靠到达，未把 NPC 入口或未消费截图算作购买/传送 PASS。随机传送卷购买/使用既有窄 PASS 仍保留。 |
+| T-06 小退选角与重登 | **PASS（精确位置持久化）** | 2026-12-20 新隔离服以 QaAlpha 记录初始坐标 `(474,402)`；真实 Alt+X 确认后同连接 `GameLogout`/`StartGame=Success` 回到 `(474,402)`；完整退出后换新 Xvfb 与新 GodotClient 进程重登，仍为 `(474,402)`。两次重登地图均为比奇县，未掉档或回出生点。 |
 
 ## hx90 专用隔离副本 T-06（2026-12-08）
 
@@ -267,6 +267,18 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 - **T-06 narrow PASS**: a clean QaAlpha client process reached `StartGame=Success`, Alt+X displayed the EI logout confirmation (`m01-t06-relogin-confirm.png`), the actual Yes click produced `GameLogout`, and a fresh process re-entered `QaAlpha` at `(459,401)`. Evidence: `m01-t06-relogin-after-confirm.png`, `m01-t06-full-relogin.png`, `client-QaAlpha-relogin-logs/client-safe.log`, and `client-QaAlpha-relogin2-logs/client-safe.log`.
 - **T-01 supplement**: an isolated wrong-password client remained on the login scene; the sanitized log is `m01-wrongpass-logs/client-safe.log`. The existing M01 report's `BadPassword` and duplicate-name `EXPECTED_REJECT` evidence remains authoritative.
 - **Current M01 conclusion**: remains `IN_PROGRESS`; no new BUG. The portal second connection, full legacy run/weight reverse matrix, six faced stone plus return scroll, and exact location persistence remain unclosed. Proceeding to M02 while retaining these explicit limits.
+
+## 2026-12-20 M01 T-06 精确位置两次重登 PASS
+
+在同一一次性隔离副本 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t02-live-141547/`、loopback `127.0.0.1:17210`、普通 QaAlpha、PC 默认 EI UI 下，客户端首次真实进入世界记录 `StartGame=Success` 与 HUD 坐标 `(474,402)`。使用无 openbox 的独立 Xvfb :203，保留默认 EI UI，通过真实 `Alt+X` 打开注销确认；点击确认后服务端/客户端记录 `GameLogout`，同连接冷却后重新 `StartGame=Success`，日志再次记录位置 `(474,402)`，截图 `screens/t06-first-relogin-after.png`。
+
+随后停止第一客户端并释放显示器，启动新 Xvfb :204 和全新 GodotClient 进程，使用同一普通账号和同一隔离 Users.db 重登；日志记录 `Login 成功`、`StartGame=Success`、`进入游戏! 玩家: QaAlpha, 位置: (474,402)`，截图 `screens/t06-second-relogin-after.png`。结论：T-06 两次重登精确坐标、地图和世界恢复 `PASS`。
+
+证据：`client-A-t06.log`、`client-A-t06-restart.log`、`screens/t06-no-wm-altx.png`、`screens/t06-confirm-click.png`、`screens/t06-first-relogin-after.png`、`screens/t06-second-relogin-after.png`、`cleanup-proof-t06.txt`。
+
+## 2026-12-20 M01 T-05 普通 EI 路径补测仍 BLOCKED
+
+同一隔离服普通 QaAlpha 从比奇当前位置通过真实 EI NPC 点击进入 `慧媛` 对话，服务端记录 `NPCCall/NPCCallDone`，普通点击打开任务页和仓库页；截图为 `screens/t05-npc-dialog2.png`、`t05-shop-open.png`、`t05-option-150.png`。本轮没有使用 `@move`、没有用 GM 代跑购买或传送，也没有把任务页/仓库页视为杂货商购买闭环。当前普通输入路径未可靠到达比奇杂货商与六面神石坐标，故 T-05 继续 `BLOCKED`，后续仍需普通步行到达真实杂货商、购买/使用回城卷和随机卷，并点选六面神石确认费用/地图切换。
 
 ## 2026-12-20 M01 T-02 修复后完整闭环
 

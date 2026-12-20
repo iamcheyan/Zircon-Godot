@@ -496,3 +496,13 @@ T-02 已 `FIXED_VERIFIED`，T-06 已精确位置 `PASS`。本轮恢复完成 T-0
 真实截图显示角色移动到约 `(444,402)` 的海滩/水域动态区域后停止；客户端持续收到 `UserLocation`，没有死亡、第二次 `MapChanged` 或 71 地图首帧。该轮与 D1421 使用不同门点，仍未到达源点，记 `T-03 BLOCKED`，不判传送 BUG。
 
 证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-map01-71-20261220-211916/bfs.txt`、`route.txt`、`screens/before2.png`、`step2-400.png`、`step2-692.png`、`client2.log`、`server3.log`、`events-summary2.txt`、`process-proof-before-cleanup.txt`、`cleanup-proof.txt`。
+
+## 2026-12-20 M01 T-03 D1401 离线避障诊断与首个移动纠正
+
+为停止重复水域路线，先按当前源码独立核对阻挡和门触发边界：`Map.Load` 以 `.map` 每格首字节的 `flag=0x03` 判静态可走；`PlayerObject.Move` 再检查目标 `Cell.IsBlocking(this,true)`；`Cell.GetMovement` 只有目标格已经挂 `MovementInfo` 时才进入门触发。独立 Python 解析器读取地图头、14 bytes/cell、middle/front 文件与帧字段，没有复用生产 BFS。
+
+地图 `01.map` 的三份 SHA-256 相同，尺寸 `600x600`、cell offset `270028`、stride `14`；flag 统计为 `0x03=123020`、`0x00=228155`，新门 `(497,86)`、D1421 `(294,153)`、71 `(86,405)` 和名义起点 `(535,162)` 均为 `0x03`。从名义起点到新门的静态 BFS 为 120 步；把 D1421/71 两轮真实初始日志中所有 NPC/怪物分别扩成半径 0、1、2、3 禁行遮罩后仍为 120 步，路径没有经过已知动态对象。该结果只证明名义起点的离线前置可达，不把它当作实机 PASS。
+
+在新一次性副本 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-d1401-candidate-20261220-214708/` 做了两次不同实验。R2 以 `127.0.0.1:17750`、Xvfb `:260`、独立 XDG 和 pre-run Users.db hash `200b0227…` 真实进入 `01 (边境城市)` `(535,162)`，发送 120 个独立方向键，没有第二次 `MapChanged`；R2 发送前有一次鼠标移动，不能单独归因。R3 使用同一 fresh 快照且只 focus 窗口、不移动鼠标，第一枚 `Left` 后 HUD 从 `(535,162)` 立即纠正到约 `(458,397)`，第 3/5/14 步仍在船/水域，未出现第二次 `MapChanged`。独立 `.map` 读取显示 `(458,397)`、`(459,395)`、`(456,397)` 都是 `flag=0x00` 不可走格，从这些纠正点到 `(497,86)` 均无 BFS 路径。
+
+结论：新门路线的首个实机分歧是启动位置的权威状态纠正，随后纠正点本身不在静态可走分量；动态 NPC 半径和键盘焦点不是该处分歧。该项继续记 `T-03 BLOCKED`，不登记传送功能 BUG，不写库、不改 System.db。证据：`offline-map-diagnosis-m01-20261220-210834-route.txt`、`offline-map-diagnosis-d1421.txt`、`offline-map-diagnosis-71.txt`、`offline-r3-corrected-start.txt`、`screens-r3/before.png`、`screens-r3/step-1.png`、`screens-r3/step-3.png`、`screens-r3/step-5.png`、`screens-r3/step-14.png`、`events-r3-first14.txt`、`r3-cleanup-proof.txt`。统计保持 `PASS 30 / EXPECTED_REJECT 2 / KNOWN_LIMIT 1 / BUG 0 / BLOCKED 4`。

@@ -267,3 +267,19 @@ r79/r80 均记录实际 CWD、loopback 监听和数据库打开路径，使用�
 - **T-06 narrow PASS**: a clean QaAlpha client process reached `StartGame=Success`, Alt+X displayed the EI logout confirmation (`m01-t06-relogin-confirm.png`), the actual Yes click produced `GameLogout`, and a fresh process re-entered `QaAlpha` at `(459,401)`. Evidence: `m01-t06-relogin-after-confirm.png`, `m01-t06-full-relogin.png`, `client-QaAlpha-relogin-logs/client-safe.log`, and `client-QaAlpha-relogin2-logs/client-safe.log`.
 - **T-01 supplement**: an isolated wrong-password client remained on the login scene; the sanitized log is `m01-wrongpass-logs/client-safe.log`. The existing M01 report's `BadPassword` and duplicate-name `EXPECTED_REJECT` evidence remains authoritative.
 - **Current M01 conclusion**: remains `IN_PROGRESS`; no new BUG. The portal second connection, full legacy run/weight reverse matrix, six faced stone plus return scroll, and exact location persistence remain unclosed. Proceeding to M02 while retaining these explicit limits.
+
+## 2026-12-20 M01 resumed T-02 isolated attempt
+
+在独立临时副本 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t02.HQ3rEo/` 使用源码分支 `qa/m01-resume-20261220` 构建后的 ServerCore 和 GodotClient。ServerCore CWD 为该临时目录，仅监听 `127.0.0.1:17200`；System.db 与 Users.db 均为副本，运行结束已停止服务、客户端和 Xvfb，端口已释放。客户端使用 PC 默认 EI UI，QaAlpha 为普通账号，GM 只用于前置搭台。
+
+### T-02 定向搭台结果：BLOCKED
+
+QaAlpha 真实登录到比奇县，客户端 `StartGame=Success`，初始可读背包负重为 `11/51`，重启客户端后仍能以 QaAlpha 进入世界。GM 通过真实 EI 聊天命令生成金创药，GM 背包内出现可见的金创药堆；随后以相同真实聊天路径发送 `@make Healing Potion 21 QaAlpha`，服务端在 GM 端显示红字 `Could not find player: QaAlpha`。退出并重登 QaAlpha 后再次发送，结果仍为同一拒绝；尝试旧角色名 `QaDecA` 也返回相同拒绝。
+
+因此本轮没有把 GM 背包、GM 地面掉落或协议输入当作普通 QaAlpha 的背包状态，没有执行超重跑步反向结论。GM 物品拖到地图后的地面标签在 QaAlpha 视角可见，但普通角色拾取/资产转移闭环没有完成，不能计入 PASS。T-02 继续 `BLOCKED`，不登记产品 BUG；待后续先解决隔离服内普通角色定向搭台或改用普通玩家自然获取的重物路径，再按“正常走路→右键跑步拒绝→卸载/卖出→跑步恢复”原路径闭环。
+
+证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t02.HQ3rEo/gm6-final-command.png`、`gm6-target-after-relogin.png`、`gm6-target-oldname.png`、`gm-drop-on-player-cell.png`、`player-ground-visible.png`、`player-pickup-label.png`、`a-relogin-client.log`、`gm6-client.log`、`server.log`、`final-isolation-proof.txt`、`cleanup-proof.txt`。本轮构建日志：`m01-server-build-forced.log`、`m01-client-build-forced.log`。
+
+### 本轮断点
+
+T-02、T-03、T-05、T-06 仍未闭环；下一轮先从 T-02 的 `Could not find player` 环境/角色在线查找阻塞复核，随后继续 T-05 普通购买卷轴和六面神石路径。

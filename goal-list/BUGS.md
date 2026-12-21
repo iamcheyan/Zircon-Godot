@@ -22,6 +22,7 @@
 | BUG-024 | P2 | M01 | 客户端日志保密 | 自动登录参数和账号值被 LoginScene 写入客户端日志 | FIXED_VERIFIED | 2026-12-20 |
 | BUG-025 | P2 | M01 | 客户端 UI / EI 小地图布局 | EI `T` 键触发后小地图尺寸被布局刷新重置，无法在 128/256 间切换 | FIXED_VERIFIED | 2026-12-20 |
 | BUG-026 | P1 | M01 | 客户端复活状态 / 移动门控 | 收到本地玩家 `ObjectRevive` 后 `_player.Dead` 未清零，HP 已恢复但普通移动仍被 `CanPlayerMove()` 拦截 | FIXED_VERIFIED | 2026-12-20 |
+| BUG-027 | P2 | M01 | 客户端 UI / DXTextInput 尺寸同步 | EI 主 HUD 聊天条父控件为 `(354,16)`，内部 `LineEdit` 保留构造默认 `(68.5,31)`，真实点击输入条无法聚焦 | FIXED_VERIFIED | 2026-12-21 |
 
 ---
 
@@ -83,6 +84,28 @@
   - 修复前：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-vmap-20261220-201224/pre-fix-t-evidence.txt`、`pre-fix-t-screens.sha256`
   - 修复后：`screens/final-v-hidden.png`、`final-v-shown.png`、`final-t-large.png`、`final-t-small.png`、`final-after-close-up.png`、`client-final.log`、`final-events-summary.txt`
   - 隔离证明：`server-process-proof.txt`、`listen-before-cleanup.txt`、`cleanup-proof.txt`、`prestart-db-sha256.txt`、`postrun-db-sha256.txt`
+
+### BUG-027 [P2] [M01] EI HUD 聊天输入条内部 LineEdit 尺寸未同步
+- **状态**：`FIXED_VERIFIED`
+- **所属模块与用例**：`M01 / T-04`
+- **根因层（初判）**：客户端 UI 控件尺寸初始化
+- **环境与角色**：一次性 loopback `127.0.0.1:18100/18101`，普通 `QaAlpha`，PC 默认 EI UI，r22
+- **复现步骤**：
+  1. 以真实 Godot 4.6.3、`--legacy-ui --legacy-hud` 登录普通 `QaAlpha`。
+  2. 源码布局确认 HUD ChatTextBox 为 `(223,572)`、尺寸 `(354,16)`；点击输入条实际范围内的窗口坐标。
+  3. 查看客户端诊断：父 `DXTextInput` 为 `(354,16)`，内部 `LineEdit` 为 `(68.5,31)`；没有 `[ChatInput] focus`，输入字符会继续走全局热键。
+- **预期结果**：内部 LineEdit 应覆盖 HUD 输入条，真实点击应获得聊天焦点。
+- **实际结果**：`DXTextInput` 构造时按默认尺寸创建内部 LineEdit；对象初始化后的父尺寸没有在进入场景树时同步，输入条大部分区域无法聚焦。
+- **证据路径**：
+  - 修复前隔离证明：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-r22-20261221-124210/process-proof-before.txt`
+  - 修复前诊断：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-r22-20261221-124210/process-proof-before.txt`、`runtime-hit-x250-y578-events.txt`、`screens/runtime-hit-x250-y578.png`
+- **修复与复测记录**：
+  - `GodotClient/Controls/FilterDropDialog.cs` 的 `DXTextInput._Ready()` 在进入场景树后按最终 `Size` 同步内部 `LineEdit.Position/Size`，修复前 `(68.5,31)`，修复后 `(350,16)`。
+  - GodotClient `--no-restore --no-incremental` 构建通过；r23 同一真实 EI 路径点击 HUD `(400,578)` 后输入 `hudprobe`，截图显示文本在 HUD 输入条；输入焦点时 `Up` 无玩家移动，Escape 清空并释放焦点，随后 `Up` 产生真实移动，BUG-027 已验证修复。
+- **证据路径**：
+  - 修复前：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-r22-20261221-124210/runtime-hit-x250-y578-events.txt`、`screens/runtime-hit-x250-y578.png`
+  - 修复后：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-r23-20261221-124455/screens/fix-click-text.png`、`fix-focus-up.png`、`fix-after-escape.png`、`fix-after-escape-up.png`、`fix-focus-up-events.txt`、`fix-after-escape-up-events.txt`
+  - 构建：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-r23-client-fix-build.log`
 
 ### BUG-026 [P1] [M01] 本地玩家复活后移动状态未解锁
 - **状态**：`FIXED_VERIFIED`

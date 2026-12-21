@@ -9,7 +9,7 @@ M01 `IN_PROGRESS`。专用隔离副本已验证普通角色 QaDecA 的一次小�
 | T-01 登录/选角正向 | **PASS（含反向 EXPECTED_REJECT）** | 当前隔离副本普通 QaAlpha 以默认 EI UI 创建临时角色 `aQaTempDel`，真实进入世界后 Alt+X 小退；选角页等待 EI 删除确认并删除，服务端记录创建/删除；停止客户端后同一账号新进程重登，日志显示角色数从 2 回到 1，截图仅剩 QaAlpha，临时角色不再出现。错误密码 `BadPassword` 与重复名 `AlreadyExists` 仍为 `EXPECTED_REJECT`。 |
 | T-02 走路/跑步/自动跑/负重 | **FIXED_VERIFIED** | 2026-12-20 新隔离副本完成普通 QaAlpha 正常走步、远距右键跑、legacy D 自动跑、超重拒跑、卸载恢复反向矩阵；`@make` 在线目标查找修复后，真实 `91/51` 连续右键仅记录 `RunDebug BLOCKED`/脚步，轻载 `50/51` 真实 D 记录 `MoveTiming distance=2 running=True animation=Running`。修复前 EI 裸 D 被任务窗分支吞掉，修复 `GameScene.cs` 后同 UI 路径通过；服务端 `GetPlayerByCharacter` 修复重复历史角色名命中离线记录的问题。 |
 | T-03 地图门过图 | 部分通过；整体仍 BLOCKED | 一组普通传送源↔D0002_001 往返窄 PASS 见 r1；目标卡仍要求至少两处不同地图连接。r7 只读导出选择了此前未实走的 `0→02` 源点 `(779,698)`，从真实 HUD `(406,416)`/绕行后的 `(419,406)` 生成独立 BFS；真实 EI 逐键路线多次产生 `DataObjectLocation/ObjectMove`，但在市场酒楼、肉摊和动态猪附近停在约 `(440–444,406)`，反向探针也只在建筑外沿移动，没有第二次 `MapChanged`。该项继续 BLOCKED，不判传送功能 BUG。 |
-| T-04 小地图/大地图/焦点 | EI 路径窄 PASS；完整现代大地图矩阵不适用于默认 EI | 源码和真实 EI 证据裁定：EI 裸 `B` 是技能条，`Tab` 打开带地图名/标记/回中心的地图覆盖层；覆盖层内 `Up` 不改变世界状态，关闭后移动恢复。EI `V` 隐藏/恢复小地图，`T` 已修复为 `128→256→128` 并保持右对齐。地图覆盖层内容区与“回到中心”点击没有误触发移动或传送。保留窄 PASS，不把现代 `B` 大地图路径外推到默认 EI。证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-stone-20261220-164007/t04-before-tab.png`、`t04-tab-open.png`、`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-vmap-20261220-201224/screens/final-t-large.png`、`final-t-small.png`、`final-after-close-up.png`。 |
+| T-04 小地图/大地图/焦点 | EI 路径窄 PASS；完整现代大地图矩阵不适用于默认 EI | 源码和真实 EI 证据裁定：EI 裸 `B` 是技能条，`Tab` 打开带地图名/标记/回中心的地图覆盖层；覆盖层内 `Up` 不改变世界状态，关闭后移动恢复。EI `V` 隐藏/恢复小地图，`T` 已修复为 `128→256→128` 并保持右对齐。2026-12-21 r24 修复并验证真实 HUD 聊天输入条点击、输入焦点、`Up` 互斥、Escape 清空和移动恢复。地图覆盖层内容区与“回到中心”点击没有误触发移动或传送。保留窄 PASS，不把现代 `B` 大地图路径外推到默认 EI。证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-stone-20261220-164007/t04-before-tab.png`、`t04-tab-open.png`、`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-r24-20261221-124930/screens/chat-focus-text.png`、`chat-focus-up.png`、`chat-escape.png`、`chat-after-escape-up.png`。 |
 | T-05 六面神石/卷轴 | 部分通过；回城卷为 KNOWN_LIMIT | 普通 QaAlpha 已在默认 EI UI 真实打开背包，悬停确认随机传送卷 `1/750`；双击后服务端 `ItemUse grid=Inventory slot=3 count=1`，客户端收到 `ItemChanged`、`SafeZoneChanged`、`WeightUpdate` 并播放 `TeleportOut/TeleportIn`，重开背包后该格为空，坐标 `(449,407)→(93,144)`。第一枚六面神石既有取消/500 金币收费传送证据保持；r8 用不同的 110 步健康 EI 路线从 `(441,400)` 到达 `(379,445)`，源码规定的左键按下/释放路径真实收到 `NPCCall`/`NPCResponse`，对话显示 500/1000/1000/1500/2000 选项，Escape 取消回世界且无扣款/切图。r7 的牛/建筑市场阻挡与 T-03 候选证据保持；第二神石仍未触达，未把前置结果记为第二石 PASS。回城卷 ItemInfo 存在但无 NPCGood，按数据口径记 `KNOWN_LIMIT`，不改库；BUG-026 已 FIXED_VERIFIED。证据：既有 T-05 证据、`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-second-stone-r8-20261221-0115/screens/route110.png`、`stone-left-dialog.png`、`stone-cancel.png`、`stone-r2-dialog2.png`、`stone-left-events.txt`、`cleanup-proof.txt`。 |
 | T-06 小退选角与重登 | **PASS（精确位置持久化）** | 2026-12-20 新隔离服以 QaAlpha 记录初始坐标 `(474,402)`；真实 Alt+X 确认后同连接 `GameLogout`/`StartGame=Success` 回到 `(474,402)`；完整退出后换新 Xvfb 与新 GodotClient 进程重登，仍为 `(474,402)`。两次重登地图均为比奇县，未掉档或回出生点。 |
 
@@ -550,3 +550,22 @@ T-02 已 `FIXED_VERIFIED`，T-06 已精确位置 `PASS`。本轮恢复完成 T-0
 真实逐键路线在前 80 步产生连续 `DataObjectLocation/ObjectMove`，约第 100 步起出现 `ObjectAttack/ObjectStruck/HealthChanged`；普通角色 HP 从 `52/52` 降至 `-3/52`，最终 HUD `(495,160)`，没有第二次 `MapChanged`、D1405/D1401 首帧或门事件。该实验排除了“静态 BFS 不可达”和“输入链路完全失效”，首处分歧是野外动态战斗死亡；继续记 `T-03 BLOCKED`，不登记传送 BUG。
 
 证据：`route-d1405.txt`、`screens/baseline.png`、`screens/step-80.png`、`screens/step-100.png`、`screens/final.png`、`events-step-100.txt`、`events-final.txt`、`postrun-player-state.txt`、`cleanup-proof.txt`。统计保持 `PASS 30 / EXPECTED_REJECT 2 / KNOWN_LIMIT 1 / BUG 0 / BLOCKED 4`。
+
+## 2026-12-21 M01 r24 T-04 真实 HUD 聊天输入焦点修复与复测
+
+在新 disposable `/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-r24-20261221-124930/` 中使用普通 `QaAlpha`、PC 默认 EI 复古 UI、真实 Godot 4.6.3 二进制和 loopback ServerCore。服务端实际 CWD 为 r24，仅监听 `127.0.0.1:18100/18101`，实际数据库为 r24 `Database/System.db`/`Users.db`；客户端 CWD 为源码 worktree，EI WIL 从 `/workspace/mir2ei/LegacyEI/Data` 加载，`Admin=False`，地图首帧贴图缺失保持 0。运行前后 `System.db` SHA-256 均为 `511595c3…dda865`，清理 proof 确认客户端、服务、Xvfb、openbox 和端口均已释放。
+
+### 首处分歧与修复
+
+r18 在错误的 legacy 独立聊天面板点击，未产生 `[ChatInput] focus`，不能作为 T-04 结论。r19/r20 先区分窗口标题栏坐标与 HUD 坐标；r22 在真实运行时记录到 HUD `ChatTextBox` 为 `(223,572)`、尺寸 `(354,16)`，但内部 `LineEdit` 仍是构造默认 `(68.5,31)`，因此实际点击没有获得输入焦点，字符继续触发全局快捷键。修复前证据保留于 `m01-t04-chat-focus-r22-20261221-124210/runtime-hit-x250-y578-events.txt` 和截图。
+
+最小修复为 `GodotClient/Controls/FilterDropDialog.cs` 的 `DXTextInput._Ready()` 在进入场景树后按最终父控件尺寸同步内部 `LineEdit.Position/Size`。修复构建 `m01-t04-chat-focus-r24-client-clean-build.log` 成功，0 error；临时诊断日志已移除，最终客户端日志没有 `LegacyHudInputDiag`。
+
+### r24 原 UI 路径结果：PASS
+
+1. 操作前截图 `screens/baseline.png`，实际点击 800×600 逻辑 HUD 输入条 `(400,578)`，输入未提交文本 `hudprobe`；截图 `screens/chat-focus-text.png` 显示文本出现在底部 HUD 输入条，未打开 legacy 面板。
+2. 输入框保持焦点时按一次 `Up`；截图 `screens/chat-focus-up.png` 仍显示 `hudprobe`，坐标保持 `(447,398)`，无玩家移动/快捷键窗口或地图切换事件。
+3. 按 `Escape` 清空并释放焦点；截图 `screens/chat-escape.png` 输入条恢复空白。
+4. 再按一次 `Up`；截图 `screens/chat-after-escape-up.png` 显示玩家移动，地图仍为比奇县，客户端/服务端有新增 `DataObjectLocation/ObjectMove`，坐标变为 `(447,397)`。
+
+该独立子项记 `PASS`，BUG-027 从 `IN_FIX` 更新为 `FIXED_VERIFIED`；M01 统计更新为 `PASS 31 / EXPECTED_REJECT 2 / KNOWN_LIMIT 1 / BUG 0 / BLOCKED 4`。T-03、T-05 和 M02 均未执行。

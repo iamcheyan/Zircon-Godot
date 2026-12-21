@@ -140,6 +140,8 @@ public sealed partial class DXTextInput : DXControl
     public override void _Ready()
     {
         base._Ready();
+        _edit.Position = new Vector2(2, _textOffsetY);
+        _edit.Size = Size - new Vector2(4, 2);
         if (_focusWhenReady)
         {
             _focusWhenReady = false;

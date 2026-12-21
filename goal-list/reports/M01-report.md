@@ -568,4 +568,6 @@ r18 在错误的 legacy 独立聊天面板点击，未产生 `[ChatInput] focus`
 3. 按 `Escape` 清空并释放焦点；截图 `screens/chat-escape.png` 输入条恢复空白。
 4. 再按一次 `Up`；截图 `screens/chat-after-escape-up.png` 显示玩家移动，地图仍为比奇县，客户端/服务端有新增 `DataObjectLocation/ObjectMove`，坐标变为 `(447,397)`。
 
+相邻反例 r25：同一 HUD 坐标聚焦后只按 `T`，真实截图仍为 128 小地图且字符 `t` 进入输入条；Escape 后按 `T`，地图放大为 256，再按一次还原为 128。无交易/地图切换，闭环证明焦点优先级不会吞输入且释放后 EI `T` 恢复。证据 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-r25-20261221-130239/screens/chat-focus-t.png`、`chat-escape.png`、`t-large.png`、`t-small.png`、`t-focus-events.txt`、`cleanup-proof.txt`。这是同一 T04 焦点子项的相邻反例，不另增计数。
+
 该独立子项记 `PASS`，BUG-027 从 `IN_FIX` 更新为 `FIXED_VERIFIED`；M01 统计更新为 `PASS 31 / EXPECTED_REJECT 2 / KNOWN_LIMIT 1 / BUG 0 / BLOCKED 4`。T-03、T-05 和 M02 均未执行。

@@ -532,3 +532,21 @@ T-02 已 `FIXED_VERIFIED`，T-06 已精确位置 `PASS`。本轮恢复完成 T-0
 在独立完整地图副本 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-d001-fullmaps-20261220-223509/` 中，普通 EI 已购随机传送卷通过悬停确认数量 `1/750`，真实双击后同图落到 `(228,204)`；客户端收到 `ItemChanged`、`SafeZoneChanged`、`TeleportOut/TeleportIn`。独立 `.map` BFS 到 D001 `(65,174)` 为 193 步，起终点均为 `flag=0x03`。
 
 原生方向键复测在到达门点前遭遇真实野外动态战斗，客户端连续收到 `HealthChanged`，普通角色 HP 从 `52/52` 降至 `-3/52`；没有可归因的 `UserLocation`、第二次 `MapChanged` 或 D001 门事件。该项是新的动态战斗死亡前置阻塞证据，继续记 `T-03 BLOCKED`，不判传送 BUG。证据：`t03-result.txt`、`route-random-to-d001.txt`、`screens/after-random.png`、`screens/random-route-step80.png`、`screens/single-left-window-target.png`、`events-single-left-window-target.txt`、`cleanup-proof.txt`。
+
+## 2026-12-21 M01 r16 T-05 首石收费、边境第二石取消与资金受限收费
+
+使用普通 QaAlpha 的匹配 disposable 快照，前置只读回读为地图 0 `(447,398)`、金币 `900`；System.db SHA-256 为 `511595c3…dda865`。新服务实际 CWD 为 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-firstcharge-secondstone-r16-20261221-115600/`，仅监听 `127.0.0.1:18080/18081`，普通登录日志为 `Admin: False`，PC 默认 EI 资源从 `/workspace/mir2ei/LegacyEI/Data` 加载。
+
+独立 `.map` BFS 以真实起点到第一石邻格 `(380,445)` 为 116 步；真实逐键行走后 HUD `(381,445)` 显示石阵。第一次短坐标点击未命中，改用历史成功的窗口局部坐标并保持 250ms 按下/释放，客户端收到 `NPCLegacy call object=54`，服务端收到 `NPCCall/NPCCallDone`。首项 500 金币确认后客户端收到 `CurrencyChanged`、`MapChanged`、`TeleportOut/TeleportIn`，加载 `MapIndex=610 -> 01`，首帧 `600x600` 且贴图缺失为 0；持久化只读回读为地图 `01` `(453,214)`、金币 `400`，与 `900-500` 一致。
+
+到达边境后真实点击第二石 `ObjectID=2820 Cell=(456,216)`，对话显示四档费用。Escape 取消后回到边境世界，事件增量没有 `CurrencyChanged`、`MapChanged` 或 Teleport，第二石取消成立。重新选首项进入“返回/离开”确认页；普通角色此时只有 400 金币，首项 500 不足，点击离开后仍停在原图且无扣款/切图。该收费分支是资金前置不足的受限结果，不计 PASS，不使用 GM、不改认证/权限、不改库。
+
+证据：`prestart-player-state.txt`、`screens/route-final.png`、`screens/first-stone-dialog-r2.png`、`screens/first-stone-first-option.png`、`screens/second-stone-dialog-r2.png`、`screens/second-stone-cancel.png`、`screens/second-stone-first-option.png`、`screens/second-stone-charge-result.png`、`first-stone-first-option-events.txt`、`second-stone-cancel-events.txt`、`second-stone-charge-result-events.txt`、`postrun-player-state.txt`、`cleanup-proof.txt`。统计保持 `PASS 30 / EXPECTED_REJECT 2 / KNOWN_LIMIT 1 / BUG 0 / BLOCKED 4`。
+
+## 2026-12-21 M01 r17 T-03 新门 D1405 同格源点动态战斗阻挡
+
+只读 MovementInfo 找到此前未实走的 `01 @(497,86)` 同格连接 `01→D1405`（与 D1401 共用源格）；从 r16 首石收费后的有效位置 `(453,214)` 到源格用独立 `01.map` BFS 170 步。新 disposable `/workspace/zircon-qa-artifacts/goal-longrun/m01-t03-map01-d1405-r17-20261221-120804/` 实际 CWD 为该目录，仅监听 `127.0.0.1:18090/18091`；普通 EI 首帧地图缺图为 0。
+
+真实逐键路线在前 80 步产生连续 `DataObjectLocation/ObjectMove`，约第 100 步起出现 `ObjectAttack/ObjectStruck/HealthChanged`；普通角色 HP 从 `52/52` 降至 `-3/52`，最终 HUD `(495,160)`，没有第二次 `MapChanged`、D1405/D1401 首帧或门事件。该实验排除了“静态 BFS 不可达”和“输入链路完全失效”，首处分歧是野外动态战斗死亡；继续记 `T-03 BLOCKED`，不登记传送 BUG。
+
+证据：`route-d1405.txt`、`screens/baseline.png`、`screens/step-80.png`、`screens/step-100.png`、`screens/final.png`、`events-step-100.txt`、`events-final.txt`、`postrun-player-state.txt`、`cleanup-proof.txt`。统计保持 `PASS 30 / EXPECTED_REJECT 2 / KNOWN_LIMIT 1 / BUG 0 / BLOCKED 4`。

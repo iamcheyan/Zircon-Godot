@@ -23,6 +23,7 @@
 | BUG-025 | P2 | M01 | 客户端 UI / EI 小地图布局 | EI `T` 键触发后小地图尺寸被布局刷新重置，无法在 128/256 间切换 | FIXED_VERIFIED | 2026-12-20 |
 | BUG-026 | P1 | M01 | 客户端复活状态 / 移动门控 | 收到本地玩家 `ObjectRevive` 后 `_player.Dead` 未清零，HP 已恢复但普通移动仍被 `CanPlayerMove()` 拦截 | FIXED_VERIFIED | 2026-12-20 |
 | BUG-027 | P2 | M01 | 客户端 UI / DXTextInput 尺寸同步 | EI 主 HUD 聊天条父控件为 `(354,16)`，内部 `LineEdit` 保留构造默认 `(68.5,31)`，真实点击输入条无法聚焦 | FIXED_VERIFIED | 2026-12-21 |
+| BUG-028 | P2 | M01 | 客户端 UI / 聊天焦点清理 | HUD 聊天 Escape 后残留 LineEdit 焦点吞掉后续 EI `V` 小地图快捷键 | FIXED_VERIFIED | 2026-12-21 |
 
 ---
 
@@ -124,6 +125,25 @@
 - **证据路径**：
   - 修复前：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-second-stone-live-20261221-231336/events-focus-up2.txt`、`screens/focus-up2.png`、`client.log`
   - 修复后：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t05-revive-fix-20261221-233255/events-revive-up.txt`、`screens/revive-up.png`、`cleanup-proof.txt`
+
+### BUG-028 [P2] [M01] HUD 聊天 Escape 后残留焦点吞掉 EI V 快捷键
+- **状态**：`FIXED_VERIFIED`
+- **所属模块与用例**：`M01 / T-04`
+- **根因层（初判）**：客户端 UI / 输入焦点
+- **环境与角色**：一次性 loopback `127.0.0.1:18250/18251`，普通 `QaAlpha`，PC 默认 EI UI，Xvfb 1280x720
+- **复现步骤**：
+  1. 在真实 EI HUD 输入条点击并输入 `v`，确认字符进入聊天输入框。
+  2. 按 `Escape` 清空聊天输入。
+  3. 按 `V` 切换小地图。
+- **预期结果**：Escape 释放聊天焦点，`V` 随后隐藏或恢复小地图。
+- **实际结果**：修复前 `GuiGetFocusOwner()` 仍返回聊天 `LineEdit`，但 `ChatTextBox.InputHasFocus=false`；GameScene 通用焦点保护提前返回，`V` 的 `GetAction` 虽为 `MapMiniWindow` 仍未执行。
+- **修复与复测记录**：
+  - `GodotClient/Scripts/GameScene.cs` 在全局焦点保护前识别属于 legacy/主 HUD ChatTextBox 的残留 LineEdit，并释放该焦点。
+  - GodotClient `--no-restore --no-incremental` 构建成功，0 error；r32 同一普通 EI 路径复测：聊天中 `v` 保持在输入框，Escape 后 `V` 隐藏小地图，再按 `V` 恢复小地图。
+- **证据路径**：
+  - 修复前：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-v-focus-r31-20261221-235625/v-focus-events.txt`、`chat-focus-v.png`、`v-after-escape.png`
+  - 修复后：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-v-fix-r32-20261221-235856/v-hidden-after-escape.png`、`v-restored.png`、`v-fix-events.txt`、`cleanup-proof.txt`
+  - 构建：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-v-fix-build-r32.log`
 
 <!-- 复制以下模板追加新缺陷：
 

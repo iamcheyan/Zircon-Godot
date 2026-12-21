@@ -11790,6 +11790,19 @@ public partial class GameScene : Control
         //      补全候选，所以「空输入框 + Tab」没有字段内语义，应照常开大地图。
         //      正在打字（非空）时仍把 Tab 留给输入框。
         var focusOwner = GetViewport()?.GuiGetFocusOwner();
+        bool staleChatFocus = focusOwner != null
+            && ((_legacyChatDialog != null
+                    && _legacyChatDialog.IsAncestorOf(focusOwner)
+                    && !_legacyChatDialog.InputHasFocus)
+                || (_chatTextBox != null
+                    && _chatTextBox.IsAncestorOf(focusOwner)
+                    && !_chatTextBox.InputHasFocus));
+        if (staleChatFocus)
+        {
+            GD.Print($"[Input] 释放聊天输入框残留焦点: {focusOwner.GetType().Name}");
+            focusOwner.ReleaseFocus();
+            focusOwner = null;
+        }
         if (focusOwner is LineEdit or TextEdit)
         {
             if (!focusOwner.IsVisibleInTree())

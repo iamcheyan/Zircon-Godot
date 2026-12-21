@@ -571,3 +571,27 @@ r18 在错误的 legacy 独立聊天面板点击，未产生 `[ChatInput] focus`
 相邻反例 r25：同一 HUD 坐标聚焦后只按 `T`，真实截图仍为 128 小地图且字符 `t` 进入输入条；Escape 后按 `T`，地图放大为 256，再按一次还原为 128。无交易/地图切换，闭环证明焦点优先级不会吞输入且释放后 EI `T` 恢复。证据 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-r25-20261221-130239/screens/chat-focus-t.png`、`chat-escape.png`、`t-large.png`、`t-small.png`、`t-focus-events.txt`、`cleanup-proof.txt`。这是同一 T04 焦点子项的相邻反例，不另增计数。
 
 该独立子项记 `PASS`，BUG-027 从 `IN_FIX` 更新为 `FIXED_VERIFIED`；M01 统计更新为 `PASS 31 / EXPECTED_REJECT 2 / KNOWN_LIMIT 1 / BUG 0 / BLOCKED 4`。T-03、T-05 和 M02 均未执行。
+
+## 2026-12-21 M01 r31/r32 T-04 HUD 聊天 Escape 后 V 快捷键复测与修复
+
+### r31 修复前诊断
+
+在独立 disposable `/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-v-focus-r31-20261221-235625/` 中，普通 `QaAlpha` 使用 PC 默认 EI UI、loopback ServerCore 和 1280×720 Xvfb；EI WIL 从 `/workspace/mir2ei/LegacyEI/Data` 加载，`LegacyHud PASS`，地图缺图为 0。点击 HUD 输入条后输入 `v`，截图确认字符进入聊天框；按 Escape 后发送 `V`，小地图仍可见。
+
+临时非敏感诊断定位第一处分歧：Escape 后 `GuiGetFocusOwner()` 仍为 `LineEdit`，`focusVisible=True`，但 HUD `ChatTextBox.InputHasFocus=False`；同一事件的 `GetAction` 已解析为 `MapMiniWindow`。GameScene 的原生文本焦点保护在 `V` 分发前直接返回，因此后续 EI 快捷键被残留焦点吞掉。r26 的大块 HUD 图形另经日志确认是未设置 EI 资源根造成的 ZL 回退环境假象，不纳入产品缺陷。
+
+修复前证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-v-focus-r31-20261221-235625/v-focus-events.txt`、`chat-focus-v.png`、`v-after-escape.png`、`cleanup-proof.txt`。
+
+### BUG-028 最小修复与 r32 原 UI 复测
+
+`GodotClient/Scripts/GameScene.cs` 在全局焦点保护前识别属于 legacy 聊天窗或主 HUD `ChatTextBox` 的残留 `LineEdit`；当对应聊天控件已经没有输入焦点时先释放残留焦点，再继续处理 EI 快捷键。修复构建 `/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-v-fix-build-r32.log` 成功，0 error。
+
+同一普通 QaAlpha、同一默认 EI 资源根和同一玩家路径 r32 复测：
+
+1. 点击 HUD 输入条并输入 `v`，字符保留在输入条，未切换小地图。
+2. 按 Escape 清空输入；随后按 `V`，小地图隐藏。
+3. 再按 `V`，小地图恢复。
+
+r32 客户端记录 `LegacyHud PASS`、`missingLibraries=0, missingTextures=0`（地图 `emptyImageEntries=1` 为既有非玩家空图条目），System.db SHA-256 保持 `511595c3…dda865`，清理证明 `18260/18261` 无监听。BUG-028 标为 `FIXED_VERIFIED`，T-04 新增独立窄 PASS 1；M01 统计更新为 `PASS 32 / EXPECTED_REJECT 2 / KNOWN_LIMIT 1 / BUG 0 / BLOCKED 4`。
+
+修复后证据：`/workspace/zircon-qa-artifacts/goal-longrun/m01-t04-chat-focus-v-fix-r32-20261221-235856/v-hidden-after-escape.png`、`v-restored.png`、`v-fix-events.txt`、`cleanup-proof.txt`。
